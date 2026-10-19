@@ -1,0 +1,122 @@
+'use client';
+
+import Image from 'next/image';
+import Link from 'next/link';
+import type { Product } from '@/data/products';
+import { useLanguage } from '@/context/LanguageContext';
+
+export default function ProductCard({
+  product,
+  compact = false,
+}: {
+  product: Product;
+  compact?: boolean;
+}) {
+  const { isArabic } = useLanguage();
+
+  const title = isArabic ? (product.nameAr || product.name) : product.name;
+  const desc = isArabic ? (product.introAr || product.intro) : product.intro;
+  const displayDesc = compact ? (desc.length > 85 ? desc.slice(0, 85) + '…' : desc) : desc;
+
+  const catNames: Record<string, { ar: string; en: string }> = {
+    'Water systems': { ar: 'أنظمة المياه', en: 'Water Systems' },
+    'Internal ventilation': { ar: 'التهوية الداخلية', en: 'Internal Ventilation' },
+    'Kitchen ventilation': { ar: 'شفاطات المطابخ', en: 'Kitchen Ventilation' },
+    'Roof fans': { ar: 'مراوح الأسطح الصناعية', en: 'Industrial Roof Fans' },
+  };
+
+  const categoryLabel = isArabic
+    ? catNames[product.category]?.ar || product.category
+    : catNames[product.category]?.en || product.category;
+
+  const featuresList = isArabic
+    ? product.featuresAr && product.featuresAr.length > 0
+      ? product.featuresAr
+      : product.features
+    : product.features;
+
+  return (
+    <article className="group relative bg-surface-container-low rounded-2xl overflow-hidden border border-surface-container-high hover:border-primary/50 shadow-sm hover:shadow-[0_12px_36px_rgba(229,25,36,0.18)] transition-all duration-300 flex flex-col justify-between">
+      <div>
+        {/* Image Frame with Floating Badges */}
+        <Link
+          href={`/products/${product.slug}`}
+          className="relative block w-full aspect-[16/11] bg-surface-container-high overflow-hidden"
+        >
+          <Image
+            src={product.image}
+            alt={title}
+            fill
+            sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+            className="object-cover group-hover:scale-105 transition-transform duration-500"
+          />
+
+          {/* Gradient Overlay for Crisp Badge Contrast */}
+          <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-black/30 pointer-events-none"></div>
+
+          {/* Technical Spec Tag (Top Start) */}
+          <span className="absolute top-3 start-3 font-label-technical text-[10px] sm:text-[11px] tracking-wider uppercase font-semibold px-2.5 py-1 rounded bg-surface-container-lowest/90 text-on-surface backdrop-blur-md border border-white/10 shadow-sm">
+            {product.tag}
+          </span>
+
+          {/* SASO / Status Badge (Top End) */}
+          <span className="absolute top-3 end-3 font-label-metric text-[10px] tracking-wider uppercase font-bold px-2 py-0.5 rounded bg-primary-container text-on-primary-container shadow-sm flex items-center gap-1">
+            <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse"></span>
+            <span>SASO</span>
+          </span>
+        </Link>
+
+        {/* Content Section */}
+        <div className="p-5 space-y-2.5">
+          {/* Category Tag */}
+          <div className="flex items-center gap-2">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary"></span>
+            <span className="font-label-technical text-[11px] text-primary uppercase font-bold tracking-wider">
+              {categoryLabel}
+            </span>
+          </div>
+
+          {/* Product Title */}
+          <Link href={`/products/${product.slug}`}>
+            <h3 className="font-headline-sm text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+              {title}
+            </h3>
+          </Link>
+
+          {/* Intro description */}
+          <p className="font-body-sm text-xs sm:text-sm text-tertiary line-clamp-2 leading-relaxed">
+            {displayDesc}
+          </p>
+
+          {/* Engineering Key Highlights */}
+          {featuresList && featuresList.length > 0 && (
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {featuresList.slice(0, 2).map((feat, idx) => (
+                <span
+                  key={idx}
+                  className="font-label-metric text-[10px] sm:text-[11px] px-2 py-0.5 rounded bg-surface-container text-on-surface-variant flex items-center gap-1 border border-surface-container-highest/60 max-w-full"
+                >
+                  <span className="material-symbols-outlined text-[13px] text-secondary shrink-0">check_circle</span>
+                  <span className="truncate">{feat}</span>
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+      </div>
+
+      {/* Action Footer */}
+      <div className="p-5 pt-0">
+        <Link
+          href={`/products/${product.slug}`}
+          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs sm:text-sm font-bold shadow-[0_2px_10px_rgba(229,25,36,0.22)] group-hover:shadow-[0_4px_18px_rgba(229,25,36,0.4)] group-hover:bg-inverse-primary hover:text-white transition-all"
+        >
+          <span>{isArabic ? 'اكتشف المزيد والمواصفات' : 'Discover More & Specs'}</span>
+          <span className="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
+            {isArabic ? 'arrow_back' : 'arrow_forward'}
+          </span>
+        </Link>
+      </div>
+    </article>
+  );
+}

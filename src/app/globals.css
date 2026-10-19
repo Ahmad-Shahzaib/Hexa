@@ -1,0 +1,257 @@
+@import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --c-surface: 244 245 248;
+  --c-outline: 207 212 220;
+  --c-on-background: 17 24 39;
+  --c-on-surface-variant: 75 85 99;
+  --c-on-tertiary-fixed-variant: 64 71 81;
+  --c-surface-tint: 229 25 36;
+  --c-surface-container-low: 255 255 255;
+  --c-on-error-container: 255 218 214;
+  --c-surface-container-lowest: 255 255 255;
+  --c-tertiary: 91 100 114;
+  --c-inverse-primary: 184 0 15;
+  --c-secondary-container: 220 145 0;
+  --c-on-surface: 17 24 39;
+  --c-secondary-fixed-dim: 154 91 0;
+  --c-surface-container-high: 233 236 241;
+  --c-on-tertiary-container: 253 252 255;
+  --c-on-primary-container: 255 255 255;
+  --c-on-secondary: 255 255 255;
+  --c-primary-fixed-dim: 255 180 172;
+  --c-surface-container-highest: 223 227 233;
+  --c-error: 255 180 171;
+  --c-error-container: 147 0 10;
+  --c-inverse-surface: 31 41 55;
+  --c-outline-variant: 227 230 235;
+  --c-background: 245 246 248;
+  --c-tertiary-fixed-dim: 91 100 114;
+  --c-on-tertiary: 42 49 58;
+  --c-secondary: 179 106 0;
+  --c-on-primary-fixed-variant: 147 0 14;
+  --c-on-secondary-container: 79 49 0;
+  --c-on-primary-fixed: 65 0 3;
+  --c-surface-dim: 229 231 235;
+  --c-tertiary-fixed: 220 227 239;
+  --c-on-secondary-fixed-variant: 99 63 0;
+  --c-on-error: 105 0 5;
+  --c-on-secondary-fixed: 41 24 0;
+  --c-primary-container: 229 25 36;
+  --c-on-primary: 255 255 255;
+  --c-inverse-on-surface: 249 250 251;
+  --c-surface-variant: 233 236 241;
+  --c-tertiary-container: 110 117 128;
+  --c-surface-bright: 255 255 255;
+  --c-surface-container: 241 243 246;
+  --c-secondary-fixed: 255 221 180;
+  --c-on-tertiary-fixed: 21 28 37;
+  --c-primary: 208 20 32;
+  --c-primary-fixed: 255 218 214;
+  --line: #e6e9ee;
+  --field: #dde1e7;
+  --thumb: #c9ced6;
+  color-scheme: light;
+}
+
+html.dark {
+  --c-surface: 18 21 28;
+  --c-outline: 58 64 75;
+  --c-on-background: 238 240 245;
+  --c-on-surface-variant: 195 200 210;
+  --c-on-tertiary-fixed-variant: 64 71 81;
+  --c-surface-tint: 229 25 36;
+  --c-surface-container-low: 22 26 33;
+  --c-on-error-container: 255 218 214;
+  --c-surface-container-lowest: 11 14 20;
+  --c-tertiary: 167 175 189;
+  --c-inverse-primary: 192 0 22;
+  --c-secondary-container: 220 145 0;
+  --c-on-surface: 238 240 245;
+  --c-secondary-fixed-dim: 255 202 122;
+  --c-surface-container-high: 37 42 51;
+  --c-on-tertiary-container: 253 252 255;
+  --c-on-primary-container: 255 255 255;
+  --c-on-secondary: 58 36 0;
+  --c-primary-fixed-dim: 255 180 172;
+  --c-surface-container-highest: 48 53 63;
+  --c-error: 255 180 171;
+  --c-error-container: 147 0 10;
+  --c-inverse-surface: 238 240 245;
+  --c-outline-variant: 42 47 56;
+  --c-background: 15 18 24;
+  --c-tertiary-fixed-dim: 167 175 189;
+  --c-on-tertiary: 42 49 58;
+  --c-secondary: 255 185 85;
+  --c-on-primary-fixed-variant: 147 0 14;
+  --c-on-secondary-container: 79 49 0;
+  --c-on-primary-fixed: 65 0 3;
+  --c-surface-dim: 16 19 26;
+  --c-tertiary-fixed: 220 227 239;
+  --c-on-secondary-fixed-variant: 99 63 0;
+  --c-on-error: 105 0 5;
+  --c-on-secondary-fixed: 41 24 0;
+  --c-primary-container: 229 25 36;
+  --c-on-primary: 255 255 255;
+  --c-inverse-on-surface: 18 21 28;
+  --c-surface-variant: 48 53 63;
+  --c-tertiary-container: 110 117 128;
+  --c-surface-bright: 44 48 56;
+  --c-surface-container: 28 32 40;
+  --c-secondary-fixed: 255 221 180;
+  --c-on-tertiary-fixed: 21 28 37;
+  --c-primary: 255 107 98;
+  --c-primary-fixed: 255 218 214;
+  --line: rgba(255, 255, 255, 0.07);
+  --field: #2a2f38;
+  --thumb: #3a404b;
+  color-scheme: dark;
+}
+
+body {
+  transition: background-color 0.25s ease, color 0.25s ease;
+  overflow-x: clip;
+  overflow-y: visible;
+  height: auto;
+}
+
+@layer base {
+  html, body {
+    margin: 0;
+    padding: 0;
+  }
+  html[dir="rtl"], html[dir="rtl"] body {
+    font-family: 'Cairo', sans-serif;
+  }
+  html[dir="ltr"], html[dir="ltr"] body {
+    font-family: 'IBM Plex Sans', sans-serif;
+  }
+  html[dir="ltr"] h1, html[dir="ltr"] h2, html[dir="ltr"] h3, html[dir="ltr"] h4 {
+    font-family: 'Space Grotesk', sans-serif;
+  }
+}
+
+.px-margin {
+  padding-left: 1.25rem;
+  padding-right: 1.25rem;
+}
+@media (min-width: 640px) {
+  .px-margin {
+    padding-left: 2rem;
+    padding-right: 2rem;
+  }
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: var(--thumb);
+  border-radius: 8px;
+}
+html {
+  scrollbar-width: thin;
+  scrollbar-color: var(--thumb) transparent;
+  scroll-behavior: smooth;
+}
+
+input, select, textarea {
+  border: 1px solid var(--field);
+}
+
+.en-only { display: none !important; }
+.ar-only { display: contents !important; }
+html[data-locale="en"] .en-only { display: contents !important; }
+html[data-locale="en"] .ar-only { display: none !important; }
+
+.ar-layout-only { display: block !important; }
+.en-layout-only { display: none !important; }
+html[data-locale="en"] .ar-layout-only { display: none !important; }
+html[data-locale="en"] .en-layout-only { display: block !important; }
+
+/* Custom styles for shared components */
+.container-site {
+  width: min(1440px, calc(100% - 2.5rem));
+  margin-inline: auto;
+}
+
+.btn-red {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background-color: rgb(var(--c-primary-container));
+  color: rgb(var(--c-on-primary-container));
+  font-weight: 700;
+  box-shadow: 0 0 24px rgba(229, 25, 36, 0.35);
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+.btn-red:hover {
+  background-color: rgb(var(--c-inverse-primary));
+  color: #fff;
+}
+
+.btn-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  background-color: rgb(var(--c-surface-container-high));
+  color: rgb(var(--c-on-surface));
+  font-weight: 600;
+  transition: all 0.2s ease;
+}
+.btn-outline:hover {
+  background-color: rgb(var(--c-surface-bright));
+}
+
+.material-symbols-outlined {
+  font-family: 'Material Symbols Outlined' !important;
+  font-weight: normal;
+  font-style: normal;
+  font-size: 24px;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  display: inline-block;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  -webkit-font-feature-settings: 'liga';
+  -webkit-font-smoothing: antialiased;
+}
+
+/* Floating WhatsApp widget position: Right in English (LTR), Left in Arabic (RTL) */
+html[dir="rtl"] .whatsapp-floating-widget {
+  left: 1.25rem !important;
+  right: auto !important;
+}
+@media (min-width: 640px) {
+  html[dir="rtl"] .whatsapp-floating-widget {
+    left: 1.5rem !important;
+    right: auto !important;
+  }
+}
+
+html[dir="ltr"] .whatsapp-floating-widget {
+  right: 1.25rem !important;
+  left: auto !important;
+}
+@media (min-width: 640px) {
+  html[dir="ltr"] .whatsapp-floating-widget {
+    right: 1.5rem !important;
+    left: auto !important;
+  }
+}

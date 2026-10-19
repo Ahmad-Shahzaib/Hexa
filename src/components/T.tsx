@@ -1,0 +1,1 @@
+export default function T({ar,en}:{ar:string;en:string}){return <><span className="ar-only">{ar}</span><span className="en-only">{en}</span></>;}

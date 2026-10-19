@@ -1,0 +1,1 @@
+import Link from 'next/link';export default function NotFound(){return <section className="section-pad container-site text-center"><h1 className="text-5xl font-bold">Page not found</h1><p className="my-6 text-small">The requested HEX page does not exist.</p><Link className="btn-red" href="/">Return home</Link></section>}
