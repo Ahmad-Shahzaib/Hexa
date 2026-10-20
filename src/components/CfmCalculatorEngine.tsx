@@ -3,7 +3,9 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import LazyImage from '@/components/LazyImage';
 import { useLanguage } from '@/context/LanguageContext';
+import { Loader2 } from 'lucide-react';
 
 export default function CfmCalculatorEngine() {
   const { isArabic } = useLanguage();
@@ -12,6 +14,8 @@ export default function CfmCalculatorEngine() {
   const [width, setWidth] = useState<number>(4.0);
   const [height, setHeight] = useState<number>(3.0);
   const [usage, setUsage] = useState<number>(18);
+  const [isCalculating, setIsCalculating] = useState(false);
+  const [isRequestingQuote, setIsRequestingQuote] = useState(false);
 
   const volumeM3 = length * width * height;
   const volumeCuFt = volumeM3 * 35.3147;
@@ -195,8 +199,10 @@ export default function CfmCalculatorEngine() {
                     setWidth(p.w);
                     setHeight(p.h);
                     setUsage(p.u);
+                    setIsCalculating(true);
+                    setTimeout(() => setIsCalculating(false), 350);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-surface-container text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all cursor-pointer font-label-technical"
+                  className="px-2.5 py-1 rounded-lg bg-surface-container text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all cursor-pointer font-label-technical active:scale-95"
                 >
                   {isArabic ? p.labelAr : p.labelEn}
                 </button>
@@ -214,7 +220,11 @@ export default function CfmCalculatorEngine() {
             <div className="relative">
               <select
                 value={usage}
-                onChange={(e) => setUsage(parseInt(e.target.value) || 18)}
+                onChange={(e) => {
+                  setUsage(parseInt(e.target.value) || 18);
+                  setIsCalculating(true);
+                  setTimeout(() => setIsCalculating(false), 300);
+                }}
                 className="w-full px-3.5 py-3 rounded-xl bg-surface-container text-on-surface font-body-sm text-xs sm:text-sm border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary appearance-none cursor-pointer"
               >
                 {usageOptions.map((opt) => (
@@ -227,6 +237,31 @@ export default function CfmCalculatorEngine() {
                 expand_more
               </span>
             </div>
+          </div>
+
+          {/* Recalculate Button */}
+          <div className="pt-2">
+            <button
+              type="button"
+              onClick={() => {
+                setIsCalculating(true);
+                setTimeout(() => setIsCalculating(false), 450);
+              }}
+              disabled={isCalculating}
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface border border-surface-container-high text-xs font-bold transition-all cursor-pointer active:scale-95 disabled:opacity-70"
+            >
+              {isCalculating ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-primary" />
+                  <span>{isArabic ? 'جاري معايرة تدفق الهواء...' : 'Calculating Airflow CFM...'}</span>
+                </>
+              ) : (
+                <>
+                  <span className="material-symbols-outlined text-base text-primary">calculate</span>
+                  <span>{isArabic ? 'إعادة معايرة التدفق الهوائي (Live Calc)' : 'Recalculate Airflow (Live Calc)'}</span>
+                </>
+              )}
+            </button>
           </div>
         </div>
 
@@ -254,11 +289,20 @@ export default function CfmCalculatorEngine() {
           <span className="font-body-sm text-xs text-tertiary block">
             {isArabic ? 'القدرة الهوائية الموصى بها:' : 'Recommended Airflow Capacity:'}
           </span>
-          <div className="flex items-baseline justify-center gap-2">
-            <span className="font-display-hero text-5xl sm:text-6xl text-secondary font-bold font-label-technical tracking-tight">
-              {calculatedCFM.toLocaleString()}
-            </span>
-            <span className="font-headline-sm text-2xl text-on-surface font-bold">CFM</span>
+          <div className="flex items-baseline justify-center gap-2 min-h-[64px]">
+            {isCalculating ? (
+              <div className="flex items-center justify-center py-2 gap-2 text-secondary">
+                <Loader2 className="w-8 h-8 animate-spin" />
+                <span className="text-sm font-label-technical">{isArabic ? 'جاري التحديث...' : 'Updating...'}</span>
+              </div>
+            ) : (
+              <>
+                <span className="font-display-hero text-5xl sm:text-6xl text-secondary font-bold font-label-technical tracking-tight">
+                  {calculatedCFM.toLocaleString()}
+                </span>
+                <span className="font-headline-sm text-2xl text-on-surface font-bold">CFM</span>
+              </>
+            )}
           </div>
           <div className="pt-2 flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-xs font-label-metric text-tertiary border-t border-surface-container-highest/60">
             <span>
@@ -284,7 +328,7 @@ export default function CfmCalculatorEngine() {
 
           <div className="p-4 rounded-xl bg-surface-container border border-surface-container-high flex gap-3.5 items-center">
             <div className="relative w-20 h-20 rounded-lg overflow-hidden bg-surface-container-high shrink-0">
-              <Image src={modelImage} alt={suggestedModel} fill className="object-cover" />
+              <LazyImage src={modelImage} alt={suggestedModel} fill className="object-cover" />
             </div>
             <div className="space-y-1 flex-1 min-w-0">
               <h4 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface truncate">
@@ -312,14 +356,24 @@ export default function CfmCalculatorEngine() {
         <div className="space-y-2 pt-2">
           <Link
             href={`/contact?model=${encodeURIComponent(suggestedModel)}&cfm=${calculatedCFM}`}
-            className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary-container text-white font-body-sm text-sm font-bold shadow-lg hover:bg-inverse-primary transition-all"
+            onClick={() => setIsRequestingQuote(true)}
+            className="w-full inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary-container text-white font-body-sm text-sm font-bold shadow-lg hover:bg-inverse-primary transition-all active:scale-95"
           >
-            <span className="material-symbols-outlined text-base">request_quote</span>
-            <span>
-              {isArabic
-                ? `طلب تسعيرة رسمية لموديل ${suggestedModel}`
-                : `Request Official Quote for ${suggestedModel}`}
-            </span>
+            {isRequestingQuote ? (
+              <>
+                <Loader2 className="w-5 h-5 animate-spin text-white" />
+                <span>{isArabic ? 'جاري تجهيز طلب التسعيرة...' : 'Preparing Quote Request...'}</span>
+              </>
+            ) : (
+              <>
+                <span className="material-symbols-outlined text-base">request_quote</span>
+                <span>
+                  {isArabic
+                    ? `طلب تسعيرة رسمية لموديل ${suggestedModel}`
+                    : `Request Official Quote for ${suggestedModel}`}
+                </span>
+              </>
+            )}
           </Link>
           <p className="font-label-metric text-[10px] text-center text-tertiary leading-relaxed">
             {isArabic

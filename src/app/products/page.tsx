@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { Suspense } from 'react';
+import { CatalogueSkeleton } from '@/components/ui/skeleton';
 import Catalogue from '@/components/Catalogue';
 import T from '@/components/T';
 import Link from 'next/link';
@@ -84,14 +85,7 @@ export default function ProductsPage() {
       {/* Catalogue Grid Section */}
       <section className="w-full bg-surface py-10 md:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
-          <Suspense
-            fallback={
-              <div className="py-20 text-center font-body-md text-tertiary flex flex-col items-center justify-center gap-3">
-                <div className="w-8 h-8 border-2 border-primary border-t-transparent rounded-full animate-spin"></div>
-                <p>Loading certified systems…</p>
-              </div>
-            }
-          >
+          <Suspense fallback={<CatalogueSkeleton count={6} />}>
             <Catalogue />
           </Suspense>
 

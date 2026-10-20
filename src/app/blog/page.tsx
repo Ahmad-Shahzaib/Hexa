@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
+import LazyImage from '@/components/LazyImage';
 import { articles } from '@/data/blog';
 import T from '@/components/T';
 
@@ -45,7 +46,7 @@ export default function Blog() {
               >
                 <div>
                   <Link href={`/blog/${a.slug}`} className="relative block w-full aspect-[16/10] overflow-hidden bg-surface-container-high">
-                    <Image
+                    <LazyImage
                       src={a.image}
                       alt={a.title}
                       fill

@@ -3,6 +3,8 @@
 import React, { useState } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import LazyImage from '@/components/LazyImage';
+import { Loader2 } from 'lucide-react';
 
 export default function EnglishHome() {
   // CFM Calculator state
@@ -33,6 +35,7 @@ export default function EnglishHome() {
 
   // Consultation form state
   const [consultSubmitted, setConsultSubmitted] = useState(false);
+  const [consultSubmitting, setConsultSubmitting] = useState(false);
   const [activeWaterCategory, setActiveWaterCategory] = useState(0);
 
   return (
@@ -101,7 +104,7 @@ export default function EnglishHome() {
             {/* Column: Text copy & CTAs (7 Cols) on Right */}
             <div className="lg:col-span-7 flex flex-col items-start gap-space-md order-1 lg:order-2">
               {/* Top Sub-Badge */}
-              <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface-container-high text-on-surface shadow-[0_0_24px_rgba(245,166,35,0.18)]">
+              {/* <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface-container-high text-on-surface shadow-[0_0_24px_rgba(245,166,35,0.18)]">
                 <span className="relative flex h-2.5 w-2.5">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
                   <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-secondary"></span>
@@ -109,7 +112,7 @@ export default function EnglishHome() {
                 <span className="font-label-technical text-[11px] sm:text-label-technical text-secondary uppercase font-bold tracking-wider">
                   OPTIMAL PERFORMANCE
                 </span>
-              </div>
+              </div> */}
 
               {/* Highlight Subheadline in Warm Gold */}
               <p className="font-headline-md text-headline-sm sm:text-headline-md text-secondary font-bold tracking-tight">
@@ -325,8 +328,7 @@ export default function EnglishHome() {
             <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-[0_0_24px_rgba(229,25,36,0.15)] transition-all">
               <div>
                 <div className="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden">
-                  <Image
-                    src="/assets/heater.webp"
+                  <LazyImage src="/assets/heater.webp"
                     alt="Built-in thermostatic mixer with twin heaters"
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -367,8 +369,7 @@ export default function EnglishHome() {
             <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-[0_0_24px_rgba(229,25,36,0.15)] transition-all">
               <div>
                 <div className="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden">
-                  <Image
-                    src="/assets/pump.webp"
+                  <LazyImage src="/assets/pump.webp"
                     alt="Smart continuous differential pressure booster"
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -409,8 +410,7 @@ export default function EnglishHome() {
             <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-[0_0_24px_rgba(229,25,36,0.15)] transition-all">
               <div>
                 <div className="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden">
-                  <Image
-                    src="/assets/filter.webp"
+                  <LazyImage src="/assets/filter.webp"
                     alt="Multi-stage central water purification and softening system"
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -451,8 +451,7 @@ export default function EnglishHome() {
             <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-[0_0_24px_rgba(229,25,36,0.15)] transition-all">
               <div>
                 <div className="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden">
-                  <Image
-                    src="/assets/drain.webp"
+                  <LazyImage src="/assets/drain.webp"
                     alt="Linear floor drain made of 304 stainless steel"
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -500,8 +499,7 @@ export default function EnglishHome() {
             <div className="lg:col-span-6 relative">
               <div className="relative rounded-xl overflow-hidden bg-surface-container-low p-2 shadow-2xl">
                 <div className="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-surface-container-lowest">
-                  <Image
-                    src="/assets/ventilation.webp"
+                  <LazyImage src="/assets/ventilation.webp"
                     alt="Cutaway architectural 3D view of luxury villa ceiling with HEX ventilation inline ducts"
                     fill
                     className="object-cover"
@@ -629,8 +627,7 @@ export default function EnglishHome() {
             <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-2xl transition-all">
               <div>
                 <div className="relative w-full aspect-[16/10] bg-surface-container-high overflow-hidden">
-                  <Image
-                    src="/assets/hood-compact.webp"
+                  <LazyImage src="/assets/hood-compact.webp"
                     alt="KH6020S Kitchen Hood"
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -683,8 +680,7 @@ export default function EnglishHome() {
             <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-2xl transition-all">
               <div>
                 <div className="relative w-full aspect-[16/10] bg-surface-container-high overflow-hidden">
-                  <Image
-                    src="/assets/hood-tshape.webp"
+                  <LazyImage src="/assets/hood-tshape.webp"
                     alt="Island COMBO Full Steel Design"
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -737,8 +733,7 @@ export default function EnglishHome() {
             <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-2xl transition-all">
               <div>
                 <div className="relative w-full aspect-[16/10] bg-surface-container-high overflow-hidden">
-                  <Image
-                    src="/assets/hood-premium.webp"
+                  <LazyImage src="/assets/hood-premium.webp"
                     alt="High-Performance KH9035L Model"
                     fill
                     className="object-cover group-hover:scale-105 transition-transform duration-500"
@@ -833,8 +828,7 @@ export default function EnglishHome() {
                 </div>
               </div>
               <div className="relative w-44 h-44 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
-                <Image
-                  src="/assets/fan-tornado.webp"
+                <LazyImage src="/assets/fan-tornado.webp"
                   alt="HEX TORNADO-1200"
                   fill
                   className="object-cover group-hover:scale-105 transition-transform"
@@ -863,8 +857,7 @@ export default function EnglishHome() {
                 </div>
               </div>
               <div className="relative w-44 h-44 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
-                <Image
-                  src="/assets/fan-raptor.webp"
+                <LazyImage src="/assets/fan-raptor.webp"
                   alt="HEX RAPTOR 1300"
                   fill
                   className="object-cover group-hover:scale-105 transition-transform"
@@ -1167,7 +1160,11 @@ export default function EnglishHome() {
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
-                    setConsultSubmitted(true);
+                    setConsultSubmitting(true);
+                    setTimeout(() => {
+                      setConsultSubmitting(false);
+                      setConsultSubmitted(true);
+                    }, 500);
                   }}
                   className="space-y-space-sm"
                 >
@@ -1225,9 +1222,17 @@ export default function EnglishHome() {
                   <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
                     <button
                       type="submit"
-                      className="w-full sm:w-auto px-6 py-3 rounded-full bg-primary-container text-on-primary-container font-body-md text-body-md font-bold shadow-md hover:bg-inverse-primary transition-all cursor-pointer"
+                      disabled={consultSubmitting}
+                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary-container text-on-primary-container font-body-md text-body-md font-bold shadow-md hover:bg-inverse-primary transition-all cursor-pointer disabled:opacity-75 active:scale-95"
                     >
-                      Send Request and Schedule Visit
+                      {consultSubmitting ? (
+                        <>
+                          <Loader2 className="w-5 h-5 animate-spin text-white" />
+                          <span>Sending Request...</span>
+                        </>
+                      ) : (
+                        <span>Send Request and Schedule Visit</span>
+                      )}
                     </button>
                     <span className="font-label-metric text-label-metric text-tertiary">
                       Fast Engineering Turnaround

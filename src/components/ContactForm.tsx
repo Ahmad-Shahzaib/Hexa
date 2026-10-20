@@ -2,10 +2,12 @@
 
 import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { Loader2 } from 'lucide-react';
 
 export default function ContactForm() {
   const { isArabic } = useLanguage();
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
     name: '',
     phone: '',
@@ -16,7 +18,11 @@ export default function ContactForm() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
+    setIsSubmitting(true);
+    setTimeout(() => {
+      setIsSubmitting(false);
+      setSubmitted(true);
+    }, 900);
   };
 
   if (submitted) {
@@ -119,9 +125,22 @@ export default function ContactForm() {
       <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <button
           type="submit"
-          className="w-full sm:w-auto px-6 py-3 rounded-full bg-primary-container text-on-primary-container font-body-md text-body-md font-bold shadow-md hover:bg-inverse-primary transition-all cursor-pointer"
+          disabled={isSubmitting}
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary-container text-on-primary-container font-body-md text-body-md font-bold shadow-md hover:bg-inverse-primary transition-all cursor-pointer disabled:opacity-75 disabled:cursor-wait"
         >
-          {isArabic ? 'إرسال طلب الاستشارة والتسعيرة' : 'Submit Consultation Request'}
+          {isSubmitting ? (
+            <>
+              <Loader2 className="w-5 h-5 animate-spin" />
+              <span>{isArabic ? 'جاري إرسال الطلب...' : 'Submitting Request...'}</span>
+            </>
+          ) : (
+            <>
+              <span>{isArabic ? 'إرسال طلب الاستشارة والتسعيرة' : 'Submit Consultation Request'}</span>
+              <span className="material-symbols-outlined text-[18px]">
+                {isArabic ? 'arrow_back' : 'arrow_forward'}
+              </span>
+            </>
+          )}
         </button>
         <span className="font-label-metric text-label-metric text-tertiary">
           {isArabic ? 'استجابة هندسية خلال 24 ساعة' : '24h Technical Turnaround'}

@@ -1,8 +1,24 @@
 import type { Metadata } from 'next';
+import { Suspense } from 'react';
+import localFont from 'next/font/local';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import { LanguageProvider } from '@/context/LanguageContext';
+import PageTransitionLoader from '@/components/PageTransitionLoader';
+
+const arabicUiDisplay = localFont({
+  src: [
+    { path: '../fonts/ArabicUIDisplayBlack.otf', weight: '400', style: 'normal' },
+    { path: '../fonts/ArabicUIDisplayBlack.otf', weight: '500', style: 'normal' },
+    { path: '../fonts/ArabicUIDisplayBlack.otf', weight: '600', style: 'normal' },
+    { path: '../fonts/ArabicUIDisplayBlack.otf', weight: '700', style: 'normal' },
+    { path: '../fonts/ArabicUIDisplayBlack.otf', weight: '800', style: 'normal' },
+    { path: '../fonts/ArabicUIDisplayBlack.otf', weight: '900', style: 'normal' },
+  ],
+  variable: '--font-arabic-ui',
+  display: 'swap',
+});
 
 export const metadata: Metadata = {
   title: {
@@ -22,7 +38,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="ar" dir="rtl" data-locale="ar" suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-locale="ar" className={arabicUiDisplay.variable} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
@@ -36,12 +52,15 @@ export default function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem('hex-theme');if(!t){t='light';}if(t==='dark'){document.documentElement.classList.add('dark');}}catch(e){}try{var l=localStorage.getItem('hex-language');if(!l){l='ar';}document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';document.documentElement.dataset.locale=l;}catch(e){}})();`,
+            __html: `(function(){try{if(localStorage.getItem('hex-theme')){localStorage.removeItem('hex-theme');}var manual=localStorage.getItem('hex-theme-preference');var systemDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var isDark=manual==='dark'?true:(manual==='light'?false:systemDark);if(isDark){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');document.documentElement.setAttribute('data-theme','light');}}catch(e){}try{var l=localStorage.getItem('hex-language');if(!l){l='ar';}document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';document.documentElement.dataset.locale=l;}catch(e){}})();`,
           }}
         />
       </head>
       <body className="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen">
         <LanguageProvider>
+          <Suspense fallback={null}>
+            <PageTransitionLoader />
+          </Suspense>
           <Header />
           <main id="main-content" className="pt-16 sm:pt-20 min-h-screen">
             {children}

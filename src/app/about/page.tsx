@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import Link from 'next/link';
 import T from '@/components/T';
+import LazyImage from '@/components/LazyImage';
 
 export const metadata: Metadata = {
   title: 'حول HEX | About HEX',
@@ -79,7 +80,7 @@ export default function About() {
             <div className="lg:col-span-6">
               <div className="relative w-full aspect-[4/3] rounded-xl overflow-hidden bg-surface-container-low shadow-2xl p-2 border border-surface-container-high">
                 <div className="relative w-full h-full rounded-lg overflow-hidden">
-                  <Image
+                  <LazyImage
                     src="/assets/hero.webp"
                     alt="HEX Industrial KSA Engineering"
                     fill

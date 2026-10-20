@@ -1,18 +1,28 @@
 'use client';
 
-import Image from 'next/image';
+import { useState } from 'react';
 import Link from 'next/link';
 import type { Product } from '@/data/products';
 import { useLanguage } from '@/context/LanguageContext';
+import LazyImage from '@/components/LazyImage';
+import { CardSkeleton } from '@/components/ui/skeleton';
+import { Loader2 } from 'lucide-react';
 
 export default function ProductCard({
   product,
   compact = false,
+  isLoading = false,
 }: {
-  product: Product;
+  product?: Product;
   compact?: boolean;
+  isLoading?: boolean;
 }) {
   const { isArabic } = useLanguage();
+  const [isNavigating, setIsNavigating] = useState(false);
+
+  if (isLoading || !product) {
+    return <CardSkeleton />;
+  }
 
   const title = isArabic ? (product.nameAr || product.name) : product.name;
   const desc = isArabic ? (product.introAr || product.intro) : product.intro;
@@ -43,7 +53,7 @@ export default function ProductCard({
           href={`/products/${product.slug}`}
           className="relative block w-full aspect-[16/11] bg-surface-container-high overflow-hidden"
         >
-          <Image
+          <LazyImage
             src={product.image}
             alt={title}
             fill
@@ -109,12 +119,22 @@ export default function ProductCard({
       <div className="p-5 pt-0">
         <Link
           href={`/products/${product.slug}`}
-          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs sm:text-sm font-bold shadow-[0_2px_10px_rgba(229,25,36,0.22)] group-hover:shadow-[0_4px_18px_rgba(229,25,36,0.4)] group-hover:bg-inverse-primary hover:text-white transition-all"
+          onClick={() => setIsNavigating(true)}
+          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs sm:text-sm font-bold shadow-[0_2px_10px_rgba(229,25,36,0.22)] group-hover:shadow-[0_4px_18px_rgba(229,25,36,0.4)] group-hover:bg-inverse-primary hover:text-white transition-all cursor-pointer"
         >
-          <span>{isArabic ? 'اكتشف المزيد والمواصفات' : 'Discover More & Specs'}</span>
-          <span className="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
-            {isArabic ? 'arrow_back' : 'arrow_forward'}
-          </span>
+          {isNavigating ? (
+            <>
+              <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />
+              <span>{isArabic ? 'جاري الفتح...' : 'Opening...'}</span>
+            </>
+          ) : (
+            <>
+              <span>{isArabic ? 'اكتشف المزيد والمواصفات' : 'Discover More & Specs'}</span>
+              <span className="material-symbols-outlined text-[16px] transition-transform group-hover:translate-x-1 rtl:group-hover:-translate-x-1">
+                {isArabic ? 'arrow_back' : 'arrow_forward'}
+              </span>
+            </>
+          )}
         </Link>
       </div>
     </article>

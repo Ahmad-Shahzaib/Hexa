@@ -4,6 +4,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import ProductCard from '@/components/ProductCard';
 import T from '@/components/T';
+import LazyImage from '@/components/LazyImage';
 import { products, getProduct } from '@/data/products';
 
 type Props = { params: Promise<{ slug: string }> };
@@ -59,7 +60,7 @@ export default async function ProductDetail({ params }: Props) {
             {/* Image Column */}
             <div className="lg:col-span-6 bg-surface-container-low p-space-sm rounded-xl shadow-lg border border-surface-container-high overflow-hidden">
               <div className="relative w-full aspect-[4/3] rounded-lg overflow-hidden bg-surface-container-high">
-                <Image
+                <LazyImage
                   src={p.image}
                   alt={p.name}
                   fill

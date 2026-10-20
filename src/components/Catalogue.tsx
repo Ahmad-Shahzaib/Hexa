@@ -1,13 +1,16 @@
 'use client';
 
-import { useState, useMemo } from 'react';
+import { useState, useMemo, useTransition } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { categories, products } from '@/data/products';
 import ProductCard from '@/components/ProductCard';
 import { useLanguage } from '@/context/LanguageContext';
+import { CardSkeleton } from '@/components/ui/skeleton';
+import { Loader2 } from 'lucide-react';
 
 export default function Catalogue() {
   const { isArabic } = useLanguage();
+  const [isPending, startTransition] = useTransition();
   const params = useSearchParams();
   const initial = params.get('category');
   const [category, setCategory] = useState(
@@ -76,7 +79,7 @@ export default function Catalogue() {
               <button
                 key={c}
                 type="button"
-                onClick={() => setCategory(c)}
+                onClick={() => startTransition(() => setCategory(c))}
                 aria-pressed={isActive}
                 className={`shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-body-sm transition-all cursor-pointer whitespace-nowrap ${
                   isActive
@@ -84,9 +87,13 @@ export default function Catalogue() {
                     : 'bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
                 }`}
               >
-                <span className="material-symbols-outlined text-[17px]">
-                  {meta.icon}
-                </span>
+                {isPending && isActive ? (
+                  <Loader2 className="w-[17px] h-[17px] animate-spin text-white shrink-0" />
+                ) : (
+                  <span className="material-symbols-outlined text-[17px]">
+                    {meta.icon}
+                  </span>
+                )}
                 <span>{isArabic ? meta.ar : meta.en}</span>
                 <span
                   className={`text-[10px] font-label-metric px-1.5 py-0.5 rounded-full font-bold ${
@@ -113,7 +120,10 @@ export default function Catalogue() {
                 : 'Search by model, specs, keywords...'
             }
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              const val = e.target.value;
+              startTransition(() => setQuery(val));
+            }}
             aria-label={isArabic ? 'البحث في المنتجات' : 'Search products'}
           />
           <span className="material-symbols-outlined absolute top-1/2 -translate-y-1/2 start-3 text-tertiary text-[19px] pointer-events-none">
@@ -122,7 +132,7 @@ export default function Catalogue() {
           {query && (
             <button
               type="button"
-              onClick={() => setQuery('')}
+              onClick={() => startTransition(() => setQuery(''))}
               aria-label="Clear search"
               className="absolute top-1/2 -translate-y-1/2 end-2.5 w-5 h-5 rounded-full bg-surface-container-highest text-tertiary hover:text-on-surface flex items-center justify-center text-xs cursor-pointer"
             >
@@ -143,8 +153,10 @@ export default function Catalogue() {
           <button
             type="button"
             onClick={() => {
-              setQuery('');
-              setCategory('All products');
+              startTransition(() => {
+                setQuery('');
+                setCategory('All products');
+              });
             }}
             className="text-primary hover:underline cursor-pointer flex items-center gap-1"
           >
@@ -154,8 +166,10 @@ export default function Catalogue() {
         )}
       </div>
 
-      {/* Products Grid */}
-      {filtered.length > 0 ? (
+      {/* Products Grid or Shadcn Card Skeletons */}
+      {isPending ? (
+        <CardSkeleton count={6} />
+      ) : filtered.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 md:gap-8">
           {filtered.map((p) => (
             <ProductCard key={p.slug} product={p} />

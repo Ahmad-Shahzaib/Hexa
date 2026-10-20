@@ -14,8 +14,45 @@ export default function Header() {
 
   useEffect(() => {
     try {
-      const isDarkMode = document.documentElement.classList.contains('dark');
-      setIsDark(isDarkMode);
+      const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      const manual = localStorage.getItem('hex-theme-preference');
+      const isDarkActive =
+        manual === 'dark'
+          ? true
+          : manual === 'light'
+          ? false
+          : mediaQuery.matches;
+
+      setIsDark(isDarkActive);
+      if (isDarkActive) {
+        document.documentElement.classList.add('dark');
+        document.documentElement.classList.remove('light');
+        document.documentElement.setAttribute('data-theme', 'dark');
+      } else {
+        document.documentElement.classList.remove('dark');
+        document.documentElement.classList.add('light');
+        document.documentElement.setAttribute('data-theme', 'light');
+      }
+
+      // Automatically sync if the user switches their laptop/system theme
+      const handleSystemThemeChange = (e: MediaQueryListEvent) => {
+        const userManual = localStorage.getItem('hex-theme-preference');
+        if (!userManual) {
+          setIsDark(e.matches);
+          if (e.matches) {
+            document.documentElement.classList.add('dark');
+            document.documentElement.classList.remove('light');
+            document.documentElement.setAttribute('data-theme', 'dark');
+          } else {
+            document.documentElement.classList.remove('dark');
+            document.documentElement.classList.add('light');
+            document.documentElement.setAttribute('data-theme', 'light');
+          }
+        }
+      };
+
+      mediaQuery.addEventListener('change', handleSystemThemeChange);
+      return () => mediaQuery.removeEventListener('change', handleSystemThemeChange);
     } catch {
       // ignore
     }
@@ -26,10 +63,14 @@ export default function Header() {
     setIsDark(nextDark);
     if (nextDark) {
       document.documentElement.classList.add('dark');
-      try { localStorage.setItem('hex-theme', 'dark'); } catch {}
+      document.documentElement.classList.remove('light');
+      document.documentElement.setAttribute('data-theme', 'dark');
+      try { localStorage.setItem('hex-theme-preference', 'dark'); } catch {}
     } else {
       document.documentElement.classList.remove('dark');
-      try { localStorage.setItem('hex-theme', 'light'); } catch {}
+      document.documentElement.classList.add('light');
+      document.documentElement.setAttribute('data-theme', 'light');
+      try { localStorage.setItem('hex-theme-preference', 'light'); } catch {}
     }
   };
 

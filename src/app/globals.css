@@ -1,6 +1,68 @@
 @import url('https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap');
 @import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200');
 
+@font-face {
+  font-family: 'Arabic UI Display';
+  src: url('/fonts/ArabicUIDisplayBlack.otf') format('opentype');
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Arabic UI Display';
+  src: url('/fonts/ArabicUIDisplayBlack.otf') format('opentype');
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Arabic UI Display';
+  src: url('/fonts/ArabicUIDisplayBlack.otf') format('opentype');
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Arabic UI Display';
+  src: url('/fonts/ArabicUIDisplayBlack.otf') format('opentype');
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Arabic UI Display';
+  src: url('/fonts/ArabicUIDisplayBlack.otf') format('opentype');
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Arabic UI Display';
+  src: url('/fonts/ArabicUIDisplayBlack.otf') format('opentype');
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'ArabicUIDisplay-Black';
+  src: url('/fonts/ArabicUIDisplayBlack.otf') format('opentype');
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: 'Arabic UI Display Black';
+  src: url('/fonts/ArabicUIDisplayBlack.otf') format('opentype');
+  font-style: normal;
+  font-display: swap;
+}
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -59,7 +121,8 @@
   color-scheme: light;
 }
 
-html.dark {
+html.dark,
+html[data-theme="dark"] {
   --c-surface: 18 21 28;
   --c-outline: 58 64 75;
   --c-on-background: 238 240 245;
@@ -113,6 +176,62 @@ html.dark {
   color-scheme: dark;
 }
 
+@media (prefers-color-scheme: dark) {
+  html:not(.light):not([data-theme="light"]) {
+    --c-surface: 18 21 28;
+    --c-outline: 58 64 75;
+    --c-on-background: 238 240 245;
+    --c-on-surface-variant: 195 200 210;
+    --c-on-tertiary-fixed-variant: 64 71 81;
+    --c-surface-tint: 229 25 36;
+    --c-surface-container-low: 22 26 33;
+    --c-on-error-container: 255 218 214;
+    --c-surface-container-lowest: 11 14 20;
+    --c-tertiary: 167 175 189;
+    --c-inverse-primary: 192 0 22;
+    --c-secondary-container: 220 145 0;
+    --c-on-surface: 238 240 245;
+    --c-secondary-fixed-dim: 255 202 122;
+    --c-surface-container-high: 37 42 51;
+    --c-on-tertiary-container: 253 252 255;
+    --c-on-primary-container: 255 255 255;
+    --c-on-secondary: 58 36 0;
+    --c-primary-fixed-dim: 255 180 172;
+    --c-surface-container-highest: 48 53 63;
+    --c-error: 255 180 171;
+    --c-error-container: 147 0 10;
+    --c-inverse-surface: 238 240 245;
+    --c-outline-variant: 42 47 56;
+    --c-background: 15 18 24;
+    --c-tertiary-fixed-dim: 167 175 189;
+    --c-on-tertiary: 42 49 58;
+    --c-secondary: 255 185 85;
+    --c-on-primary-fixed-variant: 147 0 14;
+    --c-on-secondary-container: 79 49 0;
+    --c-on-primary-fixed: 65 0 3;
+    --c-surface-dim: 16 19 26;
+    --c-tertiary-fixed: 220 227 239;
+    --c-on-secondary-fixed-variant: 99 63 0;
+    --c-on-error: 105 0 5;
+    --c-on-secondary-fixed: 41 24 0;
+    --c-primary-container: 229 25 36;
+    --c-on-primary: 255 255 255;
+    --c-inverse-on-surface: 18 21 28;
+    --c-surface-variant: 48 53 63;
+    --c-tertiary-container: 110 117 128;
+    --c-surface-bright: 44 48 56;
+    --c-surface-container: 28 32 40;
+    --c-secondary-fixed: 255 221 180;
+    --c-on-tertiary-fixed: 21 28 37;
+    --c-primary: 255 107 98;
+    --c-primary-fixed: 255 218 214;
+    --line: rgba(255, 255, 255, 0.07);
+    --field: #2a2f38;
+    --thumb: #3a404b;
+    color-scheme: dark;
+  }
+}
+
 body {
   transition: background-color 0.25s ease, color 0.25s ease;
   overflow-x: clip;
@@ -121,18 +240,23 @@ body {
 }
 
 @layer base {
+  *, ::before, ::after {
+    font-family: inherit;
+  }
+
   html, body {
     margin: 0;
     padding: 0;
+    font-family: 'Arabic UI Display', 'ArabicUIDisplay-Black', 'Arabic UI Display Black', var(--font-arabic-ui), 'Cairo', 'IBM Plex Sans', -apple-system, BlinkMacSystemFont, sans-serif !important;
   }
   html[dir="rtl"], html[dir="rtl"] body {
-    font-family: 'Cairo', sans-serif;
+    font-family: 'Arabic UI Display', 'ArabicUIDisplay-Black', 'Arabic UI Display Black', var(--font-arabic-ui), 'Cairo', sans-serif !important;
   }
   html[dir="ltr"], html[dir="ltr"] body {
-    font-family: 'IBM Plex Sans', sans-serif;
+    font-family: 'Arabic UI Display', 'ArabicUIDisplay-Black', 'Arabic UI Display Black', var(--font-arabic-ui), 'IBM Plex Sans', sans-serif;
   }
-  html[dir="ltr"] h1, html[dir="ltr"] h2, html[dir="ltr"] h3, html[dir="ltr"] h4 {
-    font-family: 'Space Grotesk', sans-serif;
+  h1, h2, h3, h4, h5, h6, p, a, button, input, select, textarea {
+    font-family: 'Arabic UI Display', 'ArabicUIDisplay-Black', 'Arabic UI Display Black', var(--font-arabic-ui), 'Cairo', sans-serif;
   }
 }
 
@@ -194,12 +318,15 @@ html[data-locale="en"] .en-layout-only { display: block !important; }
   color: rgb(var(--c-on-primary-container));
   font-weight: 700;
   box-shadow: 0 0 24px rgba(229, 25, 36, 0.35);
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
   cursor: pointer;
 }
 .btn-red:hover {
   background-color: rgb(var(--c-inverse-primary));
   color: #fff;
+}
+.btn-red:active:not(:disabled) {
+  transform: scale(0.96);
 }
 
 .btn-outline {
@@ -211,10 +338,22 @@ html[data-locale="en"] .en-layout-only { display: block !important; }
   background-color: rgb(var(--c-surface-container-high));
   color: rgb(var(--c-on-surface));
   font-weight: 600;
-  transition: all 0.2s ease;
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+  cursor: pointer;
 }
 .btn-outline:hover {
   background-color: rgb(var(--c-surface-bright));
+}
+.btn-outline:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+/* Universal tactile button click feedback */
+button:active:not(:disabled),
+a.cursor-pointer:active,
+[role="button"]:active {
+  transform: scale(0.97);
+  transition: transform 0.08s ease-in-out;
 }
 
 .material-symbols-outlined {
@@ -254,4 +393,53 @@ html[dir="ltr"] .whatsapp-floating-widget {
     right: 1.5rem !important;
     left: auto !important;
   }
+}
+
+/* ========================================================
+   SKELETON & LOADER ANIMATIONS
+   ======================================================== */
+@keyframes hex-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(var(--c-surface-container-high), 0.65) 0%,
+    rgba(var(--c-surface-container-highest), 0.95) 50%,
+    rgba(var(--c-surface-container-high), 0.65) 100%
+  );
+  background-size: 200% 100%;
+  animation: hex-shimmer 1.8s infinite ease-in-out;
+}
+
+@keyframes hex-pulse-glow {
+  0%, 100% {
+    transform: scale(1);
+    opacity: 0.85;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+.hex-loader-pulse {
+  animation: hex-pulse-glow 1.8s infinite ease-in-out;
+}
+
+/* Smooth Image Fade-in */
+.img-loading {
+  opacity: 0;
+  filter: blur(8px);
+  transition: opacity 0.4s ease-out, filter 0.4s ease-out;
+}
+.img-loaded {
+  opacity: 1;
+  filter: blur(0);
 }

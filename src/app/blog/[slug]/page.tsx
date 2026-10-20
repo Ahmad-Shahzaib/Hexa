@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
+import LazyImage from '@/components/LazyImage';
 import { articles, getArticle } from '@/data/blog';
 import { notFound } from 'next/navigation';
 import T from '@/components/T';
@@ -56,7 +57,7 @@ export default async function Article({ params }: Props) {
       <section className="w-full bg-surface py-12 md:py-space-xl">
         <div className="max-w-[960px] mx-auto px-margin space-y-space-lg">
           <div className="relative w-full aspect-[16/9] rounded-xl overflow-hidden bg-surface-container-high shadow-lg border border-surface-container-high">
-            <Image
+            <LazyImage
               src={a.image}
               alt={a.title}
               fill
