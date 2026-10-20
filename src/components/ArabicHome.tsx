@@ -41,14 +41,14 @@ export default function ArabicHome() {
 
   return (
     <div className="ar-home w-full">
-      {/* ================= SECTION 0: HERO ================= */}
+      {/* ================= SECTION 0: HERO ================= */} 
       <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-8 pb-12 sm:py-12 md:py-space-xl">
         <div className="absolute -top-32 right-1/4 w-[320px] h-[320px] sm:w-[580px] sm:h-[580px] bg-primary/10 rounded-full blur-[140px] pointer-events-none"></div>
         <div className="absolute top-1/2 left-10 w-[260px] h-[260px] sm:w-[420px] sm:h-[420px] bg-secondary/10 rounded-full blur-[120px] pointer-events-none"></div>
 
         <div className="max-w-[1440px] mx-auto px-margin relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
-            {/* Column: Text copy & CTAs (7 Cols) */}
+            
             <div className="lg:col-span-7 flex flex-col items-start gap-space-md">
               {/* Top Sub-Badge */}
               {/* <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface-container-high text-on-surface shadow-[0_0_24px_rgba(245,166,35,0.18)]">
