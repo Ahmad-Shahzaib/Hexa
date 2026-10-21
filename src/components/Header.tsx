@@ -260,7 +260,7 @@ export default function Header() {
               type="button"
               onClick={() => setLanguage('ar')}
               aria-label="AR - العربية"
-              className={`transition-all px-2.5 py-1 rounded-full cursor-pointer font-bold text-xs ${
+              className={`transition-all px-2 sm:px-2.5 py-1 rounded-full cursor-pointer font-bold text-[11px] sm:text-xs ${
                 isArabic
                   ? 'bg-primary text-white shadow-sm'
                   : 'text-tertiary hover:text-on-surface'
@@ -272,7 +272,7 @@ export default function Header() {
               type="button"
               onClick={() => setLanguage('en')}
               aria-label="EN - English"
-              className={`transition-all px-2.5 py-1 rounded-full cursor-pointer font-bold text-xs ${
+              className={`transition-all px-2 sm:px-2.5 py-1 rounded-full cursor-pointer font-bold text-[11px] sm:text-xs ${
                 !isArabic
                   ? 'bg-primary text-white shadow-sm'
                   : 'text-tertiary hover:text-on-surface'
@@ -282,14 +282,21 @@ export default function Header() {
             </button>
           </div>
 
-          {/* Request a Quote pill */}
+          {/* Request a Quote: full pill on tablet/desktop, compact icon button on mobile to prevent header overflow */}
           <Link
             href={quoteUrl}
-            className="inline-flex items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs sm:text-body-sm font-bold tracking-normal hover:bg-inverse-primary hover:text-white shadow-[0_0_16px_rgba(229,25,36,0.35)] transition-all shrink-0 whitespace-nowrap"
+            className="hidden sm:inline-flex items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs sm:text-body-sm font-bold tracking-normal hover:bg-inverse-primary hover:text-white shadow-[0_0_16px_rgba(229,25,36,0.35)] transition-all shrink-0 whitespace-nowrap"
           >
             {quoteTitle}
           </Link>
-
+          <Link
+            href={quoteUrl}
+            aria-label={quoteTitle}
+            title={quoteTitle}
+            className="sm:hidden w-8 h-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center shrink-0 hover:bg-inverse-primary hover:text-white transition-colors shadow-sm"
+          >
+            <span className="material-symbols-outlined text-[19px]">request_quote</span>
+          </Link>
 
           {/* Dark Mode Toggle */}
           <button
@@ -319,8 +326,19 @@ export default function Header() {
 
       {/* Mobile Drawer */}
       {mobileOpen && (
-        <nav className="xl:hidden border-t border-surface-container-high bg-surface-container-lowest shadow-2xl">
+        <nav className="xl:hidden border-t border-surface-container-high bg-surface-container-lowest shadow-2xl max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain">
           <div className="max-w-[1440px] mx-auto px-4 py-3 flex flex-col gap-1">
+            {/* Prominent Mobile Quote CTA */}
+            <div className="pb-2">
+              <Link
+                href={quoteUrl}
+                onClick={() => setMobileOpen(false)}
+                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary text-white font-bold text-sm shadow-[0_4px_16px_rgba(229,25,36,0.35)] hover:bg-inverse-primary transition-all"
+              >
+                <span className="material-symbols-outlined text-[19px]">request_quote</span>
+                <span>{quoteTitle}</span>
+              </Link>
+            </div>
             {navLinks.map((item) => {
               const active = isActive(item.href);
               const isProducts = item.href === '/products';
