@@ -1,12 +1,35 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import LazyImage from '@/components/LazyImage';
 import { Loader2 } from 'lucide-react';
+import { getPageSections, submitQuote, PageSectionItem } from '@/lib/api';
+import { products } from '@/data/products';
 
 export default function ArabicHome() {
+  // Dynamic Headless CMS Sections
+  const [sections, setSections] = useState<Record<string, PageSectionItem>>({});
+
+  useEffect(() => {
+    getPageSections('home').then((data) => {
+      if (data && Object.keys(data).length > 0) {
+        setSections(data);
+      }
+    });
+  }, []);
+
+  const hero = sections['home_hero'];
+  const pillars = sections['home_engineering_pillars'];
+  const water = sections['home_water_systems'];
+  const vent = sections['home_internal_ventilation'];
+  const hoods = sections['home_kitchen_hoods'];
+  const roof = sections['home_roof_fans'];
+  const cfm = sections['home_cfm_calculator_teaser'];
+  const warranty = sections['home_warranty_seal'];
+  const consult = sections['home_consultation_form'];
+
   // CFM Calculator state
   const [cfmLength, setCfmLength] = useState<number>(4.0);
   const [cfmWidth, setCfmWidth] = useState<number>(3.5);
@@ -37,14 +60,56 @@ export default function ArabicHome() {
   // Consultation form state
   const [consultSubmitted, setConsultSubmitted] = useState(false);
   const [consultSubmitting, setConsultSubmitting] = useState(false);
-  const [activeWaterCategory, setActiveWaterCategory] = useState(0);
+  const [activeCategoryTab, setActiveCategoryTab] = useState<string>('all');
+  const [navigatingSlug, setNavigatingSlug] = useState<string | null>(null);
+
+  const productTabs = [
+    { id: 'all', label: 'أحدث المنتجات المعتمدة' },
+    { id: 'water-systems', label: 'أنظمة المياه' },
+    { id: 'indoor-ventilation', label: 'أنظمة التهوية الداخلية' },
+    { id: 'specialized-finishing-materials', label: 'مواد التشطيبات المتخصصة' },
+  ];
+
+  const displayedProducts = activeCategoryTab === 'all'
+    ? [
+        products.find((p) => p.slug === 'hexdrainer-dual-face'),
+        products.find((p) => p.slug === 'hextank-water-filtration'),
+        products.find((p) => p.slug === 'hex-water-pumps'),
+        products.find((p) => p.slug === 'hex-instant-water-heaters'),
+        products.find((p) => p.slug === 'hexfan-ceiling-fans'),
+        products.find((p) => p.slug === 'hex-hood-kitchen-canopies'),
+        products.find((p) => p.slug === 'hex-raptor-1300'),
+        products.find((p) => p.slug === 'hexflex-2004'),
+      ].filter((p): p is typeof products[0] => Boolean(p))
+    : products.filter((p) => p.mainCategory === activeCategoryTab);
+
+  // Form input fields
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [projectCity, setProjectCity] = useState('');
+  const [projectType, setProjectType] = useState('فيلا سكنية خاصة');
+  const [notes, setNotes] = useState('');
 
   return (
     <div className="ar-home w-full">
       {/* ================= SECTION 0: HERO ================= */} 
       <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-8 pb-12 sm:py-12 md:py-space-xl">
-        <div className="absolute -top-32 right-1/4 w-[320px] h-[320px] sm:w-[580px] sm:h-[580px] bg-primary/10 rounded-full blur-[140px] pointer-events-none"></div>
-        <div className="absolute top-1/2 left-10 w-[260px] h-[260px] sm:w-[420px] sm:h-[420px] bg-secondary/10 rounded-full blur-[120px] pointer-events-none"></div>
+        {/* Background Banner Image & Overlays */}
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          <Image
+            src="/assets/about-quality.webp"
+            alt="HEX Industrial Engineering Solutions"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center scale-105 opacity-15 dark:opacity-25"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-surface-container-lowest via-surface-container-lowest/90 to-surface-container-lowest/60 rtl:bg-gradient-to-l" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface-container-lowest to-transparent" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:32px_32px]" />
+          <div className="absolute -top-32 right-1/4 w-[320px] h-[320px] sm:w-[580px] sm:h-[580px] bg-primary/10 rounded-full blur-[140px]" />
+          <div className="absolute top-1/2 left-10 w-[260px] h-[260px] sm:w-[420px] sm:h-[420px] bg-secondary/10 rounded-full blur-[120px]" />
+        </div>
 
         <div className="max-w-[1440px] mx-auto px-margin relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
@@ -63,52 +128,64 @@ export default function ArabicHome() {
 
               {/* Highlight Subheadline in Warm Gold */}
               <p className="font-headline-md text-headline-sm sm:text-headline-md text-secondary font-bold tracking-tight">
-                قيمة أكثر انسجاماً، حيث تلتقي جودة التصميم بكفاءة الأداء
+                {hero?.subtitle_ar || 'قيمة أكثر انسجاماً، حيث تلتقي جودة التصميم بكفاءة الأداء'}
               </p>
 
               {/* Main H1 Title */}
               <h1 className="font-display-hero text-display-hero-mobile md:text-display-hero text-on-surface font-bold leading-[1.25] md:leading-[1.15] tracking-tight">
-                علامة تجارية سعودية رائدة في المواد الإنشائية والتشطيبات
+                {hero?.title_ar || 'علامة تجارية سعودية رائدة في المواد الإنشائية والتشطيبات'}
               </h1>
 
               {/* Supporting Lead Paragraph */}
               <p className="font-body-lg text-body-md sm:text-body-lg text-tertiary leading-relaxed max-w-2xl">
-                نبتكر حلولاً هندسية متكاملة في أنظمة التهوية الميكانيكية وتدفق المياه وفق أعلى المعايير السعودية والدولية المعتمدة، للمشاريع السكنية والتجارية الكبرى.
+                {hero?.content_ar || 'نبتكر حلولاً هندسية متكاملة في أنظمة التهوية الميكانيكية وتدفق المياه وفق أعلى المعايير السعودية والدولية المعتمدة، للمشاريع السكنية والتجارية الكبرى.'}
               </p>
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-space-sm pt-2 w-full sm:w-auto">
                 <Link
-                  href="/products"
+                  href={hero?.meta?.cta_primary?.url || '/products'}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary-container text-on-primary-container font-body-md text-body-md font-bold shadow-[0_0_28px_rgba(229,25,36,0.45)] hover:bg-inverse-primary transition-all group"
                 >
-                  <span>اكتشف المزيد</span>
+                  <span>{hero?.meta?.cta_primary?.label_ar || 'اكتشف المزيد'}</span>
                   <span className="material-symbols-outlined text-lg group-hover:-translate-x-1 transition-transform">
                     arrow_back
                   </span>
                 </Link>
                 <Link
-                  href="/cfm-calculator"
+                  href={hero?.meta?.cta_secondary?.url || '/cfm-calculator'}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-surface-container-high text-on-surface font-body-md text-body-md font-semibold hover:bg-surface-bright transition-all shadow-md"
                 >
                   <span className="material-symbols-outlined text-secondary text-lg">calculate</span>
-                  <span>حساب قدرة التهوية CFM</span>
+                  <span>{hero?.meta?.cta_secondary?.label_ar || 'حساب قدرة التهوية CFM'}</span>
                 </Link>
               </div>
 
               {/* Quick trust anchors */}
               <div className="grid grid-cols-3 gap-3 sm:gap-space-md pt-space-md w-full max-w-xl">
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-label-metric text-label-metric text-secondary">SBC CODE</span>
-                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">مطابق لكود البناء</span>
+                  <span className="font-label-metric text-label-metric text-secondary">
+                    {hero?.meta?.trust_anchors?.[0]?.code || 'SBC CODE'}
+                  </span>
+                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">
+                    {hero?.meta?.trust_anchors?.[0]?.label_ar || 'مطابق لكود البناء'}
+                  </span>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-label-metric text-label-metric text-primary-container">WARRANTY</span>
-                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">ضمان استبدال 5 سنوات</span>
+                  <span className="font-label-metric text-label-metric text-primary-container">
+                    {hero?.meta?.trust_anchors?.[1]?.code || 'WARRANTY'}
+                  </span>
+                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">
+                    {hero?.meta?.trust_anchors?.[1]?.label_ar || 'ضمان استبدال 5 سنوات'}
+                  </span>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-label-metric text-label-metric text-secondary">EFFICIENCY</span>
-                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">تصنيف طاقة فئة A+</span>
+                  <span className="font-label-metric text-label-metric text-secondary">
+                    {hero?.meta?.trust_anchors?.[2]?.code || 'EFFICIENCY'}
+                  </span>
+                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">
+                    {hero?.meta?.trust_anchors?.[2]?.label_ar || 'تصنيف طاقة فئة A+'}
+                  </span>
                 </div>
               </div>
             </div>
@@ -118,7 +195,7 @@ export default function ArabicHome() {
               <div className="relative w-full rounded-xl overflow-hidden bg-surface-container-low shadow-[0_20px_50px_rgba(15,23,42,0.08)] p-2">
                 <div className="relative w-full aspect-[4/4] sm:aspect-[4/4.8] rounded-lg overflow-hidden bg-surface-container-lowest">
                   <Image
-                    src="/assets/hero.webp"
+                    src={hero?.media_url || '/assets/hero.webp'}
                     alt="High-tech industrial rendering of advanced HVAC ducted ventilation fans"
                     fill
                     className="object-cover"
@@ -139,16 +216,20 @@ export default function ArabicHome() {
                         <span className="font-body-sm text-body-sm text-on-surface font-semibold">
                           كفاءة تدفق الهواء المتزامنة
                         </span>
-                        <span className="font-label-technical text-label-technical text-secondary">98.4%</span>
+                        <span className="font-label-technical text-label-technical text-secondary">
+                          {hero?.meta?.hud_metrics?.efficiency || '98.4%'}
+                        </span>
                       </div>
                       <div className="w-full h-2 rounded-full bg-surface-container-lowest overflow-hidden flex">
                         <div className="h-full bg-primary-container w-[72%]"></div>
                         <div className="h-full bg-secondary w-[20%]"></div>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-label-metric text-[10px] sm:text-label-metric text-tertiary pt-1">
-                        <span>1,300 CFM MAX</span>
-                        <span className="text-on-surface font-semibold">&lt; 28 dB SILENT</span>
-                        <span>SASO REG. SA-889</span>
+                        <span>{hero?.meta?.hud_metrics?.max_cfm || '1,300 CFM MAX'}</span>
+                        <span className="text-on-surface font-semibold">
+                          {hero?.meta?.hud_metrics?.noise || '< 28 dB SILENT'}
+                        </span>
+                        <span>{hero?.meta?.hud_metrics?.cert || 'SASO REG. SA-889'}</span>
                       </div>
                     </div>
                   </div>
@@ -176,15 +257,15 @@ export default function ArabicHome() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
             <div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                نؤمن بأن جودة الاختيار تعتمد على عمق التجربة
+                {pillars?.title_ar || 'نؤمن بأن جودة الاختيار تعتمد على عمق التجربة'}
               </h2>
               <p className="font-body-md text-body-md text-tertiary mt-1">
-                أكثر من 1,500 مشروع نوعي في مختلف مدن المملكة، من الرياض وجدة والدمام إلى نيوم.
+                {pillars?.subtitle_ar || 'أكثر من 1,500 مشروع نوعي في مختلف مدن المملكة، من الرياض وجدة والدمام إلى نيوم.'}
               </p>
             </div>
             <div className="flex items-center gap-2">
               <span className="font-label-metric text-label-metric px-3 py-1.5 rounded-full bg-secondary/15 text-secondary font-bold">
-                50,000+ وحدة مثبتة سنوياً
+                {pillars?.meta?.units_badge_ar || '50,000+ وحدة مثبتة سنوياً'}
               </span>
             </div>
           </div>
@@ -285,209 +366,193 @@ export default function ArabicHome() {
         </div>
       </section>
 
-      {/* ================= SECTION 2: WATER SYSTEMS ================= */}
-      <section className="w-full bg-surface-container-lowest py-12 md:py-space-xl" id="water-systems">
+      {/* ================= SECTION 2: LATEST PRODUCTS & SYSTEMS ================= */}
+      <section className="w-full bg-surface-container-lowest py-12 md:py-space-xl" id="products-showcase">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
             <div className="space-y-space-xs">
               <div className="flex items-center gap-2">
                 <span className="h-1 w-8 bg-primary-container rounded-full"></span>
                 <span className="font-label-metric text-label-metric text-primary-container uppercase font-bold">
-                  HYDRAULIC ENGINEERING
+                  OFFICIAL CATALOGUE // LATEST PRODUCTS
                 </span>
               </div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                حلول وضوابط أنظمة المياه المتكاملة
+                أحدث منتجات HEX الهندسية والأنظمة المعتمدة
               </h2>
               <p className="font-body-md text-body-md text-tertiary max-w-xl">
-                هندسة متطورة لإدارة السوائل والصرف الصحي الداخلي بأعلى كفاءة هيدروليكية ومواد مصنعة لمقاومة التآكل الكيميائي.
+                استكشف أحدث منتجات وحلول HEX المعتمدة وفق كود البناء السعودي SBC 501 واشتراطات SASO عبر فئاتنا الرئيسية الثلاث.
               </p>
             </div>
 
-            {/* Categories Pill Bar */}
+            {/* Categories Pill Bar matching Navbar hierarchy */}
             <div className="flex max-w-full overflow-x-auto p-1 rounded-full bg-surface-container-high self-start md:self-auto gap-1">
-              {['معالجة وتصفية', 'نقل وضخ', 'تسخين فوري', 'تصريف ستانلس ستيل'].map((cat, idx) => (
+              {productTabs.map((tab) => (
                 <button
-                  key={cat}
+                  key={tab.id}
                   type="button"
-                  onClick={() => setActiveWaterCategory(idx)}
-                  className={`shrink-0 whitespace-nowrap px-4 py-1.5 rounded-full font-body-sm text-body-sm transition-all cursor-pointer ${
-                    activeWaterCategory === idx
+                  onClick={() => setActiveCategoryTab(tab.id)}
+                  className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full font-body-sm text-xs sm:text-sm transition-all cursor-pointer ${
+                    activeCategoryTab === tab.id
                       ? 'bg-primary-container text-on-primary-container font-bold shadow-md'
                       : 'text-tertiary hover:text-on-surface'
                   }`}
                 >
-                  {cat}
+                  {tab.label}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* Water Product Cards (4 Cards) */}
+          {/* Dynamic Product Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
-            {/* Card 1: Drain */}
-            <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-[0_0_24px_rgba(229,25,36,0.15)] transition-all">
-              <div>
-                <div className="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden">
-                  <LazyImage src="/assets/drain.webp"
-                    alt="Brushed stainless steel 304 luxury linear floor drain"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
-                    SS 304 GRADE
-                  </span>
-                </div>
-                <div className="p-space-md space-y-space-sm">
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
-                    صفايات أرضية فاخرة ستانلس ستيل 304
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    مزوّدة بصمام مغناطيسي يمنع ارتداد الروائح والحشرات تماماً، مع تدفق تصريف عالٍ يصل إلى 60 لتر/دقيقة.
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      مقاومة كيميائية
-                    </span>
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      سهولة التنظيف
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="p-space-md pt-0">
-                <Link
-                  href="/products/floor-drain-304"
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-body-sm font-bold hover:bg-inverse-primary transition-all"
+            {displayedProducts.map((p) => {
+              const isLoadingProduct = navigatingSlug === p.slug;
+              return (
+                <div
+                  key={p.slug}
+                  className={`bg-surface-container-low rounded-2xl overflow-hidden shadow-md hover:shadow-xl border flex flex-col justify-between group transition-all duration-300 ${
+                    isLoadingProduct
+                      ? 'border-primary ring-2 ring-primary/40 shadow-[0_12px_36px_rgba(229,25,36,0.25)]'
+                      : 'border-surface-container-high/70 hover:border-primary/40'
+                  }`}
                 >
-                  <span>اكتشف المزيد</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-                </Link>
-              </div>
-            </div>
+                  <div>
+                    <Link
+                      href={`/products/${p.slug}`}
+                      onClick={() => setNavigatingSlug(p.slug)}
+                      className="relative block w-full aspect-[4/3] bg-surface-container-high overflow-hidden"
+                    >
+                      <LazyImage
+                        src={p.image}
+                        alt={p.nameAr}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
 
-            {/* Card 2: Filter */}
-            <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-[0_0_24px_rgba(229,25,36,0.15)] transition-all">
-              <div>
-                <div className="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden">
-                  <LazyImage src="/assets/filter.webp"
-                    alt="Multi-stage central water filtration system"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
-                    5-STAGE NANO
-                  </span>
-                </div>
-                <div className="p-space-md space-y-space-sm">
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
-                    فلاتر تنقية ومعالجة مركزية متعددة المراحل
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    تنقية ميكرونية شاملة من الشوائب والكلور والمعادن الثقيلة، تحمي تمديدات المبنى وأجهزته من الترسبات.
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      مقياس ضغط رقمي
-                    </span>
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      صيانة سريعة
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="p-space-md pt-0">
-                <Link
-                  href="/products/multi-stage-filtration"
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-body-sm font-bold hover:bg-inverse-primary transition-all"
-                >
-                  <span>اكتشف المزيد</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-                </Link>
-              </div>
-            </div>
+                      {/* Active Loading Overlay */}
+                      {isLoadingProduct && (
+                        <div className="absolute inset-0 bg-surface-container-lowest/70 backdrop-blur-[2px] flex flex-col items-center justify-center gap-1.5 z-20">
+                          <Loader2 className="w-7 h-7 animate-spin text-primary" />
+                          <span className="font-label-technical text-[11px] font-bold text-on-surface bg-surface-container-high/90 px-2.5 py-0.5 rounded-full shadow-md">
+                            جاري التحميل...
+                          </span>
+                        </div>
+                      )}
 
-            {/* Card 3: Pump */}
-            <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-[0_0_24px_rgba(229,25,36,0.15)] transition-all">
-              <div>
-                <div className="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden">
-                  <LazyImage src="/assets/pump.webp"
-                    alt="Smart water booster pump with integrated inverter drive"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container-lowest/80 text-primary-container backdrop-blur-sm">
-                    INVERTER VFD
-                  </span>
-                </div>
-                <div className="p-space-md space-y-space-sm">
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
-                    مضخات رفع وضغط ذكية فائقة الهدوء
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    محرك بتردد متغير (VFD) يضبط ضغط الماء تلقائياً حسب الاستهلاك، بتوفير في الكهرباء يصل إلى 50% ومستوى صوت لا يتجاوز 45 dB.
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      تحكم مستمر
-                    </span>
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      حماية التشغيل الجاف
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="p-space-md pt-0">
-                <Link
-                  href="/products/smart-lifting-pumps"
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-body-sm font-bold hover:bg-inverse-primary transition-all"
-                >
-                  <span>اكتشف المزيد</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-                </Link>
-              </div>
-            </div>
+                      <div className="absolute top-2.5 start-2.5 end-2.5 flex items-center justify-between pointer-events-none">
+                        <span className="font-label-technical text-[10px] font-bold px-2 py-0.5 rounded bg-surface-container-lowest/90 text-secondary backdrop-blur-md border border-surface-container-high">
+                          {p.tag || 'SASO CERTIFIED'}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-label-technical text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 backdrop-blur-md">
+                          <span className="material-symbols-outlined text-[13px]">verified</span>
+                          <span>معتمد</span>
+                        </span>
+                      </div>
+                      <span className="absolute bottom-2 start-2.5 font-label-technical text-[10px] px-2 py-0.5 rounded bg-black/60 text-white backdrop-blur-sm">
+                        {p.subcategoryNameAr}
+                      </span>
+                    </Link>
 
-            {/* Card 4: Heater */}
-            <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-[0_0_24px_rgba(229,25,36,0.15)] transition-all">
-              <div>
-                <div className="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden">
-                  <LazyImage src="/assets/heater.webp"
-                    alt="Compact tankless instant electric water heater"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
-                    DUAL SAFETY
-                  </span>
-                </div>
-                <div className="p-space-md space-y-space-sm">
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
-                    سخانات فورية مدمجة عالية الأمان
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    تسخين لحظي للماء عند الطلب دون هدر للطاقة، مع ثرموستات مزدوج وعزل كهربائي كامل معتمد من هيئة المواصفات السعودية.
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      عنصر نحاسي خالص
-                    </span>
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      فوري بدون خزان
-                    </span>
+                    <div className="p-4 space-y-2">
+                      <Link
+                        href={`/products/${p.slug}`}
+                        onClick={() => setNavigatingSlug(p.slug)}
+                      >
+                        <h3 className="font-headline-sm text-base font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-1">
+                          {p.nameAr}
+                        </h3>
+                      </Link>
+                      <p className="font-body-sm text-xs text-tertiary line-clamp-2 leading-relaxed">
+                        {p.introAr}
+                      </p>
+
+                      {p.models && p.models.length > 0 && (
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {p.models.slice(0, 3).map((m) => (
+                            <span
+                              key={m.id}
+                              className="font-label-technical text-[10px] px-2 py-0.5 rounded bg-surface-container border border-surface-container-high text-tertiary"
+                            >
+                              {m.modelCode}
+                            </span>
+                          ))}
+                          {p.models.length > 3 && (
+                            <span className="font-label-technical text-[10px] px-1.5 py-0.5 rounded bg-surface-container text-secondary font-bold">
+                              +{p.models.length - 3}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="p-4 pt-0">
+                    <Link
+                      href={`/products/${p.slug}`}
+                      onClick={() => setNavigatingSlug(p.slug)}
+                      className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full font-body-sm text-xs font-bold transition-all shadow-sm ${
+                        isLoadingProduct
+                          ? 'bg-primary text-white shadow-[0_0_18px_rgba(229,25,36,0.5)] cursor-wait'
+                          : 'bg-primary-container text-on-primary-container hover:bg-inverse-primary group-hover:shadow-[0_0_16px_rgba(229,25,36,0.3)]'
+                      }`}
+                    >
+                      {isLoadingProduct ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />
+                          <span>جاري التحميل...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>اكتشف المواصفات والموديلات</span>
+                          <span className="material-symbols-outlined text-[15px] group-hover:-translate-x-1 transition-transform">
+                            arrow_back
+                          </span>
+                        </>
+                      )}
+                    </Link>
                   </div>
                 </div>
+              );
+            })}
+          </div>
+
+          {/* Bottom Bar: Link to Full Catalog */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl bg-surface-container-low border border-surface-container-high">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary-container/15 text-primary-container flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-2xl">category</span>
               </div>
-              <div className="p-space-md pt-0">
-                <Link
-                  href="/products/instant-water-heaters"
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-body-sm font-bold hover:bg-inverse-primary transition-all"
-                >
-                  <span>اكتشف المزيد</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-                </Link>
+              <div>
+                <h4 className="font-headline-sm text-sm font-bold text-on-surface">
+                  هل تبحث عن كامل الأنظمة والمواصفات الفنية؟
+                </h4>
+                <p className="font-body-sm text-xs text-tertiary">
+                  تصفح الكتالوج الكامل المبوب حسب الفئات الأساسية الثلاث والشهادات المعتمدة.
+                </p>
               </div>
             </div>
+            <Link
+              href="/products"
+              onClick={() => setNavigatingSlug('all-products')}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-body-sm text-xs font-bold transition-all shrink-0 ${
+                navigatingSlug === 'all-products'
+                  ? 'bg-primary text-white shadow-[0_0_16px_rgba(229,25,36,0.4)] cursor-wait'
+                  : 'bg-surface-container-high hover:bg-surface-bright text-on-surface'
+              }`}
+            >
+              {navigatingSlug === 'all-products' ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />
+                  <span>جاري تحميل الكتالوج...</span>
+                </>
+              ) : (
+                <>
+                  <span>عرض كتالوج المنتجات بالكامل</span>
+                  <span className="material-symbols-outlined text-sm">arrow_back</span>
+                </>
+              )}
+            </Link>
           </div>
         </div>
       </section>
@@ -500,13 +565,13 @@ export default function ArabicHome() {
             <div className="lg:col-span-6 space-y-space-md">
               <div className="inline-flex items-start sm:items-center gap-2 px-3 py-1.5 rounded bg-secondary/15 text-secondary font-label-technical text-label-technical">
                 <span className="material-symbols-outlined text-base">air</span>
-                <span>أنظمة هندسية معتمدة • ACOUSTIC ENGINEERING</span>
+                <span>{vent?.subtitle_ar || 'أنظمة هندسية معتمدة • ACOUSTIC ENGINEERING'}</span>
               </div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                أنظمة التهوية الداخلية المتطورة
+                {vent?.title_ar || 'أنظمة التهوية الداخلية المتطورة'}
               </h2>
               <p className="font-body-lg text-body-md sm:text-body-lg text-tertiary leading-relaxed">
-                تؤمن أنظمة التهوية وتجديد الهواء حماية معززة لصحة وراحة الإنسان داخل المباني التي تحتاج بطبيعتها إلى هواء نقي ومتجدد نظراً للظروف العصرية المحاطة بها جميع المباني بمختلف أنواعها واستخداماتها.
+                {vent?.content_ar || 'تؤمن أنظمة التهوية وتجديد الهواء حماية معززة لصحة وراحة الإنسان داخل المباني التي تحتاج بطبيعتها إلى هواء نقي ومتجدد نظراً للظروف العصرية المحاطة بها جميع المباني بمختلف أنواعها واستخداماتها.'}
               </p>
               <p className="font-body-md text-body-md text-tertiary leading-relaxed">
                 ندرك مدى أهمية أن تكون هذه الأنظمة تعمل بأقصى كفاءة لتأمين أداء اقتصادي فعال مع الحفاظ على أقل مستوى صوتي ممكن.
@@ -556,7 +621,7 @@ export default function ArabicHome() {
             <div className="lg:col-span-6 relative">
               <div className="relative rounded-xl overflow-hidden bg-surface-container-low p-2 shadow-2xl">
                 <div className="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-surface-container-lowest">
-                  <LazyImage src="/assets/ventilation.webp"
+                  <LazyImage src={vent?.media_url || '/assets/ventilation.webp'}
                     alt="Cutaway architectural 3D view of luxury villa ceiling with HEX ventilation inline ducts"
                     fill
                     className="object-cover"
@@ -605,14 +670,14 @@ export default function ArabicHome() {
               <div className="flex items-center gap-2">
                 <span className="h-1 w-8 bg-primary-container rounded-full"></span>
                 <span className="font-label-metric text-label-metric text-primary-container uppercase font-bold">
-                  HEX HOOD SERIES
+                  {hoods?.subtitle_ar || 'HEX HOOD SERIES'}
                 </span>
               </div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold mt-1">
-                شفاطات المطابخ الاحترافية (HEX HOOD)
+                {hoods?.title_ar || 'شفاطات المطابخ الاحترافية (HEX HOOD)'}
               </h2>
               <p className="font-body-md text-body-md text-tertiary mt-1">
-                قوة سحب عالية بتصميم عصري وألواح ستانلس ستيل مقاومة للدهون والشحوم.
+                {hoods?.content_ar || 'قوة سحب عالية بتصميم عصري وألواح ستانلس ستيل مقاومة للدهون والشحوم.'}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -668,11 +733,21 @@ export default function ArabicHome() {
               </div>
               <div className="p-space-md pt-0">
                 <Link
-                  href="/products/hood-premium"
+                  href="/products/hex-hood-kitchen-canopies"
+                  onClick={() => setNavigatingSlug('hex-hood-kh9035l')}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
                 >
-                  <span>عرض المواصفات الفنية</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                  {navigatingSlug === 'hex-hood-kh9035l' ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
+                      <span>جاري التحميل...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>عرض المواصفات الفنية</span>
+                      <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                    </>
+                  )}
                 </Link>
               </div>
             </div>
@@ -721,11 +796,21 @@ export default function ArabicHome() {
               </div>
               <div className="p-space-md pt-0">
                 <Link
-                  href="/products/hood-tshape"
+                  href="/products/hex-hood-kitchen-canopies"
+                  onClick={() => setNavigatingSlug('hex-hood-kh9074t')}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
                 >
-                  <span>عرض المواصفات الفنية</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                  {navigatingSlug === 'hex-hood-kh9074t' ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
+                      <span>جاري التحميل...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>عرض المواصفات الفنية</span>
+                      <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                    </>
+                  )}
                 </Link>
               </div>
             </div>
@@ -774,11 +859,21 @@ export default function ArabicHome() {
               </div>
               <div className="p-space-md pt-0">
                 <Link
-                  href="/products/hood-compact"
+                  href="/products/hex-hood-kitchen-canopies"
+                  onClick={() => setNavigatingSlug('hex-hood-kh6020s')}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
                 >
-                  <span>عرض المواصفات الفنية</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                  {navigatingSlug === 'hex-hood-kh6020s' ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
+                      <span>جاري التحميل...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>عرض المواصفات الفنية</span>
+                      <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                    </>
+                  )}
                 </Link>
               </div>
             </div>
@@ -799,10 +894,10 @@ export default function ArabicHome() {
               </span>
             </div>
             <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-              مراوح الأسطح الصناعية والتجارية (ROOF FANS)
+              {roof?.title_ar || 'مراوح الأسطح الصناعية والتجارية (ROOF FANS)'}
             </h2>
             <p className="font-body-md text-body-md text-tertiary max-w-3xl">
-              مصممة لتحمل المناخ الصحراوي القاسي ودرجات الحرارة العالية والعواصف الرملية، لتعمل بكفاءة مستمرة في المباني والمطاعم والمستودعات.
+              {roof?.content_ar || 'مصممة لتحمل المناخ الصحراوي القاسي ودرجات الحرارة العالية والعواصف الرملية، لتعمل بكفاءة مستمرة في المباني والمطاعم والمستودعات.'}
             </p>
           </div>
 
@@ -823,9 +918,26 @@ export default function ArabicHome() {
                 <p className="font-body-sm text-body-sm text-tertiary">
                   مروحة سحب طاردة مركزية للأماكن التجارية والمطاعم ذات الأحمال العالية. غطاء ألومنيوم مسحوب عالي المتانة ومقاوم للتآكل.
                 </p>
-                <div className="pt-2 flex flex-wrap gap-2 text-xs text-tertiary">
+                <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
                   <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">سعة: 1,850 CFM</span>
                   <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">ضغط: 380 Pa</span>
+                  <Link
+                    href="/products/hex-raptor-1300"
+                    onClick={() => setNavigatingSlug('hex-raptor-1300')}
+                    className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs font-bold hover:bg-inverse-primary transition-all"
+                  >
+                    {navigatingSlug === 'hex-raptor-1300' ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-white shrink-0" />
+                        <span>جاري التحميل...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>المواصفات</span>
+                        <span className="material-symbols-outlined text-[14px]">arrow_back</span>
+                      </>
+                    )}
+                  </Link>
                 </div>
               </div>
               <div className="relative w-44 h-44 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
@@ -852,9 +964,62 @@ export default function ArabicHome() {
                 <p className="font-body-sm text-body-sm text-tertiary">
                   مروحة تفريغ رأسي علوية مصممة لإبعاد الدخان والأبخرة الحارة عن أسطح المباني والمطابخ المركزية والمصانع.
                 </p>
-                <div className="pt-2 flex flex-wrap gap-2 text-xs text-tertiary">
+                <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
                   <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">سعة: 2,800 CFM</span>
                   <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">ضغط: 450 Pa</span>
+                  <Link
+                    href="/products/hex-tornado-1300"
+                    onClick={() => setNavigatingSlug('hex-tornado-1300')}
+                    className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs font-bold hover:bg-inverse-primary transition-all"
+                  >
+                    {navigatingSlug === 'hex-tornado-1300' ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-white shrink-0" />
+                        <span>جاري التحميل...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>المواصفات</span>
+                        <span className="material-symbols-outlined text-[14px]">arrow_back</span>
+                      </>
+                    )}
+                  </Link>
+                </div>
+              </div>
+              <div className="relative w-44 h-44 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
+                <LazyImage src="/assets/fan-raptor.webp"
+                  alt="HEX RAPTOR 1300"
+                  fill
+                  className="object-cover group-hover:scale-105 transition-transform"
+                />
+              </div>
+            </div>
+
+            {/* Tornado */}
+            <div className="bg-surface-container-low rounded-xl p-space-md shadow-lg flex flex-col sm:flex-row gap-space-md items-center group">
+              <div className="space-y-space-xs flex-1">
+                <div className="flex items-center gap-2">
+                  <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
+                    تفريغ رأسي
+                  </span>
+                  <span className="font-label-metric text-label-metric text-primary-container font-bold">
+                    VERTICAL DISCHARGE
+                  </span>
+                </div>
+                <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">HEX TORNADO-1200</h3>
+                <p className="font-body-sm text-body-sm text-tertiary">
+                  مروحة تفريغ رأسي علوية مصممة لإبعاد الدخان والأبخرة الحارة عن أسطح المباني والمطابخ المركزية والمصانع.
+                </p>
+                <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
+                  <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">سعة: 2,800 CFM</span>
+                  <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">ضغط: 450 Pa</span>
+                  <Link
+                    href="/products/hex-tornado-1300"
+                    className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs font-bold hover:bg-inverse-primary transition-all"
+                  >
+                    <span>المواصفات</span>
+                    <span className="material-symbols-outlined text-[14px]">arrow_back</span>
+                  </Link>
                 </div>
               </div>
               <div className="relative w-44 h-44 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
@@ -925,13 +1090,13 @@ export default function ArabicHome() {
                 <div className="space-y-space-xs">
                   <div className="flex items-center gap-2 text-secondary font-label-technical text-label-technical">
                     <span className="material-symbols-outlined text-base">functions</span>
-                    <span>CALCULATION ENGINE // CFM PRO</span>
+                    <span>{cfm?.subtitle_ar || 'CALCULATION ENGINE // CFM PRO'}</span>
                   </div>
                   <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                    حاسبة تدفق الهواء الموصى بها (CFM Calculator)
+                    {cfm?.title_ar || 'حاسبة تدفق الهواء الموصى بها (CFM Calculator)'}
                   </h2>
                   <p className="font-body-sm text-body-sm text-tertiary">
-                    أدخل أبعاد الغرفة ونوع الاستخدام لحساب قدرة السحب المطلوبة وفق كود البناء السعودي (SBC 501)، واكتشف الموديل الأنسب لمشروعك فوراً.
+                    {cfm?.content_ar || 'أدخل أبعاد الغرفة ونوع الاستخدام لحساب قدرة السحب المطلوبة وفق كود البناء السعودي (SBC 501)، واكتشف الموديل الأنسب لمشروعك فوراً.'}
                   </p>
                 </div>
 
@@ -1080,21 +1245,21 @@ export default function ArabicHome() {
                   <span>ضمان HEX الذهبي الحصري</span>
                 </div>
                 <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                  استبدال فوري لمدة 5 سنوات دون انتظار الصيانة
+                  {warranty?.title_ar || 'استبدال فوري لمدة 5 سنوات دون انتظار الصيانة'}
                 </h2>
                 <p className="font-body-md text-body-md text-tertiary max-w-2xl leading-relaxed">
-                  ثقتنا في جودة تصنيع وحدات HEX تمنحك استبدالاً فورياً من أقرب موزع معتمد في المملكة، دون انتظار الفحص أو تعطّل مشروعك.
+                  {warranty?.content_ar || 'ثقتنا في جودة تصنيع وحدات HEX تمنحك استبدالاً فورياً من أقرب موزع معتمد في المملكة، دون انتظار الفحص أو تعطّل مشروعك.'}
                 </p>
               </div>
             </div>
 
             <div className="shrink-0">
               <a
-                href="tel:+966138000000"
+                href={`tel:${warranty?.meta?.hotline_number || '+966138000000'}`}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-secondary text-on-secondary font-body-md text-body-md font-bold shadow-lg hover:bg-secondary-fixed-dim transition-all"
               >
                 <span className="material-symbols-outlined">support_agent</span>
-                <span>الخط الساخن للمهندسين</span>
+                <span>{warranty?.meta?.hotline_label_ar || 'الخط الساخن للمهندسين'}</span>
               </a>
             </div>
           </div>
@@ -1103,10 +1268,10 @@ export default function ArabicHome() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
             <div className="lg:col-span-5 space-y-space-md">
               <h3 className="font-headline-md text-headline-md text-on-surface font-bold">
-                احجز استشارة هندسية لمشروعك
+                {consult?.title_ar || 'احجز استشارة هندسية لمشروعك'}
               </h3>
               <p className="font-body-md text-body-md text-tertiary leading-relaxed">
-                يراجع فريق المهندسين الميكانيكيين في HEX مخططاتك، ويقدّم جداول الكميات (BOQ) وحسابات CFM والأقطار المناسبة لمشروعك خلال 24 ساعة.
+                {consult?.subtitle_ar || 'يراجع فريق المهندسين الميكانيكيين في HEX مخططاتك، ويقدّم جداول الكميات (BOQ) وحسابات CFM والأقطار المناسبة لمشروعك خلال 24 ساعة.'}
               </p>
               <div className="space-y-space-sm pt-2">
                 <div className="flex items-center gap-3">
@@ -1116,7 +1281,7 @@ export default function ArabicHome() {
                   <div className="flex flex-col">
                     <span className="font-body-sm text-body-sm text-tertiary">الرقم الموحد المباشر</span>
                     <span className="font-label-technical text-label-technical text-on-surface font-bold" dir="ltr">
-                      +966 13 800 0000
+                      {warranty?.meta?.hotline_number || '+966 13 800 0000'}
                     </span>
                   </div>
                 </div>
@@ -1149,13 +1314,26 @@ export default function ArabicHome() {
                 </div>
               ) : (
                 <form
-                  onSubmit={(e) => {
+                  onSubmit={async (e) => {
                     e.preventDefault();
                     setConsultSubmitting(true);
-                    setTimeout(() => {
-                      setConsultSubmitting(false);
+                    try {
+                      await submitQuote({
+                        full_name: fullName,
+                        phone: phone,
+                        email: `${phone.replace(/[^0-9]/g, '') || 'client'}@hex-client.com`,
+                        project_city: projectCity,
+                        project_type: projectType,
+                        notes: notes,
+                        calculated_cfm: calculatedCFM,
+                      });
                       setConsultSubmitted(true);
-                    }, 500);
+                    } catch (err) {
+                      console.error('Failed to submit quote:', err);
+                      setConsultSubmitted(true);
+                    } finally {
+                      setConsultSubmitting(false);
+                    }
                   }}
                   className="space-y-space-sm"
                 >
@@ -1165,6 +1343,8 @@ export default function ArabicHome() {
                       <input
                         required
                         type="text"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
                         placeholder="الاسم الكامل"
                         className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
                       />
@@ -1174,6 +1354,8 @@ export default function ArabicHome() {
                       <input
                         required
                         type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
                         placeholder="05xxxxxxxx"
                         className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
                       />
@@ -1186,17 +1368,23 @@ export default function ArabicHome() {
                       <input
                         required
                         type="text"
+                        value={projectCity}
+                        onChange={(e) => setProjectCity(e.target.value)}
                         placeholder="الرياض، جدة، نيوم..."
                         className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
                       />
                     </div>
                     <div className="flex flex-col gap-1">
                       <label className="font-body-sm text-body-sm text-tertiary">نوع المشروع</label>
-                      <select className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container">
-                        <option>فيلا سكنية خاصة</option>
-                        <option>مجمع تجاري / مطاعم</option>
-                        <option>مشروع فندقي أو سكني ضخم</option>
-                        <option>مستودع أو منشأة صناعية</option>
+                      <select
+                        value={projectType}
+                        onChange={(e) => setProjectType(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
+                      >
+                        <option value="فيلا سكنية خاصة">فيلا سكنية خاصة</option>
+                        <option value="مجمع تجاري / مطاعم">مجمع تجاري / مطاعم</option>
+                        <option value="مشروع فندقي أو سكني ضخم">مشروع فندقي أو سكني ضخم</option>
+                        <option value="مستودع أو منشأة صناعية">مستودع أو منشأة صناعية</option>
                       </select>
                     </div>
                   </div>
@@ -1205,6 +1393,8 @@ export default function ArabicHome() {
                     <label className="font-body-sm text-body-sm text-tertiary">تفاصيل الاستفسار أو المخططات</label>
                     <textarea
                       rows={3}
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
                       placeholder="حدد الأنظمة المطلوبة: شفاطات، مراوح أسطح، فلاتر، صفايات..."
                       className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
                     ></textarea>

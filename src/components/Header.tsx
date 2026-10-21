@@ -5,12 +5,22 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
+import { getNavigationHeader, NavigationHeaderData } from '@/lib/api';
+import { mainCategories } from '@/data/products';
 
 export default function Header() {
   const pathname = usePathname();
   const { setLanguage, isArabic } = useLanguage();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
+  const [navData, setNavData] = useState<NavigationHeaderData | null>(null);
+
+  useEffect(() => {
+    getNavigationHeader().then((data) => {
+      if (data) setNavData(data);
+    });
+  }, []);
 
   useEffect(() => {
     try {
@@ -74,15 +84,62 @@ export default function Header() {
     }
   };
 
-  const navLinks = [
+  interface NavLinkItem {
+    ar: string;
+    en: string;
+    href: string;
+    badge?: { ar: string; en: string };
+  }
+
+  const defaultLinks: NavLinkItem[] = [
     { ar: 'الرئيسية', en: 'Home', href: '/' },
-    { ar: 'حول HEX', en: 'About HEX', href: '/about' },
+    { ar: 'من نحن', en: 'About US', href: '/about' },
     { ar: 'المشاريع', en: 'Projects', href: '/projects' },
-    { ar: 'المنتجات', en: 'Products', href: '/products', badge: { ar: 'معتمد', en: 'Certified' } },
-    { ar: 'كن موزعاً', en: 'Become a Distributor', href: '/contact' },
+    { ar: 'المنتجات', en: 'Products', href: '/products' },
+    { ar: 'كن موزعاً', en: 'Become a Distributor', href: '/distributor' },
     { ar: 'حاسبة CFM', en: 'CFM Calculator', href: '/cfm-calculator' },
-    { ar: 'اتصل بنا', en: 'Contact Us', href: '/contact' },
+    { ar: 'اتصل بنا', en: 'Contact US', href: '/contact' },
   ];
+
+  const navLinks = navData?.menu_items && navData.menu_items.length > 0
+    ? navData.menu_items.map((item) => {
+        let titleEn = item.title_en;
+        let titleAr = item.title_ar;
+        let url = item.url;
+        let badge = item.badge_ar || item.badge_en ? { ar: item.badge_ar || '', en: item.badge_en || '' } : undefined;
+
+        if (item.url === '/about' || titleEn.toLowerCase().includes('about')) {
+          titleEn = 'About US';
+          if (titleAr === 'حول HEX') titleAr = 'من نحن';
+        }
+
+        if (item.url === '/products') {
+          badge = undefined; // Products itself is styled as the badge
+        }
+
+        if (item.url === '/contact' && titleEn.toLowerCase() === 'contact us') {
+          titleEn = 'Contact US';
+        }
+
+        if (item.url === '/become-a-distributor' || item.url === '/distributor' || titleEn.toLowerCase().includes('distributor') || titleAr.includes('موزع')) {
+          url = '/distributor';
+        }
+
+        return {
+          ar: titleAr,
+          en: titleEn,
+          href: url,
+          badge,
+        };
+      })
+    : defaultLinks;
+
+  const phoneNumber = navData?.action_buttons?.phone_pill?.number || '+966 13 800 0000';
+  const quoteTitle = isArabic
+    ? (navData?.action_buttons?.quote_pill?.title_ar || 'طلب تسعيرة')
+    : (navData?.action_buttons?.quote_pill?.title_en || 'Request a Quote');
+  const quoteUrl = navData?.action_buttons?.quote_pill?.url || '/contact';
+  const brandLogo = (isDark ? navData?.brand?.logo_dark : navData?.brand?.logo_light) || '/assets/hex-logo.png';
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
@@ -97,35 +154,95 @@ export default function Header() {
           <Link href="/" className="flex items-center gap-2 group shrink-0">
             <Image
               alt="HEX"
-              src="/assets/hex-logo.png"
+              src={brandLogo}
               width={120}
               height={32}
               className="h-6 sm:h-7 2xl:h-8 w-auto object-contain"
               priority
             />
-            <span className="hidden sm:block w-px h-5 bg-surface-container-highest"></span>
-            <span className="hidden sm:block font-label-metric text-[10px] 2xl:text-label-metric text-secondary tracking-widest uppercase whitespace-nowrap">
-              INDUSTRIAL KSA
-            </span>
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden xl:flex items-center gap-0.5 2xl:gap-1 shrink-0">
+          <nav className="hidden xl:flex items-center gap-1 2xl:gap-2 shrink-0">
             {navLinks.map((item) => {
               const active = isActive(item.href);
+              const isProducts = item.href === '/products';
+
+              const linkClasses = `py-2 px-2 2xl:px-3 text-[12px] 2xl:text-[13.5px] font-body-sm whitespace-nowrap transition-all duration-200 flex items-center gap-1.5 border-b-2 ${
+                active
+                  ? 'text-primary font-bold border-primary'
+                  : 'text-on-surface-variant hover:text-primary border-transparent hover:border-primary/60 font-medium'
+              }`;
+
+              if (isProducts) {
+                return (
+                  <div key={item.href + item.en} className="relative group/mega">
+                    <Link
+                      href="/products"
+                      className={linkClasses}
+                    >
+                      <span>{isArabic ? item.ar : item.en}</span>
+                      <span
+                        className="inline-flex items-center justify-center text-primary"
+                        title={isArabic ? 'معتمد' : 'Verified'}
+                        aria-label={isArabic ? 'معتمد' : 'Verified'}
+                      >
+                        <span className="material-symbols-outlined text-[15px] sm:text-[16px] leading-none select-none text-primary">
+                          verified
+                        </span>
+                      </span>
+                      <span className="material-symbols-outlined text-[13px] text-tertiary group-hover/mega:rotate-180 transition-transform">
+                        expand_more
+                      </span>
+                    </Link>
+
+                    {/* Floating 3 Main Categories Dropdown */}
+                    <div className="absolute top-full start-0 pt-2 opacity-0 translate-y-2 pointer-events-none group-hover/mega:opacity-100 group-hover/mega:translate-y-0 group-hover/mega:pointer-events-auto transition-all duration-200 z-50 w-72">
+                      <div className="p-2 rounded-2xl bg-surface-container-lowest border border-surface-container-high shadow-2xl space-y-1">
+                        <Link
+                          href="/products"
+                          className="flex items-center gap-2.5 px-3 py-2 rounded-xl hover:bg-surface-container text-xs font-bold text-on-surface transition-colors"
+                        >
+                          <span className="w-7 h-7 rounded-lg bg-primary/10 text-primary flex items-center justify-center">
+                            <span className="material-symbols-outlined text-[16px]">grid_view</span>
+                          </span>
+                          <span>{isArabic ? 'جميع المنتجات والأنظمة' : 'All Products & Systems'}</span>
+                        </Link>
+                        <div className="h-px bg-surface-container-high my-1"></div>
+                        {mainCategories.map((mc) => (
+                          <Link
+                            key={mc.id}
+                            href={`/products?category=${mc.id}`}
+                            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-surface-container text-xs transition-colors group/item"
+                          >
+                            <span className="w-7 h-7 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center group-hover/item:text-primary group-hover/item:bg-primary/10 transition-colors">
+                              <span className="material-symbols-outlined text-[16px]">{mc.icon}</span>
+                            </span>
+                            <div className="flex flex-col">
+                              <span className="font-bold text-on-surface group-hover/item:text-primary transition-colors">
+                                {isArabic ? mc.nameAr : mc.nameEn}
+                              </span>
+                              <span className="font-label-metric text-[10px] text-tertiary">
+                                {mc.subcategories.length} {isArabic ? 'فئات فرعية' : 'Subcategories'}
+                              </span>
+                            </div>
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                );
+              }
+
               return (
                 <Link
                   key={item.href + item.en}
                   href={item.href}
-                  className={`px-1.5 2xl:px-2.5 py-1.5 2xl:py-2 text-[11px] 2xl:text-[13px] font-body-sm rounded-lg whitespace-nowrap transition-all flex items-center gap-1 ${
-                    active
-                      ? 'bg-surface-container-high text-primary font-bold shadow-inner'
-                      : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container'
-                  }`}
+                  className={linkClasses}
                 >
                   <span>{isArabic ? item.ar : item.en}</span>
                   {item.badge && (
-                    <span className="font-label-metric text-[9px] 2xl:text-[10px] px-1 py-0.2 rounded bg-primary-container text-on-primary-container font-semibold">
+                    <span className="font-label-metric text-[9px] 2xl:text-[10px] px-1.5 py-0.5 rounded-full bg-primary text-white font-bold shadow-sm whitespace-nowrap leading-none">
                       {isArabic ? item.badge.ar : item.badge.en}
                     </span>
                   )}
@@ -136,49 +253,41 @@ export default function Header() {
         </div>
 
         {/* Right Action Icons & Buttons */}
-        <div className="flex items-center gap-1 sm:gap-2 shrink-0">
-          {/* Language Switcher pill */}
-          <div className="flex items-center gap-0.5 px-2 py-1 rounded bg-surface-container text-on-surface-variant font-label-technical text-xs shrink-0 whitespace-nowrap">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+          {/* Language Switcher Button Group (AR / EN) */}
+          <div className="flex items-center p-0.5 rounded-full bg-surface-container border border-surface-container-high text-xs font-semibold shrink-0 shadow-inner">
             <button
               type="button"
               onClick={() => setLanguage('ar')}
-              className={`transition-colors cursor-pointer px-1 py-0.5 rounded ${
+              aria-label="AR - العربية"
+              className={`transition-all px-2.5 py-1 rounded-full cursor-pointer font-bold text-xs ${
                 isArabic
-                  ? 'text-primary font-bold bg-surface-container-high'
+                  ? 'bg-primary text-white shadow-sm'
                   : 'text-tertiary hover:text-on-surface'
               }`}
             >
-              AR
+              <span>AR</span>
             </button>
-            <span className="text-tertiary text-[10px]">|</span>
             <button
               type="button"
               onClick={() => setLanguage('en')}
-              className={`transition-colors cursor-pointer px-1 py-0.5 rounded ${
+              aria-label="EN - English"
+              className={`transition-all px-2.5 py-1 rounded-full cursor-pointer font-bold text-xs ${
                 !isArabic
-                  ? 'text-primary font-bold bg-surface-container-high'
+                  ? 'bg-primary text-white shadow-sm'
                   : 'text-tertiary hover:text-on-surface'
               }`}
             >
-              EN
+              <span>EN</span>
             </button>
           </div>
 
-          {/* Phone call pill (visible on 2xl to avoid crowding) */}
-          <a
-            href="tel:+966138000000"
-            className="hidden 2xl:flex items-center gap-1.5 px-2.5 py-1.5 rounded text-tertiary hover:text-on-surface bg-surface-container-high transition-colors font-label-technical text-xs shrink-0 whitespace-nowrap"
-          >
-            <span className="material-symbols-outlined text-[15px] text-secondary">call</span>
-            <span dir="ltr">+966 13 800 0000</span>
-          </a>
-
           {/* Request a Quote pill */}
           <Link
-            href="/contact"
+            href={quoteUrl}
             className="inline-flex items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs sm:text-body-sm font-bold tracking-normal hover:bg-inverse-primary hover:text-white shadow-[0_0_16px_rgba(229,25,36,0.35)] transition-all shrink-0 whitespace-nowrap"
           >
-            {isArabic ? 'طلب تسعيرة' : 'Request a Quote'}
+            {quoteTitle}
           </Link>
 
 
@@ -214,20 +323,88 @@ export default function Header() {
           <div className="max-w-[1440px] mx-auto px-4 py-3 flex flex-col gap-1">
             {navLinks.map((item) => {
               const active = isActive(item.href);
+              const isProducts = item.href === '/products';
+
+              if (isProducts) {
+                return (
+                  <div key={item.href + item.en} className="space-y-1">
+                    <div
+                      className={`px-3 py-2.5 font-body-md text-body-md flex items-center justify-between border-b transition-colors ${
+                        active
+                          ? 'text-primary font-bold border-primary'
+                          : 'text-on-surface border-surface-container-high/40 hover:text-primary'
+                      }`}
+                    >
+                      <Link
+                        href="/products"
+                        onClick={() => setMobileOpen(false)}
+                        className="flex-1 flex items-center gap-1.5"
+                      >
+                        <span>{isArabic ? item.ar : item.en}</span>
+                        <span className="material-symbols-outlined text-primary text-[16px] leading-none select-none">
+                          verified
+                        </span>
+                      </Link>
+                      <button
+                        type="button"
+                        onClick={() => setMobileProductsOpen(!mobileProductsOpen)}
+                        className="p-1 text-tertiary hover:text-on-surface"
+                        aria-label="Toggle categories"
+                      >
+                        <span
+                          className={`material-symbols-outlined text-[18px] transition-transform ${
+                            mobileProductsOpen ? 'rotate-180' : ''
+                          }`}
+                        >
+                          expand_more
+                        </span>
+                      </button>
+                    </div>
+
+                    {/* Nested 3 Main Categories */}
+                    {mobileProductsOpen && (
+                      <div className="ps-4 pe-2 py-1 space-y-1 border-s-2 border-primary/30 ms-3">
+                        <Link
+                          href="/products"
+                          onClick={() => setMobileOpen(false)}
+                          className="px-3 py-2 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary flex items-center gap-2"
+                        >
+                          <span className="material-symbols-outlined text-[14px]">grid_view</span>
+                          <span>{isArabic ? 'عرض جميع المنتجات' : 'View All Products'}</span>
+                        </Link>
+                        {mainCategories.map((mc) => (
+                          <Link
+                            key={mc.id}
+                            href={`/products?category=${mc.id}`}
+                            onClick={() => setMobileOpen(false)}
+                            className="px-3 py-2 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary flex items-center gap-2"
+                          >
+                            <span className="material-symbols-outlined text-[14px] text-secondary">
+                              {mc.icon}
+                            </span>
+                            <span>{isArabic ? mc.nameAr : mc.nameEn}</span>
+                          </Link>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                );
+              }
+
               return (
                 <Link
                   key={item.href + item.en}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`px-3 py-2.5 rounded-lg font-body-md text-body-md flex items-center justify-between ${
+                  className={`px-3 py-2.5 font-body-md text-body-md flex items-center justify-between border-b transition-colors ${
                     active
-                      ? 'bg-surface-container-high text-primary font-bold'
-                      : 'text-on-surface hover:bg-surface-container'
+                      ? 'text-primary font-bold border-primary'
+                      : 'text-on-surface border-surface-container-high/40 hover:text-primary'
                   }`}
                 >
                   <span>{isArabic ? item.ar : item.en}</span>
                   {item.badge && (
-                    <span className="font-label-metric text-[10px] px-1.5 py-0.5 rounded bg-primary-container text-on-primary-container font-semibold">
+                    <span className="font-label-metric text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full bg-primary text-white font-bold shadow-sm whitespace-nowrap leading-none">
                       {isArabic ? item.badge.ar : item.badge.en}
                     </span>
                   )}
@@ -236,25 +413,24 @@ export default function Header() {
             })}
             <div className="flex items-center justify-between gap-3 pt-3 mt-2 border-t border-surface-container-high">
               <a
-                href="tel:+966138000000"
+                href={`tel:${phoneNumber.replace(/\s+/g, '')}`}
                 className="flex items-center gap-2 text-on-surface font-label-technical text-label-technical"
               >
                 <span className="material-symbols-outlined text-[18px] text-secondary">call</span>
-                <span dir="ltr">+966 13 800 0000</span>
+                <span dir="ltr">{phoneNumber}</span>
               </a>
-              <div className="flex items-center gap-2 font-label-technical text-label-technical">
+              <div className="flex items-center p-0.5 rounded-full bg-surface-container border border-surface-container-high text-xs font-semibold">
                 <button
                   type="button"
                   onClick={() => { setLanguage('ar'); setMobileOpen(false); }}
-                  className={`px-2.5 py-1 rounded ${isArabic ? 'bg-primary-container text-white font-bold' : 'text-tertiary'}`}
+                  className={`px-3 py-1 rounded-full transition-all cursor-pointer font-bold text-xs ${isArabic ? 'bg-primary text-white shadow-sm' : 'text-tertiary hover:text-on-surface'}`}
                 >
                   AR
                 </button>
-                <span className="text-tertiary">|</span>
                 <button
                   type="button"
                   onClick={() => { setLanguage('en'); setMobileOpen(false); }}
-                  className={`px-2.5 py-1 rounded ${!isArabic ? 'bg-primary-container text-white font-bold' : 'text-tertiary'}`}
+                  className={`px-3 py-1 rounded-full transition-all cursor-pointer font-bold text-xs ${!isArabic ? 'bg-primary text-white shadow-sm' : 'text-tertiary hover:text-on-surface'}`}
                 >
                   EN
                 </button>

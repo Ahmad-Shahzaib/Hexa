@@ -1,12 +1,35 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import LazyImage from '@/components/LazyImage';
 import { Loader2 } from 'lucide-react';
+import { getPageSections, submitQuote, PageSectionItem } from '@/lib/api';
+import { products } from '@/data/products';
 
 export default function EnglishHome() {
+  // Dynamic Headless CMS Sections
+  const [sections, setSections] = useState<Record<string, PageSectionItem>>({});
+
+  useEffect(() => {
+    getPageSections('home').then((data) => {
+      if (data && Object.keys(data).length > 0) {
+        setSections(data);
+      }
+    });
+  }, []);
+
+  const hero = sections['home_hero'];
+  const pillars = sections['home_engineering_pillars'];
+  const water = sections['home_water_systems'];
+  const vent = sections['home_internal_ventilation'];
+  const hoods = sections['home_kitchen_hoods'];
+  const roof = sections['home_roof_fans'];
+  const cfm = sections['home_cfm_calculator_teaser'];
+  const warranty = sections['home_warranty_seal'];
+  const consult = sections['home_consultation_form'];
+
   // CFM Calculator state
   const [cfmLength, setCfmLength] = useState<number>(4.0);
   const [cfmWidth, setCfmWidth] = useState<number>(3.5);
@@ -36,14 +59,56 @@ export default function EnglishHome() {
   // Consultation form state
   const [consultSubmitted, setConsultSubmitted] = useState(false);
   const [consultSubmitting, setConsultSubmitting] = useState(false);
-  const [activeWaterCategory, setActiveWaterCategory] = useState(0);
+  const [activeCategoryTab, setActiveCategoryTab] = useState<string>('all');
+  const [navigatingSlug, setNavigatingSlug] = useState<string | null>(null);
+
+  const productTabs = [
+    { id: 'all', label: 'Latest Approved Products' },
+    { id: 'water-systems', label: 'Water Systems' },
+    { id: 'indoor-ventilation', label: 'Indoor Ventilation' },
+    { id: 'specialized-finishing-materials', label: 'Specialized Finishing' },
+  ];
+
+  const displayedProducts = activeCategoryTab === 'all'
+    ? [
+        products.find((p) => p.slug === 'hexdrainer-dual-face'),
+        products.find((p) => p.slug === 'hextank-water-filtration'),
+        products.find((p) => p.slug === 'hex-water-pumps'),
+        products.find((p) => p.slug === 'hex-instant-water-heaters'),
+        products.find((p) => p.slug === 'hexfan-ceiling-fans'),
+        products.find((p) => p.slug === 'hex-hood-kitchen-canopies'),
+        products.find((p) => p.slug === 'hex-raptor-1300'),
+        products.find((p) => p.slug === 'hexflex-2004'),
+      ].filter((p): p is typeof products[0] => Boolean(p))
+    : products.filter((p) => p.mainCategory === activeCategoryTab);
+
+  // Form input fields
+  const [fullName, setFullName] = useState('');
+  const [phone, setPhone] = useState('');
+  const [projectCity, setProjectCity] = useState('');
+  const [projectType, setProjectType] = useState('Private Residential Villa');
+  const [notes, setNotes] = useState('');
 
   return (
     <div className="en-home w-full" dir="ltr">
       {/* ================= SECTION 0: HERO ================= */}
       <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-8 pb-12 sm:py-12 md:py-space-xl">
-        <div className="absolute -top-32 left-1/4 w-[320px] h-[320px] sm:w-[580px] sm:h-[580px] bg-primary/10 rounded-full blur-[140px] pointer-events-none"></div>
-        <div className="absolute top-1/2 right-10 w-[260px] h-[260px] sm:w-[420px] sm:h-[420px] bg-secondary/10 rounded-full blur-[120px] pointer-events-none"></div>
+        {/* Background Banner Image & Overlays */}
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          <Image
+            src="/assets/about-quality.webp"
+            alt="HEX Industrial Engineering Solutions"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center scale-105 opacity-15 dark:opacity-25"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-surface-container-lowest via-surface-container-lowest/90 to-surface-container-lowest/60" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface-container-lowest to-transparent" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:32px_32px]" />
+          <div className="absolute -top-32 left-1/4 w-[320px] h-[320px] sm:w-[580px] sm:h-[580px] bg-primary/10 rounded-full blur-[140px]" />
+          <div className="absolute top-1/2 right-10 w-[260px] h-[260px] sm:w-[420px] sm:h-[420px] bg-secondary/10 rounded-full blur-[120px]" />
+        </div>
 
         <div className="max-w-[1440px] mx-auto px-margin relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
@@ -52,7 +117,7 @@ export default function EnglishHome() {
               <div className="relative w-full rounded-xl overflow-hidden bg-surface-container-low shadow-[0_20px_50px_rgba(15,23,42,0.08)] p-2">
                 <div className="relative w-full aspect-[4/4] sm:aspect-[4/4.8] rounded-lg overflow-hidden bg-surface-container-lowest">
                   <Image
-                    src="/assets/hero.webp"
+                    src={hero?.media_url || '/assets/hero.webp'}
                     alt="High-tech industrial rendering of advanced HVAC ducted ventilation fans"
                     fill
                     className="object-cover"
@@ -73,16 +138,20 @@ export default function EnglishHome() {
                         <span className="font-body-sm text-body-sm text-on-surface font-semibold">
                           Synchronized Airflow Efficiency
                         </span>
-                        <span className="font-label-technical text-label-technical text-secondary">98.4%</span>
+                        <span className="font-label-technical text-label-technical text-secondary">
+                          {hero?.meta?.hud_metrics?.efficiency || '98.4%'}
+                        </span>
                       </div>
                       <div className="w-full h-2 rounded-full bg-surface-container-lowest overflow-hidden flex">
                         <div className="h-full bg-primary-container w-[72%]"></div>
                         <div className="h-full bg-secondary w-[20%]"></div>
                       </div>
                       <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-label-metric text-[10px] sm:text-label-metric text-tertiary pt-1">
-                        <span>1,300 CFM MAX</span>
-                        <span className="text-on-surface font-semibold">&lt; 28 dB SILENT</span>
-                        <span>SASO REG. SA-889</span>
+                        <span>{hero?.meta?.hud_metrics?.max_cfm || '1,300 CFM MAX'}</span>
+                        <span className="text-on-surface font-semibold">
+                          {hero?.meta?.hud_metrics?.noise || '< 28 dB SILENT'}
+                        </span>
+                        <span>{hero?.meta?.hud_metrics?.cert || 'SASO REG. SA-889'}</span>
                       </div>
                     </div>
                   </div>
@@ -116,33 +185,33 @@ export default function EnglishHome() {
 
               {/* Highlight Subheadline in Warm Gold */}
               <p className="font-headline-md text-headline-sm sm:text-headline-md text-secondary font-bold tracking-tight">
-                A more harmonious value proposition, where design quality meets performance efficiency.
+                {hero?.subtitle_en || hero?.subtitle || 'A more harmonious value proposition, where design quality meets performance efficiency.'}
               </p>
 
               {/* Main H1 Title */}
               <h1 className="font-display-hero text-display-hero-mobile md:text-display-hero text-on-surface font-bold leading-[1.25] md:leading-[1.15] tracking-tight">
-                A leading Saudi brand in building materials and finishes
+                {hero?.title_en || hero?.title || 'A leading Saudi brand in building materials and finishes'}
               </h1>
 
               {/* Supporting Lead Paragraph */}
               <p className="font-body-lg text-body-md sm:text-body-lg text-tertiary leading-relaxed max-w-2xl">
-                We believe that the quality of choice depends on the depth of experience and we care about the smallest details. Integrated solutions to suit modern construction requirements, supported by a five-year immediate replacement guarantee.
+                {hero?.content_en || hero?.content || 'We believe that the quality of choice depends on the depth of experience and we care about the smallest details. Integrated solutions to suit modern construction requirements, supported by a five-year immediate replacement guarantee.'}
               </p>
 
               {/* Action Buttons */}
               <div className="flex flex-wrap items-center gap-space-sm pt-2 w-full sm:w-auto">
                 <Link
-                  href="/cfm-calculator"
+                  href={hero?.meta?.cta_secondary?.url || '/cfm-calculator'}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-surface-container-high text-on-surface font-body-md text-body-md font-semibold hover:bg-surface-bright transition-all shadow-md"
                 >
                   <span className="material-symbols-outlined text-secondary text-lg">calculate</span>
-                  <span>CFM Airflow Calculator</span>
+                  <span>{hero?.meta?.cta_secondary?.label_en || 'CFM Airflow Calculator'}</span>
                 </Link>
                 <Link
-                  href="/products"
+                  href={hero?.meta?.cta_primary?.url || '/products'}
                   className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary-container text-on-primary-container font-body-md text-body-md font-bold shadow-[0_0_28px_rgba(229,25,36,0.45)] hover:bg-inverse-primary transition-all group"
                 >
-                  <span>Explore more +</span>
+                  <span>{hero?.meta?.cta_primary?.label_en || 'Explore more +'}</span>
                   <span className="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">
                     arrow_forward
                   </span>
@@ -152,16 +221,28 @@ export default function EnglishHome() {
               {/* Quick trust anchors */}
               <div className="grid grid-cols-3 gap-3 sm:gap-space-md pt-space-md w-full max-w-xl">
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-label-metric text-label-metric text-secondary">PROJECTS</span>
-                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">100+ Completed</span>
+                  <span className="font-label-metric text-label-metric text-secondary">
+                    {hero?.meta?.trust_anchors?.[0]?.code || 'SBC CODE'}
+                  </span>
+                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">
+                    {hero?.meta?.trust_anchors?.[0]?.label_en || 'SBC 501 Compliant'}
+                  </span>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-label-metric text-label-metric text-primary-container">WARRANTY</span>
-                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">5-Year Guarantee</span>
+                  <span className="font-label-metric text-label-metric text-primary-container">
+                    {hero?.meta?.trust_anchors?.[1]?.code || 'WARRANTY'}
+                  </span>
+                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">
+                    {hero?.meta?.trust_anchors?.[1]?.label_en || '5-Year Direct Warranty'}
+                  </span>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-label-metric text-label-metric text-secondary">STANDARDS</span>
-                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">ISO 9001 Certified</span>
+                  <span className="font-label-metric text-label-metric text-secondary">
+                    {hero?.meta?.trust_anchors?.[2]?.code || 'EFFICIENCY'}
+                  </span>
+                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">
+                    {hero?.meta?.trust_anchors?.[2]?.label_en || 'Class A+ Energy Efficiency'}
+                  </span>
                 </div>
               </div>
             </div>
@@ -175,15 +256,15 @@ export default function EnglishHome() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
             <div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                We believe that the quality of choice depends on the depth of experience
+                {pillars?.title_en || pillars?.title || 'We believe that the quality of choice depends on the depth of experience'}
               </h2>
               <p className="font-body-md text-body-md text-tertiary mt-1">
-                Integrated solutions to suit modern construction requirements, supported by a five-year immediate replacement guarantee.
+                {pillars?.subtitle_en || pillars?.subtitle || 'Over 1,500 flagship projects across KSA, from Riyadh, Jeddah, and Dammam to NEOM.'}
               </p>
             </div>
             <div className="flex items-center gap-2">
               <span className="font-label-metric text-label-metric px-3 py-1.5 rounded-full bg-secondary/15 text-secondary font-bold">
-                50,000+ Units Installed Annually
+                {pillars?.meta?.units_badge_en || '50,000+ Units Installed Annually'}
               </span>
             </div>
           </div>
@@ -284,209 +365,193 @@ export default function EnglishHome() {
         </div>
       </section>
 
-      {/* ================= SECTION 2: WATER SYSTEMS ================= */}
-      <section className="w-full bg-surface-container-lowest py-12 md:py-space-xl" id="water-systems">
+      {/* ================= SECTION 2: LATEST PRODUCTS & SYSTEMS ================= */}
+      <section className="w-full bg-surface-container-lowest py-12 md:py-space-xl" id="products-showcase">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
             <div className="space-y-space-xs">
               <div className="flex items-center gap-2">
                 <span className="h-1 w-8 bg-primary-container rounded-full"></span>
                 <span className="font-label-metric text-label-metric text-primary-container uppercase font-bold">
-                  INTEGRATED SYSTEMS / WATER
+                  OFFICIAL CATALOGUE // LATEST PRODUCTS
                 </span>
               </div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                Integrated water systems solutions and controls
+                Latest Approved HEX Engineering Systems & Products
               </h2>
               <p className="font-body-md text-body-md text-tertiary max-w-xl">
-                Advanced water solutions for modern residential and commercial properties, engineered for hygienic performance, pressure stability and enduring corrosion resistance.
+                Explore the latest HEX certified solutions compliant with Saudi Building Code SBC 501 and SASO technical standards.
               </p>
             </div>
 
-            {/* Categories Pill Bar */}
+            {/* Categories Pill Bar matching Navbar hierarchy */}
             <div className="flex max-w-full overflow-x-auto p-1 rounded-full bg-surface-container-high self-start md:self-auto gap-1">
-              {['Water treatment', 'Smart pumping', 'Direct heating', 'Floor drains'].map((cat, idx) => (
+              {productTabs.map((tab) => (
                 <button
-                  key={cat}
+                  key={tab.id}
                   type="button"
-                  onClick={() => setActiveWaterCategory(idx)}
-                  className={`shrink-0 whitespace-nowrap px-4 py-1.5 rounded-full font-body-sm text-body-sm transition-all cursor-pointer ${
-                    activeWaterCategory === idx
+                  onClick={() => setActiveCategoryTab(tab.id)}
+                  className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full font-body-sm text-xs sm:text-sm transition-all cursor-pointer ${
+                    activeCategoryTab === tab.id
                       ? 'bg-primary-container text-on-primary-container font-bold shadow-md'
                       : 'text-tertiary hover:text-on-surface'
                   }`}
                 >
-                  {cat}
+                  {tab.label}
                 </button>
               ))}
             </div>
           </div>
 
-          {/* 4 Cards (Order matching English screenshot: Heater, Pump, Filter, Drain) */}
+          {/* Dynamic Product Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
-            {/* Card 1: Heater */}
-            <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-[0_0_24px_rgba(229,25,36,0.15)] transition-all">
-              <div>
-                <div className="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden">
-                  <LazyImage src="/assets/heater.webp"
-                    alt="Built-in thermostatic mixer with twin heaters"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
-                    DUAL HEATER
-                  </span>
-                </div>
-                <div className="p-space-md space-y-space-sm">
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
-                    Built-in thermostatic mixer with twin heaters
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    Precise thermal balance with dual-heater redundancy, digital temperature display, and instantaneous demand flow.
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      Instant heating
-                    </span>
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      Digital control
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="p-space-md pt-0">
-                <Link
-                  href="/products/instant-water-heaters"
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-body-sm font-bold hover:bg-inverse-primary transition-all"
+            {displayedProducts.map((p) => {
+              const isLoadingProduct = navigatingSlug === p.slug;
+              return (
+                <div
+                  key={p.slug}
+                  className={`bg-surface-container-low rounded-2xl overflow-hidden shadow-md hover:shadow-xl border flex flex-col justify-between group transition-all duration-300 ${
+                    isLoadingProduct
+                      ? 'border-primary ring-2 ring-primary/40 shadow-[0_12px_36px_rgba(229,25,36,0.25)]'
+                      : 'border-surface-container-high/70 hover:border-primary/40'
+                  }`}
                 >
-                  <span>Discover more</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </Link>
-              </div>
-            </div>
+                  <div>
+                    <Link
+                      href={`/products/${p.slug}`}
+                      onClick={() => setNavigatingSlug(p.slug)}
+                      className="relative block w-full aspect-[4/3] bg-surface-container-high overflow-hidden"
+                    >
+                      <LazyImage
+                        src={p.image}
+                        alt={p.name}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
 
-            {/* Card 2: Pump */}
-            <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-[0_0_24px_rgba(229,25,36,0.15)] transition-all">
-              <div>
-                <div className="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden">
-                  <LazyImage src="/assets/pump.webp"
-                    alt="Smart continuous differential pressure booster"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container-lowest/80 text-primary-container backdrop-blur-sm">
-                    INVERTER VFD
-                  </span>
-                </div>
-                <div className="p-space-md space-y-space-sm">
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
-                    Smart continuous differential pressure booster
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    Inverter-driven variable speed pressure pump delivering constant hydraulic head with up to 50% energy savings.
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      Variable frequency
-                    </span>
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      Dry-run protection
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="p-space-md pt-0">
-                <Link
-                  href="/products/smart-lifting-pumps"
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-body-sm font-bold hover:bg-inverse-primary transition-all"
-                >
-                  <span>Discover more</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </Link>
-              </div>
-            </div>
+                      {/* Active Loading Overlay */}
+                      {isLoadingProduct && (
+                        <div className="absolute inset-0 bg-surface-container-lowest/70 backdrop-blur-[2px] flex flex-col items-center justify-center gap-1.5 z-20">
+                          <Loader2 className="w-7 h-7 animate-spin text-primary" />
+                          <span className="font-label-technical text-[11px] font-bold text-on-surface bg-surface-container-high/90 px-2.5 py-0.5 rounded-full shadow-md">
+                            Loading...
+                          </span>
+                        </div>
+                      )}
 
-            {/* Card 3: Filter */}
-            <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-[0_0_24px_rgba(229,25,36,0.15)] transition-all">
-              <div>
-                <div className="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden">
-                  <LazyImage src="/assets/filter.webp"
-                    alt="Multi-stage central water purification and softening system"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
-                    5-STAGE NANO
-                  </span>
-                </div>
-                <div className="p-space-md space-y-space-sm">
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
-                    Multi-stage central water purification and softening system
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    Ultra-filtration and water softening array protecting household appliances and piping infrastructure from scale.
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      Digital manometer
-                    </span>
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      Quick cartridge
-                    </span>
-                  </div>
-                </div>
-              </div>
-              <div className="p-space-md pt-0">
-                <Link
-                  href="/products/multi-stage-filtration"
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-body-sm font-bold hover:bg-inverse-primary transition-all"
-                >
-                  <span>Discover more</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </Link>
-              </div>
-            </div>
+                      <div className="absolute top-2.5 start-2.5 end-2.5 flex items-center justify-between pointer-events-none">
+                        <span className="font-label-technical text-[10px] font-bold px-2 py-0.5 rounded bg-surface-container-lowest/90 text-secondary backdrop-blur-md border border-surface-container-high">
+                          {p.tag || 'SASO CERTIFIED'}
+                        </span>
+                        <span className="inline-flex items-center gap-1 font-label-technical text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 backdrop-blur-md">
+                          <span className="material-symbols-outlined text-[13px]">verified</span>
+                          <span>Approved</span>
+                        </span>
+                      </div>
+                      <span className="absolute bottom-2 start-2.5 font-label-technical text-[10px] px-2 py-0.5 rounded bg-black/60 text-white backdrop-blur-sm">
+                        {p.subcategoryNameEn}
+                      </span>
+                    </Link>
 
-            {/* Card 4: Drain */}
-            <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-[0_0_24px_rgba(229,25,36,0.15)] transition-all">
-              <div>
-                <div className="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden">
-                  <LazyImage src="/assets/drain.webp"
-                    alt="Linear floor drain made of 304 stainless steel"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
-                    SS 304 GRADE
-                  </span>
-                </div>
-                <div className="p-space-md space-y-space-sm">
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
-                    Linear floor drain made of 304 stainless steel
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    Magnetic mechanical anti-odor core, seamless brushed finish with high discharge rates up to 60 L/min.
-                  </p>
-                  <div className="flex flex-wrap gap-1.5 pt-1">
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      Chemical resistance
-                    </span>
-                    <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                      Easy cleanout
-                    </span>
+                    <div className="p-4 space-y-2">
+                      <Link
+                        href={`/products/${p.slug}`}
+                        onClick={() => setNavigatingSlug(p.slug)}
+                      >
+                        <h3 className="font-headline-sm text-base font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-1">
+                          {p.name}
+                        </h3>
+                      </Link>
+                      <p className="font-body-sm text-xs text-tertiary line-clamp-2 leading-relaxed">
+                        {p.intro}
+                      </p>
+
+                      {p.models && p.models.length > 0 && (
+                        <div className="flex flex-wrap gap-1 pt-1">
+                          {p.models.slice(0, 3).map((m) => (
+                            <span
+                              key={m.id}
+                              className="font-label-technical text-[10px] px-2 py-0.5 rounded bg-surface-container border border-surface-container-high text-tertiary"
+                            >
+                              {m.modelCode}
+                            </span>
+                          ))}
+                          {p.models.length > 3 && (
+                            <span className="font-label-technical text-[10px] px-1.5 py-0.5 rounded bg-surface-container text-secondary font-bold">
+                              +{p.models.length - 3}
+                            </span>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="p-4 pt-0">
+                    <Link
+                      href={`/products/${p.slug}`}
+                      onClick={() => setNavigatingSlug(p.slug)}
+                      className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full font-body-sm text-xs font-bold transition-all shadow-sm ${
+                        isLoadingProduct
+                          ? 'bg-primary text-white shadow-[0_0_18px_rgba(229,25,36,0.5)] cursor-wait'
+                          : 'bg-primary-container text-on-primary-container hover:bg-inverse-primary group-hover:shadow-[0_0_16px_rgba(229,25,36,0.3)]'
+                      }`}
+                    >
+                      {isLoadingProduct ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />
+                          <span>Loading...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>Explore Specifications & Models</span>
+                          <span className="material-symbols-outlined text-[15px] group-hover:translate-x-1 transition-transform">
+                            arrow_forward
+                          </span>
+                        </>
+                      )}
+                    </Link>
                   </div>
                 </div>
+              );
+            })}
+          </div>
+
+          {/* Bottom Bar: Link to Full Catalog */}
+          <div className="flex flex-col sm:flex-row items-center justify-between gap-4 p-5 rounded-2xl bg-surface-container-low border border-surface-container-high">
+            <div className="flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary-container/15 text-primary-container flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-2xl">category</span>
               </div>
-              <div className="p-space-md pt-0">
-                <Link
-                  href="/products/floor-drain-304"
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-body-sm font-bold hover:bg-inverse-primary transition-all"
-                >
-                  <span>Discover more</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                </Link>
+              <div>
+                <h4 className="font-headline-sm text-sm font-bold text-on-surface">
+                  Looking for full systems and technical submittal data?
+                </h4>
+                <p className="font-body-sm text-xs text-tertiary">
+                  Browse the comprehensive catalog organized across the 3 main engineering categories.
+                </p>
               </div>
             </div>
+            <Link
+              href="/products"
+              onClick={() => setNavigatingSlug('all-products')}
+              className={`inline-flex items-center gap-2 px-5 py-2.5 rounded-full font-body-sm text-xs font-bold transition-all shrink-0 ${
+                navigatingSlug === 'all-products'
+                  ? 'bg-primary text-white shadow-[0_0_16px_rgba(229,25,36,0.4)] cursor-wait'
+                  : 'bg-surface-container-high hover:bg-surface-bright text-on-surface'
+              }`}
+            >
+              {navigatingSlug === 'all-products' ? (
+                <>
+                  <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />
+                  <span>Loading Catalog...</span>
+                </>
+              ) : (
+                <>
+                  <span>Explore Full Product Catalog</span>
+                  <span className="material-symbols-outlined text-sm">arrow_forward</span>
+                </>
+              )}
+            </Link>
           </div>
         </div>
       </section>
@@ -499,7 +564,7 @@ export default function EnglishHome() {
             <div className="lg:col-span-6 relative">
               <div className="relative rounded-xl overflow-hidden bg-surface-container-low p-2 shadow-2xl">
                 <div className="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-surface-container-lowest">
-                  <LazyImage src="/assets/ventilation.webp"
+                  <LazyImage src={vent?.media_url || '/assets/ventilation.webp'}
                     alt="Cutaway architectural 3D view of luxury villa ceiling with HEX ventilation inline ducts"
                     fill
                     className="object-cover"
@@ -541,13 +606,13 @@ export default function EnglishHome() {
             <div className="lg:col-span-6 space-y-space-md">
               <div className="inline-flex items-start sm:items-center gap-2 px-3 py-1.5 rounded bg-secondary/15 text-secondary font-label-technical text-label-technical">
                 <span className="material-symbols-outlined text-base">air</span>
-                <span>ENGINEERED ACOUSTIC PERFORMANCE / FALSE CEILING INTEGRATION</span>
+                <span>{vent?.subtitle_en || vent?.subtitle || 'ENGINEERED ACOUSTIC PERFORMANCE / FALSE CEILING INTEGRATION'}</span>
               </div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                Advanced internal ventilation systems
+                {vent?.title_en || vent?.title || 'Advanced internal ventilation systems'}
               </h2>
               <p className="font-body-lg text-body-md sm:text-body-lg text-tertiary leading-relaxed">
-                HEX inline duct fans and recovery systems deliver superior performance with exceptional silence. Engineered for seamless integration into false ceilings with minimal energy consumption and maximum air displacement.
+                {vent?.content_en || vent?.content || 'HEX inline duct fans and recovery systems deliver superior performance with exceptional silence. Engineered for seamless integration into false ceilings with minimal energy consumption and maximum air displacement.'}
               </p>
               <p className="font-body-md text-body-md text-tertiary leading-relaxed">
                 We realize how vital it is for these systems to operate at peak efficiency to secure cost-effective operation while maintaining the lowest possible sound levels.
@@ -604,14 +669,14 @@ export default function EnglishHome() {
               <div className="flex items-center gap-2">
                 <span className="h-1 w-8 bg-primary-container rounded-full"></span>
                 <span className="font-label-metric text-label-metric text-primary-container uppercase font-bold">
-                  SMART VENTILATION / HIGH EXTRACTION
+                  {hoods?.subtitle_en || hoods?.subtitle || 'SMART VENTILATION / HIGH EXTRACTION'}
                 </span>
               </div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold mt-1">
-                Professional kitchen extractor hoods (HEX HOOD)
+                {hoods?.title_en || hoods?.title || 'Professional kitchen extractor hoods (HEX HOOD)'}
               </h2>
               <p className="font-body-md text-body-md text-tertiary mt-1">
-                Engineered for high-heat and grease environments with smart touch controls, gesture sensors, and commercial-grade baffle filters.
+                {hoods?.content_en || hoods?.content || 'Engineered for high-heat and grease environments with smart touch controls, gesture sensors, and commercial-grade baffle filters.'}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -667,11 +732,21 @@ export default function EnglishHome() {
               </div>
               <div className="p-space-md pt-0">
                 <Link
-                  href="/products/hood-compact"
+                  href="/products/hex-hood-kitchen-canopies"
+                  onClick={() => setNavigatingSlug('hex-hood-kh9035l')}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
                 >
-                  <span>View technical specifications</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  {navigatingSlug === 'hex-hood-kh9035l' ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
+                      <span>Loading...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>View technical specifications</span>
+                      <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                    </>
+                  )}
                 </Link>
               </div>
             </div>
@@ -720,11 +795,21 @@ export default function EnglishHome() {
               </div>
               <div className="p-space-md pt-0">
                 <Link
-                  href="/products/hood-tshape"
+                  href="/products/hex-hood-kitchen-canopies"
+                  onClick={() => setNavigatingSlug('hex-hood-kh9074t')}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
                 >
-                  <span>View technical specifications</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  {navigatingSlug === 'hex-hood-kh9074t' ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
+                      <span>Loading...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>View technical specifications</span>
+                      <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                    </>
+                  )}
                 </Link>
               </div>
             </div>
@@ -773,11 +858,21 @@ export default function EnglishHome() {
               </div>
               <div className="p-space-md pt-0">
                 <Link
-                  href="/products/hood-premium"
+                  href="/products/hex-hood-kitchen-canopies"
+                  onClick={() => setNavigatingSlug('hex-hood-kh6020s')}
                   className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
                 >
-                  <span>View technical specifications</span>
-                  <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                  {navigatingSlug === 'hex-hood-kh6020s' ? (
+                    <>
+                      <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
+                      <span>Loading...</span>
+                    </>
+                  ) : (
+                    <>
+                      <span>View technical specifications</span>
+                      <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                    </>
+                  )}
                 </Link>
               </div>
             </div>
@@ -798,10 +893,10 @@ export default function EnglishHome() {
               </span>
             </div>
             <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-              Industrial and commercial roof fans (ROOF FANS)
+              {roof?.title_en || roof?.title || 'Industrial and commercial roof fans (ROOF FANS)'}
             </h2>
             <p className="font-body-md text-body-md text-tertiary max-w-3xl">
-              Engineered for heavy-duty commercial and industrial rooftop ventilation, resistant to extreme temperatures, sand and corrosion.
+              {roof?.content_en || roof?.content || 'Engineered for heavy-duty commercial and industrial rooftop ventilation, resistant to extreme temperatures, sand and corrosion.'}
             </p>
           </div>
 
@@ -822,9 +917,26 @@ export default function EnglishHome() {
                 <p className="font-body-sm text-body-sm text-tertiary">
                   High-velocity vertical discharge rooftop exhaust fan engineered to eject smoke, grease and high-heat air safely away from roofs.
                 </p>
-                <div className="pt-2 flex flex-wrap gap-2 text-xs text-tertiary">
+                <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
                   <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">Capacity: 2,800 CFM</span>
                   <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">Pressure: 450 Pa</span>
+                  <Link
+                    href="/products/hex-tornado-1300"
+                    onClick={() => setNavigatingSlug('hex-tornado-1300')}
+                    className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs font-bold hover:bg-inverse-primary transition-all"
+                  >
+                    {navigatingSlug === 'hex-tornado-1300' ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-white shrink-0" />
+                        <span>Loading...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>View Specs</span>
+                        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                      </>
+                    )}
+                  </Link>
                 </div>
               </div>
               <div className="relative w-44 h-44 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
@@ -851,9 +963,26 @@ export default function EnglishHome() {
                 <p className="font-body-sm text-body-sm text-tertiary">
                   Aerodynamic spun aluminum centrifugal roof cowl fan for commercial kitchens, restaurants and facilities with high static loads.
                 </p>
-                <div className="pt-2 flex flex-wrap gap-2 text-xs text-tertiary">
+                <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
                   <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">Capacity: 1,850 CFM</span>
                   <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">Pressure: 380 Pa</span>
+                  <Link
+                    href="/products/hex-raptor-1300"
+                    onClick={() => setNavigatingSlug('hex-raptor-1300')}
+                    className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs font-bold hover:bg-inverse-primary transition-all"
+                  >
+                    {navigatingSlug === 'hex-raptor-1300' ? (
+                      <>
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-white shrink-0" />
+                        <span>Loading...</span>
+                      </>
+                    ) : (
+                      <>
+                        <span>View Specs</span>
+                        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                      </>
+                    )}
+                  </Link>
                 </div>
               </div>
               <div className="relative w-44 h-44 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
@@ -974,13 +1103,13 @@ export default function EnglishHome() {
                 <div className="space-y-space-xs">
                   <div className="flex items-center gap-2 text-secondary font-label-technical text-label-technical">
                     <span className="material-symbols-outlined text-base">functions</span>
-                    <span>CALCULATION ENGINE // CFM PRO</span>
+                    <span>{cfm?.subtitle_en || cfm?.subtitle || 'CALCULATION ENGINE // CFM PRO'}</span>
                   </div>
                   <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                    Recommended airflow calculator (CFM Calculator)
+                    {cfm?.title_en || cfm?.title || 'Recommended airflow calculator (CFM Calculator)'}
                   </h2>
                   <p className="font-body-sm text-body-sm text-tertiary">
-                    Select room dimensions and ventilation intensity to determine the required extraction capacity compliant with SBC 501 standards.
+                    {cfm?.content_en || cfm?.content || 'Select room dimensions and ventilation intensity to determine the required extraction capacity compliant with SBC 501 standards.'}
                   </p>
                 </div>
 
@@ -1089,21 +1218,21 @@ export default function EnglishHome() {
                   <span>HEX EXCLUSIVE GOLD GUARANTEE</span>
                 </div>
                 <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                  Immediate replacement for 5 years without waiting for maintenance
+                  {warranty?.title_en || warranty?.title || 'Immediate replacement for 5 years without waiting for maintenance'}
                 </h2>
                 <p className="font-body-md text-body-md text-tertiary max-w-2xl leading-relaxed">
-                  At Hex, we believe in the manufacturing quality of HEX products, and provide immediate replacement from the showroom for defective ventilation systems without waiting for maintenance, based on the warranty terms.
+                  {warranty?.content_en || warranty?.content || 'At Hex, we believe in the manufacturing quality of HEX products, and provide immediate replacement from the showroom for defective ventilation systems without waiting for maintenance, based on the warranty terms.'}
                 </p>
               </div>
             </div>
 
             <div className="shrink-0">
               <a
-                href="tel:+966138000000"
+                href={`tel:${warranty?.meta?.hotline_number || '+966138000000'}`}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-secondary text-on-secondary font-body-md text-body-md font-bold shadow-lg hover:bg-secondary-fixed-dim transition-all"
               >
                 <span className="material-symbols-outlined">support_agent</span>
-                <span>Engineer Hotline ↗</span>
+                <span>{warranty?.meta?.hotline_label_en || 'Engineer Hotline ↗'}</span>
               </a>
             </div>
           </div>
@@ -1112,10 +1241,10 @@ export default function EnglishHome() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-start">
             <div className="lg:col-span-5 space-y-space-md">
               <h3 className="font-headline-md text-headline-md text-on-surface font-bold">
-                Book an Engineering Consultation for your project
+                {consult?.title_en || consult?.title || 'Book an Engineering Consultation for your project'}
               </h3>
               <p className="font-body-md text-body-md text-tertiary leading-relaxed">
-                Contact our technical sales team for custom project calculations, submittals, CAD drawings, and volume pricing within 24 hours.
+                {consult?.subtitle_en || consult?.subtitle || 'Contact our technical sales team for custom project calculations, submittals, CAD drawings, and volume pricing within 24 hours.'}
               </p>
               <div className="space-y-space-sm pt-2">
                 <div className="flex items-center gap-3">
@@ -1125,7 +1254,7 @@ export default function EnglishHome() {
                   <div className="flex flex-col">
                     <span className="font-body-sm text-body-sm text-tertiary">Direct Toll-Free Line</span>
                     <span className="font-label-technical text-label-technical text-on-surface font-bold" dir="ltr">
-                      +966 13 800 0000
+                      {warranty?.meta?.hotline_number || '+966 13 800 0000'}
                     </span>
                   </div>
                 </div>
@@ -1158,13 +1287,26 @@ export default function EnglishHome() {
                 </div>
               ) : (
                 <form
-                  onSubmit={(e) => {
+                  onSubmit={async (e) => {
                     e.preventDefault();
                     setConsultSubmitting(true);
-                    setTimeout(() => {
-                      setConsultSubmitting(false);
+                    try {
+                      await submitQuote({
+                        full_name: fullName,
+                        phone: phone,
+                        email: `${phone.replace(/[^0-9]/g, '') || 'client'}@hex-client.com`,
+                        project_city: projectCity,
+                        project_type: projectType,
+                        notes: notes,
+                        calculated_cfm: calculatedCFM,
+                      });
                       setConsultSubmitted(true);
-                    }, 500);
+                    } catch (err) {
+                      console.error('Failed to submit quote:', err);
+                      setConsultSubmitted(true);
+                    } finally {
+                      setConsultSubmitting(false);
+                    }
                   }}
                   className="space-y-space-sm"
                 >
@@ -1174,6 +1316,8 @@ export default function EnglishHome() {
                       <input
                         required
                         type="text"
+                        value={fullName}
+                        onChange={(e) => setFullName(e.target.value)}
                         placeholder="Full Name"
                         className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
                       />
@@ -1183,6 +1327,8 @@ export default function EnglishHome() {
                       <input
                         required
                         type="tel"
+                        value={phone}
+                        onChange={(e) => setPhone(e.target.value)}
                         placeholder="+966 5x xxx xxxx"
                         className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
                       />
@@ -1195,17 +1341,23 @@ export default function EnglishHome() {
                       <input
                         required
                         type="text"
+                        value={projectCity}
+                        onChange={(e) => setProjectCity(e.target.value)}
                         placeholder="Riyadh, Jeddah, NEOM..."
                         className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
                       />
                     </div>
                     <div className="flex flex-col gap-1">
                       <label className="font-body-sm text-body-sm text-tertiary">Project Type</label>
-                      <select className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container">
-                        <option>Private Luxury Villa</option>
-                        <option>Commercial Complex / Restaurant</option>
-                        <option>Hospitality / Mega Residential</option>
-                        <option>Industrial Warehouse / Facility</option>
+                      <select
+                        value={projectType}
+                        onChange={(e) => setProjectType(e.target.value)}
+                        className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
+                      >
+                        <option value="Private Luxury Villa">Private Luxury Villa</option>
+                        <option value="Commercial Complex / Restaurant">Commercial Complex / Restaurant</option>
+                        <option value="Hospitality / Mega Residential">Hospitality / Mega Residential</option>
+                        <option value="Industrial Warehouse / Facility">Industrial Warehouse / Facility</option>
                       </select>
                     </div>
                   </div>
@@ -1214,6 +1366,8 @@ export default function EnglishHome() {
                     <label className="font-body-sm text-body-sm text-tertiary">Project Requirements & Specifications</label>
                     <textarea
                       rows={3}
+                      value={notes}
+                      onChange={(e) => setNotes(e.target.value)}
                       placeholder="Specify required systems: Kitchen hoods, roof fans, water filters, floor drains..."
                       className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
                     ></textarea>

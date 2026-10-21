@@ -7,31 +7,34 @@ export default function LanguageSwitcher() {
 
   return (
     <div
-      className="inline-flex items-center gap-1 px-2.5 py-1 rounded bg-surface-container text-on-surface-variant font-label-technical text-label-technical shrink-0 whitespace-nowrap"
+      className="inline-flex items-center p-0.5 rounded-full bg-surface-container border border-surface-container-high text-xs font-semibold shrink-0 whitespace-nowrap shadow-inner"
       aria-label="Language selector"
     >
       <button
         type="button"
-        aria-label="العربية"
+        aria-label="عرض باللغة العربية"
         aria-pressed={language === 'ar'}
-        className={`cursor-pointer transition-colors ${
-          language === 'ar' ? 'text-primary font-bold' : 'text-tertiary hover:text-on-surface'
+        className={`cursor-pointer transition-all px-2.5 py-1 rounded-full ${
+          language === 'ar'
+            ? 'bg-primary text-white font-bold shadow-sm'
+            : 'text-tertiary hover:text-on-surface'
         }`}
         onClick={() => setLanguage('ar')}
       >
-        AR
+        العربية
       </button>
-      <span className="text-tertiary">|</span>
       <button
         type="button"
-        aria-label="English"
+        aria-label="Show in English"
         aria-pressed={language === 'en'}
-        className={`cursor-pointer transition-colors ${
-          language === 'en' ? 'text-primary font-bold' : 'text-tertiary hover:text-on-surface'
+        className={`cursor-pointer transition-all px-2.5 py-1 rounded-full ${
+          language === 'en'
+            ? 'bg-primary text-white font-bold shadow-sm'
+            : 'text-tertiary hover:text-on-surface'
         }`}
         onClick={() => setLanguage('en')}
       >
-        EN
+        English
       </button>
     </div>
   );

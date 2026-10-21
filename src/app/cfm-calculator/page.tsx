@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import Link from 'next/link';
 import T from '@/components/T';
 import CfmCalculatorEngine from '@/components/CfmCalculatorEngine';
@@ -14,8 +15,22 @@ export default function CfmCalculatorPage() {
     <div className="w-full">
       {/* Hero Header */}
       <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-10 pb-12 md:py-16 border-b border-surface-container-high/80">
-        <div className="absolute -top-24 left-1/4 w-[380px] h-[380px] bg-secondary/10 rounded-full blur-[140px] pointer-events-none"></div>
-        <div className="absolute -bottom-24 right-1/4 w-[320px] h-[320px] bg-primary/10 rounded-full blur-[140px] pointer-events-none"></div>
+        {/* Background Banner Image & Overlays */}
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          <Image
+            src="/assets/about-lab.webp"
+            alt="HEX Engineering Testing and CFM Calibration Laboratory"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center scale-105 opacity-20 dark:opacity-30"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-surface-container-lowest via-surface-container-lowest/90 to-surface-container-lowest/60 rtl:bg-gradient-to-l" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface-container-lowest to-transparent" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:32px_32px]" />
+          <div className="absolute -top-24 left-1/4 w-[380px] h-[380px] bg-secondary/10 rounded-full blur-[140px]" />
+          <div className="absolute -bottom-24 right-1/4 w-[320px] h-[320px] bg-primary/10 rounded-full blur-[140px]" />
+        </div>
 
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6">
           {/* Breadcrumbs & Badge */}

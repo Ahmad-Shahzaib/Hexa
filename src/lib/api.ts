@@ -1,0 +1,256 @@
+const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
+
+export interface PageSectionItem {
+  id: number;
+  page: string;
+  section_key: string;
+  title: string;
+  title_ar?: string;
+  title_en?: string;
+  subtitle?: string;
+  subtitle_ar?: string;
+  subtitle_en?: string;
+  content?: string;
+  content_ar?: string;
+  content_en?: string;
+  media_url?: string;
+  meta: Record<string, any>;
+  sort_order: number;
+}
+
+export interface PageSectionsResponse {
+  success: boolean;
+  page: string;
+  count: number;
+  sections: PageSectionItem[];
+  by_key: Record<string, PageSectionItem>;
+}
+
+export interface NavigationHeaderData {
+  brand: {
+    logo_dark: string;
+    logo_light: string;
+    tagline_ar: string;
+    tagline_en: string;
+  };
+  menu_items: Array<{
+    key: string;
+    title_ar: string;
+    title_en: string;
+    url: string;
+    badge_ar?: string;
+    badge_en?: string;
+  }>;
+  action_buttons: {
+    phone_pill: { number: string; label: string; icon: string };
+    quote_pill: { title_ar: string; title_en: string; url: string };
+    theme_toggle: { enabled: boolean; default: string };
+    language_switch: { locales: string[]; default: string };
+  };
+}
+
+export interface NavigationFooterData {
+  company_bio: { ar: string; en: string };
+  accreditation_badges: string[];
+  quick_links: Array<{ title_ar: string; title_en: string; url: string }>;
+  contact_info: {
+    phone: string;
+    email: string;
+    address_ar: string;
+    address_en: string;
+    working_hours_ar: string;
+    working_hours_en: string;
+  };
+  copyright_ar: string;
+  copyright_en: string;
+}
+
+/**
+ * Fetch all sections for a specific page.
+ */
+export async function getPageSections(page: string): Promise<Record<string, PageSectionItem>> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/page-sections/${page}`, {
+      next: { revalidate: 0 },
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const data: PageSectionsResponse = await res.json();
+    return data.by_key || {};
+  } catch (err) {
+    console.warn(`[API] Failed to fetch sections for ${page}:`, err);
+    return {};
+  }
+}
+
+/**
+ * Fetch global navigation header settings.
+ */
+export async function getNavigationHeader(): Promise<NavigationHeaderData | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/navigation/header`, {
+      next: { revalidate: 0 },
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json = await res.json();
+    return json.data || null;
+  } catch (err) {
+    console.warn('[API] Failed to fetch navigation header:', err);
+    return null;
+  }
+}
+
+/**
+ * Fetch global navigation footer settings.
+ */
+export async function getNavigationFooter(): Promise<NavigationFooterData | null> {
+  try {
+    const res = await fetch(`${API_BASE_URL}/navigation/footer`, {
+      next: { revalidate: 0 },
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json = await res.json();
+    return json.data || null;
+  } catch (err) {
+    console.warn('[API] Failed to fetch navigation footer:', err);
+    return null;
+  }
+}
+
+/**
+ * Submit an engineering consultation quote request.
+ */
+export async function submitQuote(payload: {
+  full_name: string;
+  company_name?: string;
+  email: string;
+  phone: string;
+  project_city?: string;
+  project_type?: string;
+  required_systems?: string[];
+  estimated_volume_m3?: number;
+  calculated_cfm?: number;
+  notes?: string;
+}) {
+  const res = await fetch(`${API_BASE_URL}/quotes`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return res.json();
+}
+
+/**
+ * Fetch all categories.
+ */
+export async function getCategories() {
+  try {
+    const res = await fetch(`${API_BASE_URL}/categories`, { next: { revalidate: 60 } });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json = await res.json();
+    return json.data || [];
+  } catch (err) {
+    console.warn('[API] Failed to fetch categories:', err);
+    return [];
+  }
+}
+
+/**
+ * Fetch products with optional category and search filters.
+ */
+export async function getProducts(params?: { category?: string; search?: string; page?: number }) {
+  try {
+    const query = new URLSearchParams();
+    if (params?.category && params.category !== 'All products') query.append('category', params.category);
+    if (params?.search) query.append('search', params.search);
+    if (params?.page) query.append('page', String(params.page));
+
+    const res = await fetch(`${API_BASE_URL}/products?${query.toString()}`, { next: { revalidate: 60 } });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    console.warn('[API] Failed to fetch products:', err);
+    return { data: [], meta: {} };
+  }
+}
+
+/**
+ * Fetch a single product by slug.
+ */
+export async function getProduct(slug: string) {
+  try {
+    const res = await fetch(`${API_BASE_URL}/products/${slug}`, { next: { revalidate: 60 } });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json = await res.json();
+    return json.data || null;
+  } catch (err) {
+    console.warn(`[API] Failed to fetch product ${slug}:`, err);
+    return null;
+  }
+}
+
+/**
+ * Fetch reference projects grouped by sector or flat list.
+ */
+export async function getProjects(sector?: string) {
+  try {
+    const url = sector ? `${API_BASE_URL}/projects?sector=${sector}` : `${API_BASE_URL}/projects`;
+    const res = await fetch(url, { next: { revalidate: 60 } });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json = await res.json();
+    return json.data || {};
+  } catch (err) {
+    console.warn('[API] Failed to fetch projects:', err);
+    return {};
+  }
+}
+
+/**
+ * Fetch engineering bulletin articles.
+ */
+export async function getArticles(category?: string) {
+  try {
+    const url = category ? `${API_BASE_URL}/articles?category=${encodeURIComponent(category)}` : `${API_BASE_URL}/articles`;
+    const res = await fetch(url, { next: { revalidate: 60 } });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    console.warn('[API] Failed to fetch articles:', err);
+    return { data: [], meta: {} };
+  }
+}
+
+/**
+ * Fetch a single article by slug.
+ */
+export async function getArticle(slug: string) {
+  try {
+    const res = await fetch(`${API_BASE_URL}/articles/${slug}`, { next: { revalidate: 60 } });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json = await res.json();
+    return json.data || null;
+  } catch (err) {
+    console.warn(`[API] Failed to fetch article ${slug}:`, err);
+    return null;
+  }
+}
+
+/**
+ * Execute CFM Airflow Sizing calculation via backend API.
+ */
+export async function calculateCfm(payload: { length: number; width: number; height: number; ach: number }) {
+  try {
+    const res = await fetch(`${API_BASE_URL}/calculator/cfm`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+      body: JSON.stringify(payload),
+    });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    return await res.json();
+  } catch (err) {
+    console.warn('[API] Failed to calculate CFM:', err);
+    return null;
+  }
+}
