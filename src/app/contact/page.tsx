@@ -1,4 +1,5 @@
 import type { Metadata } from 'next';
+import Image from 'next/image';
 import ContactForm from '@/components/ContactForm';
 import T from '@/components/T';
 
@@ -12,7 +13,21 @@ export default function Contact() {
     <div className="w-full">
       {/* Hero */}
       <section className="relative w-full overflow-hidden bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high">
-        <div className="absolute -top-32 right-1/4 w-[380px] h-[380px] bg-primary/10 rounded-full blur-[140px] pointer-events-none"></div>
+        {/* Background Banner Image & Overlays */}
+        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
+          <Image
+            src="/assets/about-engineering.webp"
+            alt="HEX Engineering Consultation & Technical Support"
+            fill
+            priority
+            sizes="100vw"
+            className="object-cover object-center scale-105 opacity-20 dark:opacity-30"
+          />
+          <div className="absolute inset-0 bg-gradient-to-r from-surface-container-lowest via-surface-container-lowest/90 to-surface-container-lowest/60 rtl:bg-gradient-to-l" />
+          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface-container-lowest to-transparent" />
+          <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:32px_32px]" />
+          <div className="absolute -top-32 right-1/4 w-[380px] h-[380px] bg-primary/10 rounded-full blur-[140px]" />
+        </div>
         <div className="max-w-[1440px] mx-auto px-margin relative z-10 space-y-space-xs">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high text-secondary font-label-technical text-label-technical">
             <span>ENGINEERING HOTLINE & CONSULTATION</span>

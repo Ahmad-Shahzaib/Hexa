@@ -1,14 +1,22 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useLanguage } from '@/context/LanguageContext';
+import { getNavigationFooter, NavigationFooterData } from '@/lib/api';
 
 export default function Footer() {
   const { isArabic, setLanguage } = useLanguage();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [footerData, setFooterData] = useState<NavigationFooterData | null>(null);
+
+  useEffect(() => {
+    getNavigationFooter().then((data) => {
+      if (data) setFooterData(data);
+    });
+  }, []);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -20,38 +28,74 @@ export default function Footer() {
 
   return (
     <>
-      <footer className="w-full bg-surface-container-low pt-space-xl pb-24 sm:pb-space-lg text-on-surface-variant shadow-[0_-1px_12px_rgba(15,23,42,0.08)]">
-        <div className="max-w-[1440px] mx-auto px-margin space-y-space-xl">
-          {/* Top 5-Year Guarantee Bar */}
-          <div className="p-space-md sm:p-space-lg rounded-xl bg-surface-container flex flex-col md:flex-row items-center justify-between gap-space-md">
-            <div className="flex flex-col sm:flex-row items-center text-center sm:text-start gap-space-md">
-              <div className="w-14 h-14 shrink-0 rounded-xl bg-secondary/15 flex items-center justify-center text-secondary shadow-[0_0_20px_rgba(255,185,85,0.15)]">
-                <span className="material-symbols-outlined text-3xl">verified_user</span>
-              </div>
-              <div>
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
-                  <span className="font-headline-sm text-headline-sm text-on-surface font-bold">
+      {/* ================= SEPARATED TRUST & GUARANTEE SECTION ================= */}
+      <section
+        aria-label={isArabic ? 'ضمان HEX والاعتمادات' : 'HEX Warranty & Certifications'}
+        className="w-full bg-surface-container-lowest py-8 sm:py-10 border-t border-b border-surface-container-high/60"
+      >
+        <div className="max-w-[1440px] mx-auto px-margin">
+          <div className="relative overflow-hidden rounded-2xl bg-gradient-to-r from-surface-container-low via-surface-container to-surface-container-low p-5 sm:p-7 md:p-8 border border-secondary/30 shadow-md">
+            {/* Ambient decorative light glow */}
+            <div className="absolute -top-12 -end-12 w-48 h-48 bg-secondary/15 rounded-full blur-3xl pointer-events-none" />
+            <div className="absolute -bottom-12 -start-12 w-48 h-48 bg-primary/10 rounded-full blur-3xl pointer-events-none" />
+
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              {/* Left/Start: Icon + Warranty Headline + Badges + Subtitle */}
+              <div className="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-start gap-4 sm:gap-5">
+                {/* Golden Seal Icon Badge */}
+                <div className="w-14 h-14 sm:w-16 sm:h-16 shrink-0 rounded-2xl bg-gradient-to-br from-secondary/25 to-secondary/10 border border-secondary/40 flex items-center justify-center text-secondary shadow-[0_0_24px_rgba(255,185,85,0.22)]">
+                  <span className="material-symbols-outlined text-3xl sm:text-4xl">verified_user</span>
+                </div>
+
+                <div className="space-y-1.5 max-w-3xl">
+                  {/* Badges & Headline Row */}
+                  <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
+                    <h3 className="font-headline-sm text-base sm:text-lg lg:text-xl font-bold text-on-surface">
+                      {isArabic
+                        ? 'ضمان 5 سنوات استبدال فوري معتمد'
+                        : '5-Year Certified Immediate Replacement Guarantee'}
+                    </h3>
+                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label-metric text-[10px] sm:text-xs font-bold tracking-wider shadow-sm">
+                      <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                      <span>SASO CERTIFIED</span>
+                    </span>
+                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high border border-surface-container-highest text-tertiary font-label-technical text-[10px] font-semibold">
+                      SBC 501
+                    </span>
+                  </div>
+
+                  {/* Descriptive Subtitle */}
+                  <p className="font-body-sm text-xs sm:text-sm text-tertiary leading-relaxed">
                     {isArabic
-                      ? 'ضمان 5 سنوات استبدال فوري معتمد'
-                      : '5-Year Certified Immediate Replacement Guarantee'}
+                      ? 'نلتزم بأعلى معايير الجودة الهندسية، مع استبدال فوري لجميع أنظمة ومعدات HEX من أقرب موزع معتمد دون انتظار الصيانة.'
+                      : 'We adhere to the highest engineering quality standards, offering immediate showroom replacement across all HEX systems and equipment.'}
+                  </p>
+                </div>
+              </div>
+
+              {/* Right/End: Commercial Registration Official Badge */}
+              <div className="flex flex-col items-center sm:items-start lg:items-end justify-center shrink-0 gap-1.5 pt-4 lg:pt-0 border-t lg:border-t-0 border-surface-container-high">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-surface-container-lowest border border-surface-container-high shadow-sm font-mono text-xs">
+                  <span className="material-symbols-outlined text-primary text-base">verified</span>
+                  <span className="text-tertiary">
+                    {isArabic ? 'السجل التجاري:' : 'Commercial Registration:'}
                   </span>
-                  <span className="font-label-metric text-label-metric bg-secondary text-on-secondary px-2 py-0.5 rounded font-bold">
-                    SASO CERTIFIED
+                  <span className="font-bold text-on-surface tracking-wider" dir="ltr">
+                    2050123456
                   </span>
                 </div>
-                <p className="font-body-sm text-body-sm text-tertiary mt-1">
-                  {isArabic
-                    ? 'نلتزم بأعلى معايير الجودة الهندسية، مع استبدال فوري لجميع أنظمة ومعدات HEX.'
-                    : 'Committed to superior engineering standards, offering immediate showroom replacement across all HEX equipment.'}
-                </p>
+                <span className="font-label-metric text-[11px] text-tertiary">
+                  {isArabic ? 'ترخيص صناعي معتمد في المملكة' : 'Certified Saudi Industrial Entity'}
+                </span>
               </div>
             </div>
-            <div className="flex items-center gap-space-sm">
-              <span className="font-label-technical text-label-technical text-tertiary">
-                {isArabic ? 'سجل تجاري: 2050123456' : 'CR: 2050123456'}
-              </span>
-            </div>
           </div>
+        </div>
+      </section>
+
+      {/* ================= MAIN SITE FOOTER ================= */}
+      <footer className="w-full bg-surface-container-low pt-12 sm:pt-16 pb-24 sm:pb-space-lg text-on-surface-variant shadow-[0_-1px_12px_rgba(15,23,42,0.06)]">
+        <div className="max-w-[1440px] mx-auto px-margin space-y-space-xl">
 
           {/* 5-Column Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-space-lg">
@@ -71,22 +115,31 @@ export default function Footer() {
               </div>
               <p className="font-body-md text-body-md text-tertiary max-w-md">
                 {isArabic
-                  ? 'المصنع السعودي المتقدم في تقنيات التهوية الصناعية، أنظمة السوائل، والحلول الكهروميكانيكية (MEP) للمشاريع العملاقة بالمملكة والشرق الأوسط.'
-                  : 'A leading Saudi national brand specializing in high-performance mechanical ventilation, fluid control systems, and electro-mechanical (MEP) solutions for major developments in KSA and the Middle East.'}
+                  ? (footerData?.company_bio?.ar || 'المصنع السعودي المتقدم في تقنيات التهوية الصناعية، أنظمة السوائل، والحلول الكهروميكانيكية (MEP) للمشاريع العملاقة بالمملكة والشرق الأوسط.')
+                  : (footerData?.company_bio?.en || 'A leading Saudi national brand specializing in high-performance mechanical ventilation, fluid control systems, and electro-mechanical (MEP) solutions for major developments in KSA and the Middle East.')}
               </p>
               <div className="space-y-2 pt-2">
                 <div className="flex items-start gap-2 font-body-sm text-body-sm text-tertiary">
                   <span className="material-symbols-outlined text-[18px] text-primary mt-0.5">location_on</span>
                   <span>
                     {isArabic
-                      ? 'الدمام، المملكة العربية السعودية - طريق الملك فهد، المدينة الصناعية الثانية'
-                      : 'King Fahd Road, 2nd Industrial City, Dammam, Kingdom of Saudi Arabia'}
+                      ? (footerData?.contact_info?.address_ar || 'الدمام، المملكة العربية السعودية - طريق الملك فهد، المدينة الصناعية الثانية')
+                      : (footerData?.contact_info?.address_en || 'King Fahd Road, 2nd Industrial City, Dammam, Kingdom of Saudi Arabia')}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 font-body-sm text-body-sm text-tertiary">
                   <span className="material-symbols-outlined text-[18px] text-primary">mail</span>
-                  <span dir="ltr">engineering@hex-sa.com</span>
+                  <span dir="ltr">{footerData?.contact_info?.email || 'engineering@hex-sa.com'}</span>
                 </div>
+                <a
+                  href={`tel:${(footerData?.contact_info?.phone || '+966 13 800 0000').replace(/\s+/g, '')}`}
+                  className="inline-flex items-center gap-2 font-body-sm text-body-sm text-tertiary hover:text-primary transition-colors group pt-0.5"
+                >
+                  <span className="material-symbols-outlined text-[18px] text-primary group-hover:scale-110 transition-transform">call</span>
+                  <span dir="ltr" className="font-semibold text-on-surface hover:text-primary">
+                    {footerData?.contact_info?.phone || '+966 13 800 0000'}
+                  </span>
+                </a>
               </div>
             </div>
 
@@ -136,7 +189,7 @@ export default function Footer() {
                   </Link>
                 </li>
                 <li>
-                  <Link href="/contact" className="hover:text-primary transition-colors">
+                  <Link href="/distributor" className="hover:text-primary transition-colors">
                     {isArabic ? 'بوابة الموزعين المعتمدين' : 'Authorized Distributors'}
                   </Link>
                 </li>
@@ -197,8 +250,8 @@ export default function Footer() {
           <div className="pt-space-md flex flex-col md:flex-row items-center justify-between gap-4 font-label-technical text-label-technical text-tertiary text-center border-t border-surface-container-high">
             <p>
               {isArabic
-                ? '© 2026 مصنع HEX للأنظمة الهندسية ومواد البناء. جميع الحقوق محفوظة.'
-                : '© 2026 HEX for International Industries. All rights reserved.'}
+                ? (footerData?.copyright_ar || '© 2026 مصنع HEX للأنظمة الهندسية ومواد البناء. جميع الحقوق محفوظة.')
+                : (footerData?.copyright_en || '© 2026 HEX for International Industries. All rights reserved.')}
             </p>
             <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-1">
               <span>{isArabic ? 'شهادة الجودة ISO 9001:2015' : 'ISO 9001:2015 Certified'}</span>
@@ -226,7 +279,7 @@ export default function Footer() {
         }`}
       >
         <a
-          href="https://wa.me/966138000000"
+          href={`https://wa.me/${(footerData?.contact_info?.phone || '966138000000').replace(/\D/g, '')}`}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="WhatsApp"

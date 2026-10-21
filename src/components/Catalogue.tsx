@@ -1,8 +1,8 @@
 'use client';
 
-import { useState, useMemo, useTransition } from 'react';
-import { useSearchParams } from 'next/navigation';
-import { categories, products } from '@/data/products';
+import { useState, useMemo, useTransition, useEffect } from 'react';
+import { useSearchParams, useRouter, usePathname } from 'next/navigation';
+import { mainCategories, products, type MainCategory, type SubCategory } from '@/data/products';
 import ProductCard from '@/components/ProductCard';
 import { useLanguage } from '@/context/LanguageContext';
 import { CardSkeleton } from '@/components/ui/skeleton';
@@ -11,41 +11,121 @@ import { Loader2 } from 'lucide-react';
 export default function Catalogue() {
   const { isArabic } = useLanguage();
   const [isPending, startTransition] = useTransition();
-  const params = useSearchParams();
-  const initial = params.get('category');
-  const [category, setCategory] = useState(
-    initial && categories.includes(initial) ? initial : 'All products'
-  );
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  // Read initial category and subcategory from URL
+  const initialCat = searchParams.get('category') || 'all';
+  const initialSub = searchParams.get('subcategory') || searchParams.get('sub') || 'all';
+
+  const [activeMainCat, setActiveMainCat] = useState<string>(initialCat);
+  const [activeSubCat, setActiveSubCat] = useState<string>(initialSub);
   const [query, setQuery] = useState('');
 
-  const catMeta: Record<
-    string,
-    { ar: string; en: string; icon: string }
-  > = {
-    'All products': { ar: 'جميع المنتجات', en: 'All Products', icon: 'view_quilt' },
-    'Water systems': { ar: 'أنظمة المياه', en: 'Water Systems', icon: 'water_drop' },
-    'Internal ventilation': { ar: 'التهوية الداخلية', en: 'Internal Ventilation', icon: 'air' },
-    'Kitchen ventilation': { ar: 'شفاطات المطابخ', en: 'Kitchen Ventilation', icon: 'skillet' },
-    'Roof fans': { ar: 'مراوح الأسطح الصناعية', en: 'Roof Exhaust Fans', icon: 'cyclone' },
+  // Sync state if URL changes externally
+  useEffect(() => {
+    const cat = searchParams.get('category') || 'all';
+    const sub = searchParams.get('subcategory') || searchParams.get('sub') || 'all';
+    setActiveMainCat(cat);
+    setActiveSubCat(sub);
+  }, [searchParams]);
+
+  // Update URL helper without hard refresh
+  const updateUrlParams = (cat: string, sub: string) => {
+    const params = new URLSearchParams(searchParams.toString());
+    if (cat === 'all') {
+      params.delete('category');
+    } else {
+      params.set('category', cat);
+    }
+
+    if (sub === 'all') {
+      params.delete('subcategory');
+      params.delete('sub');
+    } else {
+      params.set('subcategory', sub);
+    }
+
+    const newQuery = params.toString();
+    const newUrl = newQuery ? `${pathname}?${newQuery}` : pathname;
+    window.history.replaceState(null, '', newUrl);
   };
 
-  // Pre-calculate count for each category
-  const categoryCounts = useMemo(() => {
-    const counts: Record<string, number> = { 'All products': products.length };
-    categories.forEach((cat) => {
-      if (cat !== 'All products') {
-        counts[cat] = products.filter((p) => p.category === cat).length;
-      }
+  const handleSelectMainCat = (catId: string) => {
+    startTransition(() => {
+      setActiveMainCat(catId);
+      setActiveSubCat('all');
+      updateUrlParams(catId, 'all');
+    });
+  };
+
+  const handleSelectSubCat = (subId: string) => {
+    startTransition(() => {
+      setActiveSubCat(subId);
+      updateUrlParams(activeMainCat, subId);
+    });
+  };
+
+  // Get active main category object if selected
+  const currentMainCatObj = useMemo(() => {
+    return mainCategories.find((c) => c.id === activeMainCat);
+  }, [activeMainCat]);
+
+  // Available subcategories for the active selection
+  const availableSubcategories: SubCategory[] = useMemo(() => {
+    if (currentMainCatObj) {
+      return currentMainCatObj.subcategories;
+    }
+    // If 'all', collect all subcategories
+    return mainCategories.flatMap((c) => c.subcategories);
+  }, [currentMainCatObj]);
+
+  // Product counts per main category
+  const mainCatCounts = useMemo(() => {
+    const counts: Record<string, number> = { all: products.length };
+    mainCategories.forEach((mc) => {
+      counts[mc.id] = products.filter((p) => p.mainCategory === mc.id).length;
     });
     return counts;
   }, []);
 
+  // Product counts per subcategory
+  const subCatCounts = useMemo(() => {
+    const counts: Record<string, number> = {};
+    products.forEach((p) => {
+      counts[p.subcategory] = (counts[p.subcategory] || 0) + 1;
+    });
+    return counts;
+  }, []);
+
+  // Filtered products calculation
   const filtered = useMemo(() => {
     const q = query.toLowerCase().trim();
+
     return products.filter((p) => {
-      const matchCat = category === 'All products' || p.category === category;
-      if (!matchCat) return false;
+      // Main Category Match
+      if (activeMainCat !== 'all' && p.mainCategory !== activeMainCat) {
+        return false;
+      }
+
+      // Subcategory Match
+      if (activeSubCat !== 'all' && p.subcategory !== activeSubCat) {
+        return false;
+      }
+
+      // Query Search Match
       if (!q) return true;
+
+      // Check models if present
+      const modelKeywords = (p.models || [])
+        .map((m) => `${m.modelCode} ${m.name} ${m.nameAr} ${m.capacity || ''}`)
+        .join(' ');
+
+      // Check specs if present
+      const specsKeywords = (p.specs || [])
+        .map((s) => `${s.label} ${s.value} ${s.labelAr} ${s.valueAr}`)
+        .join(' ');
 
       const haystack = [
         p.name,
@@ -53,51 +133,279 @@ export default function Catalogue() {
         p.intro,
         p.introAr,
         p.tag,
-        p.category,
+        p.mainCategoryNameAr,
+        p.mainCategoryNameEn,
+        p.subcategoryNameAr,
+        p.subcategoryNameEn,
         ...(p.features || []),
         ...(p.featuresAr || []),
+        modelKeywords,
+        specsKeywords,
       ]
         .join(' ')
         .toLowerCase();
 
       return haystack.includes(q);
     });
-  }, [category, query]);
+  }, [activeMainCat, activeSubCat, query]);
 
   return (
     <div className="space-y-8">
-      {/* Controls: Category Filter Pills + Search Box */}
-      <div className="flex flex-col lg:flex-row items-stretch lg:items-center justify-between gap-4 p-2 sm:p-3 rounded-2xl bg-surface-container-low border border-surface-container-high/80 shadow-sm">
-        {/* Horizontal Scrollable Category Pills */}
-        <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 px-1">
-          {categories.map((c) => {
-            const isActive = c === category;
-            const meta = catMeta[c] || { ar: c, en: c, icon: 'category' };
-            const count = categoryCounts[c] ?? 0;
+      {/* 1. LEVEL 1: Exactly 3 Main Categories + "All Products" */}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <div>
+            <span className="font-label-technical text-xs uppercase tracking-wider text-primary font-bold">
+              {isArabic ? 'المستوى 1 — الفئات الرئيسية' : 'Level 1 — Main Categories'}
+            </span>
+            <h2 className="font-headline-md text-xl sm:text-2xl font-bold text-on-surface mt-0.5">
+              {isArabic ? 'اختر تصنيف الأنظمة' : 'Select Systems Category'}
+            </h2>
+          </div>
+
+          {/* Quick Search on Top Desktop */}
+          <div className="relative w-72 sm:w-80 hidden md:block">
+            <input
+              type="text"
+              className="w-full ps-10 pe-9 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-xs sm:text-sm placeholder:text-tertiary border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all shadow-sm"
+              placeholder={
+                isArabic
+                  ? 'ابحث بالموديل (AHS90, KH9074)، الاسم...'
+                  : 'Search by model (AHS90, KH9074), name...'
+              }
+              value={query}
+              onChange={(e) => {
+                const val = e.target.value;
+                startTransition(() => setQuery(val));
+              }}
+              aria-label={isArabic ? 'البحث في المنتجات' : 'Search products'}
+            />
+            <span className="material-symbols-outlined absolute top-1/2 -translate-y-1/2 start-3 text-tertiary text-[19px] pointer-events-none">
+              search
+            </span>
+            {query && (
+              <button
+                type="button"
+                onClick={() => startTransition(() => setQuery(''))}
+                aria-label="Clear search"
+                className="absolute top-1/2 -translate-y-1/2 end-2.5 w-5 h-5 rounded-full bg-surface-container-highest text-tertiary hover:text-on-surface flex items-center justify-center text-xs cursor-pointer"
+              >
+                ✕
+              </button>
+            )}
+          </div>
+        </div>
+
+        {/* 3 Main Categories Large Interactive Cards/Pills */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
+          {/* 'All Products' Card */}
+          <button
+            type="button"
+            onClick={() => handleSelectMainCat('all')}
+            className={`p-4 rounded-2xl text-start transition-all cursor-pointer relative overflow-hidden border flex flex-col justify-between ${
+              activeMainCat === 'all'
+                ? 'bg-primary-container text-white border-primary shadow-[0_8px_24px_rgba(229,25,36,0.28)] ring-2 ring-primary/30'
+                : 'bg-surface-container-low hover:bg-surface-container border-surface-container-high/80 text-on-surface'
+            }`}
+          >
+            <div className="flex items-center justify-between w-full mb-3">
+              <span
+                className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                  activeMainCat === 'all'
+                    ? 'bg-white/20 text-white'
+                    : 'bg-surface-container text-primary'
+                }`}
+              >
+                <span className="material-symbols-outlined text-2xl">grid_view</span>
+              </span>
+              <span
+                className={`font-label-metric text-xs px-2.5 py-0.5 rounded-full font-bold ${
+                  activeMainCat === 'all'
+                    ? 'bg-white/25 text-white'
+                    : 'bg-surface-container-highest text-tertiary'
+                }`}
+              >
+                {mainCatCounts.all} {isArabic ? 'نظام' : 'Systems'}
+              </span>
+            </div>
+            <div>
+              <h3 className="font-headline-sm text-base font-bold">
+                {isArabic ? 'جميع المنتجات والأنظمة' : 'All Products & Systems'}
+              </h3>
+              <p
+                className={`font-body-sm text-xs mt-1 line-clamp-1 ${
+                  activeMainCat === 'all' ? 'text-white/80' : 'text-tertiary'
+                }`}
+              >
+                {isArabic ? 'تصفح الكتالوج الشامل لجميع حلول HEX' : 'Explore all certified HEX solutions'}
+              </p>
+            </div>
+          </button>
+
+          {/* 3 Required Main Categories */}
+          {mainCategories.map((mc) => {
+            const isActive = activeMainCat === mc.id;
+            const count = mainCatCounts[mc.id] || 0;
 
             return (
               <button
-                key={c}
+                key={mc.id}
                 type="button"
-                onClick={() => startTransition(() => setCategory(c))}
-                aria-pressed={isActive}
-                className={`shrink-0 inline-flex items-center gap-2 px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-body-sm transition-all cursor-pointer whitespace-nowrap ${
+                onClick={() => handleSelectMainCat(mc.id)}
+                className={`p-4 rounded-2xl text-start transition-all cursor-pointer relative overflow-hidden border flex flex-col justify-between ${
                   isActive
-                    ? 'bg-primary-container text-white font-bold shadow-[0_4px_16px_rgba(229,25,36,0.35)] scale-[1.02]'
-                    : 'bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
+                    ? 'bg-primary-container text-white border-primary shadow-[0_8px_24px_rgba(229,25,36,0.28)] ring-2 ring-primary/30'
+                    : 'bg-surface-container-low hover:bg-surface-container border-surface-container-high/80 text-on-surface'
                 }`}
               >
-                {isPending && isActive ? (
-                  <Loader2 className="w-[17px] h-[17px] animate-spin text-white shrink-0" />
-                ) : (
-                  <span className="material-symbols-outlined text-[17px]">
-                    {meta.icon}
+                <div className="flex items-center justify-between w-full mb-3">
+                  <span
+                    className={`w-10 h-10 rounded-xl flex items-center justify-center ${
+                      isActive
+                        ? 'bg-white/20 text-white'
+                        : 'bg-surface-container text-primary'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-2xl">{mc.icon}</span>
                   </span>
-                )}
-                <span>{isArabic ? meta.ar : meta.en}</span>
+                  <span
+                    className={`font-label-metric text-xs px-2.5 py-0.5 rounded-full font-bold ${
+                      isActive
+                        ? 'bg-white/25 text-white'
+                        : 'bg-surface-container-highest text-tertiary'
+                    }`}
+                  >
+                    {count} {isArabic ? 'منتجات' : 'Products'}
+                  </span>
+                </div>
+                <div>
+                  <h3 className="font-headline-sm text-base font-bold">
+                    {isArabic ? mc.nameAr : mc.nameEn}
+                  </h3>
+                  <p
+                    className={`font-body-sm text-xs mt-1 line-clamp-1 ${
+                      isActive ? 'text-white/80' : 'text-tertiary'
+                    }`}
+                  >
+                    {isArabic ? mc.taglineAr : mc.taglineEn}
+                  </p>
+                </div>
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
+      {/* 2. Mobile Search Input (Visible only on small screens) */}
+      <div className="relative w-full block md:hidden">
+        <input
+          type="text"
+          className="w-full ps-10 pe-9 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-xs sm:text-sm placeholder:text-tertiary border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all shadow-sm"
+          placeholder={
+            isArabic
+              ? 'ابحث بالموديل (AHS90, KH9074)، الاسم...'
+              : 'Search by model (AHS90, KH9074), name...'
+          }
+          value={query}
+          onChange={(e) => {
+            const val = e.target.value;
+            startTransition(() => setQuery(val));
+          }}
+          aria-label={isArabic ? 'البحث في المنتجات' : 'Search products'}
+        />
+        <span className="material-symbols-outlined absolute top-1/2 -translate-y-1/2 start-3 text-tertiary text-[19px] pointer-events-none">
+          search
+        </span>
+        {query && (
+          <button
+            type="button"
+            onClick={() => startTransition(() => setQuery(''))}
+            aria-label="Clear search"
+            className="absolute top-1/2 -translate-y-1/2 end-2.5 w-5 h-5 rounded-full bg-surface-container-highest text-tertiary hover:text-on-surface flex items-center justify-center text-xs cursor-pointer"
+          >
+            ✕
+          </button>
+        )}
+      </div>
+
+      {/* 3. LEVEL 2: Subcategories Bar */}
+      <div className="p-3 sm:p-4 rounded-2xl bg-surface-container-low border border-surface-container-high space-y-3">
+        <div className="flex items-center justify-between px-1">
+          <div className="flex items-center gap-2">
+            <span className="font-label-technical text-xs font-bold text-secondary uppercase tracking-wider">
+              {isArabic ? 'المستوى 2 — الفئات الفرعية التخصصية' : 'Level 2 — Specialized Subcategories'}
+            </span>
+            {currentMainCatObj && (
+              <span className="hidden sm:inline-block font-label-technical text-xs text-tertiary">
+                ({isArabic ? currentMainCatObj.nameAr : currentMainCatObj.nameEn})
+              </span>
+            )}
+          </div>
+          {activeSubCat !== 'all' && (
+            <button
+              type="button"
+              onClick={() => handleSelectSubCat('all')}
+              className="text-primary hover:underline text-xs font-bold cursor-pointer flex items-center gap-1"
+            >
+              <span>{isArabic ? 'عرض كل الفئات الفرعية' : 'Show All Subcategories'}</span>
+            </button>
+          )}
+        </div>
+
+        {/* Scrollable Subcategory Pills */}
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+          {/* 'All in category' Pill */}
+          <button
+            type="button"
+            onClick={() => handleSelectSubCat('all')}
+            className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-body-sm transition-all cursor-pointer whitespace-nowrap border ${
+              activeSubCat === 'all'
+                ? 'bg-secondary text-white font-bold border-secondary shadow-md scale-[1.02]'
+                : 'bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high border-surface-container-high'
+            }`}
+          >
+            <span className="material-symbols-outlined text-[16px]">apps</span>
+            <span>
+              {isArabic
+                ? currentMainCatObj
+                  ? `كل أنظمة ${currentMainCatObj.nameAr}`
+                  : 'كل الفئات الفرعية'
+                : currentMainCatObj
+                ? `All ${currentMainCatObj.nameEn}`
+                : 'All Subcategories'}
+            </span>
+            <span
+              className={`text-[10px] font-label-metric px-1.5 py-0.2 rounded-full font-bold ${
+                activeSubCat === 'all'
+                  ? 'bg-white/25 text-white'
+                  : 'bg-surface-container-highest text-tertiary'
+              }`}
+            >
+              {currentMainCatObj ? mainCatCounts[currentMainCatObj.id] : products.length}
+            </span>
+          </button>
+
+          {/* Subcategory Pills */}
+          {availableSubcategories.map((sc) => {
+            const isSubActive = activeSubCat === sc.id;
+            const count = subCatCounts[sc.id] || 0;
+
+            return (
+              <button
+                key={sc.id}
+                type="button"
+                onClick={() => handleSelectSubCat(sc.id)}
+                className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-body-sm transition-all cursor-pointer whitespace-nowrap border ${
+                  isSubActive
+                    ? 'bg-secondary text-white font-bold border-secondary shadow-md scale-[1.02]'
+                    : 'bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high border-surface-container-high'
+                }`}
+              >
+                <span className="material-symbols-outlined text-[16px]">{sc.icon}</span>
+                <span>{isArabic ? sc.nameAr : sc.nameEn}</span>
                 <span
-                  className={`text-[10px] font-label-metric px-1.5 py-0.5 rounded-full font-bold ${
-                    isActive
+                  className={`text-[10px] font-label-metric px-1.5 py-0.2 rounded-full font-bold ${
+                    isSubActive
                       ? 'bg-white/25 text-white'
                       : 'bg-surface-container-highest text-tertiary'
                   }`}
@@ -108,65 +416,39 @@ export default function Catalogue() {
             );
           })}
         </div>
-
-        {/* Search Input Box */}
-        <div className="relative w-full lg:w-80 shrink-0">
-          <input
-            type="text"
-            className="w-full ps-10 pe-9 py-2.5 rounded-xl bg-surface-container text-on-surface font-body-sm text-xs sm:text-sm placeholder:text-tertiary border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
-            placeholder={
-              isArabic
-                ? 'ابحث بالاسم، الموديل، المواصفات...'
-                : 'Search by model, specs, keywords...'
-            }
-            value={query}
-            onChange={(e) => {
-              const val = e.target.value;
-              startTransition(() => setQuery(val));
-            }}
-            aria-label={isArabic ? 'البحث في المنتجات' : 'Search products'}
-          />
-          <span className="material-symbols-outlined absolute top-1/2 -translate-y-1/2 start-3 text-tertiary text-[19px] pointer-events-none">
-            search
-          </span>
-          {query && (
-            <button
-              type="button"
-              onClick={() => startTransition(() => setQuery(''))}
-              aria-label="Clear search"
-              className="absolute top-1/2 -translate-y-1/2 end-2.5 w-5 h-5 rounded-full bg-surface-container-highest text-tertiary hover:text-on-surface flex items-center justify-center text-xs cursor-pointer"
-            >
-              ✕
-            </button>
-          )}
-        </div>
       </div>
 
-      {/* Results Header / Counter */}
-      <div className="flex items-center justify-between px-1 text-xs sm:text-sm text-tertiary font-label-technical">
-        <span>
-          {isArabic
-            ? `عرض ${filtered.length} من أصل ${products.length} نظام هندسي معتمد`
-            : `Showing ${filtered.length} of ${products.length} certified engineering systems`}
-        </span>
-        {query && (
+      {/* 4. Active Filters Indicator & Counter */}
+      <div className="flex flex-wrap items-center justify-between gap-3 px-1 text-xs sm:text-sm text-tertiary font-label-technical">
+        <div className="flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
+          <span>
+            {isArabic
+              ? `عرض ${filtered.length} من أصل ${products.length} نظام وموديل هندسي معتمد`
+              : `Showing ${filtered.length} of ${products.length} certified systems & variants`}
+          </span>
+        </div>
+
+        {(activeMainCat !== 'all' || activeSubCat !== 'all' || query) && (
           <button
             type="button"
             onClick={() => {
               startTransition(() => {
+                setActiveMainCat('all');
+                setActiveSubCat('all');
                 setQuery('');
-                setCategory('All products');
+                updateUrlParams('all', 'all');
               });
             }}
-            className="text-primary hover:underline cursor-pointer flex items-center gap-1"
+            className="text-primary hover:underline cursor-pointer flex items-center gap-1.5 font-bold"
           >
-            <span>{isArabic ? 'إعادة ضبط الفلاتر' : 'Reset filters'}</span>
+            <span>{isArabic ? 'إعادة ضبط كل الفلاتر' : 'Reset all filters'}</span>
             <span className="material-symbols-outlined text-sm">restart_alt</span>
           </button>
         )}
       </div>
 
-      {/* Products Grid or Shadcn Card Skeletons */}
+      {/* 5. Products Grid or Skeletons */}
       {isPending ? (
         <CardSkeleton count={6} />
       ) : filtered.length > 0 ? (
@@ -182,19 +464,23 @@ export default function Catalogue() {
           </div>
           <div>
             <h3 className="font-headline-sm text-lg font-bold text-on-surface">
-              {isArabic ? 'لم يتم العثور على نتائج' : 'No matching systems found'}
+              {isArabic ? 'لم يتم العثور على أنظمة مطابقة' : 'No matching systems found'}
             </h3>
             <p className="font-body-sm text-tertiary text-sm mt-1 max-w-md mx-auto">
               {isArabic
-                ? 'جرّب البحث بكلمات أخرى أو اختر فئة مختلفة من شريط التصنيفات أعلاه.'
-                : 'Try searching with different keywords or select another category from the filter bar.'}
+                ? 'جرّب البحث بكلمات أخرى أو اختر فئة مختلفة من شريط الفئات الرئيسية أعلاه.'
+                : 'Try searching with different keywords or select another category from the filters above.'}
             </p>
           </div>
           <button
             type="button"
             onClick={() => {
-              setQuery('');
-              setCategory('All products');
+              startTransition(() => {
+                setActiveMainCat('all');
+                setActiveSubCat('all');
+                setQuery('');
+                updateUrlParams('all', 'all');
+              });
             }}
             className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary-container text-white font-body-sm text-sm font-bold shadow-md hover:bg-inverse-primary transition-all cursor-pointer"
           >

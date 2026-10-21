@@ -1,3 +1,5 @@
+import React from 'react';
+import Image from 'next/image';
 import {
   Skeleton,
   CardSkeleton,
@@ -7,7 +9,37 @@ import {
 
 export default function Loading() {
   return (
-    <div className="w-full space-y-12 pb-16">
+    <div className="w-full space-y-10 pb-16">
+      {/* Branded Executive Top Bar */}
+      <div className="w-full bg-surface-container-lowest border-b border-surface-container-high py-4">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 flex items-center justify-between gap-4">
+          <div className="flex items-center gap-3">
+            <div className="relative w-8 h-8 flex items-center justify-center">
+              <div className="absolute inset-0 rounded-full border-2 border-surface-container-high border-t-primary border-r-amber-500 animate-spin" />
+              <Image
+                src="/assets/hex-logo.png"
+                alt="HEX"
+                width={20}
+                height={8}
+                className="h-2.5 w-auto object-contain"
+              />
+            </div>
+            <div className="flex flex-col">
+              <span className="font-label-technical text-xs font-bold text-on-surface">
+                جاري تحميل الأنظمة والمواصفات...
+              </span>
+              <span className="font-label-technical text-[10px] text-tertiary">
+                HEX Industrial KSA • SASO & SBC 501 Verified
+              </span>
+            </div>
+          </div>
+          <div className="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20 text-[11px] font-bold">
+            <span className="w-1.5 h-1.5 rounded-full bg-primary animate-pulse" />
+            <span>CONNECTING</span>
+          </div>
+        </div>
+      </div>
+
       {/* Hero Section Skeleton */}
       <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-8 pb-12 sm:py-12 md:py-16 border-b border-surface-container-high/60">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
