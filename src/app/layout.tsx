@@ -1,4 +1,5 @@
-import type { Metadata } from 'next';
+import type { Metadata, Viewport } from 'next';
+import { Suspense } from 'react';
 import localFont from 'next/font/local';
 import './globals.css';
 import Header from '@/components/Header';
@@ -19,7 +20,15 @@ const arabicUiDisplay = localFont({
   display: 'swap',
 });
 
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 5,
+  viewportFit: 'cover',
+};
+
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL || 'https://hex.sa'),
   title: {
     default: 'HEX Industrial KSA — علامة تجارية سعودية رائدة في المواد الإنشائية والتشطيبات',
     template: '%s | HEX Industrial KSA',
@@ -57,7 +66,9 @@ export default function RootLayout({
       </head>
       <body className="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen">
         <LanguageProvider>
-          <PageTransitionLoader />
+          <Suspense fallback={null}>
+            <PageTransitionLoader />
+          </Suspense>
           <Header />
           <main id="main-content" className="pt-16 sm:pt-20 min-h-screen">
             {children}

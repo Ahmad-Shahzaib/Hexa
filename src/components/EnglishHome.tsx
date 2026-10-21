@@ -219,28 +219,28 @@ export default function EnglishHome() {
               </div>
 
               {/* Quick trust anchors */}
-              <div className="grid grid-cols-3 gap-3 sm:gap-space-md pt-space-md w-full max-w-xl">
+              <div className="grid grid-cols-3 gap-2 sm:gap-space-md pt-space-md w-full max-w-xl">
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-label-metric text-label-metric text-secondary">
+                  <span className="font-label-metric text-[10px] sm:text-label-metric text-secondary font-bold">
                     {hero?.meta?.trust_anchors?.[0]?.code || 'SBC CODE'}
                   </span>
-                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">
+                  <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-semibold leading-tight">
                     {hero?.meta?.trust_anchors?.[0]?.label_en || 'SBC 501 Compliant'}
                   </span>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-label-metric text-label-metric text-primary-container">
+                  <span className="font-label-metric text-[10px] sm:text-label-metric text-primary-container font-bold">
                     {hero?.meta?.trust_anchors?.[1]?.code || 'WARRANTY'}
                   </span>
-                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">
+                  <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-semibold leading-tight">
                     {hero?.meta?.trust_anchors?.[1]?.label_en || '5-Year Direct Warranty'}
                   </span>
                 </div>
                 <div className="flex flex-col gap-0.5">
-                  <span className="font-label-metric text-label-metric text-secondary">
+                  <span className="font-label-metric text-[10px] sm:text-label-metric text-secondary font-bold">
                     {hero?.meta?.trust_anchors?.[2]?.code || 'EFFICIENCY'}
                   </span>
-                  <span className="font-body-sm text-body-sm text-on-surface font-semibold">
+                  <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-semibold leading-tight">
                     {hero?.meta?.trust_anchors?.[2]?.label_en || 'Class A+ Energy Efficiency'}
                   </span>
                 </div>

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState, Suspense } from 'react';
+import React, { useEffect, useState, useRef, Suspense, useCallback } from 'react';
 import { usePathname, useSearchParams } from 'next/navigation';
 
 function PageTransitionLoaderContent() {
@@ -8,18 +8,32 @@ function PageTransitionLoaderContent() {
   const searchParams = useSearchParams();
   const [loading, setLoading] = useState(false);
   const [progress, setProgress] = useState(0);
+  const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
+
+  const clearAllTimeouts = useCallback(() => {
+    timeoutsRef.current.forEach(clearTimeout);
+    timeoutsRef.current = [];
+  }, []);
 
   // When pathname or searchParams change, complete the progress and fade out
   useEffect(() => {
     if (loading) {
+      clearAllTimeouts();
       setProgress(100);
       const timer = setTimeout(() => {
         setLoading(false);
         setProgress(0);
       }, 250);
-      return () => clearTimeout(timer);
+      timeoutsRef.current.push(timer);
     }
-  }, [pathname, searchParams]);
+  }, [pathname, searchParams, loading, clearAllTimeouts]);
+
+  // Clean up all timeouts on unmount
+  useEffect(() => {
+    return () => {
+      clearAllTimeouts();
+    };
+  }, [clearAllTimeouts]);
 
   // Intercept all internal navigation link clicks
   useEffect(() => {
@@ -34,11 +48,15 @@ function PageTransitionLoaderContent() {
       // Ignore external links, mailto, tel, anchors, download, or new tabs
       if (
         !href ||
-        href.startsWith('http') ||
+        href.startsWith('http://') ||
+        href.startsWith('https://') ||
+        href.startsWith('//') ||
         href.startsWith('mailto:') ||
         href.startsWith('tel:') ||
         href.startsWith('#') ||
-        targetAttr === '_blank'
+        href.startsWith('javascript:') ||
+        targetAttr === '_blank' ||
+        target.hasAttribute('download')
       ) {
         return;
       }
@@ -47,7 +65,9 @@ function PageTransitionLoaderContent() {
       const currentUrl = window.location.pathname + window.location.search;
       if (href === currentUrl) return;
 
-      // Start the progress bar immediately!
+      clearAllTimeouts();
+
+      // Start the progress bar immediately
       setLoading(true);
       setProgress(25);
 
@@ -55,25 +75,19 @@ function PageTransitionLoaderContent() {
       const step1 = setTimeout(() => setProgress(55), 120);
       const step2 = setTimeout(() => setProgress(78), 350);
       const step3 = setTimeout(() => setProgress(90), 800);
-
       const failsafe = setTimeout(() => {
         setLoading(false);
         setProgress(0);
       }, 8000);
 
-      return () => {
-        clearTimeout(step1);
-        clearTimeout(step2);
-        clearTimeout(step3);
-        clearTimeout(failsafe);
-      };
+      timeoutsRef.current.push(step1, step2, step3, failsafe);
     };
 
     document.addEventListener('click', handleDocumentClick, { capture: true });
     return () => {
       document.removeEventListener('click', handleDocumentClick, { capture: true });
     };
-  }, []);
+  }, [clearAllTimeouts]);
 
   if (!loading && progress === 0) return null;
 

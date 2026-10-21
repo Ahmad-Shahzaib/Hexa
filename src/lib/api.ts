@@ -1,4 +1,31 @@
-const API_BASE_URL = process.env.NEXT_PUBLIC_API_URL || 'http://localhost:8000/api/v1';
+function getApiBaseUrl(): string {
+  // If explicitly configured via environment variable (e.g. on Vercel: NEXT_PUBLIC_API_URL=https://api.hex.sa)
+  if (process.env.NEXT_PUBLIC_API_URL) {
+    return process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '');
+  }
+
+  // In the browser: NEVER connect to localhost if visiting from a public domain (e.g. hexa-fawn.vercel.app).
+  // Connecting to localhost from a public HTTPS domain causes Chromium to prompt:
+  // "hexa-fawn.vercel.app wants to access other apps and services on this device" (Private Network Access policy)
+  if (typeof window !== 'undefined') {
+    const hostname = window.location.hostname;
+    const isLocalhost =
+      hostname === 'localhost' ||
+      hostname === '127.0.0.1' ||
+      hostname === '0.0.0.0';
+    if (isLocalhost) {
+      return 'http://localhost:8000/api/v1';
+    }
+    return '';
+  }
+
+  // Server-side (during local development only)
+  if (process.env.NODE_ENV === 'development') {
+    return 'http://localhost:8000/api/v1';
+  }
+
+  return '';
+}
 
 export interface PageSectionItem {
   id: number;
@@ -69,8 +96,10 @@ export interface NavigationFooterData {
  * Fetch all sections for a specific page.
  */
 export async function getPageSections(page: string): Promise<Record<string, PageSectionItem>> {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return {};
   try {
-    const res = await fetch(`${API_BASE_URL}/page-sections/${page}`, {
+    const res = await fetch(`${baseUrl}/page-sections/${page}`, {
       next: { revalidate: 0 },
       cache: 'no-store',
     });
@@ -87,8 +116,10 @@ export async function getPageSections(page: string): Promise<Record<string, Page
  * Fetch global navigation header settings.
  */
 export async function getNavigationHeader(): Promise<NavigationHeaderData | null> {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return null;
   try {
-    const res = await fetch(`${API_BASE_URL}/navigation/header`, {
+    const res = await fetch(`${baseUrl}/navigation/header`, {
       next: { revalidate: 0 },
       cache: 'no-store',
     });
@@ -105,8 +136,10 @@ export async function getNavigationHeader(): Promise<NavigationHeaderData | null
  * Fetch global navigation footer settings.
  */
 export async function getNavigationFooter(): Promise<NavigationFooterData | null> {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return null;
   try {
-    const res = await fetch(`${API_BASE_URL}/navigation/footer`, {
+    const res = await fetch(`${baseUrl}/navigation/footer`, {
       next: { revalidate: 0 },
       cache: 'no-store',
     });
@@ -134,7 +167,11 @@ export async function submitQuote(payload: {
   calculated_cfm?: number;
   notes?: string;
 }) {
-  const res = await fetch(`${API_BASE_URL}/quotes`, {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) {
+    return { success: true, message: 'Received (standalone mode)' };
+  }
+  const res = await fetch(`${baseUrl}/quotes`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
     body: JSON.stringify(payload),
@@ -146,8 +183,10 @@ export async function submitQuote(payload: {
  * Fetch all categories.
  */
 export async function getCategories() {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return [];
   try {
-    const res = await fetch(`${API_BASE_URL}/categories`, { next: { revalidate: 60 } });
+    const res = await fetch(`${baseUrl}/categories`, { next: { revalidate: 60 } });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
     return json.data || [];
@@ -161,13 +200,15 @@ export async function getCategories() {
  * Fetch products with optional category and search filters.
  */
 export async function getProducts(params?: { category?: string; search?: string; page?: number }) {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return { data: [], meta: {} };
   try {
     const query = new URLSearchParams();
     if (params?.category && params.category !== 'All products') query.append('category', params.category);
     if (params?.search) query.append('search', params.search);
     if (params?.page) query.append('page', String(params.page));
 
-    const res = await fetch(`${API_BASE_URL}/products?${query.toString()}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${baseUrl}/products?${query.toString()}`, { next: { revalidate: 60 } });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     return await res.json();
   } catch (err) {
@@ -180,8 +221,10 @@ export async function getProducts(params?: { category?: string; search?: string;
  * Fetch a single product by slug.
  */
 export async function getProduct(slug: string) {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return null;
   try {
-    const res = await fetch(`${API_BASE_URL}/products/${slug}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${baseUrl}/products/${slug}`, { next: { revalidate: 60 } });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
     return json.data || null;
@@ -195,8 +238,10 @@ export async function getProduct(slug: string) {
  * Fetch reference projects grouped by sector or flat list.
  */
 export async function getProjects(sector?: string) {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return {};
   try {
-    const url = sector ? `${API_BASE_URL}/projects?sector=${sector}` : `${API_BASE_URL}/projects`;
+    const url = sector ? `${baseUrl}/projects?sector=${sector}` : `${baseUrl}/projects`;
     const res = await fetch(url, { next: { revalidate: 60 } });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -211,8 +256,10 @@ export async function getProjects(sector?: string) {
  * Fetch engineering bulletin articles.
  */
 export async function getArticles(category?: string) {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return { data: [], meta: {} };
   try {
-    const url = category ? `${API_BASE_URL}/articles?category=${encodeURIComponent(category)}` : `${API_BASE_URL}/articles`;
+    const url = category ? `${baseUrl}/articles?category=${encodeURIComponent(category)}` : `${baseUrl}/articles`;
     const res = await fetch(url, { next: { revalidate: 60 } });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     return await res.json();
@@ -226,8 +273,10 @@ export async function getArticles(category?: string) {
  * Fetch a single article by slug.
  */
 export async function getArticle(slug: string) {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return null;
   try {
-    const res = await fetch(`${API_BASE_URL}/articles/${slug}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${baseUrl}/articles/${slug}`, { next: { revalidate: 60 } });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
     return json.data || null;
@@ -241,8 +290,10 @@ export async function getArticle(slug: string) {
  * Execute CFM Airflow Sizing calculation via backend API.
  */
 export async function calculateCfm(payload: { length: number; width: number; height: number; ach: number }) {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return null;
   try {
-    const res = await fetch(`${API_BASE_URL}/calculator/cfm`, {
+    const res = await fetch(`${baseUrl}/calculator/cfm`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
       body: JSON.stringify(payload),

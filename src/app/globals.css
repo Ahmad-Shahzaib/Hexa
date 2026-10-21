@@ -232,11 +232,17 @@ html[data-theme="dark"] {
   }
 }
 
+html {
+  overflow-x: clip;
+  max-width: 100%;
+}
+
 body {
   transition: background-color 0.25s ease, color 0.25s ease;
   overflow-x: clip;
   overflow-y: visible;
   height: auto;
+  max-width: 100%;
 }
 
 @layer base {
