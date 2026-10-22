@@ -1,0 +1,154 @@
+<?php
+
+namespace App\Providers\Filament;
+
+use App\Http\Middleware\SetLocale;
+use Filament\Http\Middleware\Authenticate;
+use Filament\Http\Middleware\DisableBladeIconComponents;
+use Filament\Http\Middleware\DispatchServingFilamentEvent;
+use Filament\Navigation\NavigationGroup;
+use Filament\Navigation\NavigationItem;
+use App\Filament\Resources\PageSectionResource;
+use Filament\Pages;
+use Filament\Panel;
+use Filament\PanelProvider;
+use Filament\SpatieLaravelTranslatablePlugin;
+use Filament\Support\Colors\Color;
+use Filament\View\PanelsRenderHook;
+use Filament\Widgets;
+use Illuminate\Cookie\Middleware\AddQueuedCookiesToResponse;
+use Illuminate\Cookie\Middleware\EncryptCookies;
+use Illuminate\Foundation\Http\Middleware\VerifyCsrfToken;
+use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Session\Middleware\AuthenticateSession;
+use Illuminate\Session\Middleware\StartSession;
+use Illuminate\View\Middleware\ShareErrorsFromSession;
+
+class AdminPanelProvider extends PanelProvider
+{
+    public function panel(Panel $panel): Panel
+    {
+        return $panel
+            ->default()
+            ->id('admin')
+            ->path('admin')
+            ->login()
+            ->brandName(fn () => app()->getLocale() === 'ar' ? 'مصنع هيكسا الصناعي' : 'HEX Industrial KSA')
+            ->brandLogo(fn () => asset('assets/hex-logo.png'))
+            ->brandLogoHeight('2.5rem')
+            ->favicon(fn () => asset('favicon.ico'))
+            ->colors([
+                'primary' => Color::hex('#e51924'),
+                'secondary' => Color::hex('#ffb955'),
+                'gray' => Color::Zinc,
+            ])
+            ->plugin(
+                SpatieLaravelTranslatablePlugin::make()
+                    ->defaultLocales(['ar', 'en']),
+            )
+            ->darkMode(true)
+            ->sidebarCollapsibleOnDesktop()
+            ->navigationGroups([
+                NavigationGroup::make(fn () => app()->getLocale() === 'ar' ? 'الصفحة الرئيسية' : 'Home Page'),
+                NavigationGroup::make(fn () => app()->getLocale() === 'ar' ? 'من نحن' : 'About Us'),
+                NavigationGroup::make(fn () => app()->getLocale() === 'ar' ? 'المنتجات والكتالوج' : 'Products & Catalog'),
+                NavigationGroup::make(fn () => app()->getLocale() === 'ar' ? 'المشاريع والاعتمادات' : 'Projects & Accreditations'),
+                NavigationGroup::make(fn () => app()->getLocale() === 'ar' ? 'برنامج الموزعين' : 'Distributor Program'),
+                NavigationGroup::make(fn () => app()->getLocale() === 'ar' ? 'حاسبة تدفق الهواء (CFM)' : 'CFM Calculator'),
+                NavigationGroup::make(fn () => app()->getLocale() === 'ar' ? 'إدارة العملاء والتواصل' : 'CRM & Contact'),
+                NavigationGroup::make(fn () => app()->getLocale() === 'ar' ? 'النشرة الهندسية' : 'Engineering Bulletin'),
+                NavigationGroup::make(fn () => app()->getLocale() === 'ar' ? 'النظام والإعدادات' : 'System & Settings'),
+            ])
+            ->navigationItems([
+                NavigationItem::make('home_sections')
+                    ->label(fn () => app()->getLocale() === 'ar' ? 'أقسام الصفحة الرئيسية' : 'Home Page Sections')
+                    ->icon('heroicon-o-home')
+                    ->group(fn () => app()->getLocale() === 'ar' ? 'الصفحة الرئيسية' : 'Home Page')
+                    ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'home']))
+                    ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'home')
+                    ->sort(1),
+                NavigationItem::make('about_sections')
+                    ->label(fn () => app()->getLocale() === 'ar' ? 'أقسام صفحة من نحن' : 'About Us Sections')
+                    ->icon('heroicon-o-user-group')
+                    ->group(fn () => app()->getLocale() === 'ar' ? 'من نحن' : 'About Us')
+                    ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'about']))
+                    ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'about')
+                    ->sort(1),
+                NavigationItem::make('catalogue_header')
+                    ->label(fn () => app()->getLocale() === 'ar' ? 'ترويسة صفحة الكتالوج' : 'Catalogue Page Header')
+                    ->icon('heroicon-o-document-text')
+                    ->group(fn () => app()->getLocale() === 'ar' ? 'المنتجات والكتالوج' : 'Products & Catalog')
+                    ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'catalogue']))
+                    ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'catalogue')
+                    ->sort(3),
+                NavigationItem::make('projects_sections')
+                    ->label(fn () => app()->getLocale() === 'ar' ? 'أقسام صفحة المشاريع' : 'Projects Page Sections')
+                    ->icon('heroicon-o-view-columns')
+                    ->group(fn () => app()->getLocale() === 'ar' ? 'المشاريع والاعتمادات' : 'Projects & Accreditations')
+                    ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'projects']))
+                    ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'projects')
+                    ->sort(2),
+                NavigationItem::make('distributor_sections')
+                    ->label(fn () => app()->getLocale() === 'ar' ? 'أقسام برنامج الموزعين' : 'Distributor Sections')
+                    ->icon('heroicon-o-truck')
+                    ->group(fn () => app()->getLocale() === 'ar' ? 'برنامج الموزعين' : 'Distributor Program')
+                    ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'distributor']))
+                    ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'distributor')
+                    ->sort(1),
+                NavigationItem::make('calculator_sections')
+                    ->label(fn () => app()->getLocale() === 'ar' ? 'إعدادات وأقسام الحاسبة' : 'Calculator Sections & Config')
+                    ->icon('heroicon-o-calculator')
+                    ->group(fn () => app()->getLocale() === 'ar' ? 'حاسبة تدفق الهواء (CFM)' : 'CFM Calculator')
+                    ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'calculator']))
+                    ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'calculator')
+                    ->sort(1),
+                NavigationItem::make('contact_sections')
+                    ->label(fn () => app()->getLocale() === 'ar' ? 'أقسام صفحة اتصل بنا' : 'Contact Page Sections')
+                    ->icon('heroicon-o-chat-bubble-left-right')
+                    ->group(fn () => app()->getLocale() === 'ar' ? 'إدارة العملاء والتواصل' : 'CRM & Contact')
+                    ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'contact']))
+                    ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'contact')
+                    ->sort(2),
+                NavigationItem::make('blog_sections')
+                    ->label(fn () => app()->getLocale() === 'ar' ? 'أقسام النشرة الهندسية' : 'Bulletin Page Sections')
+                    ->icon('heroicon-o-newspaper')
+                    ->group(fn () => app()->getLocale() === 'ar' ? 'النشرة الهندسية' : 'Engineering Bulletin')
+                    ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'blog']))
+                    ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'blog')
+                    ->sort(2),
+            ])
+            ->renderHook(
+                PanelsRenderHook::USER_MENU_BEFORE,
+                fn () => view('filament.language-switch')
+            )
+            ->renderHook(
+                PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
+                fn () => view('filament.language-switch')
+            )
+            ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
+            ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
+            ->pages([
+                Pages\Dashboard::class,
+            ])
+            ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
+            ->widgets([
+                Widgets\AccountWidget::class,
+                Widgets\FilamentInfoWidget::class,
+            ])
+            ->middleware([
+                EncryptCookies::class,
+                AddQueuedCookiesToResponse::class,
+                StartSession::class,
+                SetLocale::class,
+                AuthenticateSession::class,
+                ShareErrorsFromSession::class,
+                VerifyCsrfToken::class,
+                SubstituteBindings::class,
+                DisableBladeIconComponents::class,
+                DispatchServingFilamentEvent::class,
+            ])
+            ->authMiddleware([
+                Authenticate::class,
+            ]);
+    }
+}

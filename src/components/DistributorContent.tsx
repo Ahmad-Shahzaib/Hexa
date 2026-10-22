@@ -1,14 +1,28 @@
 'use client';
 
-import React from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import DistributorLeadForm from '@/components/DistributorLeadForm';
 import T from '@/components/T';
 import { useLanguage } from '@/context/LanguageContext';
+import { getPageSections, PageSectionItem } from '@/lib/api';
 
 export default function DistributorContent() {
   const { isArabic } = useLanguage();
+  const [sections, setSections] = useState<Record<string, PageSectionItem>>({});
+
+  useEffect(() => {
+    getPageSections('distributor').then((data) => {
+      if (data && Object.keys(data).length > 0) {
+        setSections(data);
+      }
+    });
+  }, []);
+
+  const heroSec = sections['distributor_hero'];
+  const benefitsSec = sections['distributor_benefits'];
+  const criteriaSec = sections['distributor_criteria'];
 
   return (
     <div className="w-full">
@@ -17,7 +31,7 @@ export default function DistributorContent() {
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
-            src="/assets/about-warehouse.webp"
+            src={heroSec?.media_url || "/assets/about-warehouse.webp"}
             alt="HEX Central Distribution Warehousing and Logistics Hub"
             fill
             priority
@@ -36,7 +50,7 @@ export default function DistributorContent() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-container-high border border-surface-container-highest text-secondary font-label-technical text-xs tracking-wider font-semibold">
               <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
-              <span>HEX COMMERCIAL PARTNERSHIP // B2B NETWORK</span>
+              <span>{heroSec?.meta?.tag || "HEX COMMERCIAL PARTNERSHIP // B2B NETWORK"}</span>
             </div>
             <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-tertiary font-label-technical text-xs">
               <span className="material-symbols-outlined text-[15px] text-primary">verified</span>
@@ -47,16 +61,24 @@ export default function DistributorContent() {
           {/* Headline & Subhead */}
           <div className="space-y-4 max-w-3xl">
             <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-bold tracking-tight leading-tight">
-              <T
-                ar="انضم إلى شبكة موزعي HEX المعتمدين في كافة مناطق المملكة"
-                en="Become an Authorized HEX Distributor & Commercial Partner Across KSA"
-              />
+              {heroSec ? (
+                isArabic ? (heroSec.title_ar || heroSec.title) : (heroSec.title_en || heroSec.title)
+              ) : (
+                <T
+                  ar="انضم إلى شبكة موزعي HEX المعتمدين في كافة مناطق المملكة"
+                  en="Become an Authorized HEX Distributor & Commercial Partner Across KSA"
+                />
+              )}
             </h1>
             <p className="font-body-lg text-sm sm:text-base md:text-lg text-tertiary leading-relaxed">
-              <T
-                ar="فرص تجارية استثنائية لمعارض الأدوات الصحية ومواد البناء والمقاولات: هوامش ربحية تنافسية، أجنحة عرض ديكورية مجانية، وضمان استبدال فوري 5 سنوات يمنح عملاءك الثقة التامة."
-                en="Exceptional commercial partnership for plumbing showrooms, MEP contractors and building supply merchants: high margins, complimentary showroom POS displays, and unconditional 5-year replacement warranty."
-              />
+              {heroSec ? (
+                isArabic ? (heroSec.subtitle_ar || heroSec.subtitle || heroSec.content_ar) : (heroSec.subtitle_en || heroSec.subtitle || heroSec.content_en)
+              ) : (
+                <T
+                  ar="فرص تجارية استثنائية لمعارض الأدوات الصحية ومواد البناء والمقاولات: هوامش ربحية تنافسية، أجنحة عرض ديكورية مجانية، وضمان استبدال فوري 5 سنوات يمنح عملاءك الثقة التامة."
+                  en="Exceptional commercial partnership for plumbing showrooms, MEP contractors and building supply merchants: high margins, complimentary showroom POS displays, and unconditional 5-year replacement warranty."
+                />
+              )}
             </p>
           </div>
 

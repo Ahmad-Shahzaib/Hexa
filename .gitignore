@@ -54,7 +54,6 @@ Thumbs.db
 *.sw?
 
 # Backend CMS & Local Documentation
-/hex-laravel-cms
 HEX_LARAVEL_CMS_GUIDE.md
 
 # Agent Directories

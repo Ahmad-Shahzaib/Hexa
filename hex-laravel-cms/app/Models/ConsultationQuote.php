@@ -1,0 +1,37 @@
+<?php
+
+namespace App\Models;
+
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+
+class ConsultationQuote extends Model
+{
+    use HasFactory;
+
+    protected $fillable = [
+        'source',
+        'name',
+        'phone',
+        'email',
+        'city',
+        'project_type',
+        'suggested_model',
+        'calculated_cfm',
+        'message',
+        'status',
+        'admin_notes',
+    ];
+
+    protected $casts = [
+        'calculated_cfm' => 'integer',
+    ];
+
+    /**
+     * Scope for filtering by status.
+     */
+    public function scopeStatus($query, string $status)
+    {
+        return $query->where('status', $status);
+    }
+}

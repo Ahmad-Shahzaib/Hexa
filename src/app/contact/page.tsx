@@ -2,13 +2,18 @@ import type { Metadata } from 'next';
 import Image from 'next/image';
 import ContactForm from '@/components/ContactForm';
 import T from '@/components/T';
+import { getPageSections } from '@/lib/api';
 
 export const metadata: Metadata = {
   title: 'اتصل بنا وحجز استشارة | Contact Us',
   description: 'تواصل مع فريق المهندسين في HEX لحسابات CFM، جداول الكميات، والتوريد المباشر لكبرى المشاريع.',
 };
 
-export default function Contact() {
+export default async function Contact() {
+  const sections = await getPageSections('contact');
+  const heroSec = sections['contact_hero'];
+  const infoSec = sections['contact_info_cards'];
+
   return (
     <div className="w-full">
       {/* Hero */}
@@ -16,7 +21,7 @@ export default function Contact() {
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
-            src="/assets/about-engineering.webp"
+            src={heroSec?.media_url || "/assets/about-engineering.webp"}
             alt="HEX Engineering Consultation & Technical Support"
             fill
             priority
@@ -30,19 +35,33 @@ export default function Contact() {
         </div>
         <div className="max-w-[1440px] mx-auto px-margin relative z-10 space-y-space-xs">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high text-secondary font-label-technical text-label-technical">
-            <span>ENGINEERING HOTLINE & CONSULTATION</span>
+            <span>{heroSec?.meta?.tag || "ENGINEERING HOTLINE & CONSULTATION"}</span>
           </div>
           <h1 className="font-display-hero text-display-hero-mobile md:text-headline-lg text-on-surface font-bold">
-            <T
-              ar="تواصل مع فريق المهندسين في HEX"
-              en="Connect with HEX Project Engineering Team"
-            />
+            {heroSec ? (
+              <T
+                ar={heroSec.title_ar || heroSec.title || ''}
+                en={heroSec.title_en || heroSec.title || ''}
+              />
+            ) : (
+              <T
+                ar="تواصل مع فريق المهندسين في HEX"
+                en="Connect with HEX Project Engineering Team"
+              />
+            )}
           </h1>
           <p className="font-body-lg text-body-md sm:text-body-lg text-tertiary max-w-2xl leading-relaxed">
-            <T
-              ar="نقدم الدعم الفني لحسابات تدفق الهواء CFM، مراجعة المخططات الهندسية، واعتماد كراسات المواصفات لكبرى المشاريع في المملكة."
-              en="We provide technical support for CFM airflow calculations, CAD drawings, hydraulic head sizing, and project submittals."
-            />
+            {heroSec ? (
+              <T
+                ar={heroSec.subtitle_ar || heroSec.subtitle || heroSec.content_ar || ''}
+                en={heroSec.subtitle_en || heroSec.subtitle || heroSec.content_en || ''}
+              />
+            ) : (
+              <T
+                ar="نقدم الدعم الفني لحسابات تدفق الهواء CFM، مراجعة المخططات الهندسية، واعتماد كراسات المواصفات لكبرى المشاريع في المملكة."
+                en="We provide technical support for CFM airflow calculations, CAD drawings, hydraulic head sizing, and project submittals."
+              />
+            )}
           </p>
         </div>
       </section>

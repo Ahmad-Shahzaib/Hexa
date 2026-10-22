@@ -2,15 +2,23 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import Image from 'next/image';
 import LazyImage from '@/components/LazyImage';
-import { articles } from '@/data/blog';
+import { articles as localArticles } from '@/data/blog';
 import T from '@/components/T';
+import { getPageSections, getArticles } from '@/lib/api';
 
 export const metadata: Metadata = {
   title: 'النشرة الهندسية والمقالات | Engineering Bulletin',
   description: 'مقالات وأبحاث هندسية متخصصة في تدفق الهواء، ضوابط المياه، وأنظمة التهوية للمهندسين والمقاولين.',
 };
 
-export default function Blog() {
+export default async function Blog() {
+  const sections = await getPageSections('blog');
+  const heroSec = sections['blog_hero'];
+  const apiArticlesResponse = await getArticles();
+  const apiArticles = Array.isArray(apiArticlesResponse?.data) && apiArticlesResponse.data.length > 0 
+    ? apiArticlesResponse.data 
+    : null;
+
   return (
     <div className="w-full">
       {/* Hero */}
@@ -18,19 +26,33 @@ export default function Blog() {
         <div className="absolute -top-32 right-1/4 w-[380px] h-[380px] bg-primary/10 rounded-full blur-[140px] pointer-events-none"></div>
         <div className="max-w-[1440px] mx-auto px-margin relative z-10 space-y-space-xs">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high text-secondary font-label-technical text-label-technical">
-            <span>ENGINEERING BULLETIN // KSA</span>
+            <span>{heroSec?.meta?.tag || "ENGINEERING BULLETIN // KSA"}</span>
           </div>
           <h1 className="font-display-hero text-display-hero-mobile md:text-headline-lg text-on-surface font-bold">
-            <T
-              ar="النشرة الهندسية المتخصصة في التهوية والمياه"
-              en="Specialized Engineering Bulletin in HVAC & Water"
-            />
+            {heroSec ? (
+              <T
+                ar={heroSec.title_ar || heroSec.title || ''}
+                en={heroSec.title_en || heroSec.title || ''}
+              />
+            ) : (
+              <T
+                ar="النشرة الهندسية المتخصصة في التهوية والمياه"
+                en="Specialized Engineering Bulletin in HVAC & Water"
+              />
+            )}
           </h1>
           <p className="font-body-lg text-body-md sm:text-body-lg text-tertiary max-w-2xl leading-relaxed">
-            <T
-              ar="مقالات، دراسات CFD لتدفق الهواء، ودلائل فنية للمهندسين الاستشاريين والمقاولين في المملكة."
-              en="Technical articles, CFD airflow case studies, and engineering design guidelines for MEP consultants and contractors."
-            />
+            {heroSec ? (
+              <T
+                ar={heroSec.subtitle_ar || heroSec.subtitle || heroSec.content_ar || ''}
+                en={heroSec.subtitle_en || heroSec.subtitle || heroSec.content_en || ''}
+              />
+            ) : (
+              <T
+                ar="مقالات، دراسات CFD لتدفق الهواء، ودلائل فنية للمهندسين الاستشاريين والمقاولين في المملكة."
+                en="Technical articles, CFD airflow case studies, and engineering design guidelines for MEP consultants and contractors."
+              />
+            )}
           </p>
         </div>
       </section>
@@ -39,7 +61,7 @@ export default function Blog() {
       <section className="w-full bg-surface py-12 md:py-space-xl">
         <div className="max-w-[1440px] mx-auto px-margin">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-space-md">
-            {articles.map((a) => (
+            {localArticles.map((a) => (
               <article
                 key={a.slug}
                 className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg border border-surface-container-high flex flex-col justify-between group hover:shadow-2xl transition-all"

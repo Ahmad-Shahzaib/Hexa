@@ -1,28 +1,46 @@
 import type { Metadata } from 'next';
 import T from '@/components/T';
+import { getPageSections } from '@/lib/api';
 
 export const metadata: Metadata = {
   title: 'سياسة الخصوصية والشروط | Privacy & Warranty Policy',
   description: 'سياسة الخصوصية وشروط الضمان المعتمدة لدى شركة HEX للصناعات الدولية.',
 };
 
-export default function Privacy() {
+export default async function Privacy() {
+  const sections = await getPageSections('privacy');
+  const privacySec = sections['privacy_page_content'];
+
   return (
     <div className="w-full">
       {/* Hero */}
       <section className="relative w-full overflow-hidden bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-xs">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high text-secondary font-label-technical text-label-technical">
-            <span>LEGAL & WARRANTY TERMS</span>
+            <span>{privacySec?.meta?.tag || "LEGAL & WARRANTY TERMS"}</span>
           </div>
           <h1 className="font-display-hero text-display-hero-mobile md:text-headline-lg text-on-surface font-bold">
-            <T ar="سياسة الخصوصية ووثيقة الضمان" en="Privacy Policy & Warranty Terms" />
+            {privacySec ? (
+              <T
+                ar={privacySec.title_ar || privacySec.title || ''}
+                en={privacySec.title_en || privacySec.title || ''}
+              />
+            ) : (
+              <T ar="سياسة الخصوصية ووثيقة الضمان" en="Privacy Policy & Warranty Terms" />
+            )}
           </h1>
           <p className="font-body-lg text-body-md sm:text-body-lg text-tertiary max-w-2xl">
-            <T
-              ar="الشروط والأحكام الخاصة بحماية البيانات وضمان الاستبدال الفوري لمدة 5 سنوات."
-              en="Terms, data protection guidelines, and 5-year certified replacement warranty policy."
-            />
+            {privacySec ? (
+              <T
+                ar={privacySec.subtitle_ar || privacySec.subtitle || privacySec.content_ar || ''}
+                en={privacySec.subtitle_en || privacySec.subtitle || privacySec.content_en || ''}
+              />
+            ) : (
+              <T
+                ar="الشروط والأحكام الخاصة بحماية البيانات وضمان الاستبدال الفوري لمدة 5 سنوات."
+                en="Terms, data protection guidelines, and 5-year certified replacement warranty policy."
+              />
+            )}
           </p>
         </div>
       </section>

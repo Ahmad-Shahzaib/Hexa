@@ -1,0 +1,1243 @@
+<?php
+
+namespace Database\Seeders;
+
+use App\Models\PageSection;
+use Illuminate\Database\Seeder;
+
+class PageSectionSeeder extends Seeder
+{
+    /**
+     * Run the database seeds.
+     */
+    public function run(): void
+    {
+        $sections = [
+            // ==========================================
+            // 3.1 HOME PAGE (/)
+            // ==========================================
+
+            // 1. home_hero
+            [
+                'page' => 'home',
+                'section_key' => 'home_hero',
+                'title' => [
+                    'ar' => 'علامة تجارية سعودية رائدة في المواد الإنشائية والتشطيبات',
+                    'en' => 'A Leading Saudi Brand in Building Materials & Finishes',
+                ],
+                'subtitle' => [
+                    'ar' => 'قيمة أكثر انسجاماً، حيث تلتقي جودة التصميم بكفاءة الأداء',
+                    'en' => 'Harmonized Engineering Where Precision Meets Unyielding Reliability',
+                ],
+                'content' => [
+                    'ar' => 'نبتكر حلولاً هندسية متكاملة في أنظمة التهوية الميكانيكية وتدفق المياه وفق أعلى المعايير السعودية والدولية المعتمدة، للمشاريع السكنية والتجارية الكبرى.',
+                    'en' => 'Pioneering integrated mechanical ventilation and hydraulic water systems built to the highest Saudi and international building codes for luxury residential and mega commercial projects.',
+                ],
+                'media_url' => '/assets/hero.webp',
+                'meta' => [
+                    'sub_badge_ar' => 'الأداء الأمثل • OPTIMAL PERFORMANCE',
+                    'sub_badge_en' => 'OPTIMAL PERFORMANCE // INDUSTRIAL KSA',
+                    'cta_primary' => ['label_ar' => 'اكتشف المزيد', 'label_en' => 'Explore Products', 'url' => '/products'],
+                    'cta_secondary' => ['label_ar' => 'حساب قدرة التهوية CFM', 'label_en' => 'Calculate CFM Airflow', 'url' => '/cfm-calculator'],
+                    'trust_anchors' => [
+                        ['code' => 'SBC CODE', 'label_ar' => 'مطابق لكود البناء', 'label_en' => 'SBC 501 Compliant'],
+                        ['code' => 'SASO CERT', 'label_ar' => 'معتمد للمشاريع الكبرى', 'label_en' => 'SASO Certified'],
+                        ['code' => '5Y WARRANTY', 'label_ar' => 'ضمان استبدال فوري', 'label_en' => '5-Year Direct Warranty'],
+                    ],
+                    'hud_metrics' => [
+                        'efficiency' => '98.4%',
+                        'max_cfm' => '1,300 CFM MAX',
+                        'noise' => '< 28 dB SILENT',
+                        'cert' => 'SASO REG. SA-889',
+                    ],
+                ],
+                'sort_order' => 1,
+                'is_active' => true,
+            ],
+
+            // 2. home_about_story
+            [
+                'page' => 'home',
+                'section_key' => 'home_about_story',
+                'title' => [
+                    'ar' => 'إرث صناعي لأكثر من عقدين في صميم البناء السعودي الحديث',
+                    'en' => 'Over Two Decades of Industrial Excellence in Modern Saudi Construction',
+                ],
+                'subtitle' => [
+                    'ar' => 'SAUDI INDUSTRIAL HERITAGE',
+                    'en' => 'SAUDI INDUSTRIAL HERITAGE',
+                ],
+                'content' => [
+                    'ar' => 'تأسست HEX لتكون الشريك الهندسي الأول للمكاتب الاستشارية والمطورين العقاريين في المملكة، موفرة تقنيات هواء ومياه متطورة تختزل استهلاك الطاقة وتضمن الهدوء التام.',
+                    'en' => 'HEX was established as the premier engineering partner for Saudi developers and MEP consultants, delivering whisper-quiet, energy-optimized HVAC and hydraulic systems.',
+                ],
+                'media_url' => '/assets/about-story.webp',
+                'meta' => [
+                    'stats_grid' => [
+                        ['value' => '+20', 'label_ar' => 'عاماً من الخبرة', 'label_en' => 'Years Experience'],
+                        ['value' => '+50,000', 'label_ar' => 'وحدة مركبة بالمملكة', 'label_en' => 'Installed Units'],
+                        ['value' => '100%', 'label_ar' => 'مطابقة لكود البناء SBC', 'label_en' => 'SBC Compliant'],
+                    ],
+                ],
+                'sort_order' => 2,
+                'is_active' => true,
+            ],
+
+            // 3. home_engineering_pillars
+            [
+                'page' => 'home',
+                'section_key' => 'home_engineering_pillars',
+                'title' => [
+                    'ar' => 'ركائز التفوق الهندسي في أنظمة HEX',
+                    'en' => 'Engineering Pillars Behind HEX Reliability',
+                ],
+                'subtitle' => [
+                    'ar' => 'PRECISION ENGINEERING PILLARS',
+                    'en' => 'PRECISION ENGINEERING PILLARS',
+                ],
+                'content' => [
+                    'ar' => 'معايير هندسية صارمة تُطبق في كل وحدة ومكون لتجاوز التوقعات في المشاريع السعودية الكبرى.',
+                    'en' => 'Strict MEP engineering standards applied across every unit to exceed performance benchmarks in GCC environments.',
+                ],
+                'media_url' => null,
+                'meta' => [
+                    'pillars' => [
+                        [
+                            'key' => 'acoustic_attenuation',
+                            'title_ar' => 'عزل صوتي فائق < 24 dB',
+                            'title_en' => 'Whisper-Quiet Acoustic Damping',
+                            'desc_ar' => 'تصميم ديناميكي هوائي ومواد ماصة للصوت تضمن هدوءاً مطلقاً في غرف النوم والمجالس.',
+                            'desc_en' => 'Aerodynamic impellers and sound-dampening foam ensure silent operation in luxury bedrooms.',
+                            'icon' => 'volume_off',
+                        ],
+                        [
+                            'key' => 'static_pressure',
+                            'title_ar' => 'ضغط استاتيكي مرتفع للمجاري الطويلة',
+                            'title_en' => 'High Static Pressure Centrifugal',
+                            'desc_ar' => 'قوة دفع تصل إلى 380 باسكال لتمرير الهواء عبر مسارات الدكت الطويلة دون فقدان الكفاءة.',
+                            'desc_en' => 'Centrifugal thrust up to 380 Pa maintains strong airflow through complex extended ductwork.',
+                            'icon' => 'speed',
+                        ],
+                        [
+                            'key' => 'inverter_vfd',
+                            'title_ar' => 'توفير حتى 50% من استهلاك الطاقة',
+                            'title_en' => 'Smart Inverter Continuous Pressure',
+                            'desc_ar' => 'محركات EC الذكية بتقنية الإنفرتر تتكيف مع متطلبات التدفق لخفض استهلاك الكهرباء.',
+                            'desc_en' => 'Variable frequency EC motors modulate speed dynamically to minimize kilowatt consumption.',
+                            'icon' => 'bolt',
+                        ],
+                        [
+                            'key' => 'corrosion_resistance',
+                            'title_ar' => 'ستانلس ستيل 304 وعزل IPX4',
+                            'title_en' => 'SUS 304 & IPX4 Moisture Barrier',
+                            'desc_ar' => 'معادن مقاومة للرطوبة والأملاح والحرارة الخارجية العالية لضمان استدامة تدوم طويلاً.',
+                            'desc_en' => 'Surgical SUS 304 stainless steel and moisture-sealed electronics resist harsh GCC humidity.',
+                            'icon' => 'shield',
+                        ],
+                    ],
+                ],
+                'sort_order' => 3,
+                'is_active' => true,
+            ],
+
+            // 4. home_categories_showcase
+            [
+                'page' => 'home',
+                'section_key' => 'home_categories_showcase',
+                'title' => [
+                    'ar' => 'قطاعات حلول HEX المتكاملة',
+                    'en' => 'Integrated HEX Product Divisions',
+                ],
+                'subtitle' => [
+                    'ar' => 'حلول متخصصة للمياه والتهوية',
+                    'en' => 'Specialized Water & Ventilation Divisions',
+                ],
+                'content' => [
+                    'ar' => 'نقدم 4 قطاعات رئيسية تغطي كافة احتياجات البناء والتشطيب الهندسي المعتمد في المملكة.',
+                    'en' => 'Explore 4 core engineering divisions engineered specifically for modern Saudi residential and commercial construction.',
+                ],
+                'media_url' => null,
+                'meta' => [
+                    'categories_filter' => ['water-systems', 'internal-ventilation', 'kitchen-ventilation', 'roof-fans'],
+                ],
+                'sort_order' => 4,
+                'is_active' => true,
+            ],
+
+            // 4b. home_internal_ventilation
+            [
+                'page' => 'home',
+                'section_key' => 'home_internal_ventilation',
+                'title' => [
+                    'ar' => 'أنظمة التهوية الداخلية المتطورة',
+                    'en' => 'Advanced Indoor Mechanical Ventilation Systems',
+                ],
+                'subtitle' => [
+                    'ar' => 'أنظمة هندسية معتمدة • ACOUSTIC ENGINEERING',
+                    'en' => 'ACCREDITED SYSTEMS // ACOUSTIC ENGINEERING',
+                ],
+                'content' => [
+                    'ar' => 'تؤمن أنظمة التهوية وتجديد الهواء حماية معززة لصحة وراحة الإنسان داخل المباني التي تحتاج بطبيعتها إلى هواء نقي ومتجدد وفق كود البناء السعودي SBC 501.',
+                    'en' => 'HEX inline ducted ventilation systems deliver ultra-quiet acoustic insulation (<24 dB) and continuous fresh air changes compliant with SBC 501 building code.',
+                ],
+                'media_url' => '/assets/ventilation.webp',
+                'meta' => [
+                    'badge' => 'ACOUSTIC ENGINEERING',
+                    'features' => [
+                        ['ar' => 'عزل صوتي فائق الهدوء حتى 22 ديسيبل', 'en' => 'Ultra-quiet sound attenuation down to 22 dB'],
+                        ['ar' => 'ضغط استاتيكي مرتفع للمجاري الطويلة', 'en' => 'High static pressure for long duct runs'],
+                        ['ar' => 'محركات إنفرتر VFD موفرة للطاقة 50%', 'en' => 'Energy saving 50% VFD inverter motors'],
+                    ],
+                ],
+                'sort_order' => 5,
+                'is_active' => true,
+            ],
+
+            // 4c. home_kitchen_hoods
+            [
+                'page' => 'home',
+                'section_key' => 'home_kitchen_hoods',
+                'title' => [
+                    'ar' => 'شفاطات المطابخ الاحترافية (HEX HOOD)',
+                    'en' => 'Professional Kitchen Extractor Canopies (HEX HOOD)',
+                ],
+                'subtitle' => [
+                    'ar' => 'HEX HOOD SERIES // COMMERCIAL & LUXURY RESIDENTIAL',
+                    'en' => 'HEX HOOD SERIES // COMMERCIAL & LUXURY RESIDENTIAL',
+                ],
+                'content' => [
+                    'ar' => 'قوة سحب عالية بتصميم عصري وألواح ستانلس ستيل 304 مقاومة للدهون والشحوم وحساسات إيماء ذكية تضمن نقاء هواء المطبخ بالكامل.',
+                    'en' => 'High-velocity extraction canopies built with surgical 304 stainless steel baffles, motion-gesture sensors, and multi-speed centrifugal blowers.',
+                ],
+                'media_url' => '/assets/hood-premium.webp',
+                'meta' => [
+                    'badge' => 'HEX HOOD SERIES',
+                    'max_suction' => '1,300 CFM',
+                    'material' => 'Stainless Steel 304',
+                ],
+                'sort_order' => 6,
+                'is_active' => true,
+            ],
+
+            // 4d. home_roof_fans
+            [
+                'page' => 'home',
+                'section_key' => 'home_roof_fans',
+                'title' => [
+                    'ar' => 'مراوح الأسطح الصناعية والتجارية (ROOF FANS)',
+                    'en' => 'Commercial & Industrial Centrifugal Roof Cowls',
+                ],
+                'subtitle' => [
+                    'ar' => 'HEAVY DUTY CENTRIFUGAL COWLS // GCC WEATHER PROOF',
+                    'en' => 'HEAVY DUTY CENTRIFUGAL COWLS // GCC WEATHER PROOF',
+                ],
+                'content' => [
+                    'ar' => 'مصممة لتحمل المناخ الصحراوي القاسي ودرجات الحرارة العالية والعواصف الرملية، لتعمل بكفاءة مستمرة في المباني والمطاعم والمستودعات.',
+                    'en' => 'Aerodynamically engineered vertical and horizontal discharge roof ventilators crafted to withstand extreme GCC desert ambient heat, humidity, and dust.',
+                ],
+                'media_url' => '/assets/fan-raptor.webp',
+                'meta' => [
+                    'models' => ['HEX RAPTOR 900', 'HEX RAPTOR 1300', 'HEX TORNADO-1200'],
+                    'duty' => 'Heavy Duty Continuous',
+                ],
+                'sort_order' => 7,
+                'is_active' => true,
+            ],
+
+            // 4e. home_water_systems
+            [
+                'page' => 'home',
+                'section_key' => 'home_water_systems',
+                'title' => [
+                    'ar' => 'أنظمة تدفق المياه والضخ الذكي والصرف الهندسي',
+                    'en' => 'Smart Water Boosting & Architectural Drainage Systems',
+                ],
+                'subtitle' => [
+                    'ar' => 'PRECISION HYDRAULICS & SUS 304 DRAINAGE',
+                    'en' => 'PRECISION HYDRAULICS & SUS 304 DRAINAGE',
+                ],
+                'content' => [
+                    'ar' => 'مضخات تردد متغير VFD ذكية توفر ضغطاً ثابتاً ومحطات تنقية نانوية متطورة وصفايات ستانلس ستيل 304 غير قابلة للصدأ.',
+                    'en' => 'Variable frequency drive booster pumps delivering unyielding constant pressure, multi-stage nano filtration, and architectural floor drains.',
+                ],
+                'media_url' => '/assets/filter.webp',
+                'meta' => [
+                    'filtration_stages' => 5,
+                    'pump_technology' => 'Smart Inverter VFD',
+                    'warranty_years' => 5,
+                ],
+                'sort_order' => 8,
+                'is_active' => true,
+            ],
+
+            // 4f. home_technical_table
+            [
+                'page' => 'home',
+                'section_key' => 'home_technical_table',
+                'title' => [
+                    'ar' => 'جدول المقارنة الفنية لموديلات مراوح وشفاطات HEX',
+                    'en' => 'HEX Equipment Technical Specification Benchmarks',
+                ],
+                'subtitle' => [
+                    'ar' => 'SBC 501 / SASO VERIFIED SPECIFICATIONS',
+                    'en' => 'SBC 501 / SASO VERIFIED SPECIFICATIONS',
+                ],
+                'content' => [
+                    'ar' => 'مقارنة تفصيلية لمعدلات تدفق الهواء CFM والضغط الاستاتيكي ومستوى الصوت واستهلاك الطاقة عبر كافة الموديلات.',
+                    'en' => 'Comprehensive technical matrix indexing airflow capacity, static pressure resistance, acoustic rating, and power efficiency across models.',
+                ],
+                'media_url' => null,
+                'meta' => [
+                    'headers' => ['Model', 'Motor / Power', 'Airflow CFM', 'Static Pressure Pa', 'Sound Level dB', 'Warranty'],
+                ],
+                'sort_order' => 9,
+                'is_active' => true,
+            ],
+
+            // 5. home_cfm_calculator_teaser
+            [
+                'page' => 'home',
+                'section_key' => 'home_cfm_calculator_teaser',
+                'title' => [
+                    'ar' => 'حساب ومحاكاة تدفق الهواء CFM لمشروعك فورياً',
+                    'en' => 'Instant Airflow CFM Simulation for Your Project',
+                ],
+                'subtitle' => [
+                    'ar' => 'INTERACTIVE ENGINEERING SIMULATOR',
+                    'en' => 'INTERACTIVE ENGINEERING SIMULATOR',
+                ],
+                'content' => [
+                    'ar' => 'احسب حجم المساحة (م³)، واختر نوع المنشأة للحصول على سعة السحب المطلوبة والموديل المطابق فورياً وفق معايير ASHRAE وكود البناء السعودي.',
+                    'en' => 'Calculate net room volume and air changes per hour (ACH) to determine exact CFM and matched HEX equipment.',
+                ],
+                'media_url' => '/assets/calculator-preview.webp',
+                'meta' => [
+                    'default_presets' => [
+                        'length' => 4.0,
+                        'width' => 3.5,
+                        'height' => 3.0,
+                        'ach' => 18,
+                    ],
+                    'cta' => [
+                        'label_ar' => 'ابدأ المحاكاة الهندسية',
+                        'label_en' => 'Launch CFM Simulator',
+                        'url' => '/cfm-calculator',
+                    ],
+                ],
+                'sort_order' => 5,
+                'is_active' => true,
+            ],
+
+            // 6. home_warranty_seal
+            [
+                'page' => 'home',
+                'section_key' => 'home_warranty_seal',
+                'title' => [
+                    'ar' => 'ضمان HEX الذهبي: استبدال فوري لمدة 5 سنوات دون انتظار الصيانة',
+                    'en' => 'HEX Golden Warranty: 5-Year Immediate Replacement Guarantee',
+                ],
+                'subtitle' => [
+                    'ar' => '5 YEARS IMMEDIATE REPLACEMENT',
+                    'en' => '5 YEARS IMMEDIATE REPLACEMENT',
+                ],
+                'content' => [
+                    'ar' => 'ثقتنا في جودة تصنيع وحدات HEX تمنحك استبدالاً فورياً من أقرب موزع معتمد في المملكة، دون انتظار الفحص أو تعطّل مشروعك.',
+                    'en' => 'Our unwavering trust in manufacturing quality gives you zero-downtime immediate showroom replacement across KSA.',
+                ],
+                'media_url' => '/assets/warranty-seal.webp',
+                'meta' => [
+                    'hotline_label_ar' => 'الخط الساخن للمهندسين',
+                    'hotline_label_en' => 'Engineers Direct Hotline',
+                    'hotline_number' => '+966 13 800 0000',
+                ],
+                'sort_order' => 6,
+                'is_active' => true,
+            ],
+
+            // 7. home_consultation_form
+            [
+                'page' => 'home',
+                'section_key' => 'home_consultation_form',
+                'title' => [
+                    'ar' => 'احجز استشارة هندسية لمشروعك',
+                    'en' => 'Book a MEP Engineering Consultation',
+                ],
+                'subtitle' => [
+                    'ar' => 'يراجع فريق المهندسين الميكانيكيين في HEX مخططاتك، ويقدّم جداول الكميات (BOQ) وحسابات CFM والأقطار المناسبة لمشروعك خلال 24 ساعة.',
+                    'en' => 'Our MEP engineers review your drawings and provide BOQ calculations within 24 hours.',
+                ],
+                'content' => [
+                    'ar' => 'أدخل بيانات المشروع وسيتواصل معك مهندس معتمد لمراجعة المخططات وتقديم كراسة المواصفات الفنية.',
+                    'en' => 'Submit your project parameters and an accredited MEP engineer will review your blueprints and provide certified specs.',
+                ],
+                'media_url' => null,
+                'meta' => [
+                    'form_endpoint' => '/api/v1/quotes',
+                    'source' => 'home_consultation',
+                ],
+                'sort_order' => 7,
+                'is_active' => true,
+            ],
+
+            // ==========================================
+            // 3.2 ABOUT PAGE (/about)
+            // ==========================================
+
+            // 8. about_hero
+            [
+                'page' => 'about',
+                'section_key' => 'about_hero',
+                'title' => [
+                    'ar' => 'علامة تجارية سعودية رائدة في المواد الإنشائية والتشطيبات',
+                    'en' => 'A Leading Saudi Brand in Building Materials & Finishes',
+                ],
+                'subtitle' => [
+                    'ar' => 'نبتكر حلولاً هندسية متكاملة في أنظمة التهوية الميكانيكية وتدفق المياه بأعلى المعايير السعودية والدولية المعتمدة.',
+                    'en' => 'Engineering integrated mechanical ventilation and water movement solutions built to the highest Saudi standards.',
+                ],
+                'content' => [
+                    'ar' => 'تأسست شركة HEX لتلبي التطور المعماري المتسارع في المملكة العربية السعودية، عبر تقديم منتجات وتجهيزات تجمع بين دقة الهندسة، جمال التصميم، والاعتمادية العالية.',
+                    'en' => 'HEX was founded to power the rapid architectural evolution of the Kingdom of Saudi Arabia, providing equipment that blends engineering precision, aesthetic refinement, and verified durability.',
+                ],
+                'media_url' => '/assets/about-hero.webp',
+                'meta' => [
+                    'tag' => 'ABOUT HEX // INDUSTRIAL KSA',
+                ],
+                'sort_order' => 1,
+                'is_active' => true,
+            ],
+
+            // 9. about_mission_vision
+            [
+                'page' => 'about',
+                'section_key' => 'about_mission_vision',
+                'title' => [
+                    'ar' => 'دورنا يعزز مفهوم البناء المستدام والكفاءة الهندسية',
+                    'en' => 'Pioneering Sustainable Construction and Hydraulic Efficiency',
+                ],
+                'subtitle' => [
+                    'ar' => 'OUR MISSION & VISION',
+                    'en' => 'OUR MISSION & VISION',
+                ],
+                'content' => [
+                    'ar' => 'تتلخص رسالة HEX في تزويد السوق والمستهلكين بحلول ومنتجات تلعب دوراً محورياً في التأسيس لمنظومة بناء متطورة ومريحة، تتسم بكفاءة الأداء والجودة العالية والاستدامة الممتدة وفق رؤية المملكة 2030.',
+                    'en' => 'HEX delivers integrated systems that empower architects, consultants, and developers to build sustainable, efficient, and comfortable structures aligned with Saudi Vision 2030.',
+                ],
+                'media_url' => '/assets/about-vision.webp',
+                'meta' => [
+                    'vision_points' => [
+                        'ar' => ['الريادة في الكفاءة الهيدروليكية', 'الهدوء الصوتي كمعيار للرفاهية', 'الالتزام التام بكود البناء السعودي SBC'],
+                        'en' => ['Hydraulic efficiency leadership', 'Acoustic comfort as a standard of living', 'Uncompromising SBC compliance'],
+                    ],
+                ],
+                'sort_order' => 2,
+                'is_active' => true,
+            ],
+
+            // 10. about_values_standards
+            [
+                'page' => 'about',
+                'section_key' => 'about_values_standards',
+                'title' => [
+                    'ar' => 'المعايير والشهادات الهندسية المعتمدة',
+                    'en' => 'Accredited Engineering Standards & Quality Seals',
+                ],
+                'subtitle' => [
+                    'ar' => 'GLOBAL QUALITY • LOCAL REPUTATION',
+                    'en' => 'GLOBAL QUALITY • LOCAL REPUTATION',
+                ],
+                'content' => [
+                    'ar' => 'تخضع جميع منتجات HEX لاختبارات دورية دقيقة للتأكد من مطابقتها لكود البناء السعودي والمواصفات القياسية العالمية.',
+                    'en' => 'Every HEX assembly undergoes batch testing in accredited laboratories ensuring strict compliance with local codes and international standards.',
+                ],
+                'media_url' => null,
+                'meta' => [
+                    'standards_list' => [
+                        'SBC 501 Mechanical Code',
+                        'SASO Quality Seal',
+                        'ASHRAE Standard 62.2',
+                        'ISO 9001 Factory Audit',
+                    ],
+                ],
+                'sort_order' => 3,
+                'is_active' => true,
+            ],
+
+            // 10b. about_pillars
+            [
+                'page' => 'about',
+                'section_key' => 'about_pillars',
+                'title' => [
+                    'ar' => 'ركائز التميز الست في منظومة HEX',
+                    'en' => 'The Six Pillars of HEX Engineering Excellence',
+                ],
+                'subtitle' => [
+                    'ar' => 'CORE PRINCIPLES OF RELIABILITY',
+                    'en' => 'CORE PRINCIPLES OF RELIABILITY',
+                ],
+                'content' => [
+                    'ar' => 'الدقة الهندسية، مطابقة كود البناء السعودي SBC 501، جودة المواد ستانلس 304، الابتكار والتطوير R&D، الاستدامة البيئية، والدعم الفني المباشر للمشاريع.',
+                    'en' => 'Precision engineering, strict SBC 501 building code compliance, SUS 304 material grade, R&D innovation, ecological sustainability, and direct project engineering support.',
+                ],
+                'media_url' => null,
+                'meta' => [
+                    'pillars' => [
+                        ['title_ar' => 'الدقة الهندسية', 'title_en' => 'Engineering Precision', 'icon' => 'architecture'],
+                        ['title_ar' => 'كود البناء السعودي SBC 501', 'title_en' => 'Saudi Building Code SBC 501', 'icon' => 'verified'],
+                        ['title_ar' => 'ستانلس ستيل 304', 'title_en' => 'SUS 304 Stainless Steel', 'icon' => 'shield'],
+                        ['title_ar' => 'البحث والتطوير المستمر', 'title_en' => 'R&D Innovation', 'icon' => 'science'],
+                        ['title_ar' => 'كفاءة استهلاك الطاقة', 'title_en' => 'Energy Efficiency', 'icon' => 'eco'],
+                        ['title_ar' => 'دعم الاستشاريين والمقاولين', 'title_en' => 'MEP Engineering Support', 'icon' => 'support_agent'],
+                    ],
+                ],
+                'sort_order' => 4,
+                'is_active' => true,
+            ],
+
+            // 10c. about_manufacturing
+            [
+                'page' => 'about',
+                'section_key' => 'about_manufacturing',
+                'title' => [
+                    'ar' => 'منشآتنا الصناعية والمختبرات الهندسية المتقدمة',
+                    'en' => 'Advanced Manufacturing Facilities & Acoustic Test Labs',
+                ],
+                'subtitle' => [
+                    'ar' => 'ROBOTIC PRECISION & AERODYNAMIC TESTING',
+                    'en' => 'ROBOTIC PRECISION & AERODYNAMIC TESTING',
+                ],
+                'content' => [
+                    'ar' => 'خطوط إنتاج مؤتمتة روبوتياً ومختبرات قياس الضغط الهوائي ومستوى الصوت المعتمدة لضمان جودة كل وحدة تخرج من مصانعنا.',
+                    'en' => 'Automated robotic assembly lines and accredited aerodynamic test chambers measuring static pressure, airflow CFM, and sound decibels under simulated desert conditions.',
+                ],
+                'media_url' => '/assets/about-factory.webp',
+                'meta' => [
+                    'gallery' => [
+                        '/assets/about-robotics.webp',
+                        '/assets/about-lab.webp',
+                        '/assets/about-factory.webp',
+                        '/assets/about-warehouse.webp',
+                        '/assets/about-quality.webp',
+                        '/assets/about-engineering.webp',
+                    ],
+                ],
+                'sort_order' => 5,
+                'is_active' => true,
+            ],
+
+            // 10d. about_cta
+            [
+                'page' => 'about',
+                'section_key' => 'about_cta',
+                'title' => [
+                    'ar' => 'استشر مهندسي HEX لمشروعك القادم',
+                    'en' => 'Consult with HEX Engineers for Your Next Project',
+                ],
+                'subtitle' => [
+                    'ar' => 'TECHNICAL SUBMITTALS & BOQ SIZING WITHIN 24 HOURS',
+                    'en' => 'TECHNICAL SUBMITTALS & BOQ SIZING WITHIN 24 HOURS',
+                ],
+                'content' => [
+                    'ar' => 'فريق هندسي متخصص لمراجعة مخططات التهوية والمياه وتقديم دراسات CFD وحسابات CFM وجداول الكميات المعتمدة لمشروعك فورياً.',
+                    'en' => 'Dedicated MEP mechanical engineers ready to review your CAD submittals, provide CFM calculations, and deliver full BOQ schedules within 24 hours.',
+                ],
+                'media_url' => null,
+                'meta' => [
+                    'cta_primary' => ['label_ar' => 'طلب استشارة وتسعيرة', 'label_en' => 'Request Consultation', 'url' => '/contact'],
+                    'cta_secondary' => ['label_ar' => 'استعراض المشاريع المعتمدة', 'label_en' => 'Explore Projects', 'url' => '/projects'],
+                ],
+                'sort_order' => 6,
+                'is_active' => true,
+            ],
+
+            // ==========================================
+            // 3.3 CATALOGUE PAGE (/products)
+            // ==========================================
+
+            // 11. catalogue_header
+            [
+                'page' => 'catalogue',
+                'section_key' => 'catalogue_header',
+                'title' => [
+                    'ar' => 'دليل المنتجات والأنظمة الهندسية المعتمدة',
+                    'en' => 'Certified Products & Engineering Systems Catalogue',
+                ],
+                'subtitle' => [
+                    'ar' => 'استكشف أحدث حلول التهوية وتدفق المياه المطابقة للمواصفات السعودية مع ملفات الـ CAD ومواصفات الـ BOQ.',
+                    'en' => 'Explore SBC-compliant HVAC and water systems with downloadable datasheets.',
+                ],
+                'content' => [
+                    'ar' => 'أنظمة متطورة تشمل شفاطات المجاري الدائرية، مراوح الأسطح، مضخات الإنفرتر الذكية، ومحطات التنقية المركزية.',
+                    'en' => 'Engineering systems spanning inline duct fans, centrifugal roof exhausts, inverter pumps, and central water purification.',
+                ],
+                'media_url' => '/assets/catalogue-banner.webp',
+                'meta' => [
+                    'filters' => [
+                        ['key' => 'all', 'label_ar' => 'جميع المنتجات', 'label_en' => 'All Products'],
+                        ['key' => 'water-systems', 'label_ar' => 'أنظمة المياه', 'label_en' => 'Water Systems'],
+                        ['key' => 'internal-ventilation', 'label_ar' => 'التهوية الداخلية', 'label_en' => 'Internal Ventilation'],
+                        ['key' => 'kitchen-ventilation', 'label_ar' => 'شفاطات المطابخ', 'label_en' => 'Kitchen Ventilation'],
+                        ['key' => 'roof-fans', 'label_ar' => 'مراوح الأسطح الصناعية', 'label_en' => 'Roof Fans'],
+                    ],
+                ],
+                'sort_order' => 1,
+                'is_active' => true,
+            ],
+
+            // ==========================================
+            // 3.4 PROJECTS PAGE (/projects)
+            // ==========================================
+
+            // 12. projects_hero
+            [
+                'page' => 'projects',
+                'section_key' => 'projects_hero',
+                'title' => [
+                    'ar' => 'حلول هندسية معتمدة لكبرى مشاريع المملكة',
+                    'en' => 'Certified Engineering Solutions for Major KSA Projects',
+                ],
+                'subtitle' => [
+                    'ar' => 'نفخر بثقة كبرى الجهات الهندسية والمشاريع التنموية في منتجات HEX لقطاعات الضيافة، المنشآت الصناعية، والقصور الفاخرة.',
+                    'en' => 'Trusted by leading Saudi developers, mega tourism projects, and industrial complexes.',
+                ],
+                'content' => [
+                    'ar' => 'من مجمعات الفلل السكنية الكبرى إلى مشاريع البنية التحتية، تلعب أنظمة HEX دوراً أساسياً في كفاءة وموثوقية المشاريع التنموية الكبرى في المملكة.',
+                    'en' => 'From mega residential compounds to premier national infrastructure, HEX engineering systems provide proven long-term reliability.',
+                ],
+                'media_url' => '/assets/projects-hero.webp',
+                'meta' => [
+                    'tag' => 'PROJECTS & ACCREDITATIONS',
+                ],
+                'sort_order' => 1,
+                'is_active' => true,
+            ],
+
+            // 13. projects_sectors_grid
+            [
+                'page' => 'projects',
+                'section_key' => 'projects_sectors_grid',
+                'title' => [
+                    'ar' => 'القطاعات الأربعة المعتمدة لمشاريع HEX',
+                    'en' => 'Four Managed Engineering Sectors',
+                ],
+                'subtitle' => [
+                    'ar' => 'تطبيقات هندسية متخصصة لكل قطاع',
+                    'en' => 'Customized MEP Applications by Sector',
+                ],
+                'content' => null,
+                'media_url' => null,
+                'meta' => [
+                    'sectors' => [
+                        [
+                            'key' => 'RESIDENTIAL',
+                            'title_ar' => 'المشاريع السكنية الفاخرة',
+                            'title_en' => 'Luxury Residential Developments',
+                            'desc_ar' => 'تطبيق أنظمة التهوية المخفية فائقة الهدوء ومضخات المياه الذكية وصفايات الستانلس ستيل 304 في الفلل والقصور.',
+                            'desc_en' => 'Quiet concealed ventilation, smart inverter booster pumps, and SUS 304 drainage in elite villas.',
+                            'icon' => 'villa',
+                        ],
+                        [
+                            'key' => 'COMMERCIAL',
+                            'title_ar' => 'المجمعات التجارية والمطاعم',
+                            'title_en' => 'Commercial Complexes & Dining',
+                            'desc_ar' => 'شفاطات المطابخ الاحترافية ومراوح تفريغ الهواء عالية الكفاءة للمطاعم والفنادق والمراكز التجارية.',
+                            'desc_en' => 'Heavy turbine kitchen hoods and high-efficiency extract blowers for restaurants and shopping malls.',
+                            'icon' => 'storefront',
+                        ],
+                        [
+                            'key' => 'HEAVY INDUSTRIAL',
+                            'title_ar' => 'المنشآت الصناعية والمستودعات',
+                            'title_en' => 'Industrial Plants & Warehouses',
+                            'desc_ar' => 'مراوح الأسطح الطاردة المركزية ومراوح التفريغ الرأسي لمصانع ومستودعات المدن الصناعية.',
+                            'desc_en' => 'High-capacity centrifugal roof exhausters and industrial air handlers for factories and logistics warehouses.',
+                            'icon' => 'factory',
+                        ],
+                        [
+                            'key' => 'HOSPITALITY',
+                            'title_ar' => 'مشاريع البنية التحتية والفندقة',
+                            'title_en' => 'Infrastructure & Hospitality',
+                            'desc_ar' => 'محطات تنقية مياه مركزية متعددة المراحل وأنظمة إدارة مياه الصرف بأعلى موثوقية هيدروليكية معتمدة.',
+                            'desc_en' => 'Multi-stage central water filtration stations and zero-noise ventilation for luxury hotels and resorts.',
+                            'icon' => 'apartment',
+                        ],
+                    ],
+                ],
+                'sort_order' => 2,
+                'is_active' => true,
+            ],
+
+            // 14. projects_reference_clients
+            [
+                'page' => 'projects',
+                'section_key' => 'projects_reference_clients',
+                'title' => [
+                    'ar' => 'ثقة كبرى المشاريع الوطنية والجهات الرائدة',
+                    'en' => 'Trusted by Mega National Projects & Leading Entities',
+                ],
+                'subtitle' => [
+                    'ar' => 'شركاء النجاح في مسيرة البناء السعودي',
+                    'en' => 'Partners in Saudi Architectural Evolution',
+                ],
+                'content' => null,
+                'media_url' => null,
+                'meta' => [
+                    'clients' => ['NEOM Projects', 'Riyadh Metro', 'Red Sea Global', 'Qiddiya', 'ROSHN'],
+                ],
+                'sort_order' => 3,
+                'is_active' => true,
+            ],
+
+            // 14b. projects_landmarks
+            [
+                'page' => 'projects',
+                'section_key' => 'projects_landmarks',
+                'title' => [
+                    'ar' => 'أبرز المشاريع الوطنية الكبرى المعتمدة',
+                    'en' => 'Featured Landmark & National Vision Projects',
+                ],
+                'subtitle' => [
+                    'ar' => 'اعتمادات هندسية في أرقى الوجهات السكنية والبنية التحتية',
+                    'en' => 'Engineering submittals across premier residential and infrastructure hubs',
+                ],
+                'content' => [
+                    'ar' => 'توريد وتطبيق أنظمة HEX للتهوية الميكانيكية وتدفق المياه في مجمعات نيوم، قطار الرياض، وجهة البحر الأحمر، ومجتمعات روشن والدرعية.',
+                    'en' => 'HEX ducted inline ventilation, centrifugal roof ventilators, and water pumping arrays approved for NEOM, Riyadh Metro, Red Sea Global, and ROSHN.',
+                ],
+                'media_url' => null,
+                'meta' => [
+                    'landmarks' => [
+                        [
+                            'name_ar' => 'مجمعات نيوم السكنية المستقبلية',
+                            'name_en' => 'NEOM Future Living Residential Complexes',
+                            'location_ar' => 'نيوم، المملكة العربية السعودية',
+                            'location_en' => 'NEOM, Kingdom of Saudi Arabia',
+                            'badge' => 'GIGA PROJECT',
+                            'systems_ar' => 'أنظمة تهوية مجاري مخفية صامتة ومضخات رفع ذكية',
+                            'systems_en' => 'Ultra-silent inline ventilation & smart inverter water pumps',
+                        ],
+                        [
+                            'name_ar' => 'محطات ومرافق قطار الرياض',
+                            'name_en' => 'Riyadh Metro Stations & Service Hubs',
+                            'location_ar' => 'الرياض، المملكة العربية السعودية',
+                            'location_en' => 'Riyadh, Kingdom of Saudi Arabia',
+                            'badge' => 'INFRASTRUCTURE',
+                            'systems_ar' => 'مراوح طرد مركزي صناعية ثقيلة لمجاري ومرافق التفريغ',
+                            'systems_en' => 'Heavy-duty centrifugal roof & exhaust air evacuators',
+                        ],
+                        [
+                            'name_ar' => 'منتجعات وجهة البحر الأحمر الفاخرة',
+                            'name_en' => 'Red Sea Global Luxury Resorts & Villas',
+                            'location_ar' => 'وجهة البحر الأحمر، المملكة العربية السعودية',
+                            'location_en' => 'Red Sea Destination, KSA',
+                            'badge' => 'LUXURY HOSPITALITY',
+                            'systems_ar' => 'محطات معالجة مياه متعددة المراحل وصفايات مقاومة للأملاح 304',
+                            'systems_en' => 'Central water purification arrays & marine-grade 304 drains',
+                        ],
+                        [
+                            'name_ar' => 'مجتمعات روشن وتطويرات الدرعية',
+                            'name_en' => 'ROSHN Communities & Diriyah Development',
+                            'location_ar' => 'الرياض، المملكة العربية السعودية',
+                            'location_en' => 'Riyadh, Kingdom of Saudi Arabia',
+                            'badge' => 'MASTER DEVELOPMENT',
+                            'systems_ar' => 'حلول تهوية متوافقة مع كود البناء السعودي SBC 501',
+                            'systems_en' => 'SBC 501 compliant ducted ventilation and kitchen extraction',
+                        ],
+                    ],
+                ],
+                'sort_order' => 4,
+                'is_active' => true,
+            ],
+
+            // 14c. projects_trust_metrics
+            [
+                'page' => 'projects',
+                'section_key' => 'projects_trust_metrics',
+                'title' => [
+                    'ar' => 'أرقام وإحصائيات الاعتماد الهندسي بالمملكة',
+                    'en' => 'HEX Engineering Submittal & Accreditation Benchmarks',
+                ],
+                'subtitle' => [
+                    'ar' => 'سجل إنجاز موثق لدى الاستشاريين والمطورين',
+                    'en' => 'Documented track record with premier MEP consultants and developers',
+                ],
+                'content' => null,
+                'media_url' => null,
+                'meta' => [
+                    'metrics' => [
+                        ['value' => '+1,500', 'label_ar' => 'مشروع هندسي معتمد', 'label_en' => 'Accredited Projects in KSA', 'icon' => 'verified'],
+                        ['value' => 'SBC 501', 'label_ar' => 'مطابق لكود البناء السعودي', 'label_en' => 'Saudi Building Code Compliant', 'icon' => 'fact_check'],
+                        ['value' => '5 YEARS', 'label_ar' => 'استبدال فوري دون انتظار', 'label_en' => 'Direct Showroom Replacement', 'icon' => 'workspace_premium'],
+                        ['value' => '24 HOURS', 'label_ar' => 'إعداد جداول الكميات BOQ', 'label_en' => 'BOQ Schedules Delivery', 'icon' => 'timer'],
+                    ],
+                ],
+                'sort_order' => 5,
+                'is_active' => true,
+            ],
+
+            // 14d. projects_cta
+            [
+                'page' => 'projects',
+                'section_key' => 'projects_cta',
+                'title' => [
+                    'ar' => 'هل تعمل على مشروع وترغب في اعتماد أنظمة HEX؟',
+                    'en' => 'Working on a Project and Need HEX System Submittals?',
+                ],
+                'subtitle' => [
+                    'ar' => 'فريقنا الهندسي في خدمتك',
+                    'en' => 'Our Project Engineering Division is at Your Service',
+                ],
+                'content' => [
+                    'ar' => 'نوفر للمكاتب الاستشارية والمقاولين كراسات المواصفات، ملفات BIM/CAD، واعتمادات SBC 501 وجداول الكميات خلال 24 ساعة.',
+                    'en' => 'We supply consulting bureaus and MEP contractors with technical submittals, BIM/CAD libraries, SBC 501 certifications, and customized BOQs within 24 hours.',
+                ],
+                'media_url' => null,
+                'meta' => [
+                    'cta_primary' => ['label_ar' => 'طلب اعتماد للمشروع', 'label_en' => 'Request Project Submittal', 'url' => '/contact'],
+                    'cta_secondary' => ['label_ar' => 'تحميل كراسة المنتجات', 'label_en' => 'Download Catalog', 'url' => '/products'],
+                ],
+                'sort_order' => 6,
+                'is_active' => true,
+            ],
+
+            // ==========================================
+            // 3.5 CFM CALCULATOR PAGE (/cfm-calculator)
+            // ==========================================
+
+            // 15. calculator_hero
+            [
+                'page' => 'cfm_calculator',
+                'section_key' => 'calculator_hero',
+                'title' => [
+                    'ar' => 'حاسبة تدفق الهواء الميكانيكي ومعايرة السعة (CFM)',
+                    'en' => 'Mechanical Airflow & CFM Sizing Calculator Engine',
+                ],
+                'subtitle' => [
+                    'ar' => 'أداة هندسية دقيقة لحساب معدل تبديل الهواء في الساعة (ACH) والسعة الحجمية المطلوبة لاختيار شفاطات ومراوح HEX المطابقة للمواصفات.',
+                    'en' => 'Accurate sizing tool compliant with SBC 501 and ASHRAE equations.',
+                ],
+                'content' => [
+                    'ar' => 'تعتمد هذه الأداة المعادلة القياسية المعتمدة في كود البناء السعودي SBC 501 لتحديد سعة السحب المطلوبة واقتراح الموديل الأنسب لمشروعك فورياً.',
+                    'en' => 'Powered by standard ASHRAE / SBC 501 airflow formulas to calculate exact CFM volumetric requirements and match HEX equipment instantaneously.',
+                ],
+                'media_url' => '/assets/calculator-hero.webp',
+                'meta' => [
+                    'tag' => 'ENGINEERING CALCULATION SUITE // SBC 501',
+                ],
+                'sort_order' => 1,
+                'is_active' => true,
+            ],
+
+            // 16. calculator_engine_config
+            [
+                'page' => 'cfm_calculator',
+                'section_key' => 'calculator_engine_config',
+                'title' => [
+                    'ar' => 'إعدادات ومعايير محرك الحسابات الميكانيكية',
+                    'en' => 'Mechanical Calculation Engine Parameters & Presets',
+                ],
+                'subtitle' => [
+                    'ar' => 'معايير ACH المعتمدة وفق طبيعة النشاط',
+                    'en' => 'ACH Benchmarks by Facility Type',
+                ],
+                'content' => null,
+                'media_url' => null,
+                'meta' => [
+                    'presets' => [
+                        ['key' => 'kitchen', 'label_ar' => 'مطبخ 5×4م', 'label_en' => 'Kitchen 5x4m', 'l' => 5.0, 'w' => 4.0, 'h' => 3.0, 'ach' => 20],
+                        ['key' => 'bath_master', 'label_ar' => 'دورة مياه رئيسية', 'label_en' => 'Master Bath', 'l' => 3.5, 'w' => 3.0, 'h' => 2.8, 'ach' => 15],
+                        ['key' => 'office', 'label_ar' => 'مكتب / صالة 8×6م', 'label_en' => 'Office 8x6m', 'l' => 8.0, 'w' => 6.0, 'h' => 3.2, 'ach' => 8],
+                        ['key' => 'warehouse', 'label_ar' => 'مستودع 15×10م', 'label_en' => 'Warehouse 15x10m', 'l' => 15.0, 'w' => 10.0, 'h' => 5.0, 'ach' => 10],
+                    ],
+                    'ach_options' => [
+                        ['type_ar' => 'مطابخ سكنية وتجارية', 'type_en' => 'Kitchens', 'range' => '18 - 25 ACH', 'default' => 20],
+                        ['type_ar' => 'دورات مياه ومغاسل', 'type_en' => 'Bathrooms', 'range' => '12 - 15 ACH', 'default' => 15],
+                        ['type_ar' => 'مكاتب وصالات تجارية', 'type_en' => 'Commercial Offices', 'range' => '6 - 8 ACH', 'default' => 8],
+                        ['type_ar' => 'مستودعات وورش صناعية', 'type_en' => 'Warehouses', 'range' => '8 - 12 ACH', 'default' => 10],
+                    ],
+                    'formula_label' => 'CFM = (Vol m³ × 35.315 × ACH) ÷ 60',
+                    'compliance_label' => 'SBC 501 APPROVED // ASHRAE 62.2',
+                ],
+                'sort_order' => 2,
+                'is_active' => true,
+            ],
+
+            // 16b. calculator_faq
+            [
+                'page' => 'cfm_calculator',
+                'section_key' => 'calculator_faq',
+                'title' => [
+                    'ar' => 'الأسئلة الشائعة حول حسابات تدفق الهواء CFM',
+                    'en' => 'Airflow Sizing & CFM Engineering FAQ',
+                ],
+                'subtitle' => [
+                    'ar' => 'إرشادات عملية للمهندسين والمقاولين',
+                    'en' => 'Practical Guidelines for MEP Consultants & Contractors',
+                ],
+                'content' => null,
+                'media_url' => null,
+                'meta' => [
+                    'faqs' => [
+                        [
+                            'q_ar' => 'ما هو CFM وكيف يؤثر على اختيار المروحة؟',
+                            'q_en' => 'What is CFM and how does it determine fan selection?',
+                            'a_ar' => 'CFM (قدم مكعب في الدقيقة) هو معيار قياس حجم الهواء المسحوب. كلما زادت مساحة الغرفة ومعدل تجديد الهواء ACH، زادت الحاجة إلى سعة CFM أعلى.',
+                            'a_en' => 'CFM measures volumetric airflow rate. Larger space volumes and higher air changes per hour (ACH) mandate higher CFM blower ratings.',
+                        ],
+                        [
+                            'q_ar' => 'ما الفرق بين تدفق الهواء والضغط الاستاتيكي (Pa)؟',
+                            'q_en' => 'What is the difference between CFM and Static Pressure (Pa)?',
+                            'a_ar' => 'الضغط الاستاتيكي يقيس قدرة المروحة على دفع الهواء عبر مجاري ومواسير طويلة دون فقدان سعة السحب. مراوح مجاري HEX مصممة لمقاومة ضغط حتى 350 باسكال.',
+                            'a_en' => 'Static pressure measures a fan\'s resistance overcoming friction in long ductworks without capacity drop. HEX blowers withstand up to 350 Pa.',
+                        ],
+                        [
+                            'q_ar' => 'كيف أختار بين شفاط سقف عادي ومروحة مجاري مخفية؟',
+                            'q_en' => 'How to choose between ceiling fan and inline ducted fan?',
+                            'a_ar' => 'مراوح المجاري المخفية (Inline Duct) توفر هدوءاً فائقاً لأن المحرك يكون معزولاً داخل الجبس أو السقف المستعار بعيداً عن منطقة الاستخدام.',
+                            'a_en' => 'Inline ducted fans place the motor remotely above false ceilings, dramatically cutting perceived acoustic noise down to whisper levels (<24 dB).',
+                        ],
+                    ],
+                ],
+                'sort_order' => 3,
+                'is_active' => true,
+            ],
+
+            // ==========================================
+            // 3.6 CONTACT PAGE (/contact)
+            // ==========================================
+
+            // 17. contact_hero
+            [
+                'page' => 'contact',
+                'section_key' => 'contact_hero',
+                'title' => [
+                    'ar' => 'تواصل مع فريق المهندسين في HEX',
+                    'en' => 'Connect with HEX Project Engineering Team',
+                ],
+                'subtitle' => [
+                    'ar' => 'نقدم الدعم الفني لحسابات تدفق الهواء CFM، مراجعة المخططات الهندسية، واعتماد كراسات المواصفات لكبرى المشاريع في المملكة.',
+                    'en' => 'We provide technical support for CFM airflow sizing, CAD review, and project submittals.',
+                ],
+                'content' => [
+                    'ar' => 'سواء كنت تطوّر مشروعاً سكنياً خاصاً أو تدير مشروعاً تجارياً ضخماً، يقف فريق مهندسي HEX إلى جانبك من مرحلة دراسة المخططات حتى التركيب والتشغيل.',
+                    'en' => 'Whether specifying a private villa or developing a multi-story commercial complex, our MEP technical engineers partner with you from design to commissioning.',
+                ],
+                'media_url' => '/assets/contact-hero.webp',
+                'meta' => [
+                    'tag' => 'ENGINEERING HOTLINE & CONSULTATION',
+                ],
+                'sort_order' => 1,
+                'is_active' => true,
+            ],
+
+            // 18. contact_form_config
+            [
+                'page' => 'contact',
+                'section_key' => 'contact_form_config',
+                'title' => [
+                    'ar' => 'نموذج طلب الاستشارة الفنية والتسعير',
+                    'en' => 'Engineering Consultation & Quote Request Form',
+                ],
+                'subtitle' => [
+                    'ar' => 'استجابة سريعة من مهندسينا خلال 24 ساعة',
+                    'en' => 'Rapid Response from our Engineers within 24 Hours',
+                ],
+                'content' => null,
+                'media_url' => null,
+                'meta' => [
+                    'input_fields' => [
+                        'name' => ['label_ar' => 'الاسم الكامل / المهندس أو الشركة', 'label_en' => 'Full Name / Engineer or Company'],
+                        'phone' => ['label_ar' => 'رقم الجوال أو الواتساب', 'label_en' => 'Phone / WhatsApp Number'],
+                        'email' => ['label_ar' => 'البريد الإلكتروني للعمل', 'label_en' => 'Work Email'],
+                        'project_type' => [
+                            'label_ar' => 'نوع المشروع',
+                            'label_en' => 'Project Type',
+                            'options' => [
+                                ['value' => 'villa', 'label_ar' => 'فيلا سكنية خاصة', 'label_en' => 'Private Villa'],
+                                ['value' => 'commercial', 'label_ar' => 'مجمع تجاري / مطاعم', 'label_en' => 'Commercial / Dining'],
+                                ['value' => 'hospitality', 'label_ar' => 'فندقي أو سكني ضخم', 'label_en' => 'Mega Hospitality'],
+                                ['value' => 'industrial', 'label_ar' => 'مستودع أو منشأة صناعية', 'label_en' => 'Industrial / Warehouse'],
+                            ],
+                        ],
+                        'message' => ['label_ar' => 'تفاصيل المشروع والمواصفات المطلوبة', 'label_en' => 'Message & Requirements'],
+                    ],
+                    'submit_button' => [
+                        'label_ar' => 'إرسال طلب الاستشارة والتسعيرة',
+                        'label_en' => 'Submit Consultation Request',
+                    ],
+                ],
+                'sort_order' => 2,
+                'is_active' => true,
+            ],
+
+            // 19. contact_info_cards
+            [
+                'page' => 'contact',
+                'section_key' => 'contact_info_cards',
+                'title' => [
+                    'ar' => 'قنوات الاتصال المباشرة ومقر الإدارة',
+                    'en' => 'Direct Communication Channels & Headquarters',
+                ],
+                'subtitle' => [
+                    'ar' => 'فريق خدمة العملاء والدعم الهندسي في خدمتك',
+                    'en' => 'Engineering Customer Support at Your Service',
+                ],
+                'content' => null,
+                'media_url' => null,
+                'meta' => [
+                    'cards' => [
+                        [
+                            'key' => 'hotline',
+                            'title_ar' => 'الخط الساخن للمهندسين',
+                            'title_en' => 'Engineering Hotline Phone',
+                            'value' => '+966 13 800 0000',
+                            'icon' => 'call',
+                        ],
+                        [
+                            'key' => 'email',
+                            'title_ar' => 'البريد الهندسي المباشر',
+                            'title_en' => 'MEP Engineering Email',
+                            'value' => 'engineering@hex-sa.com',
+                            'icon' => 'mail',
+                        ],
+                        [
+                            'key' => 'headquarters',
+                            'title_ar' => 'المقر الرئيسي للمبيعات',
+                            'title_en' => 'Headquarters Location',
+                            'value_ar' => 'الدمام، طريق الملك فهد، المدينة الصناعية الثانية',
+                            'value_en' => 'King Fahd Road, 2nd Industrial City, Dammam, KSA',
+                            'icon' => 'location_on',
+                        ],
+                        [
+                            'key' => 'working_hours',
+                            'title_ar' => 'ساعات العمل الرسمية',
+                            'title_en' => 'Official Working Hours',
+                            'value_ar' => 'الأحد - الخميس: 8:00 ص - 6:00 م',
+                            'value_en' => 'Sun - Thu: 8:00 AM - 6:00 PM',
+                            'icon' => 'schedule',
+                        ],
+                    ],
+                ],
+                'sort_order' => 3,
+                'is_active' => true,
+            ],
+
+            // ==========================================
+            // 3.7 ENGINEERING BULLETIN / BLOG (/blog)
+            // ==========================================
+
+            // 20. blog_hero
+            [
+                'page' => 'blog',
+                'section_key' => 'blog_hero',
+                'title' => [
+                    'ar' => 'النشرة الهندسية المتخصصة في التهوية والمياه',
+                    'en' => 'Specialized Engineering Bulletin in HVAC & Water',
+                ],
+                'subtitle' => [
+                    'ar' => 'مقالات، دراسات CFD لتدفق الهواء، ودلائل فنية للمهندسين الاستشاريين والمقاولين في المملكة.',
+                    'en' => 'Technical articles, CFD case studies, and code guidelines for consultants.',
+                ],
+                'content' => [
+                    'ar' => 'نشارك أحدث الدراسات الهندسية وأفضل الممارسات لتطبيق كود البناء السعودي ومعادلات كفاءة الطاقة في البيئات الحارة.',
+                    'en' => 'Sharing cutting-edge research, acoustic attenuation whitepapers, and SBC 501 compliance best practices for MEP practitioners.',
+                ],
+                'media_url' => '/assets/blog-hero.webp',
+                'meta' => [
+                    'tag' => 'ENGINEERING BULLETIN // KSA',
+                ],
+                'sort_order' => 1,
+                'is_active' => true,
+            ],
+
+            // ==========================================
+            // 3.8 PRIVACY POLICY (/privacy)
+            // ==========================================
+
+            // 21. privacy_page_content
+            [
+                'page' => 'privacy',
+                'section_key' => 'privacy_page_content',
+                'title' => [
+                    'ar' => 'سياسة الخصوصية وشروط الاستخدام',
+                    'en' => 'Privacy Policy & Terms of Use',
+                ],
+                'subtitle' => [
+                    'ar' => 'حماية بيانات العملاء والمواصفات الهندسية',
+                    'en' => 'Protecting Client Data and Engineering Drawings',
+                ],
+                'content' => [
+                    'ar' => 'تلتزم HEX Industrial KSA بحماية سرية البيانات والمخططات الهندسية المرفوعة من قبل المكاتب الاستشارية والمطورين.',
+                    'en' => 'HEX Industrial KSA is committed to protecting the confidentiality of engineering CAD submittals and customer data.',
+                ],
+                'media_url' => null,
+                'meta' => [
+                    'last_updated' => 'October 2026',
+                    'sections' => [
+                        [
+                            'heading_ar' => 'جمع البيانات واستخدامها',
+                            'heading_en' => 'Data Collection & Usage',
+                            'body_ar' => 'نقوم بجمع بيانات الاتصال وتفاصيل المشروع فقط لغرض إعداد حسابات CFM، جداول الكميات، وتقديم عروض الأسعار المعتمدة.',
+                            'body_en' => 'We collect contact details and project dimensions solely for sizing CFM, generating BOQ submittals, and quotation delivery.',
+                        ],
+                        [
+                            'heading_ar' => 'سرية المخططات والتصاميم الهندسية',
+                            'heading_en' => 'Engineering Drawings Confidentiality',
+                            'body_ar' => 'تخضع جميع الرسومات الهندسية المرفوعة لاتفاقيات سرية صارمة ولا تتم مشاركتها مع أي طرف ثالث خارج فريق مهندسي HEX.',
+                            'body_en' => 'All CAD drawings submitted for technical review remain strictly confidential within HEX engineering division.',
+                        ],
+                        [
+                            'heading_ar' => 'ملفات تعريف الارتباط (Cookies)',
+                            'heading_en' => 'Cookie Policy',
+                            'body_ar' => 'نستخدم ملفات تعريف الارتباط لتحسين تجربة المستخدم وحفظ خيارات اللغة (العربية/الإنجليزية) وحفظ آخر إعدادات الحاسبة.',
+                            'body_en' => 'Cookies are utilized solely to preserve locale language preferences (AR/EN) and recent CFM calculator inputs.',
+                        ],
+                        [
+                            'heading_ar' => 'حقوق الملكية الفكرية والعلامة التجارية',
+                            'heading_en' => 'Intellectual Property & Trademarks',
+                            'body_ar' => 'HEX وشعارها وتصاميم المنتجات محمية بموجب أنظمة حماية الملكية الفكرية في المملكة العربية السعودية.',
+                            'body_en' => 'HEX trademarks, logos, and catalog assets are protected under Saudi intellectual property laws.',
+                        ],
+                    ],
+                ],
+                'sort_order' => 1,
+                'is_active' => true,
+            ],
+
+            // ==========================================
+            // 3.9 DISTRIBUTOR PROGRAM (/distributor)
+            // ==========================================
+
+            // 22. distributor_hero
+            [
+                'page' => 'distributor',
+                'section_key' => 'distributor_hero',
+                'title' => [
+                    'ar' => 'انضم إلى شبكة الموزعين المعتمدين لمنتجات HEX في المملكة',
+                    'en' => 'Join HEX Authorized Distributor Network Across Saudi Arabia',
+                ],
+                'subtitle' => [
+                    'ar' => 'شراكة تجارية استراتيجية، دعم تسويقي وهندسي متكامل، وهوامش ربحية تنافسية في قطاع مواد البناء والتهوية الميكانيكية.',
+                    'en' => 'Strategic partnership, turnkey marketing & engineering support, and superior commercial margins in HVAC & construction.',
+                ],
+                'content' => [
+                    'ar' => 'نفتح آفاق التعاون مع كبرى شركات تجارة مواد البناء والتجهيزات الميكانيكية لتوزيع منتجات HEX المعتمدة في كافة مناطق المملكة ودول الخليج العربي.',
+                    'en' => 'We invite premier building material suppliers and MEP trading houses to distribute HEX certified systems across KSA and GCC.',
+                ],
+                'media_url' => '/assets/about-warehouse.webp',
+                'meta' => [
+                    'tag' => 'DISTRIBUTOR PARTNERSHIP // KSA',
+                    'hotline' => '+966 13 800 0000',
+                    'email' => 'partners@hex-sa.com',
+                ],
+                'sort_order' => 1,
+                'is_active' => true,
+            ],
+
+            // 23. distributor_benefits
+            [
+                'page' => 'distributor',
+                'section_key' => 'distributor_benefits',
+                'title' => [
+                    'ar' => 'مزايا برنامج الموزع المعتمد من HEX',
+                    'en' => 'Key Advantages of HEX Authorized Distributor Program',
+                ],
+                'subtitle' => [
+                    'ar' => 'منظومة حوافز ودعم فني صممت لنمو أعمالك',
+                    'en' => 'Incentives and technical backing tailored for your business growth',
+                ],
+                'content' => null,
+                'media_url' => null,
+                'meta' => [
+                    'benefits' => [
+                        [
+                            'title_ar' => 'حماية جغرافية وحصرية توزيع',
+                            'title_en' => 'Territorial Exclusivity Protection',
+                            'desc_ar' => 'تخصيص مناطق توزيع حصرية تضمن عوائد استثمارك وحماية قنوات البيع الخاصة بك.',
+                            'desc_en' => 'Dedicated geographical coverage protecting your market share and capital investment.',
+                            'icon' => 'verified_user',
+                        ],
+                        [
+                            'title_ar' => 'هوامش ربحية مجزية وحوافز ربع سنوية',
+                            'title_en' => 'Competitive Margins & Rebates',
+                            'desc_ar' => 'أسعار توريد تفضيلية للموزعين مع برامج بونص ومكافآت على حجم المبيعات الإجمالي.',
+                            'desc_en' => 'Tiered wholesale pricing with milestone volume rebates and performance incentives.',
+                            'icon' => 'trending_up',
+                        ],
+                        [
+                            'title_ar' => 'دعم تسويقي وتجهيز صالات العرض',
+                            'title_en' => 'Showroom Branding & Marketing Kits',
+                            'desc_ar' => 'توفير مجسمات عرض تفاعلية، كتالوجات فاخرة، وعينات تجريبية لمعارضك.',
+                            'desc_en' => 'Turnkey branded display stands, technical catalogs, and interactive demo kits.',
+                            'icon' => 'storefront',
+                        ],
+                        [
+                            'title_ar' => 'اعتماد مباشر بالمشاريع الكبرى',
+                            'title_en' => 'Direct Project Spec Endorsements',
+                            'desc_ar' => 'منتجات معتمدة في كود البناء السعودي SBC 501 ومسجلة في ساسو، تسهل اعتماد المخططات.',
+                            'desc_en' => 'Pre-approved submittals under SBC 501 code accelerating consultant sign-offs.',
+                            'icon' => 'assignment_turned_in',
+                        ],
+                    ],
+                ],
+                'sort_order' => 2,
+                'is_active' => true,
+            ],
+
+            // 24. distributor_criteria
+            [
+                'page' => 'distributor',
+                'section_key' => 'distributor_criteria',
+                'title' => [
+                    'ar' => 'شروط ومعايير الانضمام لشبكة الموزعين المعتمدين',
+                    'en' => 'Distributor Eligibility & Partnership Criteria',
+                ],
+                'subtitle' => [
+                    'ar' => 'معايير التأهيل لتمثيل علامة HEX في منطقتك',
+                    'en' => 'Accreditation prerequisites to represent HEX brand',
+                ],
+                'content' => [
+                    'ar' => 'نحرص على بناء شراكات استراتيجية طويلة الأمد مع مؤسسات وشركات تجارة مواد البناء التي تملك مقومات النمو والتميز والالتزام بخدمة العملاء.',
+                    'en' => 'We partner with established MEP trading houses and building materials companies demonstrating strong regional presence and customer commitment.',
+                ],
+                'media_url' => null,
+                'meta' => [
+                    'criteria' => [
+                        ['title_ar' => 'سجل تجاري ساري', 'title_en' => 'Valid Commercial Registration (CR)', 'desc_ar' => 'نشاط تجاري قائم في تجارة أو مقاولات مواد البناء والسباكة والتهوية.', 'desc_en' => 'Licensed active commercial registration in HVAC, sanitaryware, or MEP trading.'],
+                        ['title_ar' => 'معرض أو مستودع مهيأ', 'title_en' => 'Showroom / Logistics Warehouse', 'desc_ar' => 'مساحة عرض مهيأة لاستقبال العملاء أو موقع لوجستي للتخزين والتوزيع.', 'desc_en' => 'Equipped retail showroom or designated logistics warehousing in target city.'],
+                        ['title_ar' => 'فريق مبيعات وتسويق نشط', 'title_en' => 'Dedicated Sales Force', 'desc_ar' => 'كادر مبيعات قادر على تسويق منتجات HEX وتغطية مشاريع المقاولات.', 'desc_en' => 'Proactive sales representatives engaging with contractors and architects.'],
+                        ['title_ar' => 'سجل مالي وائتماني سليم', 'title_en' => 'Financial Solvency', 'desc_ar' => 'ملاءة مالية والتزام بالسداد وفق التسهيلات الائتمانية المتفق عليها.', 'desc_en' => 'Sound financial standing adhering to agreed credit lines and payment terms.'],
+                    ],
+                ],
+                'sort_order' => 3,
+                'is_active' => true,
+            ],
+
+            // 25. distributor_form_config
+            [
+                'page' => 'distributor',
+                'section_key' => 'distributor_form_config',
+                'title' => [
+                    'ar' => 'نموذج طلب الانضمام لشبكة موزعي HEX',
+                    'en' => 'HEX Distributor Application & Qualification Form',
+                ],
+                'subtitle' => [
+                    'ar' => 'أكمل بيانات منشأتك وسيتواصل معك مدير تطوير الأعمال خلال 48 ساعة',
+                    'en' => 'Complete your company details to connect with our Business Development Director',
+                ],
+                'content' => null,
+                'media_url' => null,
+                'meta' => [
+                    'steps' => ['Company Profile', 'Commercial Capability', 'Target Region', 'Review & Submit'],
+                    'hotline' => '+966 13 800 0000',
+                    'email' => 'partners@hex-sa.com',
+                ],
+                'sort_order' => 4,
+                'is_active' => true,
+            ],
+        ];
+
+        foreach ($sections as $sec) {
+            PageSection::updateOrCreate(['section_key' => $sec['section_key']], $sec);
+        }
+    }
+}

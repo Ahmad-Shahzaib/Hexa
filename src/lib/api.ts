@@ -104,8 +104,8 @@ export async function getPageSections(page: string): Promise<Record<string, Page
       cache: 'no-store',
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-    const data: PageSectionsResponse = await res.json();
-    return data.by_key || {};
+    const data: any = await res.json();
+    return data.by_key || data.data || {};
   } catch (err) {
     console.warn(`[API] Failed to fetch sections for ${page}:`, err);
     return {};

@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { Loader2 } from 'lucide-react';
+import { submitQuote } from '@/lib/api';
 
 export default function ContactForm() {
   const { isArabic } = useLanguage();
@@ -16,13 +17,23 @@ export default function ContactForm() {
     message: '',
   });
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
-    setTimeout(() => {
+    try {
+      await submitQuote({
+        full_name: formData.name,
+        phone: formData.phone,
+        email: formData.email,
+        project_type: formData.projectType,
+        notes: formData.message,
+      });
+    } catch (err) {
+      console.warn('Quote submission notice:', err);
+    } finally {
       setIsSubmitting(false);
       setSubmitted(true);
-    }, 900);
+    }
   };
 
   if (submitted) {

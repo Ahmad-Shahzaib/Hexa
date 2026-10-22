@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import T from '@/components/T';
 import CfmCalculatorEngine from '@/components/CfmCalculatorEngine';
+import { getPageSections } from '@/lib/api';
 
 export const metadata: Metadata = {
   title: 'حاسبة تدفق الهواء CFM المعتمدة | CFM Airflow Calculator | HEX Industrial KSA',
@@ -10,7 +11,9 @@ export const metadata: Metadata = {
     'احسب سعة تدفق الهواء المطلوبة (CFM) بدقة لمشروعك السكني أو التجاري وفق كود البناء السعودي (SBC 501) وتعرف على الموديل الهندسي الأنسب فورياً.',
 };
 
-export default function CfmCalculatorPage() {
+export default async function CfmCalculatorPage() {
+  const sections = await getPageSections('cfm-calculator');
+  const heroSec = sections['calculator_hero'];
   return (
     <div className="w-full">
       {/* Hero Header */}
@@ -18,7 +21,7 @@ export default function CfmCalculatorPage() {
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
-            src="/assets/about-lab.webp"
+            src={heroSec?.media_url || "/assets/about-lab.webp"}
             alt="HEX Engineering Testing and CFM Calibration Laboratory"
             fill
             priority
@@ -47,23 +50,37 @@ export default function CfmCalculatorPage() {
             <span className="text-surface-container-highest">•</span>
             <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-surface-container text-secondary font-label-technical text-xs">
               <span className="material-symbols-outlined text-sm">architecture</span>
-              <span>SBC 501 &amp; ASHRAE STANDARDS</span>
+              <span>{heroSec?.meta?.tag || "SBC 501 & ASHRAE STANDARDS"}</span>
             </div>
           </div>
 
           {/* Headline & Description */}
           <div className="space-y-3 max-w-3xl">
             <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-bold tracking-tight">
-              <T
-                ar="حاسبة تدفق الهواء الموصى بها (CFM Calculator)"
-                en="Recommended Airflow Calculator (CFM Calculator)"
-              />
+              {heroSec ? (
+                <T
+                  ar={heroSec.title_ar || heroSec.title || ''}
+                  en={heroSec.title_en || heroSec.title || ''}
+                />
+              ) : (
+                <T
+                  ar="حاسبة تدفق الهواء الموصى بها (CFM Calculator)"
+                  en="Recommended Airflow Calculator (CFM Calculator)"
+                />
+              )}
             </h1>
             <p className="font-body-lg text-sm sm:text-base md:text-lg text-tertiary leading-relaxed">
-              <T
-                ar="أداة هندسية تفاعلية لحساب سعة السحب والتهوية الميكانيكية بالقدم المكعب في الدقيقة (CFM) وتحديد المعدات المناسبة تلقائياً لمشاريعك في المملكة العربية السعودية."
-                en="An interactive engineering tool to calculate ventilation extraction capacity in Cubic Feet per Minute (CFM) and match the certified HEX equipment for your project."
-              />
+              {heroSec ? (
+                <T
+                  ar={heroSec.subtitle_ar || heroSec.subtitle || heroSec.content_ar || ''}
+                  en={heroSec.subtitle_en || heroSec.subtitle || heroSec.content_en || ''}
+                />
+              ) : (
+                <T
+                  ar="أداة هندسية تفاعلية لحساب سعة السحب والتهوية الميكانيكية بالقدم المكعب في الدقيقة (CFM) وتحديد المعدات المناسبة تلقائياً لمشاريعك في المملكة العربية السعودية."
+                  en="An interactive engineering tool to calculate ventilation extraction capacity in Cubic Feet per Minute (CFM) and match the certified HEX equipment for your project."
+                />
+              )}
             </p>
           </div>
 

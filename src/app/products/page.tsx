@@ -5,13 +5,16 @@ import { CatalogueSkeleton } from '@/components/ui/skeleton';
 import Catalogue from '@/components/Catalogue';
 import T from '@/components/T';
 import Link from 'next/link';
+import { getPageSections } from '@/lib/api';
 
 export const metadata: Metadata = {
   title: 'المنتجات والأنظمة الهندسية المعتمدة | Certified Products & Systems | HEX Industrial KSA',
   description: 'كتالوج أنظمة HEX المعتمدة: أنظمة المياه والصرف، أنظمة التهوية الداخلية وشفاطات المطابخ، ومواد التشطيبات المتخصصة المطابقة للكود السعودي SBC.',
 };
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const sections = await getPageSections('catalogue');
+  const catHeader = sections['catalogue_header'];
   return (
     <div className="w-full">
       {/* Hero Header */}
@@ -19,7 +22,7 @@ export default function ProductsPage() {
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
-            src="/assets/hero.webp"
+            src={catHeader?.media_url || "/assets/hero.webp"}
             alt="HEX Product Catalogue and Certified Equipment"
             fill
             priority
@@ -38,7 +41,7 @@ export default function ProductsPage() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high border border-surface-container-highest text-secondary font-label-technical text-xs tracking-wider">
               <span className="w-2 h-2 rounded-full bg-primary animate-ping"></span>
-              <span>HEX CATALOGUE // 2026 EDITION</span>
+              <span>{catHeader?.meta?.tag || "HEX CATALOGUE // 2026 EDITION"}</span>
             </div>
             <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-tertiary font-label-technical text-xs">
               <span className="material-symbols-outlined text-[15px] text-primary">verified</span>
@@ -49,16 +52,30 @@ export default function ProductsPage() {
           {/* Headline & Intro */}
           <div className="space-y-3 max-w-3xl">
             <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-bold tracking-tight">
-              <T
-                ar="كتالوج المنتجات والأنظمة الهندسية المعتمدة"
-                en="Certified Products and Engineering Systems"
-              />
+              {catHeader ? (
+                <T
+                  ar={catHeader.title_ar || catHeader.title || ''}
+                  en={catHeader.title_en || catHeader.title || ''}
+                />
+              ) : (
+                <T
+                  ar="كتالوج المنتجات والأنظمة الهندسية المعتمدة"
+                  en="Certified Products and Engineering Systems"
+                />
+              )}
             </h1>
             <p className="font-body-lg text-sm sm:text-base md:text-lg text-tertiary leading-relaxed">
-              <T
-                ar="أنظمة المياه والصرف المتطورة، أنظمة التهوية الداخلية وشفاطات المطابخ، ومواد التشطيبات المتخصصة المعتمدة لكبرى المشاريع السكنية والتجارية بالمملكة."
-                en="Advanced water and drainage systems, indoor ventilation and kitchen hoods, and specialized finishing materials certified for major projects across KSA."
-              />
+              {catHeader ? (
+                <T
+                  ar={catHeader.subtitle_ar || catHeader.subtitle || catHeader.content_ar || ''}
+                  en={catHeader.subtitle_en || catHeader.subtitle || catHeader.content_en || ''}
+                />
+              ) : (
+                <T
+                  ar="أنظمة المياه والصرف المتطورة، أنظمة التهوية الداخلية وشفاطات المطابخ، ومواد التشطيبات المتخصصة المعتمدة لكبرى المشاريع السكنية والتجارية بالمملكة."
+                  en="Advanced water and drainage systems, indoor ventilation and kitchen hoods, and specialized finishing materials certified for major projects across KSA."
+                />
+              )}
             </p>
           </div>
 

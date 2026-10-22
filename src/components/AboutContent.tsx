@@ -1,15 +1,32 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import T from '@/components/T';
 import LazyImage from '@/components/LazyImage';
 import { useLanguage } from '@/context/LanguageContext';
+import { getPageSections, PageSectionItem } from '@/lib/api';
 
 export default function AboutContent() {
   const { isArabic } = useLanguage();
   const [activeTab, setActiveTab] = useState<'mep' | 'climate' | 'warranty'>('mep');
+  const [sections, setSections] = useState<Record<string, PageSectionItem>>({});
+
+  useEffect(() => {
+    getPageSections('about').then((data) => {
+      if (data && Object.keys(data).length > 0) {
+        setSections(data);
+      }
+    });
+  }, []);
+
+  const heroSec = sections['about_hero'];
+  const missionSec = sections['about_mission_vision'];
+  const valuesSec = sections['about_values_standards'];
+  const pillarsSec = sections['about_pillars'];
+  const manufacturingSec = sections['about_manufacturing'];
+  const ctaSec = sections['about_cta'];
 
   const stats = [
     {
@@ -185,7 +202,7 @@ export default function AboutContent() {
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
-            src="/assets/about-factory.webp"
+            src={heroSec?.media_url || "/assets/about-factory.webp"}
             alt="HEX Industrial Manufacturing Facility"
             fill
             priority
@@ -204,7 +221,7 @@ export default function AboutContent() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-high border border-surface-container-highest text-secondary font-label-technical text-xs tracking-wider shadow-sm">
               <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-              <span>ABOUT HEX // INDUSTRIAL KSA</span>
+              <span>{heroSec?.meta?.tag || "ABOUT HEX // INDUSTRIAL KSA"}</span>
             </div>
             <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container border border-surface-container-high text-tertiary font-label-technical text-xs">
               <span className="material-symbols-outlined text-[15px] text-primary">verified</span>
@@ -216,16 +233,24 @@ export default function AboutContent() {
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-8 space-y-4">
               <h1 className="font-display-hero text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-on-surface font-extrabold tracking-tight leading-[1.15]">
-                <T
-                  ar="ريادة صناعية سعودية تصوغ معايير التهوية الميكانيكية وتدفق المياه"
-                  en="Saudi Engineering Excellence in Mechanical Ventilation & Fluid Dynamics"
-                />
+                {heroSec ? (
+                  isArabic ? (heroSec.title_ar || heroSec.title) : (heroSec.title_en || heroSec.title)
+                ) : (
+                  <T
+                    ar="ريادة صناعية سعودية تصوغ معايير التهوية الميكانيكية وتدفق المياه"
+                    en="Saudi Engineering Excellence in Mechanical Ventilation & Fluid Dynamics"
+                  />
+                )}
               </h1>
               <p className="font-body-lg text-base sm:text-lg md:text-xl text-tertiary leading-relaxed max-w-3xl">
-                <T
-                  ar="نبتكر في HEX حلولاً هندسية متكاملة مصممة خصيصاً لمناخ المملكة القاسي وفق كود البناء السعودي SBC 501 واشتراطات SASO، مدعومة بضمان استبدال مباشر وشبكة مستودعات استراتيجية."
-                  en="At HEX, we engineer integrated HVAC ventilation and fluid management systems built for the challenging Saudi climate, compliant with SBC 501 and backed by an immediate showroom replacement warranty."
-                />
+                {heroSec ? (
+                  isArabic ? (heroSec.subtitle_ar || heroSec.subtitle) : (heroSec.subtitle_en || heroSec.subtitle)
+                ) : (
+                  <T
+                    ar="نبتكر في HEX حلولاً هندسية متكاملة مصممة خصيصاً لمناخ المملكة القاسي وفق كود البناء السعودي SBC 501 واشتراطات SASO، مدعومة بضمان استبدال مباشر وشبكة مستودعات استراتيجية."
+                    en="At HEX, we engineer integrated HVAC ventilation and fluid management systems built for the challenging Saudi climate, compliant with SBC 501 and backed by an immediate showroom replacement warranty."
+                  />
+                )}
               </p>
             </div>
 
@@ -617,17 +642,25 @@ export default function AboutContent() {
           </div>
 
           <h2 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-on-surface max-w-3xl mx-auto leading-tight">
-            <T
-              ar="جاهز لدمج منتجات HEX الهندسية في مشروعك القادم؟"
-              en="Ready to Specify HEX Engineering Systems in Your Next Project?"
-            />
+            {ctaSec ? (
+              isArabic ? (ctaSec.title_ar || ctaSec.title) : (ctaSec.title_en || ctaSec.title)
+            ) : (
+              <T
+                ar="جاهز لدمج منتجات HEX الهندسية في مشروعك القادم؟"
+                en="Ready to Specify HEX Engineering Systems in Your Next Project?"
+              />
+            )}
           </h2>
 
           <p className="font-body-lg text-sm sm:text-base md:text-lg text-tertiary max-w-2xl mx-auto leading-relaxed">
-            <T
-              ar="فريقنا الهندسي جاهز لمراجعة كراسة المواصفات، وإجراء حسابات تدفق الهواء CFM، وتقديم عروض الأسعار المنافسة لمشروعك خلال 24 ساعة."
-              en="Our MEP technical team is on standby to review your specifications, perform customized CFM airflow sizing, and submit competitive tender pricing within 24 hours."
-            />
+            {ctaSec ? (
+              isArabic ? (ctaSec.content_ar || ctaSec.content) : (ctaSec.content_en || ctaSec.content)
+            ) : (
+              <T
+                ar="فريقنا الهندسي جاهز لمراجعة كراسة المواصفات، وإجراء حسابات تدفق الهواء CFM، وتقديم عروض الأسعار المنافسة لمشروعك خلال 24 ساعة."
+                en="Our MEP technical team is on standby to review your specifications, perform customized CFM airflow sizing, and submit competitive tender pricing within 24 hours."
+              />
+            )}
           </p>
 
           <div className="pt-4 flex flex-wrap items-center justify-center gap-4">

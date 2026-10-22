@@ -3,6 +3,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import T from '@/components/T';
 import LazyImage from '@/components/LazyImage';
+import { getPageSections, getProjects } from '@/lib/api';
 
 export const metadata: Metadata = {
   title: 'المشاريع والاعتمادات الهندسية | Projects & Accreditations',
@@ -10,7 +11,13 @@ export const metadata: Metadata = {
     'مشاريع HEX الكبرى في المملكة العربية السعودية: قطاعات سكنية فاخرة، مجمعات تجارية، منشآت صناعية، وبنية تحتية معتمدة وفق كود البناء السعودي SBC 501.',
 };
 
-export default function Projects() {
+export default async function Projects() {
+  const sections = await getPageSections('projects');
+  const heroSec = sections['projects_hero'];
+  const sectorsSec = sections['projects_sectors_grid'];
+  const landmarksSec = sections['projects_landmarks'];
+  const metricsSec = sections['projects_trust_metrics'];
+  const ctaSec = sections['projects_cta'];
   const projectSectors = [
     {
       id: 'residential',
@@ -171,7 +178,7 @@ export default function Projects() {
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
-            src="/assets/about-robotics.webp"
+            src={heroSec?.media_url || "/assets/about-robotics.webp"}
             alt="HEX Engineering Robotics & Infrastructure"
             fill
             priority
@@ -201,21 +208,35 @@ export default function Projects() {
           <div className="space-y-3 max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high border border-surface-container-highest/80 text-secondary font-label-technical text-xs">
               <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-              <span>PROJECTS & ACCREDITATIONS // KSA VISION 2030</span>
+              <span>{heroSec?.meta?.tag || "PROJECTS & ACCREDITATIONS // KSA VISION 2030"}</span>
             </div>
 
             <h1 className="font-display-hero text-3xl sm:text-4xl md:text-5xl lg:text-display-hero text-on-surface font-bold leading-tight tracking-tight">
-              <T
-                ar="حلول هندسية معتمدة لكبرى مشاريع المملكة"
-                en="Certified Engineering Solutions for Major KSA Projects"
-              />
+              {heroSec ? (
+                <T
+                  ar={heroSec.title_ar || heroSec.title || ''}
+                  en={heroSec.title_en || heroSec.title || ''}
+                />
+              ) : (
+                <T
+                  ar="حلول هندسية معتمدة لكبرى مشاريع المملكة"
+                  en="Certified Engineering Solutions for Major KSA Projects"
+                />
+              )}
             </h1>
 
             <p className="font-body-lg text-sm sm:text-base md:text-body-lg text-tertiary leading-relaxed">
-              <T
-                ar="أكثر من 1,500 منشأة ومجمع نوعي في الرياض، جدة، الدمام، ونيوم، مدعومة باعتمادات المكاتب الاستشارية الكبرى وكود البناء السعودي (SBC 501) مع ضمان الاستبدال الفوري لمدة 5 سنوات."
-                en="Over 1,500 prestigious installations across Riyadh, Jeddah, Dammam, and NEOM, backed by top engineering consultant approvals, SBC 501 compliance, and 5-year immediate replacement warranties."
-              />
+              {heroSec ? (
+                <T
+                  ar={heroSec.subtitle_ar || heroSec.subtitle || heroSec.content_ar || ''}
+                  en={heroSec.subtitle_en || heroSec.subtitle || heroSec.content_en || ''}
+                />
+              ) : (
+                <T
+                  ar="أكثر من 1,500 منشأة ومجمع نوعي في الرياض، جدة، الدمام، ونيوم، مدعومة باعتمادات المكاتب الاستشارية الكبرى وكود البناء السعودي (SBC 501) مع ضمان الاستبدال الفوري لمدة 5 سنوات."
+                  en="Over 1,500 prestigious installations across Riyadh, Jeddah, Dammam, and NEOM, backed by top engineering consultant approvals, SBC 501 compliance, and 5-year immediate replacement warranties."
+                />
+              )}
             </p>
           </div>
 
@@ -422,17 +443,31 @@ export default function Projects() {
               </div>
 
               <h3 className="font-headline-lg text-2xl sm:text-3xl font-bold text-on-surface">
-                <T
-                  ar="هل تعمل على إعداد كراسة مواصفات أو جدول كميات (BOQ) لمشروعك؟"
-                  en="Preparing Project Specifications or BOQ Schedule?"
-                />
+                {ctaSec ? (
+                  <T
+                    ar={ctaSec.title_ar || ctaSec.title || ''}
+                    en={ctaSec.title_en || ctaSec.title || ''}
+                  />
+                ) : (
+                  <T
+                    ar="هل تعمل على إعداد كراسة مواصفات أو جدول كميات (BOQ) لمشروعك؟"
+                    en="Preparing Project Specifications or BOQ Schedule?"
+                  />
+                )}
               </h3>
 
               <p className="font-body-md text-sm sm:text-base text-tertiary leading-relaxed">
-                <T
-                  ar="يساعدك مهندسو المشاريع في HEX في حساب تدفق الهواء، ضغوط المضخات الاستاتيكية، وتوفير نماذج CAD و Revit BIM المعتمدة خلال 24 ساعة."
-                  en="HEX project engineers assist MEP consultants with airflow sizing, static pressure loss calculations, and certified CAD/BIM Revit families within 24 hours."
-                />
+                {ctaSec ? (
+                  <T
+                    ar={ctaSec.content_ar || ctaSec.content || ctaSec.subtitle_ar || ''}
+                    en={ctaSec.content_en || ctaSec.content || ctaSec.subtitle_en || ''}
+                  />
+                ) : (
+                  <T
+                    ar="يساعدك مهندسو المشاريع في HEX في حساب تدفق الهواء، ضغوط المضخات الاستاتيكية، وتوفير نماذج CAD و Revit BIM المعتمدة خلال 24 ساعة."
+                    en="HEX project engineers assist MEP consultants with airflow sizing, static pressure loss calculations, and certified CAD/BIM Revit families within 24 hours."
+                  />
+                )}
               </p>
             </div>
 
