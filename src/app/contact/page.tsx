@@ -82,16 +82,16 @@ export default async function Contact() {
             <div className="lg:col-span-5 space-y-space-md">
               <div className="p-space-md rounded-xl bg-surface-container-low border border-surface-container-high shadow-md space-y-space-sm">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-lg bg-primary-container/15 text-primary-container flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-lg bg-primary-container/15 text-primary-container flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined text-2xl">call</span>
                   </div>
-                  <div>
-                    <span className="font-body-sm text-body-sm text-tertiary">
+                  <div className="min-w-0 flex-1">
+                    <span className="text-xs sm:text-[13px] text-tertiary font-medium block mb-0.5">
                       <T ar="الرقم الموحد المباشر" en="Toll-Free Phone" />
                     </span>
                     <a
                       href="tel:+966138000000"
-                      className="font-headline-sm text-headline-sm text-on-surface font-bold block hover:text-primary transition-colors"
+                      className="text-base sm:text-[17px] text-on-surface font-semibold block hover:text-primary transition-colors tracking-wide"
                       dir="ltr"
                     >
                       +966 13 800 0000
@@ -102,16 +102,16 @@ export default async function Contact() {
 
               <div className="p-space-md rounded-xl bg-surface-container-low border border-surface-container-high shadow-md space-y-space-sm">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined text-2xl">mail</span>
                   </div>
-                  <div>
-                    <span className="font-body-sm text-body-sm text-tertiary">
+                  <div className="min-w-0 flex-1">
+                    <span className="text-xs sm:text-[13px] text-tertiary font-medium block mb-0.5">
                       <T ar="البريد الإلكتروني الهندسي" en="Engineering Email" />
                     </span>
                     <a
                       href="mailto:engineering@hex-sa.com"
-                      className="font-headline-sm text-headline-sm text-on-surface font-bold block hover:text-primary transition-colors"
+                      className="text-base sm:text-[17px] text-on-surface font-semibold block hover:text-primary transition-colors truncate"
                       dir="ltr"
                     >
                       engineering@hex-sa.com
@@ -122,14 +122,14 @@ export default async function Contact() {
 
               <div className="p-space-md rounded-xl bg-surface-container-low border border-surface-container-high shadow-md space-y-space-sm">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-on-surface">
+                  <div className="w-12 h-12 rounded-lg bg-surface-container flex items-center justify-center text-on-surface shrink-0">
                     <span className="material-symbols-outlined text-2xl">location_on</span>
                   </div>
-                  <div>
-                    <span className="font-body-sm text-body-sm text-tertiary">
+                  <div className="min-w-0 flex-1">
+                    <span className="text-xs sm:text-[13px] text-tertiary font-medium block mb-0.5">
                       <T ar="المقر الرئيسي والمستودعات" en="Headquarters & Logistics" />
                     </span>
-                    <p className="font-body-sm text-body-sm text-on-surface font-semibold">
+                    <p className="text-base sm:text-[17px] text-on-surface font-semibold leading-snug">
                       <T
                         ar="الدمام، المملكة العربية السعودية - طريق الملك فهد، المدينة الصناعية الثانية"
                         en="King Fahd Road, 2nd Industrial City, Dammam, Kingdom of Saudi Arabia"
@@ -141,14 +141,14 @@ export default async function Contact() {
 
               <div className="p-space-md rounded-xl bg-surface-container-low border border-surface-container-high shadow-md space-y-space-sm">
                 <div className="flex items-center gap-3">
-                  <div className="w-12 h-12 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center">
+                  <div className="w-12 h-12 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
                     <span className="material-symbols-outlined text-2xl">schedule</span>
                   </div>
-                  <div>
-                    <span className="font-body-sm text-body-sm text-tertiary">
+                  <div className="min-w-0 flex-1">
+                    <span className="text-xs sm:text-[13px] text-tertiary font-medium block mb-0.5">
                       <T ar="ساعات العمل والدعم الفني" en="Working Hours" />
                     </span>
-                    <p className="font-body-sm text-body-sm text-on-surface font-semibold">
+                    <p className="text-base sm:text-[17px] text-on-surface font-semibold leading-snug">
                       <T
                         ar="الأحد - الخميس: 8:00 ص - 6:00 م"
                         en="Sunday - Thursday: 8:00 AM - 6:00 PM"
