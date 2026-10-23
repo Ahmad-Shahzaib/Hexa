@@ -55,7 +55,38 @@ class PageSectionSeeder extends Seeder
                 'is_active' => true,
             ],
 
-            // 2. home_about_story
+            // 2. home_featured_products
+            [
+                'page' => 'home',
+                'section_key' => 'home_featured_products',
+                'title' => [
+                    'ar' => 'أحدث المنتجات والأنظمة الهندسية المعتمدة',
+                    'en' => 'Latest Approved HEX Engineering Systems & Products',
+                ],
+                'subtitle' => [
+                    'ar' => 'استكشف حلول HEX الهندسية المطابقة لكود البناء السعودي SBC 501 والمواصفات القياسية السعودية SASO.',
+                    'en' => 'Explore the latest HEX certified solutions compliant with Saudi Building Code SBC 501 and SASO technical standards.',
+                ],
+                'content' => [
+                    'ar' => 'كتالوج المنتجات والمعدات المعتمدة للمشاريع الإنشائية والسكنية الكبرى.',
+                    'en' => 'Official catalogue of approved products and equipment for residential and commercial construction projects.',
+                ],
+                'media_url' => null,
+                'meta' => [
+                    'badge_ar' => 'الكتالوج المعتمد // أحدث المنتجات',
+                    'badge_en' => 'OFFICIAL CATALOGUE // LATEST PRODUCTS',
+                    'categories' => [
+                        ['id' => 'all', 'label_ar' => 'أحدث المنتجات المعتمدة', 'label_en' => 'Latest Approved Products'],
+                        ['id' => 'water-systems', 'label_ar' => 'أنظمة المياه', 'label_en' => 'Water Systems'],
+                        ['id' => 'indoor-ventilation', 'label_ar' => 'أنظمة التهوية الداخلية', 'label_en' => 'Indoor Ventilation'],
+                        ['id' => 'specialized-finishing-materials', 'label_ar' => 'مواد التشطيبات المتخصصة', 'label_en' => 'Specialized Finishing Materials'],
+                    ],
+                ],
+                'sort_order' => 2,
+                'is_active' => true,
+            ],
+
+            // 3. home_about_story
             [
                 'page' => 'home',
                 'section_key' => 'home_about_story',

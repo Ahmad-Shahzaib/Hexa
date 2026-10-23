@@ -16,6 +16,7 @@ import settingsReducer from './pages/settings/slices/settingsSlice';
 // Dedicated Home Section Reducers
 import homeNavReducer from './pages/home/slices/homeNavSlice';
 import heroSectionReducer from './pages/home/slices/heroSectionSlice';
+import featuredProductsSectionReducer from './pages/home/slices/featuredProductsSectionSlice';
 import pillarsSectionReducer from './pages/home/slices/pillarsSectionSlice';
 import waterSystemsSectionReducer from './pages/home/slices/waterSystemsSectionSlice';
 import internalVentilationSectionReducer from './pages/home/slices/internalVentilationSectionSlice';
@@ -42,6 +43,7 @@ export const rootReducer = combineReducers({
   // Home Specific Dedicated Slices
   homeNav: homeNavReducer,
   homeHero: heroSectionReducer,
+  homeFeaturedProducts: featuredProductsSectionReducer,
   homePillars: pillarsSectionReducer,
   homeWaterSystems: waterSystemsSectionReducer,
   homeInternalVentilation: internalVentilationSectionReducer,

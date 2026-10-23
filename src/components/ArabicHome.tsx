@@ -11,6 +11,7 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import {
   fetchHomeSections,
   fetchHeroSection,
+  fetchFeaturedProductsSection,
   fetchPillarsSection,
   fetchWaterSystemsSection,
   fetchInternalVentilationSection,
@@ -28,6 +29,7 @@ export default function ArabicHome() {
 
   // Redux dedicated section selectors with fallback to bulk sections
   const hero = useAppSelector((state) => state.homeHero.data) || reduxSections['home_hero'];
+  const featuredProducts = useAppSelector((state) => state.homeFeaturedProducts.data) || reduxSections['home_featured_products'];
   const pillars = useAppSelector((state) => state.homePillars.data) || reduxSections['home_engineering_pillars'];
   const water = useAppSelector((state) => state.homeWaterSystems.data) || reduxSections['home_water_systems'];
   const vent = useAppSelector((state) => state.homeInternalVentilation.data) || reduxSections['home_internal_ventilation'];
@@ -40,6 +42,7 @@ export default function ArabicHome() {
   useEffect(() => {
     dispatch(fetchHomeSections());
     dispatch(fetchHeroSection());
+    dispatch(fetchFeaturedProductsSection());
     dispatch(fetchPillarsSection());
     dispatch(fetchWaterSystemsSection());
     dispatch(fetchInternalVentilationSection());
@@ -394,14 +397,14 @@ export default function ArabicHome() {
               <div className="flex items-center gap-2">
                 <span className="h-1 w-8 bg-primary-container rounded-full"></span>
                 <span className="font-label-metric text-label-metric text-primary-container uppercase font-bold">
-                  OFFICIAL CATALOGUE // LATEST PRODUCTS
+                  {featuredProducts?.meta?.badge_ar || 'الكتالوج المعتمد // أحدث المنتجات'}
                 </span>
               </div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                أحدث منتجات HEX الهندسية والأنظمة المعتمدة
+                {featuredProducts?.title_ar || featuredProducts?.title || 'أحدث منتجات HEX الهندسية والأنظمة المعتمدة'}
               </h2>
               <p className="font-body-md text-body-md text-tertiary max-w-xl">
-                استكشف أحدث منتجات وحلول HEX المعتمدة وفق كود البناء السعودي SBC 501 واشتراطات SASO عبر فئاتنا الرئيسية الثلاث.
+                {featuredProducts?.subtitle_ar || featuredProducts?.subtitle || 'استكشف أحدث منتجات وحلول HEX المعتمدة وفق كود البناء السعودي SBC 501 واشتراطات SASO عبر فئاتنا الرئيسية الثلاث.'}
               </p>
             </div>
 
