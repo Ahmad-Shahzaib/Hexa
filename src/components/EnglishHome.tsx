@@ -736,201 +736,139 @@ export default function EnglishHome() {
             </div>
             <div className="flex items-center gap-2">
               <span className="font-label-metric text-label-metric px-3 py-1.5 rounded-full bg-surface-container text-tertiary">
-                Commercial & residential grade
+                {hoods?.meta?.category_tag?.en || (typeof hoods?.meta?.category_tag === 'string' ? hoods.meta.category_tag : 'Commercial & residential grade')}
               </span>
             </div>
           </div>
 
-          {/* 3 Hood Cards */}
+          {/* Hood Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-space-md">
-            {/* Hood 1 */}
-            <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-2xl transition-all">
-              <div>
-                <div className="relative w-full aspect-[16/10] bg-surface-container-high overflow-hidden">
-                  <LazyImage src="/assets/hood-compact.webp"
-                    alt="KH6020S Kitchen Hood"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2.5 py-1 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
-                    COMPACT BUILT-IN
-                  </span>
-                </div>
-                <div className="p-space-md space-y-space-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="font-label-metric text-label-metric text-primary-container font-bold">
-                      SLIM LINE
-                    </span>
-                    <span className="font-label-metric text-label-metric text-tertiary">KH6020S</span>
-                  </div>
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
-                    HEX HOOD Slim Touch Line Series
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    Flush cabinet integration with whisper-quiet airflow, multi-layer aluminum mesh filter, and dual extraction speeds.
-                  </p>
-                  <div className="space-y-1 pt-1 font-body-sm text-body-sm text-tertiary">
-                    <div className="flex items-center justify-between">
-                      <span>Air extraction:</span>
-                      <span className="font-label-technical text-label-technical text-on-surface font-semibold">650 CFM</span>
+            {((hoods?.meta?.hoods && Array.isArray(hoods.meta.hoods) && hoods.meta.hoods.length > 0)
+              ? hoods.meta.hoods
+              : [
+                  {
+                    image: '/assets/hood-compact.webp',
+                    image_badge_en: 'COMPACT BUILT-IN',
+                    series_tag_en: 'SLIM LINE',
+                    model_code: 'KH6020S',
+                    title_en: 'HEX HOOD Slim Touch Line Series',
+                    desc_en: 'Flush cabinet integration with whisper-quiet airflow, multi-layer aluminum mesh filter, and dual extraction speeds.',
+                    spec1_label_en: 'Air extraction:',
+                    spec1_value_en: '650 CFM',
+                    spec2_label_en: 'Sound level:',
+                    spec2_value_en: '< 42 dB',
+                    spec3_label_en: 'Control type:',
+                    spec3_value_en: 'Digital Touch / Remote',
+                    link: '/products/hex-hood-kitchen-canopies',
+                  },
+                  {
+                    image: '/assets/hood-tshape.webp',
+                    image_badge_en: 'T-SHAPE DESIGN',
+                    series_tag_en: 'ISLAND / WALL',
+                    model_code: 'KH9074T',
+                    title_en: 'Island COMBO Full Steel Design',
+                    desc_en: 'Brushed titanium stainless steel with heavy-duty dishwasher-safe baffle filters and high-intensity dual LED lighting.',
+                    spec1_label_en: 'Air extraction:',
+                    spec1_value_en: '1,000 CFM',
+                    spec2_label_en: 'Filter material:',
+                    spec2_value_en: 'Commercial Stainless Steel Baffle',
+                    spec3_label_en: 'Lighting:',
+                    spec3_value_en: 'Dual LED Matrix Bar',
+                    link: '/products/hex-hood-kitchen-canopies',
+                  },
+                  {
+                    image: '/assets/hood-premium.webp',
+                    image_badge_en: 'STAINLESS STEEL 304',
+                    series_tag_en: 'FLAGSHIP MODEL',
+                    model_code: 'KH9035L',
+                    title_en: 'High-Performance KH9035L Model',
+                    desc_en: 'Black tempered glass touch fascia with dual-turbine high-pressure blower and intelligent infrared gesture recognition.',
+                    spec1_label_en: 'Air extraction:',
+                    spec1_value_en: '1,200 CFM',
+                    spec2_label_en: 'Sound level:',
+                    spec2_value_en: '< 48 dB',
+                    spec3_label_en: 'Control interface:',
+                    spec3_value_en: 'Touchless Wave Gestures',
+                    link: '/products/hex-hood-kitchen-canopies',
+                  },
+                ]
+            ).map((hood: any, idx: number) => {
+              const navKey = hood.model_code ? `hex-hood-${hood.model_code.toLowerCase()}` : `hood-${idx}`;
+              return (
+                <div key={idx} className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-2xl transition-all">
+                  <div>
+                    <div className="relative w-full aspect-[16/10] bg-surface-container-high overflow-hidden">
+                      <LazyImage
+                        src={hood.image || '/assets/hood-compact.webp'}
+                        alt={hood.title_en || hood.title || hood.model_code || 'Kitchen Hood'}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      {(hood.image_badge_en || hood.image_badge) && (
+                        <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2.5 py-1 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
+                          {hood.image_badge_en || hood.image_badge}
+                        </span>
+                      )}
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span>Sound level:</span>
-                      <span className="font-label-technical text-label-technical text-secondary font-semibold">&lt; 42 dB</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>Control type:</span>
-                      <span className="font-body-sm text-body-sm text-on-surface">Digital Touch / Remote</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="p-space-md pt-0">
-                <Link
-                  href="/products/hex-hood-kitchen-canopies"
-                  onClick={() => setNavigatingSlug('hex-hood-kh9035l')}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
-                >
-                  {navigatingSlug === 'hex-hood-kh9035l' ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
-                      <span>Loading...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>View technical specifications</span>
-                      <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </>
-                  )}
-                </Link>
-              </div>
-            </div>
-
-            {/* Hood 2 */}
-            <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-2xl transition-all">
-              <div>
-                <div className="relative w-full aspect-[16/10] bg-surface-container-high overflow-hidden">
-                  <LazyImage src="/assets/hood-tshape.webp"
-                    alt="Island COMBO Full Steel Design"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2.5 py-1 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
-                    T-SHAPE DESIGN
-                  </span>
-                </div>
-                <div className="p-space-md space-y-space-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="font-label-metric text-label-metric text-secondary font-bold">
-                      ISLAND / WALL
-                    </span>
-                    <span className="font-label-metric text-label-metric text-tertiary">KH9074T</span>
-                  </div>
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
-                    Island COMBO Full Steel Design
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    Brushed titanium stainless steel with heavy-duty dishwasher-safe baffle filters and high-intensity dual LED lighting.
-                  </p>
-                  <div className="space-y-1 pt-1 font-body-sm text-body-sm text-tertiary">
-                    <div className="flex items-center justify-between">
-                      <span>Air extraction:</span>
-                      <span className="font-label-technical text-label-technical text-on-surface font-semibold">1,000 CFM</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>Filter material:</span>
-                      <span className="font-body-sm text-body-sm text-on-surface">Commercial Stainless Baffle</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>Lighting:</span>
-                      <span className="font-body-sm text-body-sm text-on-surface">Dual LED Matrix Bar</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="p-space-md pt-0">
-                <Link
-                  href="/products/hex-hood-kitchen-canopies"
-                  onClick={() => setNavigatingSlug('hex-hood-kh9074t')}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
-                >
-                  {navigatingSlug === 'hex-hood-kh9074t' ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
-                      <span>Loading...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>View technical specifications</span>
-                      <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </>
-                  )}
-                </Link>
-              </div>
-            </div>
-
-            {/* Hood 3 */}
-            <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-2xl transition-all">
-              <div>
-                <div className="relative w-full aspect-[16/10] bg-surface-container-high overflow-hidden">
-                  <LazyImage src="/assets/hood-premium.webp"
-                    alt="High-Performance KH9035L Model"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2.5 py-1 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
-                    STAINLESS STEEL 304
-                  </span>
-                </div>
-                <div className="p-space-md space-y-space-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="font-label-metric text-label-metric text-primary-container font-bold">
-                      FLAGSHIP MODEL
-                    </span>
-                    <span className="font-label-metric text-label-metric text-tertiary">KH9035L</span>
-                  </div>
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
-                    High-Performance KH9035L Model
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    Black tempered glass touch fascia with dual-turbine high-pressure blower and intelligent infrared gesture recognition.
-                  </p>
-                  <div className="space-y-1 pt-1 font-body-sm text-body-sm text-tertiary">
-                    <div className="flex items-center justify-between">
-                      <span>Air extraction:</span>
-                      <span className="font-label-technical text-label-technical text-on-surface font-semibold">1,200 CFM</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>Sound level:</span>
-                      <span className="font-label-technical text-label-technical text-secondary font-semibold">&lt; 48 dB</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>Control interface:</span>
-                      <span className="font-body-sm text-body-sm text-on-surface">Touchless Wave Gestures</span>
+                    <div className="p-space-md space-y-space-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="font-label-metric text-label-metric text-primary-container font-bold">
+                          {hood.series_tag_en || hood.series_tag || 'SLIM LINE'}
+                        </span>
+                        {hood.model_code && (
+                          <span className="font-label-metric text-label-metric text-tertiary">{hood.model_code}</span>
+                        )}
+                      </div>
+                      <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
+                        {hood.title_en || hood.title}
+                      </h3>
+                      <p className="font-body-sm text-body-sm text-tertiary">
+                        {hood.desc_en || hood.desc || hood.description}
+                      </p>
+                      <div className="space-y-1 pt-1 font-body-sm text-body-sm text-tertiary">
+                        {(hood.spec1_label_en || hood.spec1_value_en) && (
+                          <div className="flex items-center justify-between">
+                            <span>{hood.spec1_label_en || 'Air extraction:'}</span>
+                            <span className="font-label-technical text-label-technical text-on-surface font-semibold">{hood.spec1_value_en}</span>
+                          </div>
+                        )}
+                        {(hood.spec2_label_en || hood.spec2_value_en) && (
+                          <div className="flex items-center justify-between">
+                            <span>{hood.spec2_label_en || 'Sound level:'}</span>
+                            <span className="font-label-technical text-label-technical text-secondary font-semibold">{hood.spec2_value_en}</span>
+                          </div>
+                        )}
+                        {(hood.spec3_label_en || hood.spec3_value_en) && (
+                          <div className="flex items-center justify-between">
+                            <span>{hood.spec3_label_en || 'Control type:'}</span>
+                            <span className="font-body-sm text-body-sm text-on-surface">{hood.spec3_value_en}</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
+                  <div className="p-space-md pt-0">
+                    <Link
+                      href={hood.link || '/products/hex-hood-kitchen-canopies'}
+                      onClick={() => setNavigatingSlug(navKey)}
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
+                    >
+                      {navigatingSlug === navKey ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
+                          <span>Loading...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>View technical specifications</span>
+                          <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
+                        </>
+                      )}
+                    </Link>
+                  </div>
                 </div>
-              </div>
-              <div className="p-space-md pt-0">
-                <Link
-                  href="/products/hex-hood-kitchen-canopies"
-                  onClick={() => setNavigatingSlug('hex-hood-kh6020s')}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
-                >
-                  {navigatingSlug === 'hex-hood-kh6020s' ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
-                      <span>Loading...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>View technical specifications</span>
-                      <span className="material-symbols-outlined text-[16px]">arrow_forward</span>
-                    </>
-                  )}
-                </Link>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>

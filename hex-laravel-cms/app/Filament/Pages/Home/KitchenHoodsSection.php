@@ -50,18 +50,19 @@ class KitchenHoodsSection extends Page implements HasForms
             [
                 'page' => 'home',
                 'title' => [
-                    'ar' => 'شفاطات المطابخ والستائر الهوائية التجارية والمنزلية',
-                    'en' => 'Commercial & Residential Kitchen Hoods & Air Curtains',
+                    'ar' => 'شفاطات المطابخ الاحترافية (HEX HOOD)',
+                    'en' => 'Professional Kitchen Extractor Canopies (HEX HOOD)',
                 ],
                 'subtitle' => [
-                    'ar' => 'KITCHEN VENTILATION & AIR BARRIERS',
-                    'en' => 'KITCHEN VENTILATION & AIR BARRIERS',
+                    'ar' => 'HEX HOOD SERIES // COMMERCIAL & LUXURY RESIDENTIAL',
+                    'en' => 'HEX HOOD SERIES // COMMERCIAL & LUXURY RESIDENTIAL',
                 ],
                 'content' => [
-                    'ar' => 'تصميمات إيطالية وسعة شفط توربينية عالية تسحب أصعب الزيوت والأبخرة وتحافظ على نقاء الهواء داخل المطبخ.',
-                    'en' => 'Italian aesthetics with turbo centrifugal suction capturing heavy grease and vapors effortlessly.',
+                    'ar' => 'قوة سحب عالية بتصميم عصري وألواح ستانلس ستيل 304 مقاومة للدهون والشحوم وحساسات إيماء ذكية تضمن نقاء هواء المطبخ بالكامل.',
+                    'en' => 'High-velocity extraction canopies built with surgical 304 stainless steel baffles, motion-gesture sensors, and multi-speed centrifugal blowers.',
                 ],
-                'sort_order' => 5,
+                'media_url' => '/assets/hood-premium.webp',
+                'sort_order' => 6,
                 'is_active' => true,
             ]
         );
@@ -75,36 +76,87 @@ class KitchenHoodsSection extends Page implements HasForms
             'subtitle_en' => $section->getTranslation('subtitle', 'en', false),
             'content_ar' => $section->getTranslation('content', 'ar', false),
             'content_en' => $section->getTranslation('content', 'en', false),
+            'category_tag_ar' => $meta['category_tag']['ar'] ?? 'اعتماد تجاري وسكني فاخر',
+            'category_tag_en' => $meta['category_tag']['en'] ?? 'Commercial & residential grade',
+
             'hoods' => $meta['hoods'] ?? [
                 [
+                    'image' => '/assets/hood-compact.webp',
+                    'image_badge_ar' => 'تصميم مدمج مخفي',
+                    'image_badge_en' => 'COMPACT BUILT-IN',
+                    'series_tag_ar' => 'سلسلة سلم لاين',
+                    'series_tag_en' => 'SLIM LINE',
+                    'model_code' => 'KH6020S',
+                    'title_ar' => 'سلسلة شفاطات HEX النحيفة باللمس',
+                    'title_en' => 'HEX HOOD Slim Touch Line Series',
+                    'desc_ar' => 'تصميم مدمج داخل الخزائن مع تدفق هواء فائق الهدوء وفلتر ألومنيوم متعدد الطبقات وسرعتين للسحب.',
+                    'desc_en' => 'Flush cabinet integration with whisper-quiet airflow, multi-layer aluminum mesh filter, and dual extraction speeds.',
+                    'spec1_label_en' => 'Air extraction:',
+                    'spec1_value_en' => '650 CFM',
+                    'spec1_label_ar' => 'قوة السحب:',
+                    'spec1_value_ar' => '650 CFM',
+                    'spec2_label_en' => 'Sound level:',
+                    'spec2_value_en' => '< 42 dB',
+                    'spec2_label_ar' => 'مستوى الصوت:',
+                    'spec2_value_ar' => '< 42 ديسيبل',
+                    'spec3_label_en' => 'Control type:',
+                    'spec3_value_en' => 'Digital Touch / Remote',
+                    'spec3_label_ar' => 'نوع التحكم:',
+                    'spec3_value_ar' => 'لمس رقمي / تحكم عن بُعد',
+                    'link' => '/products/hex-hood-kitchen-canopies',
+                ],
+                [
                     'image' => '/assets/hood-tshape.webp',
-                    'badge' => 'TURBO 1,200 CFM',
-                    'title_ar' => 'شفاط T-Shape الاحترافي من الستانلس ستيل',
-                    'title_en' => 'Commercial Grade Stainless T-Shape Kitchen Hood',
-                    'desc_ar' => 'محرك توربيني قوي مزوّد بفلاتر بافل متعددة الطبقات قابلة للغسيل مع لوحة تحكم تعمل باللمس.',
-                    'desc_en' => 'High-power centrifugal motor with multi-layer washable baffle filters and touch controls.',
-                    'link' => '/products/hood-t-shape',
+                    'image_badge_ar' => 'تصميم جزيرة T-SHAPE',
+                    'image_badge_en' => 'T-SHAPE DESIGN',
+                    'series_tag_ar' => 'جزيرة / جداري',
+                    'series_tag_en' => 'ISLAND / WALL',
+                    'model_code' => 'KH9074T',
+                    'title_ar' => 'شفاط الجزيرة COMBO بهيكل ستيل كامل',
+                    'title_en' => 'Island COMBO Full Steel Design',
+                    'desc_ar' => 'ستانلس ستيل مصقول مع فلاتر بافل معدنية قابلة للغسيل في غسالة الصحون وإضاءة LED ثنائية عالية الكثافة.',
+                    'desc_en' => 'Brushed titanium stainless steel with heavy-duty dishwasher-safe baffle filters and high-intensity dual LED lighting.',
+                    'spec1_label_en' => 'Air extraction:',
+                    'spec1_value_en' => '1,000 CFM',
+                    'spec1_label_ar' => 'قوة السحب:',
+                    'spec1_value_ar' => '1,000 CFM',
+                    'spec2_label_en' => 'Filter material:',
+                    'spec2_value_en' => 'Commercial Stainless Steel Baffle',
+                    'spec2_label_ar' => 'نوع الفلتر:',
+                    'spec2_value_ar' => 'فلاتر بافل ستانلس ستيل تجارية',
+                    'spec3_label_en' => 'Lighting:',
+                    'spec3_value_en' => 'Dual LED Matrix Bar',
+                    'spec3_label_ar' => 'الإضاءة:',
+                    'spec3_value_ar' => 'شريط إضاءة LED مصفوفي مزدوج',
+                    'link' => '/products/hex-hood-kitchen-canopies',
                 ],
                 [
-                    'image' => '/assets/hood-pyramid.webp',
-                    'badge' => 'PYRAMID SLIM 90CM',
-                    'title_ar' => 'شفاط هرمي كلاسيكي للمطابخ المفتوحة',
-                    'title_en' => 'Classic Slimline Pyramid Wall Kitchen Hood',
-                    'desc_ar' => 'تصميم هرمي فاخر بسحب مركزي فائق الكفاءة وإضاءة LED مدمجة تضيء كامل مساحة الطهي.',
-                    'desc_en' => 'Angled pyramid canopy with high aerodynamic flow and integrated low-heat LED lighting.',
-                    'link' => '/products/hood-pyramid-slim',
-                ],
-                [
-                    'image' => '/assets/air-curtain.webp',
-                    'badge' => 'DUAL SPEED AIR BARRIER',
-                    'title_ar' => 'ستائر هوائية عازلة للأبواب والمطابخ والمطاعم',
-                    'title_en' => 'Commercial Dual-Speed Environmental Air Curtains',
-                    'desc_ar' => 'حاجز هوائي غير مرئي يمنع دخول الغبار والحشرات ويحافظ على برودة التكييف داخل المبنى.',
-                    'desc_en' => 'Invisible high-velocity air barrier blocking dust, insects, and humidity.',
-                    'link' => '/products/air-curtains-pro',
+                    'image' => '/assets/hood-premium.webp',
+                    'image_badge_ar' => 'ستانلس ستيل SUS 304',
+                    'image_badge_en' => 'STAINLESS STEEL 304',
+                    'series_tag_ar' => 'الموديل الرائد الفاخر',
+                    'series_tag_en' => 'FLAGSHIP MODEL',
+                    'model_code' => 'KH9035L',
+                    'title_ar' => 'الموديل الرائد فائق الأداء KH9035L',
+                    'title_en' => 'High-Performance KH9035L Model',
+                    'desc_ar' => 'واجهة زجاجية سوداء فاخرة مع محرك توربيني مزدوج بتقنية استشعار حركة اليد بالأشعة تحت الحمراء دون لمس.',
+                    'desc_en' => 'Black tempered glass touch fascia with dual-turbine high-pressure blower and intelligent infrared gesture recognition.',
+                    'spec1_label_en' => 'Air extraction:',
+                    'spec1_value_en' => '1,200 CFM',
+                    'spec1_label_ar' => 'قوة السحب:',
+                    'spec1_value_ar' => '1,200 CFM',
+                    'spec2_label_en' => 'Sound level:',
+                    'spec2_value_en' => '< 48 dB',
+                    'spec2_label_ar' => 'مستوى الصوت:',
+                    'spec2_value_ar' => '< 48 ديسيبل',
+                    'spec3_label_en' => 'Control interface:',
+                    'spec3_value_en' => 'Touchless Wave Gestures',
+                    'spec3_label_ar' => 'واجهة التحكم:',
+                    'spec3_value_ar' => 'استشعار إيماءات اليد الذكية',
+                    'link' => '/products/hex-hood-kitchen-canopies',
                 ],
             ],
-            'is_active' => $section->is_active,
+            'is_active' => $section->is_active ?? true,
         ]);
     }
 
@@ -117,43 +169,76 @@ class KitchenHoodsSection extends Page implements HasForms
                 Section::make($isAr ? 'العناوين ونصوص القسم' : 'Headlines & Lead Narrative')
                     ->schema([
                         Grid::make(2)->schema([
-                            TextInput::make('subtitle_ar')->label($isAr ? 'العنوان الفرعي (العربية)' : 'Subtitle (Arabic)')->required(),
-                            TextInput::make('subtitle_en')->label($isAr ? 'العنوان الفرعي (English)' : 'Subtitle (English)')->required(),
+                            TextInput::make('subtitle_ar')->label($isAr ? 'العنوان الفرعي / الشارة العلوية (العربية)' : 'Header Badge / Subtitle (Arabic)')->required(),
+                            TextInput::make('subtitle_en')->label($isAr ? 'العنوان الفرعي / الشارة العلوية (English)' : 'Header Badge / Subtitle (English)')->required(),
                             TextInput::make('title_ar')->label($isAr ? 'العنوان الرئيسي (العربية)' : 'Main Headline (Arabic)')->required(),
                             TextInput::make('title_en')->label($isAr ? 'العنوان الرئيسي (English)' : 'Main Headline (English)')->required(),
                             Textarea::make('content_ar')->label($isAr ? 'الوصف التمهيدي (العربية)' : 'Description (Arabic)')->rows(2)->required(),
                             Textarea::make('content_en')->label($isAr ? 'الوصف التمهيدي (English)' : 'Description (English)')->rows(2)->required(),
+                            TextInput::make('category_tag_ar')->label($isAr ? 'شارة التصنيف العلوية (العربية)' : 'Top Right Category Tag (Arabic)')->required(),
+                            TextInput::make('category_tag_en')->label($isAr ? 'شارة التصنيف العلوية (English)' : 'Top Right Category Tag (English)')->required(),
                         ]),
                     ]),
 
-                Section::make($isAr ? 'موديلات الشفاطات والستائر الهوائية مع رفع الصور' : 'Hood Models, Air Curtains & Image Uploads')
-                    ->description($isAr ? 'تخصيص صور الموديلات، الشارات، الأوصاف، والروابط' : 'Configure equipment models, individual images, suction ratings, and links')
+                Section::make($isAr ? 'بطاقات الشفاطات الثلاثة (Hood Model Cards)' : '3 Hood Model Cards')
+                    ->description($isAr ? 'إدارة تفاصيل، صور، شارات ومواصفات موديلات الشفاطات الثلاثة المعروضة' : 'Manage images, badges, series tags, and technical specs for all 3 cards')
                     ->schema([
                         Repeater::make('hoods')
-                            ->label($isAr ? 'قائمة الشفاطات والستائر' : 'Kitchen Hoods List')
+                            ->label($isAr ? 'قائمة الشفاطات' : 'Kitchen Hoods List')
                             ->schema([
                                 Grid::make(3)->schema([
                                     FileUpload::make('image_upload')
-                                        ->label($isAr ? 'رفع صورة جديدة' : 'Upload Image File')
+                                        ->label($isAr ? 'رفع صورة الموديل' : 'Upload Image File')
                                         ->image()
                                         ->directory('sections')
                                         ->disk('public')
                                         ->visibility('public')
                                         ->helperText($isAr ? 'يدعم WebP أو PNG' : 'Supports WebP or PNG'),
-                                    TextInput::make('image')->label($isAr ? 'أو مسار الصورة المباشر' : 'Or Direct Image Path')->default('/assets/hood-tshape.webp'),
-                                    TextInput::make('badge')->label($isAr ? 'الشارة التقنية (مثل: TURBO 1,200 CFM)' : 'Technical Badge (e.g. TURBO 1,200 CFM)'),
+                                    TextInput::make('image')->label($isAr ? 'أو مسار الصورة المباشر' : 'Or Direct Image Path')->default('/assets/hood-compact.webp')->required(),
+                                    TextInput::make('model_code')->label($isAr ? 'رمز الموديل (مثل: KH6020S)' : 'Model Code (e.g. KH6020S)')->required(),
                                 ]),
+
                                 Grid::make(2)->schema([
-                                    TextInput::make('title_ar')->label($isAr ? 'اسم الموديل (العربية)' : 'Model Name (Arabic)')->required(),
-                                    TextInput::make('title_en')->label($isAr ? 'اسم الموديل (English)' : 'Model Name (English)')->required(),
-                                    Textarea::make('desc_ar')->label($isAr ? 'الوصف الفني (العربية)' : 'Description (Arabic)')->rows(2)->required(),
-                                    Textarea::make('desc_en')->label($isAr ? 'الوصف الفني (English)' : 'Description (English)')->rows(2)->required(),
-                                    TextInput::make('link')->label($isAr ? 'رابط المنتج' : 'Product Page URL')->default('/products'),
+                                    TextInput::make('image_badge_en')->label($isAr ? 'شارة الصورة (English)' : 'Image Badge (English)')->placeholder('COMPACT BUILT-IN')->required(),
+                                    TextInput::make('image_badge_ar')->label($isAr ? 'شارة الصورة (العربية)' : 'Image Badge (Arabic)')->placeholder('تصميم مدمج مخفي')->required(),
+                                    TextInput::make('series_tag_en')->label($isAr ? 'شارة السلسلة (English)' : 'Series Tag (English)')->placeholder('SLIM LINE')->required(),
+                                    TextInput::make('series_tag_ar')->label($isAr ? 'شارة السلسلة (العربية)' : 'Series Tag (Arabic)')->placeholder('سلسلة سلم لاين')->required(),
                                 ]),
+
+                                Grid::make(2)->schema([
+                                    TextInput::make('title_en')->label($isAr ? 'اسم الشفاط (English)' : 'Hood Title (English)')->required(),
+                                    TextInput::make('title_ar')->label($isAr ? 'اسم الشفاط (العربية)' : 'Hood Title (Arabic)')->required(),
+                                    Textarea::make('desc_en')->label($isAr ? 'الوصف الفني (English)' : 'Technical Description (English)')->rows(2)->required(),
+                                    Textarea::make('desc_ar')->label($isAr ? 'الوصف الفني (العربية)' : 'Technical Description (Arabic)')->rows(2)->required(),
+                                ]),
+
+                                Section::make($isAr ? 'المواصفات الفنية الثلاثة للبطاقة' : '3 Card Technical Specifications')
+                                    ->schema([
+                                        Grid::make(4)->schema([
+                                            TextInput::make('spec1_label_en')->label($isAr ? 'المعيار 1 (English)' : 'Spec 1 Label (EN)')->default('Air extraction:')->required(),
+                                            TextInput::make('spec1_value_en')->label($isAr ? 'القيمة 1 (English)' : 'Spec 1 Value (EN)')->default('650 CFM')->required(),
+                                            TextInput::make('spec1_label_ar')->label($isAr ? 'المعيار 1 (العربية)' : 'Spec 1 Label (AR)')->default('قوة السحب:')->required(),
+                                            TextInput::make('spec1_value_ar')->label($isAr ? 'القيمة 1 (العربية)' : 'Spec 1 Value (AR)')->default('650 CFM')->required(),
+                                        ]),
+                                        Grid::make(4)->schema([
+                                            TextInput::make('spec2_label_en')->label($isAr ? 'المعيار 2 (English)' : 'Spec 2 Label (EN)')->default('Sound level:')->required(),
+                                            TextInput::make('spec2_value_en')->label($isAr ? 'القيمة 2 (English)' : 'Spec 2 Value (EN)')->default('< 42 dB')->required(),
+                                            TextInput::make('spec2_label_ar')->label($isAr ? 'المعيار 2 (العربية)' : 'Spec 2 Label (AR)')->default('مستوى الصوت:')->required(),
+                                            TextInput::make('spec2_value_ar')->label($isAr ? 'القيمة 2 (العربية)' : 'Spec 2 Value (AR)')->default('< 42 ديسيبل')->required(),
+                                        ]),
+                                        Grid::make(4)->schema([
+                                            TextInput::make('spec3_label_en')->label($isAr ? 'المعيار 3 (English)' : 'Spec 3 Label (EN)')->default('Control type:')->required(),
+                                            TextInput::make('spec3_value_en')->label($isAr ? 'القيمة 3 (English)' : 'Spec 3 Value (EN)')->default('Digital Touch / Remote')->required(),
+                                            TextInput::make('spec3_label_ar')->label($isAr ? 'المعيار 3 (العربية)' : 'Spec 3 Label (AR)')->default('نوع التحكم:')->required(),
+                                            TextInput::make('spec3_value_ar')->label($isAr ? 'القيمة 3 (العربية)' : 'Spec 3 Value (AR)')->default('لمس رقمي / تحكم عن بُعد')->required(),
+                                        ]),
+                                    ])->collapsible(),
+
+                                TextInput::make('link')->label($isAr ? 'رابط صفحة المنتج' : 'Product Page URL')->default('/products/hex-hood-kitchen-canopies')->required(),
                             ])
                             ->defaultItems(3)
                             ->collapsible()
-                            ->itemLabel(fn (array $state): ?string => ($state['title_ar'] ?? '') . ' / ' . ($state['title_en'] ?? '')),
+                            ->itemLabel(fn (array $state): ?string => ($state['title_en'] ?? $state['title_ar'] ?? 'Hood Model')),
                     ]),
 
                 Toggle::make('is_active')
@@ -170,15 +255,31 @@ class KitchenHoodsSection extends Page implements HasForms
 
         $hoods = [];
         foreach ($state['hoods'] as $item) {
-            $imgPath = !empty($item['image_upload']) ? '/storage/' . $item['image_upload'] : ($item['image'] ?? '/assets/hood-tshape.webp');
+            $imgPath = !empty($item['image_upload']) ? '/storage/' . $item['image_upload'] : ($item['image'] ?? '/assets/hood-compact.webp');
             $hoods[] = [
                 'image' => $imgPath,
-                'badge' => $item['badge'] ?? '',
-                'title_ar' => $item['title_ar'],
-                'title_en' => $item['title_en'],
-                'desc_ar' => $item['desc_ar'],
-                'desc_en' => $item['desc_en'],
-                'link' => $item['link'] ?? '/products',
+                'model_code' => $item['model_code'] ?? '',
+                'image_badge_en' => $item['image_badge_en'] ?? '',
+                'image_badge_ar' => $item['image_badge_ar'] ?? '',
+                'series_tag_en' => $item['series_tag_en'] ?? '',
+                'series_tag_ar' => $item['series_tag_ar'] ?? '',
+                'title_en' => $item['title_en'] ?? '',
+                'title_ar' => $item['title_ar'] ?? '',
+                'desc_en' => $item['desc_en'] ?? '',
+                'desc_ar' => $item['desc_ar'] ?? '',
+                'spec1_label_en' => $item['spec1_label_en'] ?? '',
+                'spec1_value_en' => $item['spec1_value_en'] ?? '',
+                'spec1_label_ar' => $item['spec1_label_ar'] ?? '',
+                'spec1_value_ar' => $item['spec1_value_ar'] ?? '',
+                'spec2_label_en' => $item['spec2_label_en'] ?? '',
+                'spec2_value_en' => $item['spec2_value_en'] ?? '',
+                'spec2_label_ar' => $item['spec2_label_ar'] ?? '',
+                'spec2_value_ar' => $item['spec2_value_ar'] ?? '',
+                'spec3_label_en' => $item['spec3_label_en'] ?? '',
+                'spec3_value_en' => $item['spec3_value_en'] ?? '',
+                'spec3_label_ar' => $item['spec3_label_ar'] ?? '',
+                'spec3_value_ar' => $item['spec3_value_ar'] ?? '',
+                'link' => $item['link'] ?? '/products/hex-hood-kitchen-canopies',
             ];
         }
 
@@ -192,11 +293,15 @@ class KitchenHoodsSection extends Page implements HasForms
         $section->setTranslation('content', 'en', $state['content_en']);
 
         $section->meta = [
+            'category_tag' => [
+                'ar' => $state['category_tag_ar'] ?? 'اعتماد تجاري وسكني فاخر',
+                'en' => $state['category_tag_en'] ?? 'Commercial & residential grade',
+            ],
             'hoods' => $hoods,
         ];
 
         $section->is_active = $state['is_active'];
-        $section->sort_order = 5;
+        $section->sort_order = 6;
         $section->save();
 
         Notification::make()

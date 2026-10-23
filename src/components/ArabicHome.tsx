@@ -737,201 +737,139 @@ export default function ArabicHome() {
             </div>
             <div className="flex items-center gap-2">
               <span className="font-label-metric text-label-metric px-3 py-1.5 rounded-full bg-surface-container text-tertiary">
-                استخدام منزلي وتجاري
+                {hoods?.meta?.category_tag?.ar || (typeof hoods?.meta?.category_tag === 'string' ? hoods.meta.category_tag : 'اعتماد تجاري وسكني فاخر')}
               </span>
             </div>
           </div>
 
-          {/* 3 Hood Cards */}
+          {/* Hood Cards */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-space-md">
-            {/* Hood 1: Premium */}
-            <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-2xl transition-all">
-              <div>
-                <div className="relative w-full aspect-[16/10] bg-surface-container-high overflow-hidden">
-                  <LazyImage src="/assets/hood-premium.webp"
-                    alt="KH9035L Kitchen Hood"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2.5 py-1 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
-                    STAINLESS STEEL 304
-                  </span>
-                </div>
-                <div className="p-space-md space-y-space-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="font-label-metric text-label-metric text-primary-container font-bold">
-                      موديل عالي الأداء
-                    </span>
-                    <span className="font-label-metric text-label-metric text-tertiary">KH9035L</span>
-                  </div>
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
-                    موديل KH9035L فائق الأداء
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    لوحة تحكم زجاجية سوداء مع شاشة لمس ذكية، محرك توربيني ثنائي بقدرة سحب 1,200 CFM مع مستشعر حركة ذكي للتحكم بدون لمس.
-                  </p>
-                  <div className="space-y-1 pt-1 font-body-sm text-body-sm text-tertiary">
-                    <div className="flex items-center justify-between">
-                      <span>سحب خارق:</span>
-                      <span className="font-label-technical text-label-technical text-on-surface font-semibold">1,200 CFM</span>
+            {((hoods?.meta?.hoods && Array.isArray(hoods.meta.hoods) && hoods.meta.hoods.length > 0)
+              ? hoods.meta.hoods
+              : [
+                  {
+                    image: '/assets/hood-compact.webp',
+                    image_badge_ar: 'تصميم مدمج مخفي',
+                    series_tag_ar: 'سلسلة سلم لاين',
+                    model_code: 'KH6020S',
+                    title_ar: 'سلسلة شفاطات HEX النحيفة باللمس',
+                    desc_ar: 'تصميم مدمج داخل الخزائن مع تدفق هواء فائق الهدوء وفلتر ألومنيوم متعدد الطبقات وسرعتين للسحب.',
+                    spec1_label_ar: 'قوة السحب:',
+                    spec1_value_ar: '650 CFM',
+                    spec2_label_ar: 'مستوى الصوت:',
+                    spec2_value_ar: '< 42 ديسيبل',
+                    spec3_label_ar: 'نوع التحكم:',
+                    spec3_value_ar: 'لمس رقمي / تحكم عن بُعد',
+                    link: '/products/hex-hood-kitchen-canopies',
+                  },
+                  {
+                    image: '/assets/hood-tshape.webp',
+                    image_badge_ar: 'تصميم جزيرة T-SHAPE',
+                    series_tag_ar: 'جزيرة / جداري',
+                    model_code: 'KH9074T',
+                    title_ar: 'شفاط الجزيرة COMBO بهيكل ستيل كامل',
+                    desc_ar: 'ستانلس ستيل مصقول مع فلاتر بافل معدنية قابلة للغسيل في غسالة الصحون وإضاءة LED ثنائية عالية الكثافة.',
+                    spec1_label_ar: 'قوة السحب:',
+                    spec1_value_ar: '1,000 CFM',
+                    spec2_label_ar: 'نوع الفلتر:',
+                    spec2_value_ar: 'فلاتر بافل ستانلس ستيل تجارية',
+                    spec3_label_ar: 'الإضاءة:',
+                    spec3_value_ar: 'شريط إضاءة LED مصفوفي مزدوج',
+                    link: '/products/hex-hood-kitchen-canopies',
+                  },
+                  {
+                    image: '/assets/hood-premium.webp',
+                    image_badge_ar: 'ستانلس ستيل SUS 304',
+                    series_tag_ar: 'الموديل الرائد الفاخر',
+                    model_code: 'KH9035L',
+                    title_ar: 'الموديل الرائد فائق الأداء KH9035L',
+                    desc_ar: 'واجهة زجاجية سوداء فاخرة مع محرك توربيني مزدوج بتقنية استشعار حركة اليد بالأشعة تحت الحمراء دون لمس.',
+                    spec1_label_ar: 'قوة السحب:',
+                    spec1_value_ar: '1,200 CFM',
+                    spec2_label_ar: 'مستوى الصوت:',
+                    spec2_value_ar: '< 48 ديسيبل',
+                    spec3_label_ar: 'واجهة التحكم:',
+                    spec3_value_ar: 'استشعار إيماءات اليد الذكية',
+                    link: '/products/hex-hood-kitchen-canopies',
+                  },
+                ]
+            ).map((hood: any, idx: number) => {
+              const navKey = hood.model_code ? `hex-hood-${hood.model_code.toLowerCase()}` : `hood-${idx}`;
+              return (
+                <div key={idx} className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-2xl transition-all">
+                  <div>
+                    <div className="relative w-full aspect-[16/10] bg-surface-container-high overflow-hidden">
+                      <LazyImage
+                        src={hood.image || '/assets/hood-compact.webp'}
+                        alt={hood.title_ar || hood.title || hood.model_code || 'Kitchen Hood'}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      {(hood.image_badge_ar || hood.image_badge) && (
+                        <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2.5 py-1 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
+                          {hood.image_badge_ar || hood.image_badge}
+                        </span>
+                      )}
                     </div>
-                    <div className="flex items-center justify-between">
-                      <span>مستوى ضوضاء:</span>
-                      <span className="font-label-technical text-label-technical text-secondary font-semibold">&lt; 48 dB</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>نوع التحكم:</span>
-                      <span className="font-body-sm text-body-sm text-on-surface">إيماءات ذكية بدون لمس</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="p-space-md pt-0">
-                <Link
-                  href="/products/hex-hood-kitchen-canopies"
-                  onClick={() => setNavigatingSlug('hex-hood-kh9035l')}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
-                >
-                  {navigatingSlug === 'hex-hood-kh9035l' ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
-                      <span>جاري التحميل...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>عرض المواصفات الفنية</span>
-                      <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-                    </>
-                  )}
-                </Link>
-              </div>
-            </div>
-
-            {/* Hood 2: T-Shape */}
-            <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-2xl transition-all">
-              <div>
-                <div className="relative w-full aspect-[16/10] bg-surface-container-high overflow-hidden">
-                  <LazyImage src="/assets/hood-tshape.webp"
-                    alt="KH9074T Kitchen Hood"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2.5 py-1 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
-                    T-SHAPE DESIGN
-                  </span>
-                </div>
-                <div className="p-space-md space-y-space-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="font-label-metric text-label-metric text-secondary font-bold">
-                      تصميم حرف T
-                    </span>
-                    <span className="font-label-metric text-label-metric text-tertiary">KH9074T</span>
-                  </div>
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
-                    موديل KH9074T بتصميم حرف T
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    هيكل من الفولاذ المصقول المقاوم للبصمات، فلاتر بافل معدنية احترافية قابلة للغسل في غسالة الصحون، وإضاءة LED شريطية موفرة للطاقة.
-                  </p>
-                  <div className="space-y-1 pt-1 font-body-sm text-body-sm text-tertiary">
-                    <div className="flex items-center justify-between">
-                      <span>قدرة سحب:</span>
-                      <span className="font-label-technical text-label-technical text-on-surface font-semibold">1,000 CFM</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>الفلاتر:</span>
-                      <span className="font-body-sm text-body-sm text-on-surface">بافل ستانلس ستيل تجاري</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>الإضاءة:</span>
-                      <span className="font-body-sm text-body-sm text-on-surface">شريط LED مدمج</span>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div className="p-space-md pt-0">
-                <Link
-                  href="/products/hex-hood-kitchen-canopies"
-                  onClick={() => setNavigatingSlug('hex-hood-kh9074t')}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
-                >
-                  {navigatingSlug === 'hex-hood-kh9074t' ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
-                      <span>جاري التحميل...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>عرض المواصفات الفنية</span>
-                      <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-                    </>
-                  )}
-                </Link>
-              </div>
-            </div>
-
-            {/* Hood 3: Compact */}
-            <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-2xl transition-all">
-              <div>
-                <div className="relative w-full aspect-[16/10] bg-surface-container-high overflow-hidden">
-                  <LazyImage src="/assets/hood-compact.webp"
-                    alt="KH6020S Kitchen Hood"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-500"
-                  />
-                  <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2.5 py-1 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
-                    COMPACT BUILT-IN
-                  </span>
-                </div>
-                <div className="p-space-md space-y-space-sm">
-                  <div className="flex items-center justify-between">
-                    <span className="font-label-metric text-label-metric text-primary-container font-bold">
-                      مدمج مخفي
-                    </span>
-                    <span className="font-label-metric text-label-metric text-tertiary">KH6020S</span>
-                  </div>
-                  <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
-                    موديل KH6020S المدمج فائق الهدوء
-                  </h3>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    تصميم مدمج بالكامل داخل خزائن المطبخ، مثالي للمطابخ الحديثة والمساحات الذكية مع محرك سحب هادئ وسهل الصيانة.
-                  </p>
-                  <div className="space-y-1 pt-1 font-body-sm text-body-sm text-tertiary">
-                    <div className="flex items-center justify-between">
-                      <span>قدرة سحب:</span>
-                      <span className="font-label-technical text-label-technical text-on-surface font-semibold">650 CFM</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>التركيب:</span>
-                      <span className="font-body-sm text-body-sm text-on-surface">مخفي داخل الخزانة بالكامل</span>
-                    </div>
-                    <div className="flex items-center justify-between">
-                      <span>الفلتر:</span>
-                      <span className="font-body-sm text-body-sm text-on-surface">ألومنيوم متعدد الطبقات</span>
+                    <div className="p-space-md space-y-space-sm">
+                      <div className="flex items-center justify-between">
+                        <span className="font-label-metric text-label-metric text-primary-container font-bold">
+                          {hood.series_tag_ar || hood.series_tag || 'سلسلة سلم لاين'}
+                        </span>
+                        {hood.model_code && (
+                          <span className="font-label-metric text-label-metric text-tertiary">{hood.model_code}</span>
+                        )}
+                      </div>
+                      <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors">
+                        {hood.title_ar || hood.title}
+                      </h3>
+                      <p className="font-body-sm text-body-sm text-tertiary">
+                        {hood.desc_ar || hood.desc || hood.description}
+                      </p>
+                      <div className="space-y-1 pt-1 font-body-sm text-body-sm text-tertiary">
+                        {(hood.spec1_label_ar || hood.spec1_value_ar) && (
+                          <div className="flex items-center justify-between">
+                            <span>{hood.spec1_label_ar || 'قوة السحب:'}</span>
+                            <span className="font-label-technical text-label-technical text-on-surface font-semibold">{hood.spec1_value_ar}</span>
+                          </div>
+                        )}
+                        {(hood.spec2_label_ar || hood.spec2_value_ar) && (
+                          <div className="flex items-center justify-between">
+                            <span>{hood.spec2_label_ar || 'مستوى الصوت:'}</span>
+                            <span className="font-label-technical text-label-technical text-secondary font-semibold">{hood.spec2_value_ar}</span>
+                          </div>
+                        )}
+                        {(hood.spec3_label_ar || hood.spec3_value_ar) && (
+                          <div className="flex items-center justify-between">
+                            <span>{hood.spec3_label_ar || 'نوع التحكم:'}</span>
+                            <span className="font-body-sm text-body-sm text-on-surface">{hood.spec3_value_ar}</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
+                  <div className="p-space-md pt-0">
+                    <Link
+                      href={hood.link || '/products/hex-hood-kitchen-canopies'}
+                      onClick={() => setNavigatingSlug(navKey)}
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
+                    >
+                      {navigatingSlug === navKey ? (
+                        <>
+                          <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
+                          <span>جاري التحميل...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>عرض المواصفات الفنية</span>
+                          <span className="material-symbols-outlined text-[16px]">arrow_back</span>
+                        </>
+                      )}
+                    </Link>
+                  </div>
                 </div>
-              </div>
-              <div className="p-space-md pt-0">
-                <Link
-                  href="/products/hex-hood-kitchen-canopies"
-                  onClick={() => setNavigatingSlug('hex-hood-kh6020s')}
-                  className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
-                >
-                  {navigatingSlug === 'hex-hood-kh6020s' ? (
-                    <>
-                      <Loader2 className="w-4 h-4 animate-spin text-primary shrink-0" />
-                      <span>جاري التحميل...</span>
-                    </>
-                  ) : (
-                    <>
-                      <span>عرض المواصفات الفنية</span>
-                      <span className="material-symbols-outlined text-[16px]">arrow_back</span>
-                    </>
-                  )}
-                </Link>
-              </div>
-            </div>
+              );
+            })}
           </div>
         </div>
       </section>
