@@ -6,6 +6,7 @@ import Header from '@/components/Header';
 import Footer from '@/components/Footer';
 import PageTransitionLoader from '@/components/PageTransitionLoader';
 import { LanguageProvider } from '@/context/LanguageContext';
+import StoreProvider from '@/redux/StoreProvider';
 
 const arabicUiDisplay = localFont({
   src: [
@@ -65,16 +66,18 @@ export default function RootLayout({
         />
       </head>
       <body className="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen">
-        <LanguageProvider>
-          <Suspense fallback={null}>
-            <PageTransitionLoader />
-          </Suspense>
-          <Header />
-          <main id="main-content" className="pt-16 sm:pt-20 min-h-screen">
-            {children}
-          </main>
-          <Footer />
-        </LanguageProvider>
+        <StoreProvider>
+          <LanguageProvider>
+            <Suspense fallback={null}>
+              <PageTransitionLoader />
+            </Suspense>
+            <Header />
+            <main id="main-content" className="pt-16 sm:pt-20 min-h-screen">
+              {children}
+            </main>
+            <Footer />
+          </LanguageProvider>
+        </StoreProvider>
       </body>
     </html>
   );
