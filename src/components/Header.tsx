@@ -94,32 +94,23 @@ export default function Header() {
 
   const defaultLinks: NavLinkItem[] = [
     { ar: 'الرئيسية', en: 'Home', href: '/' },
-    { ar: 'من نحن', en: 'About US', href: '/about' },
+    { ar: 'حول HEX', en: 'About', href: '/about' },
     { ar: 'المشاريع', en: 'Projects', href: '/projects' },
     { ar: 'المنتجات', en: 'Products', href: '/products' },
     { ar: 'كن موزعاً', en: 'Become a Distributor', href: '/distributor' },
     { ar: 'حاسبة CFM', en: 'CFM Calculator', href: '/cfm-calculator' },
-    { ar: 'اتصل بنا', en: 'Contact US', href: '/contact' },
+    { ar: 'اتصل بنا', en: 'Contact Us', href: '/contact' },
   ];
 
   const navLinks = navData?.menu_items && navData.menu_items.length > 0
     ? navData.menu_items.map((item) => {
-        let titleEn = item.title_en;
-        let titleAr = item.title_ar;
-        let url = item.url;
+        const titleEn = item.title_en || '';
+        const titleAr = item.title_ar || '';
+        let url = item.url || '/';
         let badge = item.badge_ar || item.badge_en ? { ar: item.badge_ar || '', en: item.badge_en || '' } : undefined;
-
-        if (item.url === '/about' || titleEn.toLowerCase().includes('about')) {
-          titleEn = 'About US';
-          if (titleAr === 'حول HEX') titleAr = 'من نحن';
-        }
 
         if (item.url === '/products') {
           badge = undefined; // Products itself is styled as the badge
-        }
-
-        if (item.url === '/contact' && titleEn.toLowerCase() === 'contact us') {
-          titleEn = 'Contact US';
         }
 
         if (item.url === '/become-a-distributor' || item.url === '/distributor' || titleEn.toLowerCase().includes('distributor') || titleAr.includes('موزع')) {
