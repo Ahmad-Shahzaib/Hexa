@@ -50,19 +50,19 @@ class InternalVentilationSection extends Page implements HasForms
             [
                 'page' => 'home',
                 'title' => [
-                    'ar' => 'أنظمة التهوية الميكانيكية وسحب الهواء فائقة الهدوء',
-                    'en' => 'Ultra-Quiet Mechanical Ducted Ventilation & Air Exhaust Systems',
+                    'ar' => 'أنظمة التهوية الداخلية المتطورة',
+                    'en' => 'Advanced Indoor Mechanical Ventilation Systems',
                 ],
                 'subtitle' => [
-                    'ar' => 'AIR QUALITY & DUCTED VENTILATION',
-                    'en' => 'AIR QUALITY & DUCTED VENTILATION',
+                    'ar' => 'ACCREDITED SYSTEMS // ACOUSTIC ENGINEERING',
+                    'en' => 'ACCREDITED SYSTEMS // ACOUSTIC ENGINEERING',
                 ],
                 'content' => [
-                    'ar' => 'محركات ألمانية وتصميم هيدروديناميكي يضمن التخلص من الرطوبة والروائح بأقل مستوى ضوضاء ممكن.',
-                    'en' => 'Aerodynamic impellers and quiet EC motors designed to eliminate moisture and odors with zero acoustic intrusion.',
+                    'ar' => 'تؤمن أنظمة التهوية وتجديد الهواء حماية معززة لصحة وراحة الإنسان داخل المباني التي تحتاج بطبيعتها إلى هواء نقي ومتجدد وفق كود البناء السعودي SBC 501.',
+                    'en' => 'HEX inline ducted ventilation systems deliver ultra-quiet acoustic insulation (<24 dB) and continuous fresh air changes compliant with SBC 501 building code.',
                 ],
                 'media_url' => '/assets/ventilation.webp',
-                'sort_order' => 4,
+                'sort_order' => 5,
                 'is_active' => true,
             ]
         );
@@ -76,13 +76,50 @@ class InternalVentilationSection extends Page implements HasForms
             'subtitle_en' => $section->getTranslation('subtitle', 'en', false),
             'content_ar' => $section->getTranslation('content', 'ar', false),
             'content_en' => $section->getTranslation('content', 'en', false),
+            'secondary_paragraph_ar' => $meta['secondary_paragraph']['ar'] ?? 'ندرك مدى أهمية أن تكون هذه الأنظمة تعمل بأقصى كفاءة لتأمين أداء اقتصادي فعال مع الحفاظ على أقل مستوى صوتي ممكن.',
+            'secondary_paragraph_en' => $meta['secondary_paragraph']['en'] ?? 'We realize how vital it is for these systems to operate at peak efficiency to secure cost-effective operation while maintaining the lowest possible sound levels.',
             'media_url' => $section->media_url ?? '/assets/ventilation.webp',
+
+            // Red Circled Spec Cards
+            'spec_cards' => $meta['spec_cards'] ?? [
+                [
+                    'value_ar' => 'EC MOTOR',
+                    'value_en' => 'EC MOTOR',
+                    'desc_ar' => 'محركات تيار مستمر موفرة للطاقة وسرعات متغيرة',
+                    'desc_en' => 'Continuous variable speed',
+                    'icon' => 'speed',
+                ],
+                [
+                    'value_ar' => '18-22 dB',
+                    'value_en' => '18-22 dB',
+                    'desc_ar' => 'أهدأ من الهمس مع عزل هيدروديناميكي متطور',
+                    'desc_en' => 'Super quiet operation',
+                    'icon' => 'volume_down',
+                ],
+            ],
+
+            // Red Circled Tag Pills
+            'tag_pills' => $meta['tag_pills'] ?? [
+                ['label_ar' => 'مستوى صوت فائق الهدوء', 'label_en' => 'LOW SOUND LEVEL'],
+                ['label_ar' => 'ضغط استاتيكي مرتفع', 'label_en' => 'HIGH STATIC PRESSURE'],
+                ['label_ar' => 'محرك EC موفر للطاقة', 'label_en' => 'ENERGY EFFICIENT MOTOR'],
+                ['label_ar' => 'سهولة التركيب والصيانة', 'label_en' => 'EASY MAINTENANCE'],
+            ],
+
+            // HUD Graphic Stats
+            'visual_stats' => $meta['visual_stats'] ?? [
+                ['value' => '99.2%', 'label_ar' => 'تدفق هواء مستمر', 'label_en' => 'Continuous Airflow', 'color' => 'secondary'],
+                ['value' => '38W', 'label_ar' => 'معدل استهلاك', 'label_en' => 'Power Rating', 'color' => 'on-surface'],
+                ['value' => '0.02 mm/s', 'label_ar' => 'عزل اهتزاز', 'label_en' => 'Vibration Level', 'color' => 'primary'],
+            ],
+
+            // Models
             'models' => $meta['models'] ?? [
                 ['name' => 'HEX SILENT-X 150', 'tag_ar' => 'فائقة الهدوء', 'tag_en' => 'Whisper Quiet', 'spec_ar' => '180 CFM | 22 dB | محرك ألماني', 'spec_en' => '180 CFM | 22 dB | German Motor', 'link' => '/products/silent-x-150'],
                 ['name' => 'HEX PRO-DUCT 200', 'tag_ar' => 'ضغط استاتيكي عالي', 'tag_en' => 'High Static Pressure', 'spec_ar' => '420 CFM | 31 dB | قنوات ممتدة', 'spec_en' => '420 CFM | 31 dB | Extended Ducts', 'link' => '/products/pro-duct-200'],
                 ['name' => 'HEX TURBO-VENT 250', 'tag_ar' => 'أداء صناعي تجاري', 'tag_en' => 'Commercial Heavy Duty', 'spec_ar' => '850 CFM | 38 dB | فئات A+', 'spec_en' => '850 CFM | 38 dB | Class A+', 'link' => '/products/turbo-vent-250'],
             ],
-            'is_active' => $section->is_active,
+            'is_active' => $section->is_active ?? true,
         ]);
     }
 
@@ -95,17 +132,54 @@ class InternalVentilationSection extends Page implements HasForms
                 Section::make($isAr ? 'العناوين ونصوص القسم' : 'Headlines & Lead Description')
                     ->schema([
                         Grid::make(2)->schema([
-                            TextInput::make('subtitle_ar')->label($isAr ? 'العنوان الفرعي (العربية)' : 'Subtitle (Arabic)')->required(),
-                            TextInput::make('subtitle_en')->label($isAr ? 'العنوان الفرعي (English)' : 'Subtitle (English)')->required(),
+                            TextInput::make('subtitle_ar')->label($isAr ? 'الشارة العلوية (العربية)' : 'Header Badge / Subtitle (Arabic)')->required(),
+                            TextInput::make('subtitle_en')->label($isAr ? 'الشارة العلوية (English)' : 'Header Badge / Subtitle (English)')->required(),
                             TextInput::make('title_ar')->label($isAr ? 'العنوان الرئيسي (العربية)' : 'Main Headline (Arabic)')->required(),
                             TextInput::make('title_en')->label($isAr ? 'العنوان الرئيسي (English)' : 'Main Headline (English)')->required(),
-                            Textarea::make('content_ar')->label($isAr ? 'الوصف التمهيدي (العربية)' : 'Description (Arabic)')->rows(2)->required(),
-                            Textarea::make('content_en')->label($isAr ? 'الوصف التمهيدي (English)' : 'Description (English)')->rows(2)->required(),
+                            Textarea::make('content_ar')->label($isAr ? 'الفقرة الرئيسية (العربية)' : 'Primary Paragraph (Arabic)')->rows(2)->required(),
+                            Textarea::make('content_en')->label($isAr ? 'الفقرة الرئيسية (English)' : 'Primary Paragraph (English)')->rows(2)->required(),
+                            Textarea::make('secondary_paragraph_ar')->label($isAr ? 'الفقرة الثانية التوضيحية (العربية)' : 'Secondary Paragraph (Arabic)')->rows(2)->required(),
+                            Textarea::make('secondary_paragraph_en')->label($isAr ? 'الفقرة الثانية التوضيحية (English)' : 'Secondary Paragraph (English)')->rows(2)->required(),
                         ]),
                     ]),
 
-                Section::make($isAr ? 'صورة القسم الرئيسية ورفع الملف' : 'Ventilation Visual Mockup & Image Upload')
-                    ->description($isAr ? 'ارفع صورة مروحة السحب المركزية أو حدد مسار الصورة' : 'Upload an inline/ceiling ventilation graphic or set the direct image path')
+                Section::make($isAr ? 'بطاقات المواصفات الفنية البارزة (Spec Metric Cards)' : 'Spec Metric Cards (EC Motor & Sound dB)')
+                    ->description($isAr ? 'البطاقتان المميزتان بجانب النص (EC MOTOR و 18-22 dB)' : 'The two prominent feature cards displayed next to the text')
+                    ->schema([
+                        Repeater::make('spec_cards')
+                            ->label($isAr ? 'بطاقات المواصفات' : 'Metric Cards List')
+                            ->schema([
+                                Grid::make(5)->schema([
+                                    TextInput::make('value_en')->label($isAr ? 'القيمة / الرمز (English)' : 'Title / Value (English)')->required(),
+                                    TextInput::make('value_ar')->label($isAr ? 'القيمة / الرمز (العربية)' : 'Title / Value (Arabic)')->required(),
+                                    TextInput::make('desc_en')->label($isAr ? 'الوصف (English)' : 'Subtitle (English)')->required(),
+                                    TextInput::make('desc_ar')->label($isAr ? 'الوصف (العربية)' : 'Subtitle (Arabic)')->required(),
+                                    TextInput::make('icon')->label($isAr ? 'اسم الأيقونة (Material Symbol)' : 'Icon (Material Symbol)')->default('speed')->required(),
+                                ]),
+                            ])
+                            ->defaultItems(2)
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => ($state['value_en'] ?? '') . ' - ' . ($state['desc_en'] ?? '')),
+                    ]),
+
+                Section::make($isAr ? 'شارات المميزات التقنية (Feature Tag Pills)' : 'Feature Tag Pills')
+                    ->description($isAr ? 'الشارات الدائرية الرمادية أسفل بطاقات المواصفات (مثل: LOW SOUND LEVEL, HIGH STATIC PRESSURE)' : 'Pill badges displayed underneath the metric cards')
+                    ->schema([
+                        Repeater::make('tag_pills')
+                            ->label($isAr ? 'قائمة الشارات' : 'Tag Pills List')
+                            ->schema([
+                                Grid::make(2)->schema([
+                                    TextInput::make('label_en')->label($isAr ? 'النص بالإنجليزية' : 'Pill Label (English)')->required(),
+                                    TextInput::make('label_ar')->label($isAr ? 'النص بالعربية' : 'Pill Label (Arabic)')->required(),
+                                ]),
+                            ])
+                            ->defaultItems(4)
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => $state['label_en'] ?? 'Pill'),
+                    ]),
+
+                Section::make($isAr ? 'صورة النظام ومؤشرات الأداء (3D Visual & Performance Stats)' : '3D System Visual & HUD Metrics')
+                    ->description($isAr ? 'الصورة التوضيحية الثلاثية الأبعاد وإحصائيات الأداء الثلاثة أسفلها' : 'Cutaway 3D diagram and the 3 performance metric blocks below it')
                     ->schema([
                         FileUpload::make('image_upload')
                             ->label($isAr ? 'رفع صورة جديدة للمروحة/النظام' : 'Upload Ventilation Image')
@@ -117,10 +191,23 @@ class InternalVentilationSection extends Page implements HasForms
                         TextInput::make('media_url')
                             ->label($isAr ? 'أو مسار الصورة المباشر' : 'Or Direct Image Path')
                             ->default('/assets/ventilation.webp'),
+
+                        Repeater::make('visual_stats')
+                            ->label($isAr ? 'المؤشرات الثلاثة أسفل الصورة' : '3 Performance Indicators Under Visual')
+                            ->schema([
+                                Grid::make(3)->schema([
+                                    TextInput::make('value')->label($isAr ? 'القيمة (مثال: 99.2%)' : 'Metric Value (e.g. 99.2%)')->required(),
+                                    TextInput::make('label_en')->label($isAr ? 'التسمية (English)' : 'Metric Label (English)')->required(),
+                                    TextInput::make('label_ar')->label($isAr ? 'التسمية (العربية)' : 'Metric Label (Arabic)')->required(),
+                                ]),
+                            ])
+                            ->defaultItems(3)
+                            ->collapsible()
+                            ->itemLabel(fn (array $state): ?string => ($state['label_en'] ?? '') . ': ' . ($state['value'] ?? '')),
                     ]),
 
-                Section::make($isAr ? 'الموديلات المعروضة في القسم' : 'Featured Ventilation Models')
-                    ->description($isAr ? 'إدارة الموديلات الثلاثة المعروضة بجانب الصورة الرئيسية' : 'Manage the 3 highlighted equipment models displayed next to the visual')
+                Section::make($isAr ? 'الموديلات المميزة المعتمدة (Featured Models List)' : 'Featured Ventilation Models')
+                    ->description($isAr ? 'إدارة الموديلات الثلاثة البارزة المعروضة في قسم أنظمة التهوية' : 'Manage equipment models showcased for this ventilation category')
                     ->schema([
                         Repeater::make('models')
                             ->label($isAr ? 'قائمة الموديلات' : 'Models List')
@@ -167,12 +254,18 @@ class InternalVentilationSection extends Page implements HasForms
         }
 
         $section->meta = [
-            'models' => $state['models'],
-            'features' => $state['features'] ?? [],
+            'secondary_paragraph' => [
+                'ar' => $state['secondary_paragraph_ar'] ?? '',
+                'en' => $state['secondary_paragraph_en'] ?? '',
+            ],
+            'spec_cards' => $state['spec_cards'] ?? [],
+            'tag_pills' => $state['tag_pills'] ?? [],
+            'visual_stats' => $state['visual_stats'] ?? [],
+            'models' => $state['models'] ?? [],
         ];
 
         $section->is_active = $state['is_active'];
-        $section->sort_order = 4;
+        $section->sort_order = 5;
         $section->save();
 
         Notification::make()

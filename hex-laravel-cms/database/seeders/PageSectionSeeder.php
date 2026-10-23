@@ -214,10 +214,41 @@ class PageSectionSeeder extends Seeder
                 'media_url' => '/assets/ventilation.webp',
                 'meta' => [
                     'badge' => 'ACOUSTIC ENGINEERING',
-                    'features' => [
-                        ['ar' => 'عزل صوتي فائق الهدوء حتى 22 ديسيبل', 'en' => 'Ultra-quiet sound attenuation down to 22 dB'],
-                        ['ar' => 'ضغط استاتيكي مرتفع للمجاري الطويلة', 'en' => 'High static pressure for long duct runs'],
-                        ['ar' => 'محركات إنفرتر VFD موفرة للطاقة 50%', 'en' => 'Energy saving 50% VFD inverter motors'],
+                    'secondary_paragraph' => [
+                        'ar' => 'ندرك مدى أهمية أن تكون هذه الأنظمة تعمل بأقصى كفاءة لتأمين أداء اقتصادي فعال مع الحفاظ على أقل مستوى صوتي ممكن.',
+                        'en' => 'We realize how vital it is for these systems to operate at peak efficiency to secure cost-effective operation while maintaining the lowest possible sound levels.',
+                    ],
+                    'spec_cards' => [
+                        [
+                            'icon' => 'speed',
+                            'value_ar' => 'EC MOTOR',
+                            'value_en' => 'EC MOTOR',
+                            'desc_ar' => 'محركات تيار مستمر موفرة للطاقة وسرعات متغيرة',
+                            'desc_en' => 'Continuous variable speed',
+                        ],
+                        [
+                            'icon' => 'volume_down',
+                            'value_ar' => '18-22 dB',
+                            'value_en' => '18-22 dB',
+                            'desc_ar' => 'أهدأ من الهمس مع عزل هيدروديناميكي متطور',
+                            'desc_en' => 'Super quiet operation',
+                        ],
+                    ],
+                    'tag_pills' => [
+                        ['label_ar' => 'مستوى صوت فائق الهدوء', 'label_en' => 'LOW SOUND LEVEL'],
+                        ['label_ar' => 'ضغط استاتيكي مرتفع', 'label_en' => 'HIGH STATIC PRESSURE'],
+                        ['label_ar' => 'محرك EC موفر للطاقة', 'label_en' => 'ENERGY EFFICIENT MOTOR'],
+                        ['label_ar' => 'سهولة التركيب والصيانة', 'label_en' => 'EASY MAINTENANCE'],
+                    ],
+                    'visual_stats' => [
+                        ['value' => '99.2%', 'label_ar' => 'تدفق هواء مستمر', 'label_en' => 'Continuous Airflow', 'color' => 'secondary'],
+                        ['value' => '38W', 'label_ar' => 'معدل استهلاك', 'label_en' => 'Power Rating', 'color' => 'on-surface'],
+                        ['value' => '0.02 mm/s', 'label_ar' => 'عزل اهتزاز', 'label_en' => 'Vibration Level', 'color' => 'primary'],
+                    ],
+                    'models' => [
+                        ['name' => 'HEX SILENT-X 150', 'tag_ar' => 'فائقة الهدوء', 'tag_en' => 'Whisper Quiet', 'spec_ar' => '180 CFM | 22 dB | محرك ألماني', 'spec_en' => '180 CFM | 22 dB | German Motor', 'link' => '/products/silent-x-150'],
+                        ['name' => 'HEX PRO-DUCT 200', 'tag_ar' => 'ضغط استاتيكي عالي', 'tag_en' => 'High Static Pressure', 'spec_ar' => '420 CFM | 31 dB | قنوات ممتدة', 'spec_en' => '420 CFM | 31 dB | Extended Ducts', 'link' => '/products/pro-duct-200'],
+                        ['name' => 'HEX TURBO-VENT 250', 'tag_ar' => 'أداء صناعي تجاري', 'tag_en' => 'Commercial Heavy Duty', 'spec_ar' => '850 CFM | 38 dB | فئات A+', 'spec_en' => '850 CFM | 38 dB | Class A+', 'link' => '/products/turbo-vent-250'],
                     ],
                 ],
                 'sort_order' => 5,

@@ -597,47 +597,76 @@ export default function ArabicHome() {
                 {vent?.content_ar || 'تؤمن أنظمة التهوية وتجديد الهواء حماية معززة لصحة وراحة الإنسان داخل المباني التي تحتاج بطبيعتها إلى هواء نقي ومتجدد نظراً للظروف العصرية المحاطة بها جميع المباني بمختلف أنواعها واستخداماتها.'}
               </p>
               <p className="font-body-md text-body-md text-tertiary leading-relaxed">
-                ندرك مدى أهمية أن تكون هذه الأنظمة تعمل بأقصى كفاءة لتأمين أداء اقتصادي فعال مع الحفاظ على أقل مستوى صوتي ممكن.
+                {vent?.meta?.secondary_paragraph?.ar || 'ندرك مدى أهمية أن تكون هذه الأنظمة تعمل بأقصى كفاءة لتأمين أداء اقتصادي فعال مع الحفاظ على أقل مستوى صوتي ممكن.'}
               </p>
 
               {/* Spec Metric Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm pt-2">
-                <div className="p-space-sm rounded-lg bg-surface-container-low border border-surface-container-high flex items-center gap-3">
-                  <div className="w-12 h-12 rounded bg-surface-container flex items-center justify-center text-secondary">
-                    <span className="material-symbols-outlined text-2xl">speed</span>
+                {(vent?.meta?.spec_cards && Array.isArray(vent.meta.spec_cards) && vent.meta.spec_cards.length > 0
+                  ? vent.meta.spec_cards
+                  : [
+                      { icon: 'speed', value_ar: 'EC MOTOR', desc_ar: 'محركات تيار مستمر موفرة للطاقة' },
+                      { icon: 'volume_down', value_ar: '18-22 dB', desc_ar: 'أهدأ من الهمس مع عزل هيدروديناميكي' },
+                    ]
+                ).map((card: any, idx: number) => (
+                  <div key={idx} className="p-space-sm rounded-lg bg-surface-container-low border border-surface-container-high flex items-center gap-3">
+                    <div className="w-12 h-12 rounded bg-surface-container flex items-center justify-center text-secondary">
+                      <span className="material-symbols-outlined text-2xl">{card.icon || 'speed'}</span>
+                    </div>
+                    <div>
+                      <span className="font-headline-sm text-headline-sm text-on-surface font-bold">{card.value_ar || card.value_en}</span>
+                      <p className="font-body-sm text-body-sm text-tertiary">{card.desc_ar || card.desc_en}</p>
+                    </div>
                   </div>
-                  <div>
-                    <span className="font-headline-sm text-headline-sm text-on-surface font-bold">EC MOTOR</span>
-                    <p className="font-body-sm text-body-sm text-tertiary">محركات تيار مستمر موفرة للطاقة</p>
-                  </div>
-                </div>
-
-                <div className="p-space-sm rounded-lg bg-surface-container-low border border-surface-container-high flex items-center gap-3">
-                  <div className="w-12 h-12 rounded bg-surface-container flex items-center justify-center text-primary-container">
-                    <span className="material-symbols-outlined text-2xl">volume_down</span>
-                  </div>
-                  <div>
-                    <span className="font-headline-sm text-headline-sm text-on-surface font-bold">18-22 dB</span>
-                    <p className="font-body-sm text-body-sm text-tertiary">أهدأ من الهمس مع عزل هيدروديناميكي</p>
-                  </div>
-                </div>
+                ))}
               </div>
 
               {/* Tag Pills */}
               <div className="flex flex-wrap gap-2 pt-2">
-                <span className="font-label-technical text-label-technical px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface">
-                  مستوى صوت فائق الهدوء
-                </span>
-                <span className="font-label-technical text-label-technical px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface">
-                  ضغط استاتيكي مرتفع
-                </span>
-                <span className="font-label-technical text-label-technical px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface">
-                  محرك EC موفر للطاقة
-                </span>
-                <span className="font-label-technical text-label-technical px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface">
-                  سهولة التركيب والصيانة
-                </span>
+                {(vent?.meta?.tag_pills && Array.isArray(vent.meta.tag_pills) && vent.meta.tag_pills.length > 0
+                  ? vent.meta.tag_pills
+                  : [
+                      { label_ar: 'مستوى صوت فائق الهدوء' },
+                      { label_ar: 'ضغط استاتيكي مرتفع' },
+                      { label_ar: 'محرك EC موفر للطاقة' },
+                      { label_ar: 'سهولة التركيب والصيانة' },
+                    ]
+                ).map((pill: any, idx: number) => (
+                  <span key={idx} className="font-label-technical text-label-technical px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface">
+                    {pill.label_ar || pill.label_en}
+                  </span>
+                ))}
               </div>
+
+              {/* Featured Ventilation Models from CMS */}
+              {vent?.meta?.models && Array.isArray(vent.meta.models) && vent.meta.models.length > 0 && (
+                <div className="pt-3 border-t border-surface-container-high/60 space-y-2">
+                  <span className="font-label-metric text-label-metric text-tertiary uppercase tracking-wider block">
+                    الموديلات المعتمدة في هذا القسم
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {vent.meta.models.map((m: any, idx: number) => (
+                      <Link
+                        key={idx}
+                        href={m.link || '/products'}
+                        className="p-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high border border-surface-container-high/70 transition-all flex flex-col justify-between group"
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="font-body-sm text-xs font-bold text-on-surface group-hover:text-primary transition-colors truncate">
+                            {m.name}
+                          </span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold whitespace-nowrap">
+                            {m.tag_ar || m.tag_en}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-tertiary mt-1 truncate">
+                          {m.spec_ar || m.spec_en}
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* Column: Visual Cutaway Diagram (6 Cols) */}
@@ -666,18 +695,21 @@ export default function ArabicHome() {
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 pt-2 text-center">
-                  <div className="p-2 rounded bg-surface-container">
-                    <span className="font-label-metric text-label-metric text-tertiary block">تدفق هواء مستمر</span>
-                    <span className="font-headline-sm text-headline-sm font-bold text-secondary">99.2%</span>
-                  </div>
-                  <div className="p-2 rounded bg-surface-container">
-                    <span className="font-label-metric text-label-metric text-tertiary block">معدل استهلاك</span>
-                    <span className="font-headline-sm text-headline-sm font-bold text-on-surface">38W</span>
-                  </div>
-                  <div className="p-2 rounded bg-surface-container">
-                    <span className="font-label-metric text-label-metric text-tertiary block">عزل اهتزاز</span>
-                    <span className="font-headline-sm text-headline-sm font-bold text-primary">0.02 mm/s</span>
-                  </div>
+                  {(vent?.meta?.visual_stats && Array.isArray(vent.meta.visual_stats) && vent.meta.visual_stats.length > 0
+                    ? vent.meta.visual_stats
+                    : [
+                        { label_ar: 'تدفق هواء مستمر', value: '99.2%', color: 'secondary' },
+                        { label_ar: 'معدل استهلاك', value: '38W', color: 'on-surface' },
+                        { label_ar: 'عزل اهتزاز', value: '0.02 mm/s', color: 'primary' },
+                      ]
+                  ).map((stat: any, idx: number) => (
+                    <div key={idx} className="p-2 rounded bg-surface-container">
+                      <span className="font-label-metric text-label-metric text-tertiary block">{stat.label_ar || stat.label_en}</span>
+                      <span className={`font-headline-sm text-headline-sm font-bold ${stat.color === 'secondary' ? 'text-secondary' : stat.color === 'primary' ? 'text-primary' : 'text-on-surface'}`}>
+                        {stat.value}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>

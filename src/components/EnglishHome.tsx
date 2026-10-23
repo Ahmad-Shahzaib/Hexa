@@ -609,18 +609,21 @@ export default function EnglishHome() {
                 </div>
 
                 <div className="grid grid-cols-3 gap-2 pt-2 text-center">
-                  <div className="p-2 rounded bg-surface-container">
-                    <span className="font-label-metric text-label-metric text-tertiary block">Continuous Airflow</span>
-                    <span className="font-headline-sm text-headline-sm font-bold text-secondary">99.2%</span>
-                  </div>
-                  <div className="p-2 rounded bg-surface-container">
-                    <span className="font-label-metric text-label-metric text-tertiary block">Power Rating</span>
-                    <span className="font-headline-sm text-headline-sm font-bold text-on-surface">38W</span>
-                  </div>
-                  <div className="p-2 rounded bg-surface-container">
-                    <span className="font-label-metric text-label-metric text-tertiary block">Vibration Level</span>
-                    <span className="font-headline-sm text-headline-sm font-bold text-primary">0.02 mm/s</span>
-                  </div>
+                  {(vent?.meta?.visual_stats && Array.isArray(vent.meta.visual_stats) && vent.meta.visual_stats.length > 0
+                    ? vent.meta.visual_stats
+                    : [
+                        { label_en: 'Continuous Airflow', value: '99.2%', color: 'secondary' },
+                        { label_en: 'Power Rating', value: '38W', color: 'on-surface' },
+                        { label_en: 'Vibration Level', value: '0.02 mm/s', color: 'primary' },
+                      ]
+                  ).map((stat: any, idx: number) => (
+                    <div key={idx} className="p-2 rounded bg-surface-container">
+                      <span className="font-label-metric text-label-metric text-tertiary block">{stat.label_en || stat.label_ar}</span>
+                      <span className={`font-headline-sm text-headline-sm font-bold ${stat.color === 'secondary' ? 'text-secondary' : stat.color === 'primary' ? 'text-primary' : 'text-on-surface'}`}>
+                        {stat.value}
+                      </span>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
@@ -638,47 +641,76 @@ export default function EnglishHome() {
                 {vent?.content_en || vent?.content || 'HEX inline duct fans and recovery systems deliver superior performance with exceptional silence. Engineered for seamless integration into false ceilings with minimal energy consumption and maximum air displacement.'}
               </p>
               <p className="font-body-md text-body-md text-tertiary leading-relaxed">
-                We realize how vital it is for these systems to operate at peak efficiency to secure cost-effective operation while maintaining the lowest possible sound levels.
+                {vent?.meta?.secondary_paragraph?.en || 'We realize how vital it is for these systems to operate at peak efficiency to secure cost-effective operation while maintaining the lowest possible sound levels.'}
               </p>
 
               {/* Spec Metric Cards */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm pt-2">
-                <div className="p-space-sm rounded-lg bg-surface-container-low border border-surface-container-high flex items-center gap-3">
-                  <div className="w-12 h-12 rounded bg-surface-container flex items-center justify-center text-secondary">
-                    <span className="material-symbols-outlined text-2xl">speed</span>
+                {(vent?.meta?.spec_cards && Array.isArray(vent.meta.spec_cards) && vent.meta.spec_cards.length > 0
+                  ? vent.meta.spec_cards
+                  : [
+                      { icon: 'speed', value_en: 'EC MOTOR', desc_en: 'Continuous variable speed' },
+                      { icon: 'volume_down', value_en: '18-22 dB', desc_en: 'Super quiet operation' },
+                    ]
+                ).map((card: any, idx: number) => (
+                  <div key={idx} className="p-space-sm rounded-lg bg-surface-container-low border border-surface-container-high flex items-center gap-3">
+                    <div className="w-12 h-12 rounded bg-surface-container flex items-center justify-center text-secondary">
+                      <span className="material-symbols-outlined text-2xl">{card.icon || 'speed'}</span>
+                    </div>
+                    <div>
+                      <span className="font-headline-sm text-headline-sm text-on-surface font-bold">{card.value_en || card.value_ar}</span>
+                      <p className="font-body-sm text-body-sm text-tertiary">{card.desc_en || card.desc_ar}</p>
+                    </div>
                   </div>
-                  <div>
-                    <span className="font-headline-sm text-headline-sm text-on-surface font-bold">EC MOTOR</span>
-                    <p className="font-body-sm text-body-sm text-tertiary">Continuous variable speed</p>
-                  </div>
-                </div>
-
-                <div className="p-space-sm rounded-lg bg-surface-container-low border border-surface-container-high flex items-center gap-3">
-                  <div className="w-12 h-12 rounded bg-surface-container flex items-center justify-center text-primary-container">
-                    <span className="material-symbols-outlined text-2xl">volume_down</span>
-                  </div>
-                  <div>
-                    <span className="font-headline-sm text-headline-sm text-on-surface font-bold">18-22 dB</span>
-                    <p className="font-body-sm text-body-sm text-tertiary">Super quiet operation</p>
-                  </div>
-                </div>
+                ))}
               </div>
 
               {/* Tag Pills */}
               <div className="flex flex-wrap gap-2 pt-2">
-                <span className="font-label-technical text-label-technical px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface">
-                  LOW SOUND LEVEL
-                </span>
-                <span className="font-label-technical text-label-technical px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface">
-                  HIGH STATIC PRESSURE
-                </span>
-                <span className="font-label-technical text-label-technical px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface">
-                  ENERGY EFFICIENT MOTOR
-                </span>
-                <span className="font-label-technical text-label-technical px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface">
-                  EASY MAINTENANCE
-                </span>
+                {(vent?.meta?.tag_pills && Array.isArray(vent.meta.tag_pills) && vent.meta.tag_pills.length > 0
+                  ? vent.meta.tag_pills
+                  : [
+                      { label_en: 'LOW SOUND LEVEL' },
+                      { label_en: 'HIGH STATIC PRESSURE' },
+                      { label_en: 'ENERGY EFFICIENT MOTOR' },
+                      { label_en: 'EASY MAINTENANCE' },
+                    ]
+                ).map((pill: any, idx: number) => (
+                  <span key={idx} className="font-label-technical text-label-technical px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface">
+                    {pill.label_en || pill.label_ar}
+                  </span>
+                ))}
               </div>
+
+              {/* Featured Ventilation Models from CMS */}
+              {vent?.meta?.models && Array.isArray(vent.meta.models) && vent.meta.models.length > 0 && (
+                <div className="pt-3 border-t border-surface-container-high/60 space-y-2">
+                  <span className="font-label-metric text-label-metric text-tertiary uppercase tracking-wider block">
+                    Featured Ventilation Models
+                  </span>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
+                    {vent.meta.models.map((m: any, idx: number) => (
+                      <Link
+                        key={idx}
+                        href={m.link || '/products'}
+                        className="p-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high border border-surface-container-high/70 transition-all flex flex-col justify-between group"
+                      >
+                        <div className="flex items-center justify-between gap-1">
+                          <span className="font-body-sm text-xs font-bold text-on-surface group-hover:text-primary transition-colors truncate">
+                            {m.name}
+                          </span>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-primary/10 text-primary font-semibold whitespace-nowrap">
+                            {m.tag_en || m.tag_ar}
+                          </span>
+                        </div>
+                        <p className="text-[11px] text-tertiary mt-1 truncate">
+                          {m.spec_en || m.spec_ar}
+                        </p>
+                      </Link>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </div>
         </div>
