@@ -6,29 +6,45 @@ import Link from 'next/link';
 import T from '@/components/T';
 import LazyImage from '@/components/LazyImage';
 import { useLanguage } from '@/context/LanguageContext';
-import { getPageSections, PageSectionItem } from '@/lib/api';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import {
+  fetchAboutSections,
+  fetchAboutHero,
+  fetchAboutMission,
+  fetchAboutValues,
+  fetchAboutPillars,
+  fetchAboutManufacturing,
+  fetchAboutCta,
+} from '@/redux/pages/about';
 
 export default function AboutContent() {
   const { isArabic } = useLanguage();
+  const dispatch = useAppDispatch();
   const [activeTab, setActiveTab] = useState<'mep' | 'climate' | 'warranty'>('mep');
-  const [sections, setSections] = useState<Record<string, PageSectionItem>>({});
+
+  // Redux bulk sections
+  const reduxSections = useAppSelector((state) => state.about.sections);
+
+  // Redux dedicated section selectors with fallback to bulk sections
+  const heroSec = useAppSelector((state) => state.aboutHero.data) || reduxSections['about_hero'];
+  const missionSec = useAppSelector((state) => state.aboutMission.data) || reduxSections['about_mission_vision'];
+  const valuesSec = useAppSelector((state) => state.aboutValues.data) || reduxSections['about_values_standards'];
+  const pillarsSec = useAppSelector((state) => state.aboutPillars.data) || reduxSections['about_pillars'];
+  const manufacturingSec = useAppSelector((state) => state.aboutManufacturing.data) || reduxSections['about_manufacturing'];
+  const ctaSec = useAppSelector((state) => state.aboutCta.data) || reduxSections['about_cta'];
 
   useEffect(() => {
-    getPageSections('about').then((data) => {
-      if (data && Object.keys(data).length > 0) {
-        setSections(data);
-      }
-    });
-  }, []);
+    dispatch(fetchAboutSections());
+    dispatch(fetchAboutHero());
+    dispatch(fetchAboutMission());
+    dispatch(fetchAboutValues());
+    dispatch(fetchAboutPillars());
+    dispatch(fetchAboutManufacturing());
+    dispatch(fetchAboutCta());
+  }, [dispatch]);
 
-  const heroSec = sections['about_hero'];
-  const missionSec = sections['about_mission_vision'];
-  const valuesSec = sections['about_values_standards'];
-  const pillarsSec = sections['about_pillars'];
-  const manufacturingSec = sections['about_manufacturing'];
-  const ctaSec = sections['about_cta'];
-
-  const stats = [
+  // Default Stats fallback
+  const defaultStats = [
     {
       value: '+20',
       labelAr: 'عاماً من الريادة الصناعية',
@@ -63,7 +79,20 @@ export default function AboutContent() {
     },
   ];
 
-  const pillars = [
+  const stats =
+    heroSec?.meta?.stats && Array.isArray(heroSec.meta.stats) && heroSec.meta.stats.length > 0
+      ? heroSec.meta.stats.map((s: any) => ({
+          value: s.value,
+          labelAr: s.label_ar || s.labelAr || '',
+          labelEn: s.label_en || s.labelEn || '',
+          subAr: s.sub_ar || s.subAr || '',
+          subEn: s.sub_en || s.subEn || '',
+          icon: s.icon || 'verified',
+        }))
+      : defaultStats;
+
+  // Default Pillars fallback
+  const defaultPillars = [
     {
       image: '/assets/about-factory.webp',
       badgeAr: 'التصنيع الآلي الدقيق',
@@ -118,7 +147,23 @@ export default function AboutContent() {
     },
   ];
 
-  const timeline = [
+  const pillars =
+    pillarsSec?.meta?.bento_cards && Array.isArray(pillarsSec.meta.bento_cards) && pillarsSec.meta.bento_cards.length > 0
+      ? pillarsSec.meta.bento_cards.map((card: any) => ({
+          image: card.image,
+          badgeAr: card.badge_ar || card.badgeAr || '',
+          badgeEn: card.badge_en || card.badgeEn || '',
+          titleAr: card.title_ar || card.titleAr || '',
+          titleEn: card.title_en || card.titleEn || '',
+          descAr: card.desc_ar || card.descAr || '',
+          descEn: card.desc_en || card.descEn || '',
+          tag: card.tag || '',
+          cols: card.cols || 'lg:col-span-6',
+        }))
+      : defaultPillars;
+
+  // Default Timeline fallback
+  const defaultTimeline = [
     {
       year: '2006',
       titleAr: 'التأسيس والانطلاقة الصناعية',
@@ -133,6 +178,7 @@ export default function AboutContent() {
       titleEn: 'Plumbing & Stainless Steel 304 Systems',
       descAr: 'إطلاق خط صفايات ومجاري المياه المقاومة للملوحة من الستانلس ستيل 304 المعالج كيميائياً.',
       descEn: 'Launch of chemical-grade SUS 304 stainless steel floor drains and linear shower channels.',
+      icon: 'water_drop',
     },
     {
       year: '2018',
@@ -160,7 +206,20 @@ export default function AboutContent() {
     },
   ];
 
-  const certifications = [
+  const timeline =
+    manufacturingSec?.meta?.timeline && Array.isArray(manufacturingSec.meta.timeline) && manufacturingSec.meta.timeline.length > 0
+      ? manufacturingSec.meta.timeline.map((item: any) => ({
+          year: item.year,
+          titleAr: item.title_ar || item.titleAr || '',
+          titleEn: item.title_en || item.titleEn || '',
+          descAr: item.desc_ar || item.descAr || '',
+          descEn: item.desc_en || item.descEn || '',
+          icon: item.icon || 'verified',
+        }))
+      : defaultTimeline;
+
+  // Default Certifications fallback
+  const defaultCertifications = [
     {
       code: 'SASO CERTIFIED',
       titleAr: 'الهيئة السعودية للمواصفات والمقاييس',
@@ -195,6 +254,21 @@ export default function AboutContent() {
     },
   ];
 
+  const certifications =
+    valuesSec?.meta?.certifications && Array.isArray(valuesSec.meta.certifications) && valuesSec.meta.certifications.length > 0
+      ? valuesSec.meta.certifications.map((item: any) => ({
+          code: item.code,
+          titleAr: item.title_ar || item.titleAr || '',
+          titleEn: item.title_en || item.titleEn || '',
+          descAr: item.desc_ar || item.descAr || '',
+          descEn: item.desc_en || item.descEn || '',
+          icon: item.icon || 'verified_user',
+        }))
+      : defaultCertifications;
+
+  // Tab content helper
+  const tabData = missionSec?.meta?.tabs?.[activeTab];
+
   return (
     <div className="w-full bg-surface-container-lowest text-on-surface">
       {/* ================= 1. HERO SECTION ================= */}
@@ -202,7 +276,7 @@ export default function AboutContent() {
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
-            src={heroSec?.media_url || "/assets/about-factory.webp"}
+            src={heroSec?.media_url || '/assets/about-factory.webp'}
             alt="HEX Industrial Manufacturing Facility"
             fill
             priority
@@ -221,11 +295,11 @@ export default function AboutContent() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-high border border-surface-container-highest text-secondary font-label-technical text-xs tracking-wider shadow-sm">
               <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-              <span>{heroSec?.meta?.tag || "ABOUT HEX // INDUSTRIAL KSA"}</span>
+              <span>{heroSec?.meta?.tag || 'ABOUT HEX // INDUSTRIAL KSA'}</span>
             </div>
             <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container border border-surface-container-high text-tertiary font-label-technical text-xs">
               <span className="material-symbols-outlined text-[15px] text-primary">verified</span>
-              <span>20+ YEARS OF SAUDI MANUFACTURING</span>
+              <span>{heroSec?.meta?.secondary_tag || '20+ YEARS OF SAUDI MANUFACTURING'}</span>
             </div>
           </div>
 
@@ -311,19 +385,33 @@ export default function AboutContent() {
           {/* Section Heading */}
           <div className="space-y-3 max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 text-secondary font-label-technical text-xs font-bold">
-              <span>MANUFACTURING PILLARS // ركائز الصناعة</span>
+              <span>
+                {pillarsSec
+                  ? isArabic
+                    ? pillarsSec.subtitle_ar || pillarsSec.subtitle || 'MANUFACTURING PILLARS // ركائز الصناعة'
+                    : pillarsSec.subtitle_en || pillarsSec.subtitle || 'MANUFACTURING PILLARS // ركائز الصناعة'
+                  : 'MANUFACTURING PILLARS // ركائز الصناعة'}
+              </span>
             </div>
             <h2 className="font-display-hero text-2xl sm:text-3xl md:text-4xl text-on-surface font-extrabold">
-              <T
-                ar="هندسة تصنيعية متقدمة تضمن أقصى درجات الاعتمادية"
-                en="Advanced Manufacturing Delivering Maximum Operational Reliability"
-              />
+              {pillarsSec ? (
+                isArabic ? (pillarsSec.title_ar || pillarsSec.title) : (pillarsSec.title_en || pillarsSec.title)
+              ) : (
+                <T
+                  ar="هندسة تصنيعية متقدمة تضمن أقصى درجات الاعتمادية"
+                  en="Advanced Manufacturing Delivering Maximum Operational Reliability"
+                />
+              )}
             </h2>
             <p className="font-body-lg text-sm sm:text-base text-tertiary leading-relaxed">
-              <T
-                ar="نجمع في منشآتنا بين أحدث روبوتات التشكيل المعدني، ومختبرات المحاكاة الديناميكية، وأعلى اختبارات الجودة لتقديم أنظمة ميكانيكية متوافقة مع متطلبات كود البناء السعودي."
-                en="Our facilities combine automated metalworking robotics, aerodynamic CFD chambers, and rigorous thermal testing to deliver systems built for SBC 501 compliance."
-              />
+              {pillarsSec ? (
+                isArabic ? (pillarsSec.content_ar || pillarsSec.content) : (pillarsSec.content_en || pillarsSec.content)
+              ) : (
+                <T
+                  ar="نجمع في منشآتنا بين أحدث روبوتات التشكيل المعدني، ومختبرات المحاكاة الديناميكية، وأعلى اختبارات الجودة لتقديم أنظمة ميكانيكية متوافقة مع متطلبات كود البناء السعودي."
+                  en="Our facilities combine automated metalworking robotics, aerodynamic CFD chambers, and rigorous thermal testing to deliver systems built for SBC 501 compliance."
+                />
+              )}
             </p>
           </div>
 
@@ -345,9 +433,11 @@ export default function AboutContent() {
                   <div className="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/30 to-transparent"></div>
 
                   {/* Corner Tech Tag */}
-                  <div className="absolute top-4 right-4 rtl:right-auto rtl:left-4 z-10 px-2.5 py-1 rounded-md bg-surface-container-lowest/80 backdrop-blur-md border border-surface-container-high text-secondary font-label-technical text-[10px] font-bold">
-                    {card.tag}
-                  </div>
+                  {card.tag && (
+                    <div className="absolute top-4 right-4 rtl:right-auto rtl:left-4 z-10 px-2.5 py-1 rounded-md bg-surface-container-lowest/80 backdrop-blur-md border border-surface-container-high text-secondary font-label-technical text-[10px] font-bold">
+                      {card.tag}
+                    </div>
+                  )}
                 </div>
 
                 {/* Content Details */}
@@ -376,7 +466,7 @@ export default function AboutContent() {
             <div className="lg:col-span-6 relative">
               <div className="relative w-full aspect-[4/3] rounded-2xl overflow-hidden shadow-2xl border border-surface-container-high bg-surface-container">
                 <LazyImage
-                  src="/assets/about-engineering.webp"
+                  src={missionSec?.media_url || '/assets/about-engineering.webp'}
                   alt="HEX Engineering Consultation & BIM Services"
                   fill
                   className="object-cover"
@@ -402,8 +492,16 @@ export default function AboutContent() {
                   <span className="material-symbols-outlined text-2xl">verified_user</span>
                 </div>
                 <div>
-                  <div className="font-label-technical text-xs font-bold text-on-surface">5-YEAR DIRECT WARRANTY</div>
-                  <div className="font-body-sm text-[11px] text-tertiary">ضمان استبدال مباشر بدون لجان فحص</div>
+                  <div className="font-label-technical text-xs font-bold text-on-surface">
+                    {isArabic
+                      ? missionSec?.meta?.warranty_badge?.title_ar || '5-YEAR DIRECT WARRANTY'
+                      : missionSec?.meta?.warranty_badge?.title_en || '5-YEAR DIRECT WARRANTY'}
+                  </div>
+                  <div className="font-body-sm text-[11px] text-tertiary">
+                    {isArabic
+                      ? missionSec?.meta?.warranty_badge?.desc_ar || 'ضمان استبدال مباشر بدون لجان فحص'
+                      : missionSec?.meta?.warranty_badge?.desc_en || 'Immediate direct showroom replacement without delay'}
+                  </div>
                 </div>
               </div>
             </div>
@@ -412,19 +510,31 @@ export default function AboutContent() {
             <div className="lg:col-span-6 space-y-6">
               <div className="space-y-2">
                 <span className="font-label-technical text-xs text-secondary font-bold tracking-wider">
-                  ENGINEERING ADVANTAGE // الميزة الهندسية
+                  {missionSec
+                    ? isArabic
+                      ? missionSec.subtitle_ar || missionSec.subtitle || 'ENGINEERING ADVANTAGE // الميزة الهندسية'
+                      : missionSec.subtitle_en || missionSec.subtitle || 'ENGINEERING ADVANTAGE // الميزة الهندسية'
+                    : 'ENGINEERING ADVANTAGE // الميزة الهندسية'}
                 </span>
                 <h2 className="font-display-hero text-2xl sm:text-3xl md:text-4xl text-on-surface font-extrabold">
-                  <T
-                    ar="حلول متكاملة تُمكّن الاستشاريين والمقاولين في المملكة"
-                    en="Comprehensive Support for Saudi MEP Consultants & Contractors"
-                  />
+                  {missionSec ? (
+                    isArabic ? (missionSec.title_ar || missionSec.title) : (missionSec.title_en || missionSec.title)
+                  ) : (
+                    <T
+                      ar="حلول متكاملة تُمكّن الاستشاريين والمقاولين في المملكة"
+                      en="Comprehensive Support for Saudi MEP Consultants & Contractors"
+                    />
+                  )}
                 </h2>
                 <p className="font-body-lg text-sm sm:text-base text-tertiary leading-relaxed">
-                  <T
-                    ar="لا نكتفي بتوريد المعدات الميكانيكية، بل نوفر منظومة استشارية متكاملة تضمن دقة التصميم وتوافق المخططات وسرعة الاعتماد في كافة مراحل المشروع."
-                    en="We go beyond equipment supply by providing technical sizing, BIM assets, and direct warranty commitments that streamline approvals across all project stages."
-                  />
+                  {missionSec ? (
+                    isArabic ? (missionSec.content_ar || missionSec.content) : (missionSec.content_en || missionSec.content)
+                  ) : (
+                    <T
+                      ar="لا نكتفي بتوريد المعدات الميكانيكية، بل نوفر منظومة استشارية متكاملة تضمن دقة التصميم وتوافق المخططات وسرعة الاعتماد في كافة مراحل المشروع."
+                      en="We go beyond equipment supply by providing technical sizing, BIM assets, and direct warranty commitments that streamline approvals across all project stages."
+                    />
+                  )}
                 </p>
               </div>
 
@@ -472,17 +582,25 @@ export default function AboutContent() {
                     <div className="flex items-center gap-2 text-primary font-bold text-base">
                       <span className="material-symbols-outlined">architecture</span>
                       <h4>
-                        <T
-                          ar="إعداد كراسات الاعتماد والمواصفات وحسابات تدفق الهواء"
-                          en="Submittal Packs, Static Pressure & CFM Sizing"
-                        />
+                        {tabData ? (
+                          isArabic ? (tabData.title_ar || tabData.titleAr) : (tabData.title_en || tabData.titleEn)
+                        ) : (
+                          <T
+                            ar="إعداد كراسات الاعتماد والمواصفات وحسابات تدفق الهواء"
+                            en="Submittal Packs, Static Pressure & CFM Sizing"
+                          />
+                        )}
                       </h4>
                     </div>
                     <p className="font-body-md text-xs sm:text-sm text-tertiary leading-relaxed">
-                      <T
-                        ar="يقدم مهندسونا تقارير تفصيلية تتضمن حسابات CFM الدقيقة طبقاً لمعادلات كود البناء السعودي SBC 501، بالإضافة إلى ملفات Revit BIM ومخططات CAD جاهزة للإدراج الفوري في كراسات المواصفات."
-                        en="Our MEP engineers provide certified CFM sizing schedules compliant with SBC 501, complete with Revit BIM families, CAD detail drawings, and ready-to-submit consultant submittal packages."
-                      />
+                      {tabData ? (
+                        isArabic ? (tabData.desc_ar || tabData.descAr) : (tabData.desc_en || tabData.descEn)
+                      ) : (
+                        <T
+                          ar="يقدم مهندسونا تقارير تفصيلية تتضمن حسابات CFM الدقيقة طبقاً لمعادلات كود البناء السعودي SBC 501، بالإضافة إلى ملفات Revit BIM ومخططات CAD جاهزة للإدراج الفوري في كراسات المواصفات."
+                          en="Our MEP engineers provide certified CFM sizing schedules compliant with SBC 501, complete with Revit BIM families, CAD detail drawings, and ready-to-submit consultant submittal packages."
+                        />
+                      )}
                     </p>
                   </>
                 )}
@@ -492,17 +610,25 @@ export default function AboutContent() {
                     <div className="flex items-center gap-2 text-primary font-bold text-base">
                       <span className="material-symbols-outlined">thermostat</span>
                       <h4>
-                        <T
-                          ar="تصميم هندسي فائق التحمل لدرجات الحرارة والملوحة"
-                          en="Extreme Heat & Saline Coastal Resilience"
-                        />
+                        {tabData ? (
+                          isArabic ? (tabData.title_ar || tabData.titleAr) : (tabData.title_en || tabData.titleEn)
+                        ) : (
+                          <T
+                            ar="تصميم هندسي فائق التحمل لدرجات الحرارة والملوحة"
+                            en="Extreme Heat & Saline Coastal Resilience"
+                          />
+                        )}
                       </h4>
                     </div>
                     <p className="font-body-md text-xs sm:text-sm text-tertiary leading-relaxed">
-                      <T
-                        ar="هياكل خارجية ومجاري مياه مصنوعة من ستانلس ستيل SUS 304 المقاوم لصدأ وتكلس مياه الخليج، مع محركات معزولة كهربائياً تعمل بكفاءة تامة تحت درجات حرارة محيطة تصل إلى 55° مئوية."
-                        en="Vessels and cowls crafted from SUS 304 marine stainless steel withstand saline coastal air and intense sunlight, paired with copper-wound motors rated for 55°C ambient temperatures."
-                      />
+                      {tabData ? (
+                        isArabic ? (tabData.desc_ar || tabData.descAr) : (tabData.desc_en || tabData.descEn)
+                      ) : (
+                        <T
+                          ar="هياكل خارجية ومجاري مياه مصنوعة من ستانلس ستيل SUS 304 المقاوم لصدأ وتكلس مياه الخليج، مع محركات معزولة كهربائياً تعمل بكفاءة تامة تحت درجات حرارة محيطة تصل إلى 55° مئوية."
+                          en="Vessels and cowls crafted from SUS 304 marine stainless steel withstand saline coastal air and intense sunlight, paired with copper-wound motors rated for 55°C ambient temperatures."
+                        />
+                      )}
                     </p>
                   </>
                 )}
@@ -512,17 +638,25 @@ export default function AboutContent() {
                     <div className="flex items-center gap-2 text-primary font-bold text-base">
                       <span className="material-symbols-outlined">verified</span>
                       <h4>
-                        <T
-                          ar="استبدال مباشر وشامل في معارضنا المعتمدة"
-                          en="Immediate Showroom Replacement Without Delays"
-                        />
+                        {tabData ? (
+                          isArabic ? (tabData.title_ar || tabData.titleAr) : (tabData.title_en || tabData.titleEn)
+                        ) : (
+                          <T
+                            ar="استبدال مباشر وشامل في معارضنا المعتمدة"
+                            en="Immediate Showroom Replacement Without Delays"
+                          />
+                        )}
                       </h4>
                     </div>
                     <p className="font-body-md text-xs sm:text-sm text-tertiary leading-relaxed">
-                      <T
-                        ar="نلتزم بضمان استبدال فوري يصل إلى 5 سنوات لجميع مراوح التهوية والمضخات ومعدات HEX المعتمدة، دون اشتراط فترات انتظار طويلة لتقارير الصيانة المعقدة."
-                        en="We provide a direct 5-year replacement commitment across HEX ventilation and fluid systems, enabling immediate unit exchanges directly through our branch network without bureaucratic delays."
-                      />
+                      {tabData ? (
+                        isArabic ? (tabData.desc_ar || tabData.descAr) : (tabData.desc_en || tabData.descEn)
+                      ) : (
+                        <T
+                          ar="نلتزم بضمان استبدال فوري يصل إلى 5 سنوات لجميع مراوح التهوية والمضخات ومعدات HEX المعتمدة، دون اشتراط فترات انتظار طويلة لتقارير الصيانة المعقدة."
+                          en="We provide a direct 5-year replacement commitment across HEX ventilation and fluid systems, enabling immediate unit exchanges directly through our branch network without bureaucratic delays."
+                        />
+                      )}
                     </p>
                   </>
                 )}
@@ -537,19 +671,31 @@ export default function AboutContent() {
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center space-y-3 max-w-2xl mx-auto">
             <span className="font-label-technical text-xs text-secondary font-bold tracking-wider">
-              OUR MILESTONES // محطات الإنجاز
+              {manufacturingSec
+                ? isArabic
+                  ? manufacturingSec.subtitle_ar || manufacturingSec.subtitle || 'OUR MILESTONES // محطات الإنجاز'
+                  : manufacturingSec.subtitle_en || manufacturingSec.subtitle || 'OUR MILESTONES // محطات الإنجاز'
+                : 'OUR MILESTONES // محطات الإنجاز'}
             </span>
             <h2 className="font-display-hero text-2xl sm:text-3xl md:text-4xl text-on-surface font-extrabold">
-              <T
-                ar="عقدان من الابتكار المستمر والتطور الصناعي"
-                en="Two Decades of Continuous Engineering Milestones"
-              />
+              {manufacturingSec ? (
+                isArabic ? (manufacturingSec.title_ar || manufacturingSec.title) : (manufacturingSec.title_en || manufacturingSec.title)
+              ) : (
+                <T
+                  ar="عقدان من الابتكار المستمر والتطور الصناعي"
+                  en="Two Decades of Continuous Engineering Milestones"
+                />
+              )}
             </h2>
             <p className="font-body-md text-sm sm:text-base text-tertiary">
-              <T
-                ar="رحلة متواصلة من التطوير والتوسع لتلبية احتياجات أضخم المشاريع الإنشائية في المملكة العربية السعودية."
-                en="A steady journey of expanding capacity and engineering prowess across the Kingdom of Saudi Arabia."
-              />
+              {manufacturingSec ? (
+                isArabic ? (manufacturingSec.content_ar || manufacturingSec.content) : (manufacturingSec.content_en || manufacturingSec.content)
+              ) : (
+                <T
+                  ar="رحلة متواصلة من التطوير والتوسع لتلبية احتياجات أضخم المشاريع الإنشائية في المملكة العربية السعودية."
+                  en="A steady journey of expanding capacity and engineering prowess across the Kingdom of Saudi Arabia."
+                />
+              )}
             </p>
           </div>
 
@@ -587,13 +733,21 @@ export default function AboutContent() {
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
               <span className="font-label-technical text-xs text-secondary font-bold tracking-wider">
-                CERTIFICATIONS // الاعتمادات والتراخيص
+                {valuesSec
+                  ? isArabic
+                    ? valuesSec.subtitle_ar || valuesSec.subtitle || 'CERTIFICATIONS // الاعتمادات والتراخيص'
+                    : valuesSec.subtitle_en || valuesSec.subtitle || 'CERTIFICATIONS // الاعتمادات والتراخيص'
+                  : 'CERTIFICATIONS // الاعتمادات والتراخيص'}
               </span>
               <h2 className="font-display-hero text-2xl sm:text-3xl md:text-4xl text-on-surface font-extrabold">
-                <T
-                  ar="معايير معتمدة تلبي متطلبات كبرى الهيئات والمكاتب الاستشارية"
-                  en="Accreditations Meeting the Strictest Consultant Requirements"
-                />
+                {valuesSec ? (
+                  isArabic ? (valuesSec.title_ar || valuesSec.title) : (valuesSec.title_en || valuesSec.title)
+                ) : (
+                  <T
+                    ar="معايير معتمدة تلبي متطلبات كبرى الهيئات والمكاتب الاستشارية"
+                    en="Accreditations Meeting the Strictest Consultant Requirements"
+                  />
+                )}
               </h2>
             </div>
             <Link
@@ -638,7 +792,13 @@ export default function AboutContent() {
         <div className="absolute inset-0 bg-primary/5 pointer-events-none"></div>
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary font-label-technical text-xs font-bold">
-            <span>GET IN TOUCH // تواصل معنا اليوم</span>
+            <span>
+              {ctaSec
+                ? isArabic
+                  ? ctaSec.subtitle_ar || ctaSec.subtitle || 'GET IN TOUCH // تواصل معنا اليوم'
+                  : ctaSec.subtitle_en || ctaSec.subtitle || 'GET IN TOUCH // تواصل معنا اليوم'
+                : 'GET IN TOUCH // تواصل معنا اليوم'}
+            </span>
           </div>
 
           <h2 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl font-extrabold text-on-surface max-w-3xl mx-auto leading-tight">
@@ -665,23 +825,35 @@ export default function AboutContent() {
 
           <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
             <Link
-              href="/contact"
+              href={ctaSec?.meta?.cta_primary?.url || '/contact'}
               className="px-8 py-3.5 rounded-full bg-primary text-white font-bold text-base shadow-[0_0_24px_rgba(229,25,36,0.4)] hover:bg-inverse-primary hover:shadow-[0_0_32px_rgba(229,25,36,0.6)] transition-all flex items-center gap-2"
             >
               <span>
-                <T ar="طلب استشارة هندسية وعرض سعر" en="Request Consultation & Quote" />
+                {ctaSec?.meta?.cta_primary ? (
+                  isArabic
+                    ? ctaSec.meta.cta_primary.label_ar || 'طلب استشارة هندسية وعرض سعر'
+                    : ctaSec.meta.cta_primary.label_en || 'Request Consultation & Quote'
+                ) : (
+                  <T ar="طلب استشارة هندسية وعرض سعر" en="Request Consultation & Quote" />
+                )}
               </span>
               <span className="material-symbols-outlined text-[18px]">
                 {isArabic ? 'arrow_back' : 'arrow_forward'}
               </span>
             </Link>
             <Link
-              href="/cfm-calculator"
+              href={ctaSec?.meta?.cta_secondary?.url || '/cfm-calculator'}
               className="px-8 py-3.5 rounded-full bg-surface-container-highest text-on-surface font-semibold text-base hover:bg-surface-bright transition-all flex items-center gap-2"
             >
               <span className="material-symbols-outlined text-[18px] text-secondary">calculate</span>
               <span>
-                <T ar="حاسبة تدفق الهواء CFM" en="CFM Airflow Calculator" />
+                {ctaSec?.meta?.cta_secondary ? (
+                  isArabic
+                    ? ctaSec.meta.cta_secondary.label_ar || 'حاسبة تدفق الهواء CFM'
+                    : ctaSec.meta.cta_secondary.label_en || 'CFM Airflow Calculator'
+                ) : (
+                  <T ar="حاسبة تدفق الهواء CFM" en="CFM Airflow Calculator" />
+                )}
               </span>
             </Link>
           </div>

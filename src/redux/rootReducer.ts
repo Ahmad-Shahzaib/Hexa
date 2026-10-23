@@ -26,6 +26,16 @@ import cfmTeaserSectionReducer from './pages/home/slices/cfmTeaserSectionSlice';
 import warrantySealSectionReducer from './pages/home/slices/warrantySealSectionSlice';
 import consultationSectionReducer from './pages/home/slices/consultationSectionSlice';
 
+// Dedicated About Section Reducers
+import {
+  aboutHeroReducer,
+  aboutMissionReducer,
+  aboutValuesReducer,
+  aboutPillarsReducer,
+  aboutManufacturingReducer,
+  aboutCtaReducer,
+} from './pages/about';
+
 export const rootReducer = combineReducers({
   // Global Pages
   home: homeReducer,
@@ -52,6 +62,14 @@ export const rootReducer = combineReducers({
   homeCfmTeaser: cfmTeaserSectionReducer,
   homeWarrantySeal: warrantySealSectionReducer,
   homeConsultation: consultationSectionReducer,
+
+  // About Specific Dedicated Slices
+  aboutHero: aboutHeroReducer,
+  aboutMission: aboutMissionReducer,
+  aboutValues: aboutValuesReducer,
+  aboutPillars: aboutPillarsReducer,
+  aboutManufacturing: aboutManufacturingReducer,
+  aboutCta: aboutCtaReducer,
 });
 
 export type RootReducerState = ReturnType<typeof rootReducer>;
