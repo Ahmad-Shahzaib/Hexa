@@ -27,48 +27,62 @@ export default function CfmCalculatorEngine() {
   const volumeCuFt = volumeM3 * 35.3147;
   const calculatedCFM = Math.max(50, Math.round((volumeCuFt * usage) / 60));
 
-  let suggestedModel = 'HEX FAN PRO 200';
-  let suggestedModelAr = 'مروحة مجاري دائرية HEX FAN PRO 200';
-  let suggestedModelSub = 'Extraction capacity up to 600 CFM • Acoustic level < 26 dB';
-  let suggestedModelSubAr = 'قدرة سحب حتى 600 CFM • مستوى صوت منخفض < 26 dB';
+  let suggestedModel = 'HEX FAN AHS 120';
+  let suggestedModelAr = 'مروحة سقف مخفية HEX FAN AHS 120';
+  let suggestedModelSub = 'Extraction capacity 101 - 140 CFM • Best Seller';
+  let suggestedModelSubAr = 'قدرة سحب 101 - 140 CFM • الأكثر مبيعاً لدورات المياه';
   let modelImage = '/assets/ventilation.webp';
   let modelSlug = 'ventilation-inline-duct';
+  let storeUrl = 'https://alhulafa.com/ar/qQVXDmV';
 
-  if (calculatedCFM <= 250) {
-    suggestedModel = 'HEX SILENT AIR 150';
-    suggestedModelAr = 'شفاط مدمج فائق الهدوء HEX SILENT AIR 150';
-    suggestedModelSub = 'Extraction capacity up to 280 CFM • Whisper quiet < 22 dB';
-    suggestedModelSubAr = 'قدرة سحب حتى 280 CFM • همس فائق الهدوء < 22 dB';
+  if (calculatedCFM <= 100) {
+    suggestedModel = 'HEX FAN AHS 90';
+    suggestedModelAr = 'مروحة سقف مخفية فائقة الهدوء HEX FAN AHS 90';
+    suggestedModelSub = 'Extraction capacity up to 100 CFM • Whisper quiet < 20 dB';
+    suggestedModelSubAr = 'قدرة سحب حتى 100 CFM • مستوى صوت منخفض فائق الهدوء';
     modelImage = '/assets/ventilation.webp';
     modelSlug = 'ventilation-inline-duct';
-  } else if (calculatedCFM <= 550) {
-    suggestedModel = 'HEX FAN PRO 200';
-    suggestedModelAr = 'مروحة مجاري دائرية HEX FAN PRO 200';
-    suggestedModelSub = 'Extraction capacity up to 600 CFM • Acoustic attenuation < 26 dB';
-    suggestedModelSubAr = 'قدرة سحب حتى 600 CFM • مستوى صوت منخفض < 26 dB';
+    storeUrl = 'https://alhulafa.com/ar/qQVXDmV';
+  } else if (calculatedCFM <= 140) {
+    suggestedModel = 'HEX FAN AHS 120';
+    suggestedModelAr = 'مروحة سقف مخفية HEX FAN AHS 120 (الأكثر مبيعاً)';
+    suggestedModelSub = 'Extraction capacity 101 - 140 CFM • Standard bathrooms';
+    suggestedModelSubAr = 'قدرة سحب 101 - 140 CFM • خيار أمثل لدورات المياه المتوسطة';
     modelImage = '/assets/ventilation.webp';
     modelSlug = 'ventilation-inline-duct';
-  } else if (calculatedCFM <= 950) {
-    suggestedModel = 'HEX HOOD KH9035L / RAPTOR 900';
-    suggestedModelAr = 'شفاط مطابخ KH9035L أو مروحة RAPTOR 900';
-    suggestedModelSub = 'Capacity up to 1,200 CFM • High static pressure & gesture sensors';
-    suggestedModelSubAr = 'سحب عالي حتى 1,200 CFM • ضغط استاتيكي مرتفع ومستشعر حركة';
-    modelImage = '/assets/hood-premium.webp';
-    modelSlug = 'hood-premium';
-  } else if (calculatedCFM <= 1500) {
-    suggestedModel = 'HEX RAPTOR 1300';
-    suggestedModelAr = 'مروحة أسطح طاردة مركزية HEX RAPTOR 1300';
-    suggestedModelSub = 'Capacity up to 1,850 CFM • Centrifugal cowl for high static load';
-    suggestedModelSubAr = 'قدرة سحب 1,850 CFM • مروحة طاردة مركزية للأحمال العالية';
-    modelImage = '/assets/fan-raptor.webp';
-    modelSlug = 'hex-raptor-1300';
+    storeUrl = 'https://alhulafa.com/ar/qQVXDmV';
+  } else if (calculatedCFM <= 200) {
+    suggestedModel = 'HEX FAN AHS 160';
+    suggestedModelAr = 'مروحة سقف مخفية عالية السحب HEX FAN AHS 160';
+    suggestedModelSub = 'Extraction capacity 141 - 200 CFM • Large bathrooms & pantries';
+    suggestedModelSubAr = 'قدرة سحب 141 - 200 CFM • لدورات المياه الكبيرة والمطابخ الصغيرة';
+    modelImage = '/assets/ventilation.webp';
+    modelSlug = 'ventilation-inline-duct';
+    storeUrl = 'https://alhulafa.com/ar/qQVXDmV';
+  } else if (calculatedCFM <= 300) {
+    suggestedModel = 'HEX FAN AHS 242';
+    suggestedModelAr = 'مروحة سقف كبيرة ثنائية السرعة HEX FAN AHS 242';
+    suggestedModelSub = 'Extraction capacity 201 - 300 CFM • Dual speed heavy duty';
+    suggestedModelSubAr = 'قدرة سحب 201 - 300 CFM • مروحة كبيرة ثنائية السرعة للمطابخ';
+    modelImage = '/assets/ventilation.webp';
+    modelSlug = 'ventilation-inline-duct';
+    storeUrl = 'https://alhulafa.com/ar/qQVXDmV';
+  } else if (calculatedCFM <= 700) {
+    suggestedModel = 'HEX FAN AHS 360';
+    suggestedModelAr = 'مروحة سقف فائقة السحب HEX FAN AHS 360';
+    suggestedModelSub = 'Extraction capacity 301 - 700 CFM • Maximum ceiling airflow';
+    suggestedModelSubAr = 'قدرة سحب 301 - 700 CFM • الأعلى سعة وقوة للمطابخ الواسعة';
+    modelImage = '/assets/ventilation.webp';
+    modelSlug = 'ventilation-inline-duct';
+    storeUrl = 'https://alhulafa.com/ar/qQVXDmV';
   } else {
-    suggestedModel = 'HEX TORNADO-1200';
-    suggestedModelAr = 'مروحة تفريغ رأسي علوية HEX TORNADO-1200';
-    suggestedModelSub = 'Extreme capacity 2,800 CFM / 4,750 m³/h • Heavy industrial rating';
-    suggestedModelSubAr = 'قدرة سحب فائقة 2,800 CFM • مخصصة للمطابخ المركزية والمصانع';
+    suggestedModel = 'HEX TORNADO 1300';
+    suggestedModelAr = 'مروحة طرد رأسي علوية للأسطح HEX TORNADO 1300';
+    suggestedModelSub = 'High-velocity jet 701 - 1,500 CFM • Heavy industrial rating';
+    suggestedModelSubAr = 'قدرة سحب فائقة 701 - 1,500 CFM • طرد رأسي للمطاعم والأسطح';
     modelImage = '/assets/fan-tornado.webp';
     modelSlug = 'hex-tornado-1300';
+    storeUrl = 'https://alhulafa.com/ar/OyqbmGw';
   }
 
   const defaultUsageOptions = [
@@ -371,7 +385,7 @@ export default function CfmCalculatorEngine() {
               <p className="font-body-sm text-xs text-tertiary line-clamp-2">
                 {isArabic ? suggestedModelSubAr : suggestedModelSub}
               </p>
-              <div className="pt-1 flex items-center gap-2">
+              <div className="pt-1 flex flex-wrap items-center gap-3">
                 <Link
                   href={`/products/${modelSlug}`}
                   className="text-xs font-body-sm text-primary hover:underline font-bold inline-flex items-center gap-0.5"
@@ -381,6 +395,17 @@ export default function CfmCalculatorEngine() {
                     {isArabic ? 'arrow_back' : 'arrow_forward'}
                   </span>
                 </Link>
+                {storeUrl && (
+                  <a
+                    href={storeUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-body-sm text-secondary hover:underline font-bold inline-flex items-center gap-0.5"
+                  >
+                    <span>{isArabic ? 'عرض في المتجر الإلكتروني' : 'View on Store'}</span>
+                    <span className="material-symbols-outlined text-[13px]">open_in_new</span>
+                  </a>
+                )}
               </div>
             </div>
           </div>
