@@ -4,19 +4,20 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useLanguage } from '@/context/LanguageContext';
-import { getNavigationFooter, NavigationFooterData } from '@/lib/api';
+import { NavigationFooterData } from '@/lib/api';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { fetchNavigationFooter } from '@/redux/pages/navigation';
 
 export default function Footer() {
   const { isArabic, setLanguage } = useLanguage();
+  const dispatch = useAppDispatch();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
-  const [footerData, setFooterData] = useState<NavigationFooterData | null>(null);
+  const footerData = useAppSelector((state) => state.navigation.footer);
 
   useEffect(() => {
-    getNavigationFooter().then((data) => {
-      if (data) setFooterData(data);
-    });
-  }, []);
+    dispatch(fetchNavigationFooter());
+  }, [dispatch]);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
