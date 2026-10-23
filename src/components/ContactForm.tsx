@@ -2,11 +2,18 @@
 
 import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { submitContactInquiry } from '@/redux/pages/contact';
 import { Loader2 } from 'lucide-react';
-import { submitQuote } from '@/lib/api';
 
 export default function ContactForm() {
   const { isArabic } = useLanguage();
+  const dispatch = useAppDispatch();
+
+  // Read form configuration from Redux
+  const reduxSections = useAppSelector((state) => state.contact.sections);
+  const formConfigSec = useAppSelector((state) => state.contactForm.data) || reduxSections['contact_form_config'];
+
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formData, setFormData] = useState({
@@ -17,17 +24,46 @@ export default function ContactForm() {
     message: '',
   });
 
+  const defaultProjectOptions = [
+    { value: 'villa', label_ar: 'فيلا سكنية خاصة', label_en: 'Private Villa' },
+    { value: 'commercial', label_ar: 'مجمع تجاري / مطاعم', label_en: 'Commercial / Dining' },
+    { value: 'hospitality', label_ar: 'فندقي أو سكني ضخم', label_en: 'Mega Hospitality' },
+    { value: 'industrial', label_ar: 'مستودع أو منشأة صناعية', label_en: 'Industrial / Warehouse' },
+  ];
+
+  const projectOptions = (formConfigSec?.meta?.input_fields?.project_type?.options as any[]) || defaultProjectOptions;
+  const nameLabel = isArabic
+    ? formConfigSec?.meta?.input_fields?.name?.label_ar || 'الاسم الكامل أو اسم المنشأة'
+    : formConfigSec?.meta?.input_fields?.name?.label_en || 'Full Name or Company';
+  const phoneLabel = isArabic
+    ? formConfigSec?.meta?.input_fields?.phone?.label_ar || 'رقم الجوال'
+    : formConfigSec?.meta?.input_fields?.phone?.label_en || 'Phone Number';
+  const emailLabel = isArabic
+    ? formConfigSec?.meta?.input_fields?.email?.label_ar || 'البريد الإلكتروني المهني'
+    : formConfigSec?.meta?.input_fields?.email?.label_en || 'Work Email';
+  const projectTypeLabel = isArabic
+    ? formConfigSec?.meta?.input_fields?.project_type?.label_ar || 'نوع المشروع'
+    : formConfigSec?.meta?.input_fields?.project_type?.label_en || 'Project Sector';
+  const messageLabel = isArabic
+    ? formConfigSec?.meta?.input_fields?.message?.label_ar || 'المواصفات والمتطلبات المطلوبة'
+    : formConfigSec?.meta?.input_fields?.message?.label_en || 'Specifications & Details';
+  const submitButtonText = isArabic
+    ? formConfigSec?.meta?.submit_button?.label_ar || 'إرسال طلب الاستشارة والتسعيرة'
+    : formConfigSec?.meta?.submit_button?.label_en || 'Submit Consultation Request';
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsSubmitting(true);
     try {
-      await submitQuote({
-        full_name: formData.name,
-        phone: formData.phone,
-        email: formData.email,
-        project_type: formData.projectType,
-        notes: formData.message,
-      });
+      await dispatch(
+        submitContactInquiry({
+          full_name: formData.name,
+          phone: formData.phone,
+          email: formData.email,
+          project_type: formData.projectType,
+          notes: formData.message,
+        })
+      );
     } catch (err) {
       console.warn('Quote submission notice:', err);
     } finally {
@@ -59,7 +95,7 @@ export default function ContactForm() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
         <div className="flex flex-col gap-1">
           <label className="font-body-sm text-body-sm text-tertiary">
-            {isArabic ? 'الاسم الكامل أو اسم المنشأة' : 'Full Name or Company'}
+            {nameLabel}
           </label>
           <input
             required
@@ -72,7 +108,7 @@ export default function ContactForm() {
         </div>
         <div className="flex flex-col gap-1">
           <label className="font-body-sm text-body-sm text-tertiary">
-            {isArabic ? 'رقم الجوال' : 'Phone Number'}
+            {phoneLabel}
           </label>
           <input
             required
@@ -88,7 +124,7 @@ export default function ContactForm() {
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
         <div className="flex flex-col gap-1">
           <label className="font-body-sm text-body-sm text-tertiary">
-            {isArabic ? 'البريد الإلكتروني المهني' : 'Work Email'}
+            {emailLabel}
           </label>
           <input
             required
@@ -101,24 +137,25 @@ export default function ContactForm() {
         </div>
         <div className="flex flex-col gap-1">
           <label className="font-body-sm text-body-sm text-tertiary">
-            {isArabic ? 'نوع المشروع' : 'Project Sector'}
+            {projectTypeLabel}
           </label>
           <select
             value={formData.projectType}
             onChange={(e) => setFormData({ ...formData, projectType: e.target.value })}
             className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container border border-surface-container-high"
           >
-            <option value="villa">{isArabic ? 'فيلا سكنية خاصة' : 'Private Residential Villa'}</option>
-            <option value="commercial">{isArabic ? 'مجمع تجاري / مطاعم' : 'Commercial Complex / Restaurant'}</option>
-            <option value="hospitality">{isArabic ? 'فندقي أو سكني ضخم' : 'Hospitality / Mega Residential'}</option>
-            <option value="industrial">{isArabic ? 'مستودع أو منشأة صناعية' : 'Industrial Warehouse / Factory'}</option>
+            {projectOptions.map((opt: any) => (
+              <option key={opt.value} value={opt.value}>
+                {isArabic ? opt.label_ar : opt.label_en}
+              </option>
+            ))}
           </select>
         </div>
       </div>
 
       <div className="flex flex-col gap-1">
         <label className="font-body-sm text-body-sm text-tertiary">
-          {isArabic ? 'المواصفات والمتطلبات المطلوبة' : 'Specifications & Details'}
+          {messageLabel}
         </label>
         <textarea
           rows={4}
@@ -146,16 +183,13 @@ export default function ContactForm() {
             </>
           ) : (
             <>
-              <span>{isArabic ? 'إرسال طلب الاستشارة والتسعيرة' : 'Submit Consultation Request'}</span>
+              <span>{submitButtonText}</span>
               <span className="material-symbols-outlined text-[18px]">
-                {isArabic ? 'arrow_back' : 'arrow_forward'}
+                {isArabic ? 'arrow_backward' : 'arrow_forward'}
               </span>
             </>
           )}
         </button>
-        <span className="font-label-metric text-label-metric text-tertiary">
-          {isArabic ? 'استجابة هندسية خلال 24 ساعة' : '24h Technical Turnaround'}
-        </span>
       </div>
     </form>
   );

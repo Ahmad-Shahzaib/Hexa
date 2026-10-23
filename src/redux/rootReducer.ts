@@ -74,6 +74,13 @@ import {
   cfmCtaReducer,
 } from './pages/cfmCalculator';
 
+// Dedicated Contact Section Reducers
+import {
+  contactHeroReducer,
+  contactFormReducer,
+  contactInfoReducer,
+} from './pages/contact';
+
 export const rootReducer = combineReducers({
   // Global Pages
   home: homeReducer,
@@ -138,6 +145,11 @@ export const rootReducer = combineReducers({
   cfmSteps: cfmStepsReducer,
   cfmFaq: cfmFaqReducer,
   cfmCta: cfmCtaReducer,
+
+  // Contact Specific Dedicated Slices
+  contactHero: contactHeroReducer,
+  contactForm: contactFormReducer,
+  contactInfo: contactInfoReducer,
 });
 
 export type RootReducerState = ReturnType<typeof rootReducer>;
