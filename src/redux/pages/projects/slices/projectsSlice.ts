@@ -1,6 +1,7 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { PageSectionItem } from '@/lib/api';
-import { fetchProjectsSections, fetchProjectsList } from '../thunks/projectsThunk';
+import { fetchProjectsSections } from '../thunks/projectsThunk';
+import { fetchProjectsList } from '../thunks/projectsListThunk';
 
 export interface ProjectsState {
   sections: Record<string, PageSectionItem>;
