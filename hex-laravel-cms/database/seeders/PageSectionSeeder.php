@@ -1583,12 +1583,12 @@ class PageSectionSeeder extends Seeder
                 'page' => 'distributor',
                 'section_key' => 'distributor_hero',
                 'title' => [
-                    'ar' => 'انضم إلى شبكة الموزعين المعتمدين لمنتجات HEX في المملكة',
-                    'en' => 'Join HEX Authorized Distributor Network Across Saudi Arabia',
+                    'ar' => 'انضم إلى شبكة موزعي HEX المعتمدين في كافة مناطق المملكة',
+                    'en' => 'Become an Authorized HEX Distributor & Commercial Partner Across KSA',
                 ],
                 'subtitle' => [
-                    'ar' => 'شراكة تجارية استراتيجية، دعم تسويقي وهندسي متكامل، وهوامش ربحية تنافسية في قطاع مواد البناء والتهوية الميكانيكية.',
-                    'en' => 'Strategic partnership, turnkey marketing & engineering support, and superior commercial margins in HVAC & construction.',
+                    'ar' => 'فرص تجارية استثنائية لمعارض الأدوات الصحية ومواد البناء والمقاولات: هوامش ربحية تنافسية، أجنحة عرض ديكورية مجانية، وضمان استبدال فوري 5 سنوات يمنح عملاءك الثقة التامة.',
+                    'en' => 'Exceptional commercial partnership for plumbing showrooms, MEP contractors and building supply merchants: high margins, complimentary showroom POS displays, and unconditional 5-year replacement warranty.',
                 ],
                 'content' => [
                     'ar' => 'نفتح آفاق التعاون مع كبرى شركات تجارة مواد البناء والتجهيزات الميكانيكية لتوزيع منتجات HEX المعتمدة في كافة مناطق المملكة ودول الخليج العربي.',
@@ -1596,57 +1596,89 @@ class PageSectionSeeder extends Seeder
                 ],
                 'media_url' => '/assets/about-warehouse.webp',
                 'meta' => [
-                    'tag' => 'DISTRIBUTOR PARTNERSHIP // KSA',
-                    'hotline' => '+966 13 800 0000',
-                    'email' => 'partners@hex-sa.com',
+                    'tag' => 'HEX COMMERCIAL PARTNERSHIP // B2B NETWORK',
+                    'subtag' => 'TERRITORY PROTECTION GUARANTEED',
+                    'metrics' => [
+                        [
+                            'metric' => '5 Years',
+                            'label_ar' => 'ضمان استبدال فوري معتمد',
+                            'label_en' => 'Immediate Swap Warranty',
+                            'sub_ar' => 'من المعرض مباشرة دون انتظار',
+                            'sub_en' => 'Showroom counter direct',
+                            'icon' => 'workspace_premium',
+                        ],
+                        [
+                            'metric' => 'Free POS',
+                            'label_ar' => 'تجهيز أجنحة العرض مجاناً',
+                            'label_en' => 'Complimentary POS Stands',
+                            'sub_ar' => 'وحدات تفاعلية عصرية',
+                            'sub_en' => 'Modern interactive displays',
+                            'icon' => 'storefront',
+                        ],
+                        [
+                            'metric' => '24-48h',
+                            'label_ar' => 'سرعة التوريد من المستودعات',
+                            'label_en' => 'Rapid Factory Dispatch',
+                            'sub_ar' => 'مستودعات الدمام والرياض',
+                            'sub_en' => 'Central KSA Warehouses',
+                            'icon' => 'local_shipping',
+                        ],
+                        [
+                            'metric' => 'Exclusive',
+                            'label_ar' => 'حماية النطاق الجغرافي',
+                            'label_en' => 'Territory Protection',
+                            'sub_ar' => 'عدم تضارب الموزعين',
+                            'sub_en' => 'No dealer conflict',
+                            'icon' => 'shield',
+                        ],
+                    ],
                 ],
                 'sort_order' => 1,
                 'is_active' => true,
             ],
 
-            // 23. distributor_benefits
+            // 23. distributor_showcase
             [
                 'page' => 'distributor',
-                'section_key' => 'distributor_benefits',
+                'section_key' => 'distributor_showcase',
                 'title' => [
-                    'ar' => 'مزايا برنامج الموزع المعتمد من HEX',
-                    'en' => 'Key Advantages of HEX Authorized Distributor Program',
+                    'ar' => 'جاهزية توريد مستمرة لدعم نمو معرضك',
+                    'en' => 'Reliable Supply Chain to Power Your Retail Growth',
                 ],
                 'subtitle' => [
-                    'ar' => 'منظومة حوافز ودعم فني صممت لنمو أعمالك',
-                    'en' => 'Incentives and technical backing tailored for your business growth',
+                    'ar' => 'بنية لوجستية وصناعية متكاملة',
+                    'en' => 'Integrated Industrial & Logistics Power',
                 ],
-                'content' => null,
+                'content' => [
+                    'ar' => 'نمتلك مستودعات مركزية ومختبرات فحص هندسية تضمن استمرارية توفر المنتجات وشحنها الفوري لكافة مناطق المملكة دون انقطاع.',
+                    'en' => 'Centralized warehousing and ISO-certified testing facilities ensure uninterrupted stock availability across all Saudi territories.',
+                ],
                 'media_url' => null,
                 'meta' => [
-                    'benefits' => [
+                    'items' => [
                         [
-                            'title_ar' => 'حماية جغرافية وحصرية توزيع',
-                            'title_en' => 'Territorial Exclusivity Protection',
-                            'desc_ar' => 'تخصيص مناطق توزيع حصرية تضمن عوائد استثمارك وحماية قنوات البيع الخاصة بك.',
-                            'desc_en' => 'Dedicated geographical coverage protecting your market share and capital investment.',
-                            'icon' => 'verified_user',
+                            'tag' => 'Logistics Hub',
+                            'image' => '/assets/about-warehouse.webp',
+                            'title_ar' => 'المستودعات اللوجستية المركزية',
+                            'title_en' => 'Central Distribution Hubs',
+                            'desc_ar' => 'طاقة استيعابية تتسع لآلاف الوحدات الجاهزة للشحن الفوري إلى معارض الموزعين في أقل من 48 ساعة.',
+                            'desc_en' => 'Expansive inventory capacity ready for immediate dispatch to partner showrooms in under 48 hours.',
                         ],
                         [
-                            'title_ar' => 'هوامش ربحية مجزية وحوافز ربع سنوية',
-                            'title_en' => 'Competitive Margins & Rebates',
-                            'desc_ar' => 'أسعار توريد تفضيلية للموزعين مع برامج بونص ومكافآت على حجم المبيعات الإجمالي.',
-                            'desc_en' => 'Tiered wholesale pricing with milestone volume rebates and performance incentives.',
-                            'icon' => 'trending_up',
+                            'tag' => 'SASO & SBC Lab',
+                            'image' => '/assets/about-quality.webp',
+                            'title_ar' => 'مختبرات الفحص والاعتماد SASO',
+                            'title_en' => 'Certified Testing Laboratories',
+                            'desc_ar' => 'فحص شامل وتدقيق هيدروليكي وكهربائي لكل دفعة إنتاج لضمان 0% عيوب مصنعية وراحة بال مطلقة لعملائك.',
+                            'desc_en' => 'Zero-defect quality testing ensuring full compliance with Saudi Building Code standards and client confidence.',
                         ],
                         [
-                            'title_ar' => 'دعم تسويقي وتجهيز صالات العرض',
-                            'title_en' => 'Showroom Branding & Marketing Kits',
-                            'desc_ar' => 'توفير مجسمات عرض تفاعلية، كتالوجات فاخرة، وعينات تجريبية لمعارضك.',
-                            'desc_en' => 'Turnkey branded display stands, technical catalogs, and interactive demo kits.',
-                            'icon' => 'storefront',
-                        ],
-                        [
-                            'title_ar' => 'اعتماد مباشر بالمشاريع الكبرى',
-                            'title_en' => 'Direct Project Spec Endorsements',
-                            'desc_ar' => 'منتجات معتمدة في كود البناء السعودي SBC 501 ومسجلة في ساسو، تسهل اعتماد المخططات.',
-                            'desc_en' => 'Pre-approved submittals under SBC 501 code accelerating consultant sign-offs.',
-                            'icon' => 'assignment_turned_in',
+                            'tag' => 'Factory Lines',
+                            'image' => '/assets/about-factory.webp',
+                            'title_ar' => 'خطوط إنتاج متطورة',
+                            'title_en' => 'Advanced Industrial Production',
+                            'desc_ar' => 'تصنيع عالي الدقة بمواصفات ألمانية ومحركات نحاسية 100% مع صناديق مجلفنة مقاومة للتآكل والصدأ.',
+                            'desc_en' => 'Precision-engineered components, 100% pure copper motors, and anti-corrosion galvanized casings.',
                         ],
                     ],
                 ],
@@ -1654,55 +1686,212 @@ class PageSectionSeeder extends Seeder
                 'is_active' => true,
             ],
 
-            // 24. distributor_criteria
+            // 24. distributor_benefits
             [
                 'page' => 'distributor',
-                'section_key' => 'distributor_criteria',
+                'section_key' => 'distributor_benefits',
                 'title' => [
-                    'ar' => 'شروط ومعايير الانضمام لشبكة الموزعين المعتمدين',
-                    'en' => 'Distributor Eligibility & Partnership Criteria',
+                    'ar' => 'لماذا يختار أصحاب المعارض شراكة HEX؟',
+                    'en' => 'Why Showroom Owners Choose HEX?',
                 ],
                 'subtitle' => [
-                    'ar' => 'معايير التأهيل لتمثيل علامة HEX في منطقتك',
-                    'en' => 'Accreditation prerequisites to represent HEX brand',
+                    'ar' => 'مزايا حصرية للموزعين والشركاء',
+                    'en' => 'Exclusive Partner Privileges',
                 ],
                 'content' => [
-                    'ar' => 'نحرص على بناء شراكات استراتيجية طويلة الأمد مع مؤسسات وشركات تجارة مواد البناء التي تملك مقومات النمو والتميز والالتزام بخدمة العملاء.',
-                    'en' => 'We partner with established MEP trading houses and building materials companies demonstrating strong regional presence and customer commitment.',
+                    'ar' => 'نموذج عمل مبني على الربحية المتبادلة، الدعم التسويقي الميداني، وحماية استثماراتك في منطقتك.',
+                    'en' => 'A partnership model built on shared profitability, active showroom marketing, and territorial security.',
                 ],
                 'media_url' => null,
                 'meta' => [
-                    'criteria' => [
-                        ['title_ar' => 'سجل تجاري ساري', 'title_en' => 'Valid Commercial Registration (CR)', 'desc_ar' => 'نشاط تجاري قائم في تجارة أو مقاولات مواد البناء والسباكة والتهوية.', 'desc_en' => 'Licensed active commercial registration in HVAC, sanitaryware, or MEP trading.'],
-                        ['title_ar' => 'معرض أو مستودع مهيأ', 'title_en' => 'Showroom / Logistics Warehouse', 'desc_ar' => 'مساحة عرض مهيأة لاستقبال العملاء أو موقع لوجستي للتخزين والتوزيع.', 'desc_en' => 'Equipped retail showroom or designated logistics warehousing in target city.'],
-                        ['title_ar' => 'فريق مبيعات وتسويق نشط', 'title_en' => 'Dedicated Sales Force', 'desc_ar' => 'كادر مبيعات قادر على تسويق منتجات HEX وتغطية مشاريع المقاولات.', 'desc_en' => 'Proactive sales representatives engaging with contractors and architects.'],
-                        ['title_ar' => 'سجل مالي وائتماني سليم', 'title_en' => 'Financial Solvency', 'desc_ar' => 'ملاءة مالية والتزام بالسداد وفق التسهيلات الائتمانية المتفق عليها.', 'desc_en' => 'Sound financial standing adhering to agreed credit lines and payment terms.'],
+                    'benefits' => [
+                        [
+                            'icon' => 'trending_up',
+                            'title_ar' => 'هوامش ربحية مجزية وأسعار جملة تفضيلية',
+                            'title_en' => 'Lucrative Profit Margins & Wholesale Pricing',
+                            'desc_ar' => 'باقات تسعير مصممة خصيصاً للموزعين المعتمدين تتيح لك تحقيق أعلى عائد استثماري لكل متر مربع في معرضك.',
+                            'desc_en' => 'Tiered wholesale pricing that maximizes profitability per square meter of your retail floor.',
+                        ],
+                        [
+                            'icon' => 'verified_user',
+                            'title_ar' => 'ضمان استبدال فوري 5 سنوات من المعرض',
+                            'title_en' => '5-Year Showroom Direct Replacement',
+                            'desc_ar' => 'لا نطلب إرسال القطع للصيانة أو الانتظار؛ يستبدل المعرض القطعة فوراً للعميل وتُعوض من HEX فوراً.',
+                            'desc_en' => 'Zero hassle replacement: exchange on the spot at your counter, backed immediately by HEX inventory.',
+                        ],
+                        [
+                            'icon' => 'store',
+                            'title_ar' => 'تجهيز أجنحة العرض وستاندات الديكور مجاناً',
+                            'title_en' => 'Free Interactive Showroom POS Displays',
+                            'desc_ar' => 'فريق HEX الميداني يقوم بتركيب منصات عرض مضاءة وتفاعلية تعرض عملياً قوة السحب ومزايا المنتجات.',
+                            'desc_en' => 'Professional illuminated demo stands installed by our team to captivate visiting homeowners and consultants.',
+                        ],
+                        [
+                            'icon' => 'share_location',
+                            'title_ar' => 'توجيه عملاء منطقتك لمعرضك مباشرة',
+                            'title_en' => 'Direct Local Project Lead Forwarding',
+                            'desc_ar' => 'نوجه جميع استفسارات المشاريع والمستهلكين الواردة عبر موقع HEX وحملاتنا التسويقية إلى أقرب موزع معتمد.',
+                            'desc_en' => 'Customer inquiries received from our digital marketing channels in your city are routed straight to your store.',
+                        ],
+                        [
+                            'icon' => 'local_shipping',
+                            'title_ar' => 'جاهزية المخزون وسرعة الشحن 24-48 ساعة',
+                            'title_en' => 'Reliable Stock Dispatch within 48h',
+                            'desc_ar' => 'مخزون استراتيجي ضخم في المنطقة الشرقية والوسطى لتلبية طلبيات معارضك ومشاريع عملائك دون أي تأخير.',
+                            'desc_en' => 'Strategic buffer stock maintained in KSA central warehouses ensures your orders are dispatched promptly.',
+                        ],
+                        [
+                            'icon' => 'school',
+                            'title_ar' => 'تدريب فني وهندسي معتمد لموظفيك',
+                            'title_en' => 'Certified Technical & Sales Training',
+                            'desc_ar' => 'نزود فريق المبيعات لديك بدليل حسابات CFM واختيار السعات المناسبة وتفاصيل كود البناء لزيادة المبيعات.',
+                            'desc_en' => 'Comprehensive training for your counter staff covering airflow sizing, MEP guidelines, and upselling.',
+                        ],
                     ],
                 ],
                 'sort_order' => 3,
                 'is_active' => true,
             ],
 
-            // 25. distributor_form_config
+            // 25. distributor_roadmap
             [
                 'page' => 'distributor',
-                'section_key' => 'distributor_form_config',
+                'section_key' => 'distributor_roadmap',
                 'title' => [
-                    'ar' => 'نموذج طلب الانضمام لشبكة موزعي HEX',
-                    'en' => 'HEX Distributor Application & Qualification Form',
+                    'ar' => '4 خطوات سريعة لتصبح موزعاً معتمداً',
+                    'en' => '4 Simple Steps to Become an Authorized Partner',
                 ],
                 'subtitle' => [
-                    'ar' => 'أكمل بيانات منشأتك وسيتواصل معك مدير تطوير الأعمال خلال 48 ساعة',
-                    'en' => 'Complete your company details to connect with our Business Development Director',
+                    'ar' => 'آلية الانضمام والاعتماد',
+                    'en' => 'Onboarding Roadmap',
                 ],
                 'content' => null,
                 'media_url' => null,
                 'meta' => [
-                    'steps' => ['Company Profile', 'Commercial Capability', 'Target Region', 'Review & Submit'],
-                    'hotline' => '+966 13 800 0000',
-                    'email' => 'partners@hex-sa.com',
+                    'steps' => [
+                        [
+                            'step' => '01',
+                            'title_ar' => 'تعبئة استمارة التأهيل',
+                            'title_en' => 'Submit Application',
+                            'desc_ar' => 'تعبئة النموذج أدناه ببيانات منشأتك والمدينة المستهدفة (تستغرق دقيقة واحدة).',
+                            'desc_en' => 'Complete the business qualification form below with your company profile.',
+                        ],
+                        [
+                            'step' => '02',
+                            'title_ar' => 'دراسة الملف والتواصل',
+                            'title_en' => 'Review & Verification',
+                            'desc_ar' => 'يقوم مدير التوزيع الإقليمي بالتواصل معك خلال 24-48 ساعة لمراجعة النطاق الجغرافي.',
+                            'desc_en' => 'Our regional director reviews your territory and connects within 24 to 48 hours.',
+                        ],
+                        [
+                            'step' => '03',
+                            'title_ar' => 'توقيع اتفاقية التوزيع',
+                            'title_en' => 'Commercial Agreement',
+                            'desc_ar' => 'اعتماد أسعار الجملة التفضيلية وتحديد شروط التوريد وحماية المنطقة الجغرافية.',
+                            'desc_en' => 'Finalize discounted wholesale tiers, credit terms, and territory exclusivity.',
+                        ],
+                        [
+                            'step' => '04',
+                            'title_ar' => 'استلام الشحنة والاستاندات',
+                            'title_en' => 'Stock & Showroom Launch',
+                            'desc_ar' => 'شحن الطلبية الأولى فوراً لمعرضك مع تركيب أجنحة العرض وبدء المبيعات رسمياً.',
+                            'desc_en' => 'Dispatch of initial orders and installation of customized POS showroom display units.',
+                        ],
+                    ],
                 ],
                 'sort_order' => 4,
+                'is_active' => true,
+            ],
+
+            // 26. distributor_contact
+            [
+                'page' => 'distributor',
+                'section_key' => 'distributor_contact',
+                'title' => [
+                    'ar' => 'هل تفضل التحدث المباشر مع مسؤول التوزيع؟',
+                    'en' => 'Prefer Direct Consultation with Distribution Manager?',
+                ],
+                'subtitle' => [
+                    'ar' => 'إدارة الموزعين والشراكات التجارية',
+                    'en' => 'Commercial Partnerships Desk',
+                ],
+                'content' => [
+                    'ar' => 'فريقنا التجاري جاهز لمناقشة متطلبات التوريد، وحساب الجدوى لمعرضك، وتزويدك بكتالوج الأسعار فورياً.',
+                    'en' => 'Our commercial team is ready to review your requirements, prepare customized wholesale catalogs, and visit your showroom.',
+                ],
+                'media_url' => null,
+                'meta' => [
+                    'hotline' => '+966 13 800 0000',
+                    'hotline_label_ar' => 'الهاتف الموحد لقطاع الأعمال',
+                    'hotline_label_en' => 'Commercial Hotline',
+                    'whatsapp' => '966555555555',
+                    'whatsapp_label_ar' => 'واتساب قطاع التوزيع المباشر',
+                    'whatsapp_label_en' => 'Direct Partners WhatsApp',
+                    'email' => 'dealers@hex-sa.com',
+                    'email_label_ar' => 'البريد الإلكتروني للشركاء',
+                    'email_label_en' => 'Commercial Relations Email',
+                    'commitments' => [
+                        [
+                            'ar' => 'سرية تامة لجميع البيانات التجارية والمشاريع المسجلة.',
+                            'en' => 'Full confidentiality for all registered customer and project data.',
+                        ],
+                        [
+                            'ar' => 'زيارة ميدانية لمعرضك من مهندس المنتجات لشرح التوصيلات والمواصفات.',
+                            'en' => 'Showroom visit by product engineers to train your sales team.',
+                        ],
+                        [
+                            'ar' => 'شهادة موزع معتمد رسمية ولوحة معتمدة لمدخل المعرض.',
+                            'en' => 'Official Authorized Distributor Certificate and entrance plaque.',
+                        ],
+                    ],
+                ],
+                'sort_order' => 5,
+                'is_active' => true,
+            ],
+
+            // 27. distributor_faqs
+            [
+                'page' => 'distributor',
+                'section_key' => 'distributor_faqs',
+                'title' => [
+                    'ar' => 'الأسئلة الأكثر شيوعاً حول التوزيع',
+                    'en' => 'Commercial Partnership FAQs',
+                ],
+                'subtitle' => [
+                    'ar' => 'إجابات واضحة لاستفساراتك',
+                    'en' => 'Frequently Asked Questions',
+                ],
+                'content' => null,
+                'media_url' => null,
+                'meta' => [
+                    'faqs' => [
+                        [
+                            'q_ar' => 'ما هي الشروط الأساسية لاعتماد المعرض؟',
+                            'q_en' => 'What are the main requirements for distributor approval?',
+                            'a_ar' => 'أن يكون لدى المنشأة سجل تجاري ساري في نشاط تجارة مواد البناء أو الأدوات الصحية أو المقاولات، مع توفر صالة عرض ومساحة مناسبة لتركيب ستاندات العرض.',
+                            'a_en' => 'An active commercial registration in sanitary ware, building supplies, or MEP contracting, along with showroom floor space for displays.',
+                        ],
+                        [
+                            'q_ar' => 'كيف تتم معالجة ضمان الاستبدال الفوري؟',
+                            'q_en' => 'How does the 5-year immediate replacement work?',
+                            'a_ar' => 'يقوم معرضك باستبدال القطعة المعيبة للعميل فوراً من مخزونك دون اشتراط إرسالها للصيانة، ويتم تعويض معرضك بقطعة جديدة مع أول شحنة توريد قادمة.',
+                            'a_en' => 'Your showroom replaces the unit for the customer immediately from stock, and HEX credits your account with a brand-new unit upon next delivery.',
+                        ],
+                        [
+                            'q_ar' => 'هل توجد تسهيلات ائتمانية وسداد آجل؟',
+                            'q_en' => 'Are credit terms and delayed payment options available?',
+                            'a_ar' => 'نعم، بعد استكمال أول طلبيتين وإتمام تقييم التعامل المالي، نوفر خطوط ائتمان وتسهيلات دفع مجدولة وميسرة للموزعين المنتظمين.',
+                            'a_en' => 'Yes, flexible credit facilities are offered to active distributors following initial orders and credit evaluation.',
+                        ],
+                        [
+                            'q_ar' => 'هل تقدم HEX دعماً تسويقياً داخل مدينتي؟',
+                            'q_en' => 'Does HEX provide local marketing and lead support?',
+                            'a_ar' => 'نعم، ندرج معرضك في قائمة موزعينا الرسمية على الموقع، ونوجه عملاء المشاريع السكنية والتجارية في مدينتك للشراء من معرضك مباشرة.',
+                            'a_en' => 'Your showroom is listed on our verified dealer locator and featured in regional contractor campaigns.',
+                        ],
+                    ],
+                ],
+                'sort_order' => 6,
                 'is_active' => true,
             ],
         ];

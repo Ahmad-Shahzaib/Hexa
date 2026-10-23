@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { Loader2 } from 'lucide-react';
-import { submitQuote } from '@/lib/api';
+import { useAppDispatch } from '@/redux/hooks';
+import { submitDistributorLead } from '@/redux/pages/distributor';
 
 export default function DistributorLeadForm() {
   const { isArabic } = useLanguage();
+  const dispatch = useAppDispatch();
   const [step, setStep] = useState<number>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -46,17 +48,19 @@ export default function DistributorLeadForm() {
     const generatedId = `HEX-DIST-${Math.floor(100000 + Math.random() * 900000)}`;
 
     try {
-      // Send lead to backend quote/lead endpoint
-      await submitQuote({
-        full_name: formData.contactPerson,
-        company_name: formData.companyName,
-        phone: formData.phone,
-        email: formData.email,
-        project_type: `DISTRIBUTOR_LEAD: ${formData.businessType}`,
-        project_city: `${formData.region} - ${formData.city}`,
-        required_systems: formData.categories,
-        notes: `[LEAD ID: ${generatedId}] CR: ${formData.crNumber || 'N/A'}, Role: ${formData.role}, Branches: ${formData.branchesCount}, Expected Volume: ${formData.expectedMonthlyVolume}, Existing Showroom: ${formData.hasExistingShowroom}. Additional Notes: ${formData.notes}`,
-      });
+      // Send lead to backend quote/lead endpoint via Redux Thunk
+      await dispatch(
+        submitDistributorLead({
+          full_name: formData.contactPerson,
+          company_name: formData.companyName,
+          phone: formData.phone,
+          email: formData.email,
+          project_type: `DISTRIBUTOR_LEAD: ${formData.businessType}`,
+          project_city: `${formData.region} - ${formData.city}`,
+          required_systems: formData.categories,
+          notes: `[LEAD ID: ${generatedId}] CR: ${formData.crNumber || 'N/A'}, Role: ${formData.role}, Branches: ${formData.branchesCount}, Expected Volume: ${formData.expectedMonthlyVolume}, Existing Showroom: ${formData.hasExistingShowroom}. Additional Notes: ${formData.notes}`,
+        })
+      );
     } catch {
       // Fallback grace
     }

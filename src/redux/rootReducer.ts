@@ -55,6 +55,16 @@ import {
   productDetailReducer,
 } from './pages/products';
 
+// Dedicated Distributor Section Reducers
+import {
+  distributorHeroReducer,
+  distributorShowcaseReducer,
+  distributorBenefitsReducer,
+  distributorRoadmapReducer,
+  distributorContactReducer,
+  distributorFaqReducer,
+} from './pages/distributor';
+
 export const rootReducer = combineReducers({
   // Global Pages
   home: homeReducer,
@@ -104,6 +114,14 @@ export const rootReducer = combineReducers({
   productsCategories: productsCategoriesReducer,
   productsList: productsListReducer,
   productDetail: productDetailReducer,
+
+  // Distributor Specific Dedicated Slices
+  distributorHero: distributorHeroReducer,
+  distributorShowcase: distributorShowcaseReducer,
+  distributorBenefits: distributorBenefitsReducer,
+  distributorRoadmap: distributorRoadmapReducer,
+  distributorContact: distributorContactReducer,
+  distributorFaq: distributorFaqReducer,
 });
 
 export type RootReducerState = ReturnType<typeof rootReducer>;

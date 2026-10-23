@@ -58,6 +58,7 @@ class PageSectionResource extends Resource
                                         'about' => 'About Page (/about)',
                                         'catalogue' => 'Catalogue Page (/products)',
                                         'projects' => 'Projects Page (/projects)',
+                                        'distributor' => 'Distributor Page (/distributor)',
                                         'cfm_calculator' => 'CFM Calculator (/cfm-calculator)',
                                         'contact' => 'Contact Page (/contact)',
                                         'blog' => 'Engineering Bulletin (/blog)',
