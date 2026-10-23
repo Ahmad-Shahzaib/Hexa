@@ -5,22 +5,23 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
-import { getNavigationHeader, NavigationHeaderData } from '@/lib/api';
+import { NavigationHeaderData } from '@/lib/api';
 import { mainCategories } from '@/data/products';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { fetchHomeNav } from '@/redux/pages/home/thunks/homeNavThunk';
 
 export default function Header() {
   const pathname = usePathname();
   const { setLanguage, isArabic } = useLanguage();
+  const dispatch = useAppDispatch();
+  const navData = useAppSelector((state) => state.homeNav.data);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
-  const [navData, setNavData] = useState<NavigationHeaderData | null>(null);
 
   useEffect(() => {
-    getNavigationHeader().then((data) => {
-      if (data) setNavData(data);
-    });
-  }, []);
+    dispatch(fetchHomeNav());
+  }, [dispatch]);
 
   useEffect(() => {
     try {

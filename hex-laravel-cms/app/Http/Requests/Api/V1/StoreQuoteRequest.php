@@ -11,6 +11,27 @@ class StoreQuoteRequest extends FormRequest
         return true;
     }
 
+    public function prepareForValidation(): void
+    {
+        $projectType = strtolower((string) ($this->input('project_type') ?? 'villa'));
+        $mappedType = 'villa';
+        if (str_contains($projectType, 'commercial') || str_contains($projectType, 'تجاري') || str_contains($projectType, 'مكتب')) {
+            $mappedType = 'commercial';
+        } elseif (str_contains($projectType, 'hospitality') || str_contains($projectType, 'فندق') || str_contains($projectType, 'مطعم') || str_contains($projectType, 'كافيه')) {
+            $mappedType = 'hospitality';
+        } elseif (str_contains($projectType, 'industrial') || str_contains($projectType, 'صناعي') || str_contains($projectType, 'مصنع') || str_contains($projectType, 'distributor') || str_contains($projectType, 'موزع')) {
+            $mappedType = 'industrial';
+        }
+
+        $this->merge([
+            'name' => $this->input('name') ?? $this->input('full_name'),
+            'city' => $this->input('city') ?? $this->input('project_city'),
+            'message' => $this->input('message') ?? $this->input('notes'),
+            'project_type' => $mappedType,
+            'source' => $this->input('source') ?? 'home_consultation',
+        ]);
+    }
+
     public function rules(): array
     {
         return [

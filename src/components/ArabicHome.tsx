@@ -5,30 +5,50 @@ import Image from 'next/image';
 import Link from 'next/link';
 import LazyImage from '@/components/LazyImage';
 import { Loader2 } from 'lucide-react';
-import { getPageSections, submitQuote, PageSectionItem } from '@/lib/api';
+import { PageSectionItem } from '@/lib/api';
 import { products } from '@/data/products';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import {
+  fetchHomeSections,
+  fetchHeroSection,
+  fetchPillarsSection,
+  fetchWaterSystemsSection,
+  fetchInternalVentilationSection,
+  fetchKitchenHoodsSection,
+  fetchRoofFansSection,
+  fetchCfmTeaserSection,
+  fetchWarrantySealSection,
+  fetchConsultationSection,
+  submitHomeConsultation,
+} from '@/redux/pages/home';
 
 export default function ArabicHome() {
-  // Dynamic Headless CMS Sections
-  const [sections, setSections] = useState<Record<string, PageSectionItem>>({});
+  const dispatch = useAppDispatch();
+  const reduxSections = useAppSelector((state) => state.home.sections);
+
+  // Redux dedicated section selectors with fallback to bulk sections
+  const hero = useAppSelector((state) => state.homeHero.data) || reduxSections['home_hero'];
+  const pillars = useAppSelector((state) => state.homePillars.data) || reduxSections['home_engineering_pillars'];
+  const water = useAppSelector((state) => state.homeWaterSystems.data) || reduxSections['home_water_systems'];
+  const vent = useAppSelector((state) => state.homeInternalVentilation.data) || reduxSections['home_internal_ventilation'];
+  const hoods = useAppSelector((state) => state.homeKitchenHoods.data) || reduxSections['home_kitchen_hoods'];
+  const roof = useAppSelector((state) => state.homeRoofFans.data) || reduxSections['home_roof_fans'];
+  const cfm = useAppSelector((state) => state.homeCfmTeaser.data) || reduxSections['home_cfm_calculator_teaser'];
+  const warranty = useAppSelector((state) => state.homeWarrantySeal.data) || reduxSections['home_warranty_seal'];
+  const consult = useAppSelector((state) => state.homeConsultation.data) || reduxSections['home_consultation_form'];
 
   useEffect(() => {
-    getPageSections('home').then((data) => {
-      if (data && Object.keys(data).length > 0) {
-        setSections(data);
-      }
-    });
-  }, []);
-
-  const hero = sections['home_hero'];
-  const pillars = sections['home_engineering_pillars'];
-  const water = sections['home_water_systems'];
-  const vent = sections['home_internal_ventilation'];
-  const hoods = sections['home_kitchen_hoods'];
-  const roof = sections['home_roof_fans'];
-  const cfm = sections['home_cfm_calculator_teaser'];
-  const warranty = sections['home_warranty_seal'];
-  const consult = sections['home_consultation_form'];
+    dispatch(fetchHomeSections());
+    dispatch(fetchHeroSection());
+    dispatch(fetchPillarsSection());
+    dispatch(fetchWaterSystemsSection());
+    dispatch(fetchInternalVentilationSection());
+    dispatch(fetchKitchenHoodsSection());
+    dispatch(fetchRoofFansSection());
+    dispatch(fetchCfmTeaserSection());
+    dispatch(fetchWarrantySealSection());
+    dispatch(fetchConsultationSection());
+  }, [dispatch]);
 
   // CFM Calculator state
   const [cfmLength, setCfmLength] = useState<number>(4.0);
@@ -1318,15 +1338,17 @@ export default function ArabicHome() {
                     e.preventDefault();
                     setConsultSubmitting(true);
                     try {
-                      await submitQuote({
-                        full_name: fullName,
-                        phone: phone,
-                        email: `${phone.replace(/[^0-9]/g, '') || 'client'}@hex-client.com`,
-                        project_city: projectCity,
-                        project_type: projectType,
-                        notes: notes,
-                        calculated_cfm: calculatedCFM,
-                      });
+                      await dispatch(
+                        submitHomeConsultation({
+                          full_name: fullName,
+                          phone: phone,
+                          email: `${phone.replace(/[^0-9]/g, '') || 'client'}@hex-client.com`,
+                          project_city: projectCity,
+                          project_type: projectType,
+                          notes: notes,
+                          calculated_cfm: calculatedCFM,
+                        })
+                      ).unwrap();
                       setConsultSubmitted(true);
                     } catch (err) {
                       console.error('Failed to submit quote:', err);

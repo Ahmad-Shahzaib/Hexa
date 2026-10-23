@@ -1,4 +1,6 @@
 import { combineReducers } from '@reduxjs/toolkit';
+
+// Main Page Reducers
 import homeReducer from './pages/home/slices/homeSlice';
 import aboutReducer from './pages/about/slices/aboutSlice';
 import projectsReducer from './pages/projects/slices/projectsSlice';
@@ -11,7 +13,20 @@ import privacyReducer from './pages/privacy/slices/privacySlice';
 import navigationReducer from './pages/navigation/slices/navigationSlice';
 import settingsReducer from './pages/settings/slices/settingsSlice';
 
+// Dedicated Home Section Reducers
+import homeNavReducer from './pages/home/slices/homeNavSlice';
+import heroSectionReducer from './pages/home/slices/heroSectionSlice';
+import pillarsSectionReducer from './pages/home/slices/pillarsSectionSlice';
+import waterSystemsSectionReducer from './pages/home/slices/waterSystemsSectionSlice';
+import internalVentilationSectionReducer from './pages/home/slices/internalVentilationSectionSlice';
+import kitchenHoodsSectionReducer from './pages/home/slices/kitchenHoodsSectionSlice';
+import roofFansSectionReducer from './pages/home/slices/roofFansSectionSlice';
+import cfmTeaserSectionReducer from './pages/home/slices/cfmTeaserSectionSlice';
+import warrantySealSectionReducer from './pages/home/slices/warrantySealSectionSlice';
+import consultationSectionReducer from './pages/home/slices/consultationSectionSlice';
+
 export const rootReducer = combineReducers({
+  // Global Pages
   home: homeReducer,
   about: aboutReducer,
   projects: projectsReducer,
@@ -23,6 +38,18 @@ export const rootReducer = combineReducers({
   privacy: privacyReducer,
   navigation: navigationReducer,
   settings: settingsReducer,
+
+  // Home Specific Dedicated Slices
+  homeNav: homeNavReducer,
+  homeHero: heroSectionReducer,
+  homePillars: pillarsSectionReducer,
+  homeWaterSystems: waterSystemsSectionReducer,
+  homeInternalVentilation: internalVentilationSectionReducer,
+  homeKitchenHoods: kitchenHoodsSectionReducer,
+  homeRoofFans: roofFansSectionReducer,
+  homeCfmTeaser: cfmTeaserSectionReducer,
+  homeWarrantySeal: warrantySealSectionReducer,
+  homeConsultation: consultationSectionReducer,
 });
 
 export type RootReducerState = ReturnType<typeof rootReducer>;

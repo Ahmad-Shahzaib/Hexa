@@ -1,12 +1,10 @@
-function getApiBaseUrl(): string {
-  // If explicitly configured via environment variable (e.g. on Vercel: NEXT_PUBLIC_API_URL=https://api.hex.sa)
+export function getApiBaseUrl(): string {
+  // Primary source of truth: .env / .env.local
   if (process.env.NEXT_PUBLIC_API_URL) {
     return process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '');
   }
 
-  // In the browser: NEVER connect to localhost if visiting from a public domain (e.g. hexa-fawn.vercel.app).
-  // Connecting to localhost from a public HTTPS domain causes Chromium to prompt:
-  // "hexa-fawn.vercel.app wants to access other apps and services on this device" (Private Network Access policy)
+  // Fallback for development if .env is missing
   if (typeof window !== 'undefined') {
     const hostname = window.location.hostname;
     const isLocalhost =
@@ -14,17 +12,11 @@ function getApiBaseUrl(): string {
       hostname === '127.0.0.1' ||
       hostname === '0.0.0.0';
     if (isLocalhost) {
-      return 'http://localhost:8000/api/v1';
+      return 'http://127.0.0.1:8000/api/v1';
     }
-    return '';
   }
 
-  // Server-side (during local development only)
-  if (process.env.NODE_ENV === 'development') {
-    return 'http://localhost:8000/api/v1';
-  }
-
-  return '';
+  return 'http://127.0.0.1:8000/api/v1';
 }
 
 export interface PageSectionItem {
@@ -109,6 +101,26 @@ export async function getPageSections(page: string): Promise<Record<string, Page
   } catch (err) {
     console.warn(`[API] Failed to fetch sections for ${page}:`, err);
     return {};
+  }
+}
+
+/**
+ * Fetch a single modular page section by section key.
+ */
+export async function getSectionByKey(sectionKey: string): Promise<PageSectionItem | null> {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return null;
+  try {
+    const res = await fetch(`${baseUrl}/page-sections/key/${sectionKey}`, {
+      next: { revalidate: 0 },
+      cache: 'no-store',
+    });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json: any = await res.json();
+    return json.data || null;
+  } catch (err) {
+    console.warn(`[API] Failed to fetch section by key ${sectionKey}:`, err);
+    return null;
   }
 }
 
