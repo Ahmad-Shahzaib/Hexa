@@ -947,19 +947,26 @@ class PageSectionSeeder extends Seeder
                 'page' => 'catalogue',
                 'section_key' => 'catalogue_header',
                 'title' => [
-                    'ar' => 'دليل المنتجات والأنظمة الهندسية المعتمدة',
-                    'en' => 'Certified Products & Engineering Systems Catalogue',
+                    'ar' => 'كتالوج المنتجات والأنظمة الهندسية المعتمدة',
+                    'en' => 'Certified Products and Engineering Systems',
                 ],
                 'subtitle' => [
-                    'ar' => 'استكشف أحدث حلول التهوية وتدفق المياه المطابقة للمواصفات السعودية مع ملفات الـ CAD ومواصفات الـ BOQ.',
-                    'en' => 'Explore SBC-compliant HVAC and water systems with downloadable datasheets.',
+                    'ar' => 'أنظمة المياه والصرف المتطورة، أنظمة التهوية الداخلية وشفاطات المطابخ، ومواد التشطيبات المتخصصة المعتمدة لكبرى المشاريع السكنية والتجارية بالمملكة.',
+                    'en' => 'Advanced water and drainage systems, indoor ventilation and kitchen hoods, and specialized finishing materials certified for major projects across KSA.',
                 ],
                 'content' => [
-                    'ar' => 'أنظمة متطورة تشمل شفاطات المجاري الدائرية، مراوح الأسطح، مضخات الإنفرتر الذكية، ومحطات التنقية المركزية.',
-                    'en' => 'Engineering systems spanning inline duct fans, centrifugal roof exhausts, inverter pumps, and central water purification.',
+                    'ar' => 'أنظمة متطورة تشمل شفاطات المجاري الدائرية، مراوح الأسطح، مضخات الإنفرتر الذكية، ومحطات التنقية المركزية المطابقة لكود البناء السعودي SBC 501.',
+                    'en' => 'Engineering systems spanning inline duct fans, centrifugal roof exhausts, inverter pumps, and central water purification compliant with SBC 501.',
                 ],
-                'media_url' => '/assets/catalogue-banner.webp',
+                'media_url' => '/assets/hero.webp',
                 'meta' => [
+                    'tag' => 'HEX CATALOGUE // 2026 EDITION',
+                    'trust_badges' => [
+                        ['icon' => 'verified_user', 'title' => 'SASO Certified', 'sub' => 'ISO 9001:2015'],
+                        ['icon' => 'architecture', 'title' => 'SBC 501 / 601', 'sub' => 'Saudi Building Code'],
+                        ['icon' => 'workspace_premium', 'title' => '5-Year Warranty', 'sub' => 'Immediate Replacement'],
+                        ['icon' => 'local_shipping', 'title' => 'Immediate Dispatch', 'sub' => 'All KSA Regions'],
+                    ],
                     'filters' => [
                         ['key' => 'all', 'label_ar' => 'جميع المنتجات', 'label_en' => 'All Products'],
                         ['key' => 'water-systems', 'label_ar' => 'أنظمة المياه', 'label_en' => 'Water Systems'],
@@ -969,6 +976,32 @@ class PageSectionSeeder extends Seeder
                     ],
                 ],
                 'sort_order' => 1,
+                'is_active' => true,
+            ],
+
+            // 11b. catalogue_cta
+            [
+                'page' => 'catalogue',
+                'section_key' => 'catalogue_cta',
+                'title' => [
+                    'ar' => 'هل تحتاج لمواصفات هندسية خاصة بمشروعك؟',
+                    'en' => 'Need Custom Engineering Specs for Your Project?',
+                ],
+                'subtitle' => [
+                    'ar' => 'ENGINEERING MEP SUPPORT',
+                    'en' => 'ENGINEERING MEP SUPPORT',
+                ],
+                'content' => [
+                    'ar' => 'يقدم فريق مهندسي HEX دراسات تدفق الهواء وحسابات الضغط الهيدروليكي وجداول الكميات للمشاريع الكبرى مجاناً.',
+                    'en' => 'The HEX engineering team provides complimentary airflow simulations, hydraulic pressure calculations, and BOQ schedules for major contractors and consultants.',
+                ],
+                'media_url' => null,
+                'meta' => [
+                    'badge' => 'ENGINEERING MEP SUPPORT',
+                    'cta_primary' => ['label_ar' => 'طلب استشارة هندسية', 'label_en' => 'Request Engineering Consultation', 'url' => '/contact'],
+                    'cta_secondary' => ['label_ar' => 'حاسبة CFM', 'label_en' => 'CFM Calculator', 'url' => '/cfm-calculator'],
+                ],
+                'sort_order' => 2,
                 'is_active' => true,
             ],
 

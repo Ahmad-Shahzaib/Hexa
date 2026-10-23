@@ -7,13 +7,26 @@ import ProductCard from '@/components/ProductCard';
 import { useLanguage } from '@/context/LanguageContext';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { Loader2 } from 'lucide-react';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import {
+  fetchCategories,
+  fetchProductsList,
+  setListSelectedCategory,
+  setListSelectedSubCategory,
+  setListSearchQuery,
+} from '@/redux/pages/products';
 
 export default function Catalogue() {
   const { isArabic } = useLanguage();
+  const dispatch = useAppDispatch();
   const [isPending, startTransition] = useTransition();
   const router = useRouter();
   const pathname = usePathname();
   const searchParams = useSearchParams();
+
+  // Redux state
+  const reduxCategories = useAppSelector((state) => state.productsCategories.items);
+  const reduxProducts = useAppSelector((state) => state.productsList.items);
 
   // Read initial category and subcategory from URL
   const initialCat = searchParams.get('category') || 'all';
@@ -22,6 +35,11 @@ export default function Catalogue() {
   const [activeMainCat, setActiveMainCat] = useState<string>(initialCat);
   const [activeSubCat, setActiveSubCat] = useState<string>(initialSub);
   const [query, setQuery] = useState('');
+
+  useEffect(() => {
+    dispatch(fetchCategories());
+    dispatch(fetchProductsList());
+  }, [dispatch]);
 
   // Sync state if URL changes externally
   useEffect(() => {
@@ -53,6 +71,8 @@ export default function Catalogue() {
   };
 
   const handleSelectMainCat = (catId: string) => {
+    dispatch(setListSelectedCategory(catId));
+    dispatch(fetchProductsList(catId !== 'all' ? { category: catId } : undefined));
     startTransition(() => {
       setActiveMainCat(catId);
       setActiveSubCat('all');
@@ -61,6 +81,7 @@ export default function Catalogue() {
   };
 
   const handleSelectSubCat = (subId: string) => {
+    dispatch(setListSelectedSubCategory(subId));
     startTransition(() => {
       setActiveSubCat(subId);
       updateUrlParams(activeMainCat, subId);

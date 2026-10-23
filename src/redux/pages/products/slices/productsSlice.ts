@@ -1,11 +1,9 @@
 import { createSlice, PayloadAction } from '@reduxjs/toolkit';
 import { PageSectionItem } from '@/lib/api';
-import {
-  fetchProductsSections,
-  fetchCategories,
-  fetchProductsList,
-  fetchProductBySlug,
-} from '../thunks/productsThunk';
+import { fetchProductsSections } from '../thunks/productsThunk';
+import { fetchCategories } from '../thunks/productsCategoriesThunk';
+import { fetchProductsList } from '../thunks/productsListThunk';
+import { fetchProductBySlug } from '../thunks/productDetailThunk';
 
 export interface ProductsState {
   sections: Record<string, PageSectionItem>;
@@ -99,6 +97,7 @@ export const productsSlice = createSlice({
       .addCase(fetchProductBySlug.fulfilled, (state, action) => {
         state.status = 'succeeded';
         state.currentProduct = action.payload;
+        state.lastUpdated = Date.now();
       })
       .addCase(fetchProductBySlug.rejected, (state, action) => {
         state.status = 'failed';

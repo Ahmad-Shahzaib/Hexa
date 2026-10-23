@@ -46,6 +46,15 @@ import {
   projectsListReducer,
 } from './pages/projects';
 
+// Dedicated Products Section Reducers
+import {
+  productsHeaderReducer,
+  productsCtaReducer,
+  productsCategoriesReducer,
+  productsListReducer,
+  productDetailReducer,
+} from './pages/products';
+
 export const rootReducer = combineReducers({
   // Global Pages
   home: homeReducer,
@@ -88,6 +97,13 @@ export const rootReducer = combineReducers({
   projectsTrustMetrics: projectsTrustMetricsReducer,
   projectsCta: projectsCtaReducer,
   projectsList: projectsListReducer,
+
+  // Products Specific Dedicated Slices
+  productsHeader: productsHeaderReducer,
+  productsCta: productsCtaReducer,
+  productsCategories: productsCategoriesReducer,
+  productsList: productsListReducer,
+  productDetail: productDetailReducer,
 });
 
 export type RootReducerState = ReturnType<typeof rootReducer>;
