@@ -879,10 +879,10 @@ export default function EnglishHome() {
           <div className="space-y-space-xs">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-label-metric text-label-metric px-2.5 py-1 rounded bg-secondary text-on-secondary font-bold">
-                HEAVY DUTY
+                {roof?.meta?.badge1?.en || (typeof roof?.meta?.badge1 === 'string' ? roof.meta.badge1 : 'HEAVY DUTY')}
               </span>
               <span className="font-label-metric text-label-metric px-2.5 py-1 rounded bg-primary-container text-on-primary-container font-bold">
-                INDUSTRIAL VENTILATION
+                {roof?.meta?.badge2?.en || (typeof roof?.meta?.badge2 === 'string' ? roof.meta.badge2 : 'INDUSTRIAL VENTILATION')}
               </span>
             </div>
             <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
@@ -895,97 +895,102 @@ export default function EnglishHome() {
 
           {/* Roof Fan Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
-            {/* Tornado */}
-            <div className="bg-surface-container-low rounded-xl p-space-md shadow-lg flex flex-col sm:flex-row gap-space-md items-center group">
-              <div className="space-y-space-xs flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                    VERTICAL DISCHARGE
-                  </span>
-                  <span className="font-label-metric text-label-metric text-primary-container font-bold">
-                    HEAVY INDUSTRIAL
-                  </span>
+            {((roof?.meta?.fans && Array.isArray(roof.meta.fans) && roof.meta.fans.length > 0)
+              ? roof.meta.fans
+              : [
+                  {
+                    image: '/assets/fan-tornado.webp',
+                    model_code: 'HEX TORNADO-1200',
+                    tag1_en: 'VERTICAL DISCHARGE',
+                    tag2_en: 'HEAVY INDUSTRIAL',
+                    title_en: 'HEX TORNADO-1200',
+                    desc_en: 'High-velocity vertical discharge rooftop exhaust fan engineered to eject smoke, grease and high-heat air safely away from roofs.',
+                    capacity_label_en: 'Capacity:',
+                    capacity_value_en: '2,800 CFM',
+                    pressure_label_en: 'Pressure:',
+                    pressure_value_en: '450 Pa',
+                    button_text_en: 'View Specs',
+                    link: '/products/hex-tornado-1300',
+                  },
+                  {
+                    image: '/assets/fan-raptor.webp',
+                    model_code: 'HEX RAPTOR 1300',
+                    tag1_en: 'CENTRIFUGAL ROOF COWL',
+                    tag2_en: 'COMMERCIAL RATED',
+                    title_en: 'HEX RAPTOR 1300',
+                    desc_en: 'Aerodynamic spun aluminum centrifugal roof cowl fan for commercial kitchens, restaurants and facilities with high static loads.',
+                    capacity_label_en: 'Capacity:',
+                    capacity_value_en: '1,850 CFM',
+                    pressure_label_en: 'Pressure:',
+                    pressure_value_en: '380 Pa',
+                    button_text_en: 'View Specs',
+                    link: '/products/hex-raptor-1300',
+                  },
+                ]
+            ).map((fan: any, idx: number) => {
+              const navKey = fan.model_code ? `hex-${fan.model_code.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : `fan-${idx}`;
+              return (
+                <div key={idx} className="bg-surface-container-low rounded-xl p-space-md shadow-lg flex flex-col sm:flex-row gap-space-md items-center group">
+                  <div className="space-y-space-xs flex-1">
+                    <div className="flex items-center gap-2">
+                      {(fan.tag1_en || fan.tag1) && (
+                        <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
+                          {fan.tag1_en || fan.tag1}
+                        </span>
+                      )}
+                      {(fan.tag2_en || fan.tag2) && (
+                        <span className="font-label-metric text-label-metric text-primary-container font-bold">
+                          {fan.tag2_en || fan.tag2}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
+                      {fan.title_en || fan.title || fan.model_code}
+                    </h3>
+                    <p className="font-body-sm text-body-sm text-tertiary">
+                      {fan.desc_en || fan.desc || fan.description}
+                    </p>
+                    <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
+                      {(fan.capacity_label_en || fan.capacity_value_en) && (
+                        <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">
+                          {fan.capacity_label_en ? `${fan.capacity_label_en} ` : 'Capacity: '}{fan.capacity_value_en}
+                        </span>
+                      )}
+                      {(fan.pressure_label_en || fan.pressure_value_en) && (
+                        <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">
+                          {fan.pressure_label_en ? `${fan.pressure_label_en} ` : 'Pressure: '}{fan.pressure_value_en}
+                        </span>
+                      )}
+                      <Link
+                        href={fan.link || '/products'}
+                        onClick={() => setNavigatingSlug(navKey)}
+                        className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs font-bold hover:bg-inverse-primary transition-all"
+                      >
+                        {navigatingSlug === navKey ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-white shrink-0" />
+                            <span>Loading...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>{fan.button_text_en || fan.button_text || 'View Specs'}</span>
+                            <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
+                          </>
+                        )}
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="relative w-44 h-44 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
+                    <LazyImage
+                      src={fan.image || '/assets/fan-tornado.webp'}
+                      alt={fan.title_en || fan.title || fan.model_code || 'Roof Fan'}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform"
+                    />
+                  </div>
                 </div>
-                <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">HEX TORNADO-1200</h3>
-                <p className="font-body-sm text-body-sm text-tertiary">
-                  High-velocity vertical discharge rooftop exhaust fan engineered to eject smoke, grease and high-heat air safely away from roofs.
-                </p>
-                <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
-                  <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">Capacity: 2,800 CFM</span>
-                  <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">Pressure: 450 Pa</span>
-                  <Link
-                    href="/products/hex-tornado-1300"
-                    onClick={() => setNavigatingSlug('hex-tornado-1300')}
-                    className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs font-bold hover:bg-inverse-primary transition-all"
-                  >
-                    {navigatingSlug === 'hex-tornado-1300' ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-white shrink-0" />
-                        <span>Loading...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>View Specs</span>
-                        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                      </>
-                    )}
-                  </Link>
-                </div>
-              </div>
-              <div className="relative w-44 h-44 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
-                <LazyImage src="/assets/fan-tornado.webp"
-                  alt="HEX TORNADO-1200"
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform"
-                />
-              </div>
-            </div>
-
-            {/* Raptor */}
-            <div className="bg-surface-container-low rounded-xl p-space-md shadow-lg flex flex-col sm:flex-row gap-space-md items-center group">
-              <div className="space-y-space-xs flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                    CENTRIFUGAL ROOF COWL
-                  </span>
-                  <span className="font-label-metric text-label-metric text-secondary font-bold">
-                    COMMERCIAL RATED
-                  </span>
-                </div>
-                <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">HEX RAPTOR 1300</h3>
-                <p className="font-body-sm text-body-sm text-tertiary">
-                  Aerodynamic spun aluminum centrifugal roof cowl fan for commercial kitchens, restaurants and facilities with high static loads.
-                </p>
-                <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
-                  <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">Capacity: 1,850 CFM</span>
-                  <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">Pressure: 380 Pa</span>
-                  <Link
-                    href="/products/hex-raptor-1300"
-                    onClick={() => setNavigatingSlug('hex-raptor-1300')}
-                    className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs font-bold hover:bg-inverse-primary transition-all"
-                  >
-                    {navigatingSlug === 'hex-raptor-1300' ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-white shrink-0" />
-                        <span>Loading...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>View Specs</span>
-                        <span className="material-symbols-outlined text-[14px]">arrow_forward</span>
-                      </>
-                    )}
-                  </Link>
-                </div>
-              </div>
-              <div className="relative w-44 h-44 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
-                <LazyImage src="/assets/fan-raptor.webp"
-                  alt="HEX RAPTOR 1300"
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform"
-                />
-              </div>
-            </div>
+              );
+            })}
           </div>
 
           {/* Technical Comparison Table */}
@@ -1003,30 +1008,23 @@ export default function EnglishHome() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-surface-container-high">
-                  <tr className="hover:bg-surface-container/50 transition-colors">
-                    <td className="p-4 font-bold text-on-surface">HEX TORNADO-1200</td>
-                    <td className="p-4 font-label-technical text-tertiary">EC / 1.1 kW</td>
-                    <td className="p-4 font-label-technical text-secondary font-bold">2,800 / 4,750</td>
-                    <td className="p-4 font-label-technical text-tertiary">450 Pa</td>
-                    <td className="p-4 font-label-technical text-tertiary">58 dB</td>
-                    <td className="p-4 font-label-technical text-primary-container font-bold">5 Years Immediate</td>
-                  </tr>
-                  <tr className="hover:bg-surface-container/50 transition-colors">
-                    <td className="p-4 font-bold text-on-surface">HEX RAPTOR 1300</td>
-                    <td className="p-4 font-label-technical text-tertiary">AC Induction / 750W</td>
-                    <td className="p-4 font-label-technical text-secondary font-bold">1,850 / 3,140</td>
-                    <td className="p-4 font-label-technical text-tertiary">380 Pa</td>
-                    <td className="p-4 font-label-technical text-tertiary">52 dB</td>
-                    <td className="p-4 font-label-technical text-primary-container font-bold">5 Years Immediate</td>
-                  </tr>
-                  <tr className="hover:bg-surface-container/50 transition-colors">
-                    <td className="p-4 font-bold text-on-surface">HEX RAPTOR 900</td>
-                    <td className="p-4 font-label-technical text-tertiary">EC / 450W</td>
-                    <td className="p-4 font-label-technical text-secondary font-bold">920 / 1,560</td>
-                    <td className="p-4 font-label-technical text-tertiary">310 Pa</td>
-                    <td className="p-4 font-label-technical text-tertiary">46 dB</td>
-                    <td className="p-4 font-label-technical text-primary-container font-bold">5 Years Immediate</td>
-                  </tr>
+                  {((roof?.meta?.specs_table && Array.isArray(roof.meta.specs_table) && roof.meta.specs_table.length > 0)
+                    ? roof.meta.specs_table
+                    : [
+                        { model: 'HEX TORNADO-1200', motor_power: 'EC / 1.1 kW', airflow: '2,800 / 4,750', pressure: '450 Pa', noise: '58 dB', warranty_en: '5 Years Immediate' },
+                        { model: 'HEX RAPTOR 1300', motor_power: 'AC Induction / 750W', airflow: '1,850 / 3,140', pressure: '380 Pa', noise: '52 dB', warranty_en: '5 Years Immediate' },
+                        { model: 'HEX RAPTOR 900', motor_power: 'EC / 450W', airflow: '920 / 1,560', pressure: '310 Pa', noise: '46 dB', warranty_en: '5 Years Immediate' },
+                      ]
+                  ).map((row: any, idx: number) => (
+                    <tr key={idx} className="hover:bg-surface-container/50 transition-colors">
+                      <td className="p-4 font-bold text-on-surface">{row.model}</td>
+                      <td className="p-4 font-label-technical text-tertiary">{row.motor_power || row.power}</td>
+                      <td className="p-4 font-label-technical text-secondary font-bold">{row.airflow || row.cfm}</td>
+                      <td className="p-4 font-label-technical text-tertiary">{row.pressure}</td>
+                      <td className="p-4 font-label-technical text-tertiary">{row.noise}</td>
+                      <td className="p-4 font-label-technical text-primary-container font-bold">{row.warranty_en || row.warranty || '5 Years Immediate'}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>

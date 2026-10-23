@@ -880,10 +880,10 @@ export default function ArabicHome() {
           <div className="space-y-space-xs">
             <div className="flex flex-wrap items-center gap-2">
               <span className="font-label-metric text-label-metric px-2.5 py-1 rounded bg-secondary text-on-secondary font-bold">
-                HEAVY DUTY
+                {roof?.meta?.badge1?.ar || (typeof roof?.meta?.badge1 === 'string' ? roof.meta.badge1 : 'أداء شاق')}
               </span>
               <span className="font-label-metric text-label-metric px-2.5 py-1 rounded bg-primary-container text-on-primary-container font-bold">
-                INDUSTRIAL VENTILATION
+                {roof?.meta?.badge2?.ar || (typeof roof?.meta?.badge2 === 'string' ? roof.meta.badge2 : 'تهوية صناعية')}
               </span>
             </div>
             <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
@@ -896,133 +896,102 @@ export default function ArabicHome() {
 
           {/* Roof Fan Cards */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-space-lg">
-            {/* Raptor */}
-            <div className="bg-surface-container-low rounded-xl p-space-md shadow-lg flex flex-col sm:flex-row gap-space-md items-center group">
-              <div className="space-y-space-xs flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                    طاردة مركزية
-                  </span>
-                  <span className="font-label-metric text-label-metric text-secondary font-bold">
-                    CENTRIFUGAL ROOF COWL
-                  </span>
+            {((roof?.meta?.fans && Array.isArray(roof.meta.fans) && roof.meta.fans.length > 0)
+              ? roof.meta.fans
+              : [
+                  {
+                    image: '/assets/fan-tornado.webp',
+                    model_code: 'HEX TORNADO-1200',
+                    tag1_ar: 'تفريغ رأسي',
+                    tag2_ar: 'صناعي ثقيل',
+                    title_ar: 'HEX TORNADO-1200',
+                    desc_ar: 'مروحة تفريغ رأسي علوية مصممة لإبعاد الدخان والأبخرة الحارة عن أسطح المباني والمطابخ المركزية والمصانع.',
+                    capacity_label_ar: 'سعة:',
+                    capacity_value_ar: '2,800 CFM',
+                    pressure_label_ar: 'ضغط:',
+                    pressure_value_ar: '450 Pa',
+                    button_text_ar: 'المواصفات',
+                    link: '/products/hex-tornado-1300',
+                  },
+                  {
+                    image: '/assets/fan-raptor.webp',
+                    model_code: 'HEX RAPTOR 1300',
+                    tag1_ar: 'طاردة مركزية',
+                    tag2_ar: 'اعتماد تجاري',
+                    title_ar: 'HEX RAPTOR 1300',
+                    desc_ar: 'مروحة سحب طاردة مركزية للأماكن التجارية والمطابخ ذات الأحمال العالية. غطاء ألومنيوم مسحوب عالي المتانة ومقاوم للتآكل.',
+                    capacity_label_ar: 'سعة:',
+                    capacity_value_ar: '1,850 CFM',
+                    pressure_label_ar: 'ضغط:',
+                    pressure_value_ar: '380 Pa',
+                    button_text_ar: 'المواصفات',
+                    link: '/products/hex-raptor-1300',
+                  },
+                ]
+            ).map((fan: any, idx: number) => {
+              const navKey = fan.model_code ? `hex-${fan.model_code.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : `fan-${idx}`;
+              return (
+                <div key={idx} className="bg-surface-container-low rounded-xl p-space-md shadow-lg flex flex-col sm:flex-row gap-space-md items-center group">
+                  <div className="space-y-space-xs flex-1">
+                    <div className="flex items-center gap-2">
+                      {(fan.tag1_ar || fan.tag1) && (
+                        <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
+                          {fan.tag1_ar || fan.tag1}
+                        </span>
+                      )}
+                      {(fan.tag2_ar || fan.tag2) && (
+                        <span className="font-label-metric text-label-metric text-primary-container font-bold">
+                          {fan.tag2_ar || fan.tag2}
+                        </span>
+                      )}
+                    </div>
+                    <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">
+                      {fan.title_ar || fan.title || fan.model_code}
+                    </h3>
+                    <p className="font-body-sm text-body-sm text-tertiary">
+                      {fan.desc_ar || fan.desc || fan.description}
+                    </p>
+                    <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
+                      {(fan.capacity_label_ar || fan.capacity_value_ar) && (
+                        <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">
+                          {fan.capacity_label_ar ? `${fan.capacity_label_ar} ` : 'سعة: '}{fan.capacity_value_ar}
+                        </span>
+                      )}
+                      {(fan.pressure_label_ar || fan.pressure_value_ar) && (
+                        <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">
+                          {fan.pressure_label_ar ? `${fan.pressure_label_ar} ` : 'ضغط: '}{fan.pressure_value_ar}
+                        </span>
+                      )}
+                      <Link
+                        href={fan.link || '/products'}
+                        onClick={() => setNavigatingSlug(navKey)}
+                        className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs font-bold hover:bg-inverse-primary transition-all"
+                      >
+                        {navigatingSlug === navKey ? (
+                          <>
+                            <Loader2 className="w-3.5 h-3.5 animate-spin text-white shrink-0" />
+                            <span>جاري التحميل...</span>
+                          </>
+                        ) : (
+                          <>
+                            <span>{fan.button_text_ar || fan.button_text || 'المواصفات'}</span>
+                            <span className="material-symbols-outlined text-[14px]">arrow_back</span>
+                          </>
+                        )}
+                      </Link>
+                    </div>
+                  </div>
+                  <div className="relative w-44 h-44 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
+                    <LazyImage
+                      src={fan.image || '/assets/fan-tornado.webp'}
+                      alt={fan.title_ar || fan.title || fan.model_code || 'Roof Fan'}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform"
+                    />
+                  </div>
                 </div>
-                <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">HEX RAPTOR 1300</h3>
-                <p className="font-body-sm text-body-sm text-tertiary">
-                  مروحة سحب طاردة مركزية للأماكن التجارية والمطاعم ذات الأحمال العالية. غطاء ألومنيوم مسحوب عالي المتانة ومقاوم للتآكل.
-                </p>
-                <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
-                  <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">سعة: 1,850 CFM</span>
-                  <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">ضغط: 380 Pa</span>
-                  <Link
-                    href="/products/hex-raptor-1300"
-                    onClick={() => setNavigatingSlug('hex-raptor-1300')}
-                    className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs font-bold hover:bg-inverse-primary transition-all"
-                  >
-                    {navigatingSlug === 'hex-raptor-1300' ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-white shrink-0" />
-                        <span>جاري التحميل...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>المواصفات</span>
-                        <span className="material-symbols-outlined text-[14px]">arrow_back</span>
-                      </>
-                    )}
-                  </Link>
-                </div>
-              </div>
-              <div className="relative w-44 h-44 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
-                <LazyImage src="/assets/fan-raptor.webp"
-                  alt="HEX RAPTOR 1300"
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform"
-                />
-              </div>
-            </div>
-
-            {/* Tornado */}
-            <div className="bg-surface-container-low rounded-xl p-space-md shadow-lg flex flex-col sm:flex-row gap-space-md items-center group">
-              <div className="space-y-space-xs flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                    تفريغ رأسي
-                  </span>
-                  <span className="font-label-metric text-label-metric text-primary-container font-bold">
-                    VERTICAL DISCHARGE
-                  </span>
-                </div>
-                <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">HEX TORNADO-1200</h3>
-                <p className="font-body-sm text-body-sm text-tertiary">
-                  مروحة تفريغ رأسي علوية مصممة لإبعاد الدخان والأبخرة الحارة عن أسطح المباني والمطابخ المركزية والمصانع.
-                </p>
-                <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
-                  <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">سعة: 2,800 CFM</span>
-                  <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">ضغط: 450 Pa</span>
-                  <Link
-                    href="/products/hex-tornado-1300"
-                    onClick={() => setNavigatingSlug('hex-tornado-1300')}
-                    className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs font-bold hover:bg-inverse-primary transition-all"
-                  >
-                    {navigatingSlug === 'hex-tornado-1300' ? (
-                      <>
-                        <Loader2 className="w-3.5 h-3.5 animate-spin text-white shrink-0" />
-                        <span>جاري التحميل...</span>
-                      </>
-                    ) : (
-                      <>
-                        <span>المواصفات</span>
-                        <span className="material-symbols-outlined text-[14px]">arrow_back</span>
-                      </>
-                    )}
-                  </Link>
-                </div>
-              </div>
-              <div className="relative w-44 h-44 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
-                <LazyImage src="/assets/fan-raptor.webp"
-                  alt="HEX RAPTOR 1300"
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform"
-                />
-              </div>
-            </div>
-
-            {/* Tornado */}
-            <div className="bg-surface-container-low rounded-xl p-space-md shadow-lg flex flex-col sm:flex-row gap-space-md items-center group">
-              <div className="space-y-space-xs flex-1">
-                <div className="flex items-center gap-2">
-                  <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-surface-container text-tertiary">
-                    تفريغ رأسي
-                  </span>
-                  <span className="font-label-metric text-label-metric text-primary-container font-bold">
-                    VERTICAL DISCHARGE
-                  </span>
-                </div>
-                <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">HEX TORNADO-1200</h3>
-                <p className="font-body-sm text-body-sm text-tertiary">
-                  مروحة تفريغ رأسي علوية مصممة لإبعاد الدخان والأبخرة الحارة عن أسطح المباني والمطابخ المركزية والمصانع.
-                </p>
-                <div className="pt-2 flex flex-wrap items-center gap-2 text-xs text-tertiary">
-                  <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">سعة: 2,800 CFM</span>
-                  <span className="px-2.5 py-1 rounded bg-surface-container font-label-technical">ضغط: 450 Pa</span>
-                  <Link
-                    href="/products/hex-tornado-1300"
-                    className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs font-bold hover:bg-inverse-primary transition-all"
-                  >
-                    <span>المواصفات</span>
-                    <span className="material-symbols-outlined text-[14px]">arrow_back</span>
-                  </Link>
-                </div>
-              </div>
-              <div className="relative w-44 h-44 shrink-0 rounded-lg overflow-hidden bg-surface-container-high">
-                <LazyImage src="/assets/fan-tornado.webp"
-                  alt="HEX TORNADO-1200"
-                  fill
-                  className="object-cover group-hover:scale-105 transition-transform"
-                />
-              </div>
-            </div>
+              );
+            })}
           </div>
 
           {/* Technical Comparison Table */}
@@ -1040,30 +1009,23 @@ export default function ArabicHome() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-surface-container-high">
-                  <tr className="hover:bg-surface-container/50 transition-colors">
-                    <td className="p-4 font-bold text-on-surface">HEX TORNADO-1200</td>
-                    <td className="p-4 font-label-technical text-tertiary">EC / 1.1 kW</td>
-                    <td className="p-4 font-label-technical text-secondary font-bold">2,800 / 4,750</td>
-                    <td className="p-4 font-label-technical text-tertiary">450 Pa</td>
-                    <td className="p-4 font-label-technical text-tertiary">58 dB</td>
-                    <td className="p-4 font-label-technical text-primary-container font-bold">5 سنوات فوري</td>
-                  </tr>
-                  <tr className="hover:bg-surface-container/50 transition-colors">
-                    <td className="p-4 font-bold text-on-surface">HEX RAPTOR 1300</td>
-                    <td className="p-4 font-label-technical text-tertiary">AC Induction / 750W</td>
-                    <td className="p-4 font-label-technical text-secondary font-bold">1,850 / 3,140</td>
-                    <td className="p-4 font-label-technical text-tertiary">380 Pa</td>
-                    <td className="p-4 font-label-technical text-tertiary">52 dB</td>
-                    <td className="p-4 font-label-technical text-primary-container font-bold">5 سنوات فوري</td>
-                  </tr>
-                  <tr className="hover:bg-surface-container/50 transition-colors">
-                    <td className="p-4 font-bold text-on-surface">HEX RAPTOR 900</td>
-                    <td className="p-4 font-label-technical text-tertiary">EC / 450W</td>
-                    <td className="p-4 font-label-technical text-secondary font-bold">920 / 1,560</td>
-                    <td className="p-4 font-label-technical text-tertiary">310 Pa</td>
-                    <td className="p-4 font-label-technical text-tertiary">46 dB</td>
-                    <td className="p-4 font-label-technical text-primary-container font-bold">5 سنوات فوري</td>
-                  </tr>
+                  {((roof?.meta?.specs_table && Array.isArray(roof.meta.specs_table) && roof.meta.specs_table.length > 0)
+                    ? roof.meta.specs_table
+                    : [
+                        { model: 'HEX TORNADO-1200', motor_power: 'EC / 1.1 kW', airflow: '2,800 / 4,750', pressure: '450 Pa', noise: '58 dB', warranty_ar: '5 سنوات فوري' },
+                        { model: 'HEX RAPTOR 1300', motor_power: 'AC Induction / 750W', airflow: '1,850 / 3,140', pressure: '380 Pa', noise: '52 dB', warranty_ar: '5 سنوات فوري' },
+                        { model: 'HEX RAPTOR 900', motor_power: 'EC / 450W', airflow: '920 / 1,560', pressure: '310 Pa', noise: '46 dB', warranty_ar: '5 سنوات فوري' },
+                      ]
+                  ).map((row: any, idx: number) => (
+                    <tr key={idx} className="hover:bg-surface-container/50 transition-colors">
+                      <td className="p-4 font-bold text-on-surface">{row.model}</td>
+                      <td className="p-4 font-label-technical text-tertiary">{row.motor_power || row.power}</td>
+                      <td className="p-4 font-label-technical text-secondary font-bold">{row.airflow || row.cfm}</td>
+                      <td className="p-4 font-label-technical text-tertiary">{row.pressure}</td>
+                      <td className="p-4 font-label-technical text-tertiary">{row.noise}</td>
+                      <td className="p-4 font-label-technical text-primary-container font-bold">{row.warranty_ar || row.warranty || '5 سنوات فوري'}</td>
+                    </tr>
+                  ))}
                 </tbody>
               </table>
             </div>
