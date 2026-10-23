@@ -1279,20 +1279,46 @@ class PageSectionSeeder extends Seeder
                 'page' => 'cfm_calculator',
                 'section_key' => 'calculator_hero',
                 'title' => [
-                    'ar' => 'حاسبة تدفق الهواء الميكانيكي ومعايرة السعة (CFM)',
-                    'en' => 'Mechanical Airflow & CFM Sizing Calculator Engine',
+                    'ar' => 'حاسبة تدفق الهواء الموصى بها (CFM Calculator)',
+                    'en' => 'Recommended Airflow Calculator (CFM Calculator)',
                 ],
                 'subtitle' => [
-                    'ar' => 'أداة هندسية دقيقة لحساب معدل تبديل الهواء في الساعة (ACH) والسعة الحجمية المطلوبة لاختيار شفاطات ومراوح HEX المطابقة للمواصفات.',
-                    'en' => 'Accurate sizing tool compliant with SBC 501 and ASHRAE equations.',
+                    'ar' => 'أداة هندسية تفاعلية لحساب سعة السحب والتهوية الميكانيكية بالقدم المكعب في الدقيقة (CFM) وتحديد المعدات المناسبة تلقائياً لمشاريعك في المملكة العربية السعودية.',
+                    'en' => 'An interactive engineering tool to calculate ventilation extraction capacity in Cubic Feet per Minute (CFM) and match the certified HEX equipment for your project.',
                 ],
                 'content' => [
                     'ar' => 'تعتمد هذه الأداة المعادلة القياسية المعتمدة في كود البناء السعودي SBC 501 لتحديد سعة السحب المطلوبة واقتراح الموديل الأنسب لمشروعك فورياً.',
                     'en' => 'Powered by standard ASHRAE / SBC 501 airflow formulas to calculate exact CFM volumetric requirements and match HEX equipment instantaneously.',
                 ],
-                'media_url' => '/assets/calculator-hero.webp',
+                'media_url' => '/assets/about-lab.webp',
                 'meta' => [
-                    'tag' => 'ENGINEERING CALCULATION SUITE // SBC 501',
+                    'tag' => 'SBC 501 & ASHRAE STANDARDS',
+                    'metrics' => [
+                        [
+                            'title' => 'CFM Accuracy',
+                            'sub' => 'ASHRAE 62.1/62.2',
+                            'icon' => 'speed',
+                            'color' => 'text-secondary',
+                        ],
+                        [
+                            'title' => 'Saudi Code',
+                            'sub' => 'SBC 501 Mechanical',
+                            'icon' => 'verified',
+                            'color' => 'text-primary',
+                        ],
+                        [
+                            'title' => 'Acoustic Sizing',
+                            'sub' => '< 26 dB Silence Option',
+                            'icon' => 'volume_down',
+                            'color' => 'text-secondary',
+                        ],
+                        [
+                            'title' => 'HEX Match',
+                            'sub' => 'Direct Model Selection',
+                            'icon' => 'inventory_2',
+                            'color' => 'text-primary',
+                        ],
+                    ],
                 ],
                 'sort_order' => 1,
                 'is_active' => true,
@@ -1303,27 +1329,31 @@ class PageSectionSeeder extends Seeder
                 'page' => 'cfm_calculator',
                 'section_key' => 'calculator_engine_config',
                 'title' => [
-                    'ar' => 'إعدادات ومعايير محرك الحسابات الميكانيكية',
-                    'en' => 'Mechanical Calculation Engine Parameters & Presets',
+                    'ar' => 'أبعاد المساحة ومعدل تجديد الهواء',
+                    'en' => 'Room Dimensions & Air Exchange Rate',
                 ],
                 'subtitle' => [
-                    'ar' => 'معايير ACH المعتمدة وفق طبيعة النشاط',
-                    'en' => 'ACH Benchmarks by Facility Type',
+                    'ar' => 'محرك الحسابات الهندسية // الإصدار المعتمد',
+                    'en' => 'Calculation Engine // SBC 501 Pro',
                 ],
-                'content' => null,
+                'content' => [
+                    'ar' => 'أدخل قياسات المكان بالمتر وحدد طبيعة الاستخدام لحساب السعة المطلوبة بدقة.',
+                    'en' => 'Enter physical room dimensions in meters and select the room type to calculate exact required CFM.',
+                ],
                 'media_url' => null,
                 'meta' => [
                     'presets' => [
-                        ['key' => 'kitchen', 'label_ar' => 'مطبخ 5×4م', 'label_en' => 'Kitchen 5x4m', 'l' => 5.0, 'w' => 4.0, 'h' => 3.0, 'ach' => 20],
-                        ['key' => 'bath_master', 'label_ar' => 'دورة مياه رئيسية', 'label_en' => 'Master Bath', 'l' => 3.5, 'w' => 3.0, 'h' => 2.8, 'ach' => 15],
-                        ['key' => 'office', 'label_ar' => 'مكتب / صالة 8×6م', 'label_en' => 'Office 8x6m', 'l' => 8.0, 'w' => 6.0, 'h' => 3.2, 'ach' => 8],
-                        ['key' => 'warehouse', 'label_ar' => 'مستودع 15×10م', 'label_en' => 'Warehouse 15x10m', 'l' => 15.0, 'w' => 10.0, 'h' => 5.0, 'ach' => 10],
+                        ['label_ar' => 'مطبخ منزلي (4×3×3م)', 'label_en' => 'Home Kitchen (4×3×3m)', 'l' => 4.0, 'w' => 3.0, 'h' => 3.0, 'u' => 18],
+                        ['label_ar' => 'مطبخ مطعم (6×5×3.5م)', 'label_en' => 'Restaurant (6×5×3.5m)', 'l' => 6.0, 'w' => 5.0, 'h' => 3.5, 'u' => 25],
+                        ['label_ar' => 'حمام رئيسي (3×2.5×2.8م)', 'label_en' => 'Master Bath (3×2.5×2.8m)', 'l' => 3.0, 'w' => 2.5, 'h' => 2.8, 'u' => 12],
+                        ['label_ar' => 'مكتب (8×6×3م)', 'label_en' => 'Office Space (8×6×3m)', 'l' => 8.0, 'w' => 6.0, 'h' => 3.0, 'u' => 8],
                     ],
                     'ach_options' => [
-                        ['type_ar' => 'مطابخ سكنية وتجارية', 'type_en' => 'Kitchens', 'range' => '18 - 25 ACH', 'default' => 20],
-                        ['type_ar' => 'دورات مياه ومغاسل', 'type_en' => 'Bathrooms', 'range' => '12 - 15 ACH', 'default' => 15],
-                        ['type_ar' => 'مكاتب وصالات تجارية', 'type_en' => 'Commercial Offices', 'range' => '6 - 8 ACH', 'default' => 8],
-                        ['type_ar' => 'مستودعات وورش صناعية', 'type_en' => 'Warehouses', 'range' => '8 - 12 ACH', 'default' => 10],
+                        ['ach' => 18, 'ar' => 'مطبخ منزلي أو تجاري (18 دورة في الساعة - SBC 501)', 'en' => 'Residential or Commercial Kitchen (18 ACH - SBC 501)'],
+                        ['ach' => 12, 'ar' => 'دورات مياه رئيسية ومجمعات (12 دورة في الساعة)', 'en' => 'Restrooms & Public Washrooms (12 ACH)'],
+                        ['ach' => 8, 'ar' => 'مكاتب تجارية وصالات استقبال (8 دورات في الساعة)', 'en' => 'Commercial Offices & Reception Halls (8 ACH)'],
+                        ['ach' => 10, 'ar' => 'مستودعات وورش صناعية خفيفة (10 دورات في الساعة)', 'en' => 'Light Warehouses & Workshops (10 ACH)'],
+                        ['ach' => 25, 'ar' => 'مطابخ مطاعم مركزية وشواء مكثف (25 دورة في الساعة)', 'en' => 'Heavy Restaurant Kitchens & Grills (25 ACH)'],
                     ],
                     'formula_label' => 'CFM = (Vol m³ × 35.315 × ACH) ÷ 60',
                     'compliance_label' => 'SBC 501 APPROVED // ASHRAE 62.2',
@@ -1332,7 +1362,53 @@ class PageSectionSeeder extends Seeder
                 'is_active' => true,
             ],
 
-            // 16b. calculator_faq
+            // 16b. calculator_steps
+            [
+                'page' => 'cfm_calculator',
+                'section_key' => 'calculator_steps',
+                'title' => [
+                    'ar' => 'كيف يتم حساب معدل تدفق الهواء وتجديده؟',
+                    'en' => 'How is CFM and Airflow Exchange Calculated?',
+                ],
+                'subtitle' => [
+                    'ar' => 'دليل المعايير الهندسية',
+                    'en' => 'Engineering Reference Guide',
+                ],
+                'content' => null,
+                'media_url' => null,
+                'meta' => [
+                    'steps' => [
+                        [
+                            'num' => '1',
+                            'icon' => 'straighten',
+                            'title_ar' => '1. حساب الحجم الكلي (Volume)',
+                            'title_en' => '1. Total Volume (m³)',
+                            'desc_ar' => 'يتم ضرب الطول × العرض × الارتفاع للحصول على الحجم الكلي بالمتر المكعب، ثم تحويله إلى أقدام مكعبة (1 م³ = 35.315 قدم³).',
+                            'desc_en' => 'Length × Width × Height gives net room volume in cubic meters, converted to cubic feet (1 m³ = 35.315 cu ft).',
+                        ],
+                        [
+                            'num' => '2',
+                            'icon' => 'sync',
+                            'title_ar' => '2. معدل التجديد بالساعة (ACH)',
+                            'title_en' => '2. Air Changes Per Hour (ACH)',
+                            'desc_ar' => 'يحدد كود SBC 501 عدد مرات تبديل هواء الغرفة بالكامل في الساعة حسب النشاط (المطابخ 15-25 دورة، دورات المياه 10-15 دورة).',
+                            'desc_en' => 'SBC 501 prescribes how many times room air must be refreshed hourly based on occupancy (Kitchens 15–25 ACH, Bathrooms 10–15 ACH).',
+                        ],
+                        [
+                            'num' => '3',
+                            'icon' => 'cyclone',
+                            'title_ar' => '3. حساب قدرة السحب (CFM)',
+                            'title_en' => '3. Required Airflow (CFM)',
+                            'desc_ar' => 'تُحسب بالصيغة: CFM = (الحجم بالقدم المكعب × عدد الدورات بالساعة) ÷ 60 دقيقة. ويُراعى فواقد الضغط الاستاتيكي في مجاري الهواء.',
+                            'desc_en' => 'Formula: CFM = (Volume in cu ft × ACH) ÷ 60 minutes. Static pressure resistance in ducts is accounted for when selecting models.',
+                        ],
+                    ],
+                ],
+                'sort_order' => 3,
+                'is_active' => true,
+            ],
+
+            // 16c. calculator_faq
             [
                 'page' => 'cfm_calculator',
                 'section_key' => 'calculator_faq',
@@ -1368,7 +1444,30 @@ class PageSectionSeeder extends Seeder
                         ],
                     ],
                 ],
-                'sort_order' => 3,
+                'sort_order' => 4,
+                'is_active' => true,
+            ],
+
+            // 16d. calculator_cta
+            [
+                'page' => 'cfm_calculator',
+                'section_key' => 'calculator_cta',
+                'title' => [
+                    'ar' => 'هل ترغب في تصفح جميع المنتجات والأنظمة؟',
+                    'en' => 'Want to explore all certified equipment?',
+                ],
+                'subtitle' => [
+                    'ar' => 'تصفح كتالوج HEX الكامل لشفاطات المطابخ، مراوح الأسطح، وأنظمة المياه المعتمدة.',
+                    'en' => 'Browse HEX full certified catalog for kitchen hoods, roof exhaust fans, and water systems.',
+                ],
+                'content' => null,
+                'media_url' => null,
+                'meta' => [
+                    'button_text_ar' => 'تصفح المنتجات',
+                    'button_text_en' => 'Browse Products',
+                    'button_link' => '/products',
+                ],
+                'sort_order' => 5,
                 'is_active' => true,
             ],
 

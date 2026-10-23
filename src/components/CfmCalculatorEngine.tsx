@@ -2,13 +2,19 @@
 
 import React, { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
 import LazyImage from '@/components/LazyImage';
 import { useLanguage } from '@/context/LanguageContext';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { setDimensions, calculateCfmAirflow } from '@/redux/pages/cfmCalculator';
 import { Loader2 } from 'lucide-react';
 
 export default function CfmCalculatorEngine() {
   const { isArabic } = useLanguage();
+  const dispatch = useAppDispatch();
+
+  // Read section config from Redux
+  const reduxSections = useAppSelector((state) => state.cfmCalculator.sections);
+  const engineSec = useAppSelector((state) => state.cfmEngine.data) || reduxSections['calculator_engine_config'];
 
   const [length, setLength] = useState<number>(5.0);
   const [width, setWidth] = useState<number>(4.0);
@@ -65,7 +71,7 @@ export default function CfmCalculatorEngine() {
     modelSlug = 'hex-tornado-1300';
   }
 
-  const usageOptions = [
+  const defaultUsageOptions = [
     {
       ach: 18,
       ar: 'مطبخ منزلي أو تجاري (18 دورة في الساعة - SBC 501)',
@@ -93,6 +99,25 @@ export default function CfmCalculatorEngine() {
     },
   ];
 
+  const defaultPresets = [
+    { label_ar: 'مطبخ منزلي (4×3×3م)', label_en: 'Home Kitchen (4×3×3m)', l: 4, w: 3, h: 3, u: 18 },
+    { label_ar: 'مطبخ مطعم (6×5×3.5م)', label_en: 'Restaurant (6×5×3.5m)', l: 6, w: 5, h: 3.5, u: 25 },
+    { label_ar: 'حمام رئيسي (3×2.5×2.8م)', label_en: 'Master Bath (3×2.5×2.8m)', l: 3, w: 2.5, h: 2.8, u: 12 },
+    { label_ar: 'مكتب (8×6×3م)', label_en: 'Office Space (8×6×3m)', l: 8, w: 6, h: 3, u: 8 },
+  ];
+
+  const usageOptions = (engineSec?.meta?.ach_options as any[]) || defaultUsageOptions;
+  const presets = (engineSec?.meta?.presets as any[]) || defaultPresets;
+  const formulaLabel = (engineSec?.meta?.formula_label as string) || 'CFM = (Vol m³ × 35.315 × ACH) ÷ 60';
+  const complianceLabel = (engineSec?.meta?.compliance_label as string) || 'SBC 501 APPROVED';
+
+  const triggerLiveCalc = (newLength: number, newWidth: number, newHeight: number, newUsage: number) => {
+    dispatch(setDimensions({ length: newLength, width: newWidth, height: newHeight, ach: newUsage }));
+    dispatch(calculateCfmAirflow({ length: newLength, width: newWidth, height: newHeight, ach: newUsage }));
+    setIsCalculating(true);
+    setTimeout(() => setIsCalculating(false), 350);
+  };
+
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       {/* Input Side (7 Cols) */}
@@ -100,15 +125,21 @@ export default function CfmCalculatorEngine() {
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 text-secondary font-label-technical text-xs uppercase tracking-wider">
             <span className="material-symbols-outlined text-base">functions</span>
-            <span>{isArabic ? 'محرك الحسابات الهندسية // الإصدار المعتمد' : 'Calculation Engine // SBC 501 Pro'}</span>
+            <span>
+              {isArabic
+                ? engineSec?.subtitle_ar || engineSec?.subtitle || 'محرك الحسابات الهندسية // الإصدار المعتمد'
+                : engineSec?.subtitle_en || engineSec?.subtitle || 'Calculation Engine // SBC 501 Pro'}
+            </span>
           </div>
           <h2 className="font-headline-lg text-xl sm:text-2xl font-bold text-on-surface">
-            {isArabic ? 'أبعاد المساحة ومعدل تجديد الهواء' : 'Room Dimensions & Air Exchange Rate'}
+            {isArabic
+              ? engineSec?.title_ar || engineSec?.title || 'أبعاد المساحة ومعدل تجديد الهواء'
+              : engineSec?.title_en || engineSec?.title || 'Room Dimensions & Air Exchange Rate'}
           </h2>
           <p className="font-body-sm text-xs sm:text-sm text-tertiary">
             {isArabic
-              ? 'أدخل قياسات المكان بالمتر وحدد طبيعة الاستخدام لحساب السعة المطلوبة بدقة.'
-              : 'Enter physical room dimensions in meters and select the room type to calculate exact required CFM.'}
+              ? engineSec?.content_ar || engineSec?.content || 'أدخل قياسات المكان بالمتر وحدد طبيعة الاستخدام لحساب السعة المطلوبة بدقة.'
+              : engineSec?.content_en || engineSec?.content || 'Enter physical room dimensions in meters and select the room type to calculate exact required CFM.'}
           </p>
         </div>
 
@@ -127,7 +158,11 @@ export default function CfmCalculatorEngine() {
                   min="1"
                   max="50"
                   value={length}
-                  onChange={(e) => setLength(Math.max(1, parseFloat(e.target.value) || 1))}
+                  onChange={(e) => {
+                    const val = Math.max(1, parseFloat(e.target.value) || 1);
+                    setLength(val);
+                    dispatch(setDimensions({ length: val }));
+                  }}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container text-on-surface font-label-technical text-sm border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
                 />
                 <span className="absolute end-3 top-1/2 -translate-y-1/2 font-label-technical text-xs text-tertiary">
@@ -148,7 +183,11 @@ export default function CfmCalculatorEngine() {
                   min="1"
                   max="50"
                   value={width}
-                  onChange={(e) => setWidth(Math.max(1, parseFloat(e.target.value) || 1))}
+                  onChange={(e) => {
+                    const val = Math.max(1, parseFloat(e.target.value) || 1);
+                    setWidth(val);
+                    dispatch(setDimensions({ width: val }));
+                  }}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container text-on-surface font-label-technical text-sm border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
                 />
                 <span className="absolute end-3 top-1/2 -translate-y-1/2 font-label-technical text-xs text-tertiary">
@@ -169,7 +208,11 @@ export default function CfmCalculatorEngine() {
                   min="1"
                   max="15"
                   value={height}
-                  onChange={(e) => setHeight(Math.max(1, parseFloat(e.target.value) || 1))}
+                  onChange={(e) => {
+                    const val = Math.max(1, parseFloat(e.target.value) || 1);
+                    setHeight(val);
+                    dispatch(setDimensions({ height: val }));
+                  }}
                   className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container text-on-surface font-label-technical text-sm border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
                 />
                 <span className="absolute end-3 top-1/2 -translate-y-1/2 font-label-technical text-xs text-tertiary">
@@ -185,12 +228,7 @@ export default function CfmCalculatorEngine() {
               {isArabic ? 'نماذج أبعاد سريعة:' : 'Quick Dimension Presets:'}
             </span>
             <div className="flex flex-wrap gap-2">
-              {[
-                { labelAr: 'مطبخ منزلي (4×3×3م)', labelEn: 'Home Kitchen (4×3×3m)', l: 4, w: 3, h: 3, u: 18 },
-                { labelAr: 'مطبخ مطعم (6×5×3.5م)', labelEn: 'Restaurant (6×5×3.5m)', l: 6, w: 5, h: 3.5, u: 25 },
-                { labelAr: 'حمام رئيسي (3×2.5×2.8م)', labelEn: 'Master Bath (3×2.5×2.8m)', l: 3, w: 2.5, h: 2.8, u: 12 },
-                { labelAr: 'مكتب (8×6×3م)', labelEn: 'Office Space (8×6×3m)', l: 8, w: 6, h: 3, u: 8 },
-              ].map((p, idx) => (
+              {presets.map((p: any, idx: number) => (
                 <button
                   key={idx}
                   type="button"
@@ -198,13 +236,12 @@ export default function CfmCalculatorEngine() {
                     setLength(p.l);
                     setWidth(p.w);
                     setHeight(p.h);
-                    setUsage(p.u);
-                    setIsCalculating(true);
-                    setTimeout(() => setIsCalculating(false), 350);
+                    setUsage(p.u || p.ach || 18);
+                    triggerLiveCalc(p.l, p.w, p.h, p.u || p.ach || 18);
                   }}
                   className="px-2.5 py-1 rounded-lg bg-surface-container text-xs text-on-surface-variant hover:bg-surface-container-high hover:text-on-surface transition-all cursor-pointer font-label-technical active:scale-95"
                 >
-                  {isArabic ? p.labelAr : p.labelEn}
+                  {isArabic ? p.label_ar || p.labelAr : p.label_en || p.labelEn}
                 </button>
               ))}
             </div>
@@ -221,15 +258,15 @@ export default function CfmCalculatorEngine() {
               <select
                 value={usage}
                 onChange={(e) => {
-                  setUsage(parseInt(e.target.value) || 18);
-                  setIsCalculating(true);
-                  setTimeout(() => setIsCalculating(false), 300);
+                  const val = parseInt(e.target.value) || 18;
+                  setUsage(val);
+                  triggerLiveCalc(length, width, height, val);
                 }}
                 className="w-full px-3.5 py-3 rounded-xl bg-surface-container text-on-surface font-body-sm text-xs sm:text-sm border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary appearance-none cursor-pointer"
               >
-                {usageOptions.map((opt) => (
-                  <option key={opt.ach} value={opt.ach}>
-                    {isArabic ? opt.ar : opt.en}
+                {usageOptions.map((opt: any) => (
+                  <option key={opt.ach || opt.default} value={opt.ach || opt.default}>
+                    {isArabic ? opt.ar || opt.type_ar : opt.en || opt.type_en} ({opt.ach || opt.default} ACH)
                   </option>
                 ))}
               </select>
@@ -243,10 +280,7 @@ export default function CfmCalculatorEngine() {
           <div className="pt-2">
             <button
               type="button"
-              onClick={() => {
-                setIsCalculating(true);
-                setTimeout(() => setIsCalculating(false), 450);
-              }}
+              onClick={() => triggerLiveCalc(length, width, height, usage)}
               disabled={isCalculating}
               className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface border border-surface-container-high text-xs font-bold transition-all cursor-pointer active:scale-95 disabled:opacity-70"
             >
@@ -267,8 +301,8 @@ export default function CfmCalculatorEngine() {
 
         {/* Live Formula Info */}
         <div className="p-3.5 rounded-xl bg-surface-container/70 border border-surface-container-high/60 text-xs font-label-technical text-tertiary flex items-center justify-between">
-          <span>{isArabic ? 'صيغة الحساب:' : 'Formula:'} CFM = (Vol m³ × 35.315 × ACH) ÷ 60</span>
-          <span className="text-secondary font-bold">SBC 501 APPROVED</span>
+          <span>{isArabic ? 'صيغة الحساب:' : 'Formula:'} {formulaLabel}</span>
+          <span className="text-secondary font-bold">{complianceLabel}</span>
         </div>
       </div>
 

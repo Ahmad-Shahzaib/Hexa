@@ -65,6 +65,15 @@ import {
   distributorFaqReducer,
 } from './pages/distributor';
 
+// Dedicated CFM Calculator Section Reducers
+import {
+  cfmHeroReducer,
+  cfmEngineReducer,
+  cfmStepsReducer,
+  cfmFaqReducer,
+  cfmCtaReducer,
+} from './pages/cfmCalculator';
+
 export const rootReducer = combineReducers({
   // Global Pages
   home: homeReducer,
@@ -122,6 +131,13 @@ export const rootReducer = combineReducers({
   distributorRoadmap: distributorRoadmapReducer,
   distributorContact: distributorContactReducer,
   distributorFaq: distributorFaqReducer,
+
+  // CFM Calculator Specific Dedicated Slices
+  cfmHero: cfmHeroReducer,
+  cfmEngine: cfmEngineReducer,
+  cfmSteps: cfmStepsReducer,
+  cfmFaq: cfmFaqReducer,
+  cfmCta: cfmCtaReducer,
 });
 
 export type RootReducerState = ReturnType<typeof rootReducer>;
