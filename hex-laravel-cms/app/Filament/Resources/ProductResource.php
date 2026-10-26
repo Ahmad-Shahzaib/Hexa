@@ -227,14 +227,26 @@ class ProductResource extends Resource
                         Forms\Components\Section::make($isAr ? 'الوسائط والشارات' : 'Media & Badges')
                             ->schema([
                                 Forms\Components\FileUpload::make('image')
-                                    ->label($isAr ? 'رفع صورة المنتج من جهازك (PNG, JPEG, WebP)' : 'Upload Product Image (PNG, JPEG, WebP)')
+                                    ->label($isAr ? 'رفع صورة المنتج الرئيسية (PNG, JPEG, WebP)' : 'Upload Primary Product Image (PNG, JPEG, WebP)')
                                     ->image()
                                     ->disk('public')
                                     ->directory('products/images')
                                     ->visibility('public')
                                     ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
                                     ->maxSize(10240)
-                                    ->helperText($isAr ? 'ارفع صورة المنتج مباشرة من جهازك (الحد الأقصى 10 ميغابايت)' : 'Upload product photo directly from your computer (max 10MB)'),
+                                    ->helperText($isAr ? 'الصورة الرئيسية للمنتج (الحد الأقصى 10 ميغابايت)' : 'Primary product photo (max 10MB)'),
+
+                                Forms\Components\FileUpload::make('gallery')
+                                    ->label($isAr ? 'معرض صور إضافية للمنتج (رفع صور متعددة)' : 'Product Image Gallery (Upload Multiple Images)')
+                                    ->image()
+                                    ->multiple()
+                                    ->reorderable()
+                                    ->disk('public')
+                                    ->directory('products/gallery')
+                                    ->visibility('public')
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
+                                    ->maxSize(10240)
+                                    ->helperText($isAr ? 'ارفع عدة صور تظهر كمصغرات بجانب الفيديو في المعرض' : 'Upload multiple photos displayed as thumbnails alongside the video'),
 
                                 Forms\Components\TextInput::make('source_url')
                                     ->label($isAr ? 'رابط الكتالوج أو ملف المواصفات' : 'External Source / Spec Sheet Link')

@@ -19,6 +19,20 @@ class ProductResource extends JsonResource
             }
         }
 
+        // Resolve Gallery Images
+        $resolvedGallery = [];
+        if (is_array($this->gallery)) {
+            foreach ($this->gallery as $gImg) {
+                if ($gImg) {
+                    if (!str_starts_with($gImg, 'http://') && !str_starts_with($gImg, 'https://') && !str_starts_with($gImg, '/')) {
+                        $resolvedGallery[] = asset('storage/' . $gImg);
+                    } else {
+                        $resolvedGallery[] = $gImg;
+                    }
+                }
+            }
+        }
+
         // Resolve Video URL: check if a direct video file was uploaded or external link provided
         $resolvedVideoUrl = $this->video_url;
         if ($this->video_file) {
@@ -87,6 +101,7 @@ class ProductResource extends JsonResource
             'name_ar' => $this->getTranslation('name', 'ar', false),
             'name_en' => $this->getTranslation('name', 'en', false),
             'image' => $resolvedImage,
+            'gallery' => $resolvedGallery,
             'intro' => $this->getTranslation('intro', $locale, false) ?: $this->getTranslations('intro'),
             'intro_ar' => $this->getTranslation('intro', 'ar', false),
             'intro_en' => $this->getTranslation('intro', 'en', false),

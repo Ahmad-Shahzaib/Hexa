@@ -332,6 +332,9 @@ export const products: Product[] = [
     subcategoryNameAr: 'أنظمة تنقية المياه',
     subcategoryNameEn: 'Water Filtration Systems',
     tag: '3-STAGE PURIFICATION',
+    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    videoTitle: 'HEX TANK 3-Stage Filtration Performance & Pressure Test',
+    videoTitleAr: 'اختبار كفاءة تنقية فلتر HEX TANK الثلاثي ومقاومة ضغط المياه',
     image: 'https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1024,h=1024,fit=crop/mP4pxMzgRKUGN0LO/001-VqfCyLOE56gegRbJ.jpg',
     gallery: [
       'https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1024,h=1024,fit=crop/mP4pxMzgRKUGN0LO/001-VqfCyLOE56gegRbJ.jpg',
@@ -1691,10 +1694,10 @@ export const getProduct = (slug: string): Product | undefined => {
 
   return {
     ...p,
-    videoUrl: p.videoUrl || (p.videos && p.videos[0]?.url) || 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
-    videoTitle: p.videoTitle || 'Acoustic Sound & Performance Testing Demo',
-    videoTitleAr: p.videoTitleAr || 'اختبار الأداء الهندسي والتشغيل المعتمد',
-    videos: (p.videos && p.videos.length > 0) ? p.videos : getDefaultVideos(p),
+    videoUrl: p.videoUrl || (p.videos && p.videos[0]?.url) || undefined,
+    videoTitle: p.videoTitle,
+    videoTitleAr: p.videoTitleAr,
+    videos: (p.videos && p.videos.length > 0) ? p.videos : (p.videoUrl ? [{ id: 'video-main', title: p.videoTitle || 'Product Video', titleAr: p.videoTitleAr || 'فيديو توضيحي للمنتج', url: p.videoUrl }] : []),
     downloadableResources: (p.downloadableResources !== undefined) ? p.downloadableResources : getDefaultResources(p),
   };
 };

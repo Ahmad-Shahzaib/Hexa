@@ -17,6 +17,7 @@ class Product extends Model
         'name',
         'tag',
         'image',
+        'gallery',
         'intro',
         'features',
         'specs',
@@ -37,6 +38,7 @@ class Product extends Model
         'specs' => 'array',
         'verified' => 'boolean',
         'sort_order' => 'integer',
+        'gallery' => 'array',
         'videos' => 'array',
         'downloadable_resources' => 'array',
     ];
