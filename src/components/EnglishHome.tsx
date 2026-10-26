@@ -7,6 +7,7 @@ import LazyImage from '@/components/LazyImage';
 import { Loader2 } from 'lucide-react';
 import { PageSectionItem } from '@/lib/api';
 import { products } from '@/data/products';
+import CfmCalculatorEngine from '@/components/CfmCalculatorEngine';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import {
   fetchHomeSections,
@@ -53,31 +54,12 @@ export default function EnglishHome() {
     dispatch(fetchConsultationSection());
   }, [dispatch]);
 
-  // CFM Calculator state
-  const [cfmLength, setCfmLength] = useState<number>(4.0);
-  const [cfmWidth, setCfmWidth] = useState<number>(3.5);
-  const [cfmHeight, setCfmHeight] = useState<number>(3.0);
-  const [cfmUsage, setCfmUsage] = useState<number>(18);
-
-  const volumeM3 = cfmLength * cfmWidth * cfmHeight;
-  const volumeCuFt = volumeM3 * 35.3147;
-  const calculatedCFM = Math.round((volumeCuFt * cfmUsage) / 60);
-
-  let suggestedModel = 'HEX FAN PRO 200';
-  let suggestedModelSub = 'Suction capacity up to 600 CFM • Acoustic attenuation < 26dB';
-  if (calculatedCFM <= 250) {
-    suggestedModel = 'HEX SILENT AIR 150';
-    suggestedModelSub = 'Suction capacity up to 280 CFM • Whisper quiet < 22dB';
-  } else if (calculatedCFM <= 550) {
-    suggestedModel = 'HEX FAN PRO 200';
-    suggestedModelSub = 'Suction capacity up to 600 CFM • Acoustic attenuation < 26dB';
-  } else if (calculatedCFM <= 920) {
-    suggestedModel = 'HEX RAPTOR 900';
-    suggestedModelSub = 'Suction capacity up to 920 CFM • High static pressure';
-  } else {
-    suggestedModel = 'HEX RAPTOR 1300 / TORNADO';
-    suggestedModelSub = 'Extreme capacity up to 1,350 CFM • Heavy industrial rating';
-  }
+  // CFM calculation from Redux for consultation quote submission
+  const calculatedCFM = useAppSelector((state) => {
+    const dims = state.cfmCalculator?.dimensions;
+    if (!dims) return 400;
+    return Math.round((dims.length * dims.width * dims.height * 35.3147 * (dims.ach || 18)) / 60);
+  });
 
   // Consultation form state
   const [consultSubmitted, setConsultSubmitted] = useState(false);
@@ -1087,159 +1069,7 @@ export default function EnglishHome() {
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-primary/5 rounded-full blur-[160px] pointer-events-none" />
 
         <div className="max-w-[1440px] mx-auto px-margin relative z-10">
-          <div className="relative bg-gradient-to-br from-surface-container-low via-surface-container/60 to-surface-container-low dark:from-surface-container-low/90 dark:via-surface-container/80 dark:to-surface-container-low/90 rounded-2xl p-space-md md:p-space-xl shadow-[0_16px_48px_rgba(229,25,36,0.08)] border border-primary/25 overflow-hidden">
-            <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-r from-transparent via-primary-container to-transparent"></div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
-              {/* Column: Live Result Display Box (5 Cols) on Left in English */}
-              <div className="lg:col-span-5 order-2 lg:order-1">
-                <div className="bg-surface-container-lowest border border-secondary/30 p-space-md rounded-xl space-y-space-md shadow-md text-left">
-                  <div className="flex items-center justify-between">
-                    <span className="font-label-technical text-label-technical text-tertiary">CALCULATION OUTPUT</span>
-                    <span className="w-3 h-3 rounded-full bg-secondary animate-pulse"></span>
-                  </div>
-
-                  <div className="bg-surface-container-low/70 border border-surface-container-high/80 p-space-md rounded-lg space-y-1">
-                    <span className="font-body-sm text-body-sm text-tertiary block">Recommended Airflow Capacity:</span>
-                    <div className="flex items-baseline gap-2">
-                      <span className="font-display-hero text-[44px] sm:text-display-hero text-secondary font-bold font-label-technical leading-none">
-                        {calculatedCFM.toLocaleString()}
-                      </span>
-                      <span className="font-headline-sm text-headline-sm text-on-surface font-bold">CFM</span>
-                    </div>
-                    <span className="font-label-metric text-label-metric text-tertiary block pt-1">
-                      Calculated Net Volume: <span className="font-bold">{volumeM3.toFixed(1)}</span> m³ (cubic meters)
-                    </span>
-                  </div>
-
-                  <div className="space-y-space-xs">
-                    <span className="font-body-sm text-body-sm text-on-surface font-bold flex items-center gap-1.5">
-                      <span className="material-symbols-outlined text-primary text-[18px]">verified</span>
-                      <span>Suggested HEX Model for this Capacity:</span>
-                    </span>
-                    <div className="p-space-sm rounded-lg bg-surface-container-high/80 border border-surface-container-highest/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
-                      <div className="flex flex-col">
-                        <span className="font-headline-sm text-headline-sm text-on-surface font-bold">
-                          {suggestedModel}
-                        </span>
-                        <span className="font-label-metric text-label-metric text-secondary">
-                          {suggestedModelSub}
-                        </span>
-                      </div>
-                      <Link
-                        href="/contact"
-                        className="px-3 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-body-sm font-bold hover:bg-inverse-primary transition-all whitespace-nowrap"
-                      >
-                        Order / Quote
-                      </Link>
-                    </div>
-                  </div>
-
-                  <p className="font-label-metric text-label-metric text-tertiary">
-                    * Results are estimated in accordance with ASHRAE guidelines and SBC 501. Review with a professional engineer.
-                  </p>
-                </div>
-              </div>
-
-              {/* Column: Form input side (7 Cols) on Right in English */}
-              <div className="lg:col-span-7 space-y-space-md order-1 lg:order-2">
-                <div className="space-y-space-xs">
-                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 border border-secondary/30 text-secondary font-label-technical text-xs font-bold uppercase tracking-wider">
-                    <span className="material-symbols-outlined text-base">functions</span>
-                    <span>{cfm?.subtitle_en || cfm?.subtitle || 'CALCULATION ENGINE // CFM PRO'}</span>
-                  </div>
-                  <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                    {cfm?.title_en || cfm?.title || 'Recommended airflow calculator (CFM Calculator)'}
-                  </h2>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    {cfm?.content_en || cfm?.content || 'Select room dimensions and ventilation intensity to determine the required extraction capacity compliant with SBC 501 standards.'}
-                  </p>
-                </div>
-
-                <div className="space-y-space-sm">
-                  <div className="grid grid-cols-3 gap-2 sm:gap-space-sm">
-                    {/* Length */}
-                    <div className="flex flex-col gap-1 min-w-0">
-                      <label className="font-body-sm text-[11px] sm:text-body-sm text-tertiary truncate">Length (m)</label>
-                      <div className="relative">
-                        <input
-                          type="number"
-                          step="0.1"
-                          min="1"
-                          max="50"
-                          value={cfmLength}
-                          onChange={(e) => setCfmLength(parseFloat(e.target.value) || 0)}
-                          className="w-full px-2 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-technical text-xs sm:text-label-technical border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
-                        />
-                        <span className="absolute right-2 sm:right-3 top-2 sm:top-2.5 font-label-technical text-[10px] sm:text-label-technical text-tertiary pointer-events-none">m</span>
-                      </div>
-                    </div>
-
-                    {/* Width */}
-                    <div className="flex flex-col gap-1 min-w-0">
-                      <label className="font-body-sm text-[11px] sm:text-body-sm text-tertiary truncate">Width (m)</label>
-                      <div className="relative">
-                        <input
-                          type="number"
-                          step="0.1"
-                          min="1"
-                          max="50"
-                          value={cfmWidth}
-                          onChange={(e) => setCfmWidth(parseFloat(e.target.value) || 0)}
-                          className="w-full px-2 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-technical text-xs sm:text-label-technical border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
-                        />
-                        <span className="absolute right-2 sm:right-3 top-2 sm:top-2.5 font-label-technical text-[10px] sm:text-label-technical text-tertiary pointer-events-none">m</span>
-                      </div>
-                    </div>
-
-                    {/* Height */}
-                    <div className="flex flex-col gap-1 min-w-0">
-                      <label className="font-body-sm text-[11px] sm:text-body-sm text-tertiary truncate">Height (m)</label>
-                      <div className="relative">
-                        <input
-                          type="number"
-                          step="0.1"
-                          min="1"
-                          max="15"
-                          value={cfmHeight}
-                          onChange={(e) => setCfmHeight(parseFloat(e.target.value) || 0)}
-                          className="w-full px-2 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-technical text-xs sm:text-label-technical border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
-                        />
-                        <span className="absolute right-2 sm:right-3 top-2 sm:top-2.5 font-label-technical text-[10px] sm:text-label-technical text-tertiary pointer-events-none">m</span>
-                      </div>
-                    </div>
-                  </div>
-
-                  {/* Air exchange selector */}
-                  <div className="flex flex-col gap-1 pt-1">
-                    <label className="font-body-sm text-body-sm text-tertiary">
-                      Application Type & Air Changes per Hour (ACH)
-                    </label>
-                    <select
-                      value={cfmUsage}
-                      onChange={(e) => setCfmUsage(parseInt(e.target.value))}
-                      className="w-full px-3 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
-                    >
-                      <option value={18}>Residential / Commercial Kitchen (18-20 ACH)</option>
-                      <option value={12}>Bathrooms & Restrooms (12-15 ACH)</option>
-                      <option value={8}>Offices & Reception Halls (8-10 ACH)</option>
-                      <option value={10}>Warehouses & Light Workshops (10-12 ACH)</option>
-                    </select>
-                  </div>
-
-                  <div className="pt-2">
-                    <Link
-                      href="/cfm-calculator"
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary-container text-on-primary-container font-body-md text-body-md font-bold shadow-[0_0_20px_rgba(229,25,36,0.35)] hover:bg-inverse-primary transition-all"
-                    >
-                      <span className="material-symbols-outlined text-lg">calculate</span>
-                      <span>Open Full CFM Calculator</span>
-                    </Link>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
+          <CfmCalculatorEngine isHome={true} />
         </div>
       </section>
 
