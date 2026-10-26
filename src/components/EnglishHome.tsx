@@ -326,50 +326,50 @@ export default function EnglishHome() {
           </div>
 
           {/* Trust Badges & Metrics Grid */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
-            <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex items-start gap-space-sm">
-              <div className="w-12 h-12 rounded-lg bg-primary-container/15 text-primary-container flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-2xl">military_tech</span>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-space-md">
+            <div className="bg-surface-container-lowest p-3 sm:p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex flex-col sm:flex-row items-start gap-2 sm:gap-space-sm">
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-lg bg-primary-container/15 text-primary-container flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-xl sm:text-2xl">military_tech</span>
               </div>
-              <div>
-                <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">304 Stainless Steel</h3>
-                <p className="font-body-sm text-body-sm text-tertiary mt-1">
+              <div className="min-w-0">
+                <h3 className="font-headline-sm text-xs sm:text-headline-sm text-on-surface font-bold leading-tight">304 Stainless Steel</h3>
+                <p className="font-body-sm text-[11px] sm:text-body-sm text-tertiary mt-0.5 sm:mt-1 leading-snug line-clamp-3 sm:line-clamp-none">
                   Corrosion and salt resistant alloy engineered for decades of endurance.
                 </p>
               </div>
             </div>
 
-            <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex items-start gap-space-sm">
-              <div className="w-12 h-12 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-2xl">inventory_2</span>
+            <div className="bg-surface-container-lowest p-3 sm:p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex flex-col sm:flex-row items-start gap-2 sm:gap-space-sm">
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-xl sm:text-2xl">inventory_2</span>
               </div>
-              <div>
-                <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">Direct Shipping</h3>
-                <p className="font-body-sm text-body-sm text-tertiary mt-1">
+              <div className="min-w-0">
+                <h3 className="font-headline-sm text-xs sm:text-headline-sm text-on-surface font-bold leading-tight">Direct Shipping</h3>
+                <p className="font-body-sm text-[11px] sm:text-body-sm text-tertiary mt-0.5 sm:mt-1 leading-snug line-clamp-3 sm:line-clamp-none">
                   Central distribution hubs in Riyadh, Jeddah and Dammam for immediate delivery.
                 </p>
               </div>
             </div>
 
-            <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex items-start gap-space-sm">
-              <div className="w-12 h-12 rounded-lg bg-primary-container/15 text-primary-container flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-2xl">verified_user</span>
+            <div className="bg-surface-container-lowest p-3 sm:p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex flex-col sm:flex-row items-start gap-2 sm:gap-space-sm">
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-lg bg-primary-container/15 text-primary-container flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-xl sm:text-2xl">verified_user</span>
               </div>
-              <div>
-                <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">SASO Compliance</h3>
-                <p className="font-body-sm text-body-sm text-tertiary mt-1">
+              <div className="min-w-0">
+                <h3 className="font-headline-sm text-xs sm:text-headline-sm text-on-surface font-bold leading-tight">SASO Compliance</h3>
+                <p className="font-body-sm text-[11px] sm:text-body-sm text-tertiary mt-0.5 sm:mt-1 leading-snug line-clamp-3 sm:line-clamp-none">
                   Certified to Saudi SASO standards and international quality frameworks.
                 </p>
               </div>
             </div>
 
-            <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex items-start gap-space-sm">
-              <div className="w-12 h-12 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-2xl">approval</span>
+            <div className="bg-surface-container-lowest p-3 sm:p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex flex-col sm:flex-row items-start gap-2 sm:gap-space-sm">
+              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+                <span className="material-symbols-outlined text-xl sm:text-2xl">approval</span>
               </div>
-              <div>
-                <h3 className="font-headline-sm text-headline-sm text-on-surface font-bold">Consultant Accreditation</h3>
-                <p className="font-body-sm text-body-sm text-tertiary mt-1">
+              <div className="min-w-0">
+                <h3 className="font-headline-sm text-xs sm:text-headline-sm text-on-surface font-bold leading-tight">Consultant Accreditation</h3>
+                <p className="font-body-sm text-[11px] sm:text-body-sm text-tertiary mt-0.5 sm:mt-1 leading-snug line-clamp-3 sm:line-clamp-none">
                   Approved by leading engineering consulting firms across the Kingdom.
                 </p>
               </div>
@@ -377,44 +377,44 @@ export default function EnglishHome() {
           </div>
 
           {/* Core Component Showcase Strip */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm pt-2">
-            <div className="bg-surface-container-lowest/80 p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-3">
-              <div className="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-primary-container">
-                <span className="material-symbols-outlined">grid_view</span>
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-space-sm pt-1 sm:pt-2">
+            <div className="bg-surface-container-lowest/80 p-2 sm:p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded bg-surface-container flex items-center justify-center text-primary-container shrink-0">
+                <span className="material-symbols-outlined text-lg sm:text-2xl">grid_view</span>
               </div>
-              <div className="flex flex-col">
-                <span className="font-body-sm text-body-sm text-on-surface font-bold">Luxury Floor Drains</span>
-                <span className="font-label-metric text-label-metric text-tertiary">Magnetic anti-odor core</span>
-              </div>
-            </div>
-
-            <div className="bg-surface-container-lowest/80 p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-3">
-              <div className="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-secondary">
-                <span className="material-symbols-outlined">volume_off</span>
-              </div>
-              <div className="flex flex-col">
-                <span className="font-body-sm text-body-sm text-on-surface font-bold">Soundproof Pipes</span>
-                <span className="font-label-metric text-label-metric text-tertiary">Triple-layer acoustic isolation</span>
+              <div className="flex flex-col min-w-0">
+                <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-bold truncate">Luxury Floor Drains</span>
+                <span className="font-label-metric text-[9px] sm:text-label-metric text-tertiary truncate">Magnetic anti-odor core</span>
               </div>
             </div>
 
-            <div className="bg-surface-container-lowest/80 p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-3">
-              <div className="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-primary-container">
-                <span className="material-symbols-outlined">mode_fan</span>
+            <div className="bg-surface-container-lowest/80 p-2 sm:p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded bg-surface-container flex items-center justify-center text-secondary shrink-0">
+                <span className="material-symbols-outlined text-lg sm:text-2xl">volume_off</span>
               </div>
-              <div className="flex flex-col">
-                <span className="font-body-sm text-body-sm text-on-surface font-bold">Ceiling Exhaust Fans</span>
-                <span className="font-label-metric text-label-metric text-tertiary">Whisper quiet EC motors</span>
+              <div className="flex flex-col min-w-0">
+                <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-bold truncate">Soundproof Pipes</span>
+                <span className="font-label-metric text-[9px] sm:text-label-metric text-tertiary truncate">Triple-layer acoustic isolation</span>
               </div>
             </div>
 
-            <div className="bg-surface-container-lowest/80 p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-3">
-              <div className="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-secondary">
-                <span className="material-symbols-outlined">filter_alt</span>
+            <div className="bg-surface-container-lowest/80 p-2 sm:p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded bg-surface-container flex items-center justify-center text-primary-container shrink-0">
+                <span className="material-symbols-outlined text-lg sm:text-2xl">mode_fan</span>
               </div>
-              <div className="flex flex-col">
-                <span className="font-body-sm text-body-sm text-on-surface font-bold">Smart Water Filters</span>
-                <span className="font-label-metric text-label-metric text-tertiary">5-stage micron purification</span>
+              <div className="flex flex-col min-w-0">
+                <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-bold truncate">Ceiling Exhaust Fans</span>
+                <span className="font-label-metric text-[9px] sm:text-label-metric text-tertiary truncate">Whisper quiet EC motors</span>
+              </div>
+            </div>
+
+            <div className="bg-surface-container-lowest/80 p-2 sm:p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-2 sm:gap-3 min-w-0">
+              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded bg-surface-container flex items-center justify-center text-secondary shrink-0">
+                <span className="material-symbols-outlined text-lg sm:text-2xl">filter_alt</span>
+              </div>
+              <div className="flex flex-col min-w-0">
+                <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-bold truncate">Smart Water Filters</span>
+                <span className="font-label-metric text-[9px] sm:text-label-metric text-tertiary truncate">5-stage micron purification</span>
               </div>
             </div>
           </div>
@@ -461,13 +461,13 @@ export default function EnglishHome() {
           </div>
 
           {/* Dynamic Product Cards */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-space-md">
             {displayedProducts.map((p) => {
               const isLoadingProduct = navigatingSlug === p.slug;
               return (
                 <div
                   key={p.slug}
-                  className={`bg-surface-container-low rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border flex flex-col justify-between group transition-all duration-300 ${
+                  className={`bg-surface-container-low rounded-xl sm:rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border flex flex-col justify-between group transition-all duration-300 ${
                     isLoadingProduct
                       ? 'border-primary ring-2 ring-primary/40 shadow-[0_12px_36px_rgba(229,25,36,0.25)]'
                       : 'border-surface-container-high/80 hover:border-primary/50'
@@ -490,51 +490,51 @@ export default function EnglishHome() {
                       {isLoadingProduct && (
                         <div className="absolute inset-0 bg-surface-container-lowest/70 backdrop-blur-[2px] flex flex-col items-center justify-center gap-1.5 z-20">
                           <Loader2 className="w-7 h-7 animate-spin text-primary" />
-                          <span className="font-label-technical text-[11px] font-bold text-on-surface bg-surface-container-high/90 px-2.5 py-0.5 rounded-full shadow-md">
+                          <span className="font-label-technical text-[10px] sm:text-[11px] font-bold text-on-surface bg-surface-container-high/90 px-2 sm:px-2.5 py-0.5 rounded-full shadow-md">
                             Loading...
                           </span>
                         </div>
                       )}
 
-                      <div className="absolute top-2.5 start-2.5 end-2.5 flex items-center justify-between pointer-events-none">
-                        <span className="font-label-technical text-[10px] font-bold px-2 py-0.5 rounded bg-surface-container-lowest/90 text-secondary backdrop-blur-md border border-surface-container-high">
-                          {p.tag || 'SASO CERTIFIED'}
+                      <div className="absolute top-1.5 sm:top-2.5 start-1.5 sm:start-2.5 end-1.5 sm:end-2.5 flex items-center justify-between pointer-events-none">
+                        <span className="font-label-technical text-[8.5px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded bg-surface-container-lowest/90 text-secondary backdrop-blur-md border border-surface-container-high">
+                          {p.tag || 'SASO'}
                         </span>
-                        <span className="inline-flex items-center gap-1 font-label-technical text-[10px] font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 backdrop-blur-md">
-                          <span className="material-symbols-outlined text-[13px]">verified</span>
+                        <span className="inline-flex items-center gap-0.5 sm:gap-1 font-label-technical text-[8.5px] sm:text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 backdrop-blur-md">
+                          <span className="material-symbols-outlined text-[11px] sm:text-[13px]">verified</span>
                           <span>Approved</span>
                         </span>
                       </div>
-                      <span className="absolute bottom-2 start-2.5 font-label-technical text-[10px] px-2 py-0.5 rounded bg-black/60 text-white backdrop-blur-sm">
+                      <span className="absolute bottom-1.5 sm:bottom-2 start-1.5 sm:start-2.5 font-label-technical text-[8.5px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded bg-black/60 text-white backdrop-blur-sm truncate max-w-[85%]">
                         {p.subcategoryNameEn}
                       </span>
                     </Link>
 
-                    <div className="p-4 space-y-2">
+                    <div className="p-2.5 sm:p-4 space-y-1 sm:space-y-2">
                       <Link
                         href={`/products/${p.slug}`}
                         onClick={() => setNavigatingSlug(p.slug)}
                       >
-                        <h3 className="font-headline-sm text-base font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-1">
+                        <h3 className="font-headline-sm text-xs sm:text-base font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-1">
                           {p.name}
                         </h3>
                       </Link>
-                      <p className="font-body-sm text-xs text-tertiary line-clamp-2 leading-relaxed">
+                      <p className="font-body-sm text-[10.5px] sm:text-xs text-tertiary line-clamp-2 leading-tight sm:leading-relaxed">
                         {p.intro}
                       </p>
 
                       {p.models && p.models.length > 0 && (
-                        <div className="flex flex-wrap gap-1 pt-1">
+                        <div className="flex flex-wrap gap-1 pt-0.5 sm:pt-1">
                           {p.models.slice(0, 3).map((m) => (
                             <span
                               key={m.id}
-                              className="font-label-technical text-[10px] px-2 py-0.5 rounded bg-surface-container border border-surface-container-high text-tertiary"
+                              className="font-label-technical text-[9px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded bg-surface-container border border-surface-container-high text-tertiary"
                             >
                               {m.modelCode}
                             </span>
                           ))}
                           {p.models.length > 3 && (
-                            <span className="font-label-technical text-[10px] px-1.5 py-0.5 rounded bg-surface-container text-secondary font-bold">
+                            <span className="font-label-technical text-[9px] sm:text-[10px] px-1 sm:px-1.5 py-0.5 rounded bg-surface-container text-secondary font-bold">
                               +{p.models.length - 3}
                             </span>
                           )}
@@ -543,11 +543,11 @@ export default function EnglishHome() {
                     </div>
                   </div>
 
-                  <div className="p-4 pt-0">
+                  <div className="p-2.5 sm:p-4 pt-0">
                     <Link
                       href={`/products/${p.slug}`}
                       onClick={() => setNavigatingSlug(p.slug)}
-                      className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full font-body-sm text-xs font-bold transition-all shadow-sm ${
+                      className={`w-full inline-flex items-center justify-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-full font-body-sm text-[11px] sm:text-xs font-bold transition-all shadow-sm ${
                         isLoadingProduct
                           ? 'bg-primary text-white shadow-[0_0_18px_rgba(229,25,36,0.5)] cursor-wait'
                           : 'bg-primary-container text-on-primary-container hover:bg-inverse-primary group-hover:shadow-[0_0_16px_rgba(229,25,36,0.3)]'
@@ -555,13 +555,14 @@ export default function EnglishHome() {
                     >
                       {isLoadingProduct ? (
                         <>
-                          <Loader2 className="w-4 h-4 animate-spin text-white shrink-0" />
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-white shrink-0" />
                           <span>Loading...</span>
                         </>
                       ) : (
                         <>
-                          <span>Explore Specifications & Models</span>
-                          <span className="material-symbols-outlined text-[15px] group-hover:translate-x-1 transition-transform">
+                          <span className="hidden sm:inline">Explore Specifications & Models</span>
+                          <span className="sm:hidden">Explore Specs</span>
+                          <span className="material-symbols-outlined text-[13px] sm:text-[15px] group-hover:translate-x-1 transition-transform shrink-0">
                             arrow_forward
                           </span>
                         </>
@@ -678,12 +679,12 @@ export default function EnglishHome() {
               <p className="font-body-lg text-body-md sm:text-body-lg text-tertiary leading-relaxed">
                 {vent?.content_en || vent?.content || 'HEX inline duct fans and recovery systems deliver superior performance with exceptional silence. Engineered for seamless integration into false ceilings with minimal energy consumption and maximum air displacement.'}
               </p>
-              <p className="font-body-md text-body-md text-tertiary leading-relaxed">
+              <p className="hidden sm:block font-body-md text-body-md text-tertiary leading-relaxed">
                 {vent?.meta?.secondary_paragraph?.en || 'We realize how vital it is for these systems to operate at peak efficiency to secure cost-effective operation while maintaining the lowest possible sound levels.'}
               </p>
 
               {/* Spec Metric Cards */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm pt-2">
+              <div className="grid grid-cols-2 gap-2 sm:gap-space-sm pt-2">
                 {(vent?.meta?.spec_cards && Array.isArray(vent.meta.spec_cards) && vent.meta.spec_cards.length > 0
                   ? vent.meta.spec_cards
                   : [
@@ -691,13 +692,13 @@ export default function EnglishHome() {
                       { icon: 'volume_down', value_en: '18-22 dB', desc_en: 'Super quiet operation' },
                     ]
                 ).map((card: any, idx: number) => (
-                  <div key={idx} className="p-space-sm rounded-lg bg-surface-container-lowest border border-surface-container-high/80 hover:border-secondary/40 shadow-sm transition-all flex items-center gap-3">
-                    <div className="w-12 h-12 rounded bg-surface-container-low flex items-center justify-center text-secondary shrink-0">
-                      <span className="material-symbols-outlined text-2xl">{card.icon || 'speed'}</span>
+                  <div key={idx} className="p-2.5 sm:p-space-sm rounded-lg bg-surface-container-lowest border border-surface-container-high/80 hover:border-secondary/40 shadow-sm transition-all flex flex-col sm:flex-row items-start sm:items-center gap-1.5 sm:gap-3 min-w-0">
+                    <div className="w-8 h-8 sm:w-12 sm:h-12 rounded bg-surface-container-low flex items-center justify-center text-secondary shrink-0">
+                      <span className="material-symbols-outlined text-lg sm:text-2xl">{card.icon || 'speed'}</span>
                     </div>
-                    <div>
-                      <span className="font-headline-sm text-headline-sm text-on-surface font-bold">{card.value_en || card.value_ar}</span>
-                      <p className="font-body-sm text-body-sm text-tertiary">{card.desc_en || card.desc_ar}</p>
+                    <div className="min-w-0">
+                      <span className="font-headline-sm text-xs sm:text-headline-sm text-on-surface font-bold truncate block">{card.value_en || card.value_ar}</span>
+                      <p className="font-body-sm text-[10.5px] sm:text-body-sm text-tertiary truncate sm:line-clamp-none">{card.desc_en || card.desc_ar}</p>
                     </div>
                   </div>
                 ))}
@@ -1036,6 +1037,14 @@ export default function EnglishHome() {
 
           {/* Technical Comparison Table */}
           <div className="bg-surface-container-lowest rounded-xl overflow-hidden shadow-lg border border-surface-container-high/80">
+            {/* Mobile swipe helper cue */}
+            <div className="sm:hidden flex items-center justify-between px-3 py-2 bg-surface-container-high/60 border-b border-surface-container-high text-[11px] text-tertiary font-label-technical">
+              <span className="flex items-center gap-1.5 text-on-surface font-semibold">
+                <span className="material-symbols-outlined text-sm text-secondary animate-pulse">swipe</span>
+                Swipe table horizontally to compare specs
+              </span>
+              <span className="text-secondary font-bold font-label-metric">SBC 501</span>
+            </div>
             <div className="overflow-x-auto">
               <table className="w-full text-left font-body-sm text-body-sm border-collapse min-w-[650px]">
                 <thead>
@@ -1148,10 +1157,10 @@ export default function EnglishHome() {
                 </div>
 
                 <div className="space-y-space-sm">
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-space-sm">
+                  <div className="grid grid-cols-3 gap-2 sm:gap-space-sm">
                     {/* Length */}
-                    <div className="flex flex-col gap-1">
-                      <label className="font-body-sm text-body-sm text-tertiary">Length (meters)</label>
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <label className="font-body-sm text-[11px] sm:text-body-sm text-tertiary truncate">Length (m)</label>
                       <div className="relative">
                         <input
                           type="number"
@@ -1160,15 +1169,15 @@ export default function EnglishHome() {
                           max="50"
                           value={cfmLength}
                           onChange={(e) => setCfmLength(parseFloat(e.target.value) || 0)}
-                          className="w-full px-3 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-technical text-label-technical border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
+                          className="w-full px-2 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-technical text-xs sm:text-label-technical border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
                         />
-                        <span className="absolute right-3 top-2.5 font-label-technical text-label-technical text-tertiary">m</span>
+                        <span className="absolute right-2 sm:right-3 top-2 sm:top-2.5 font-label-technical text-[10px] sm:text-label-technical text-tertiary pointer-events-none">m</span>
                       </div>
                     </div>
 
                     {/* Width */}
-                    <div className="flex flex-col gap-1">
-                      <label className="font-body-sm text-body-sm text-tertiary">Width (meters)</label>
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <label className="font-body-sm text-[11px] sm:text-body-sm text-tertiary truncate">Width (m)</label>
                       <div className="relative">
                         <input
                           type="number"
@@ -1177,15 +1186,15 @@ export default function EnglishHome() {
                           max="50"
                           value={cfmWidth}
                           onChange={(e) => setCfmWidth(parseFloat(e.target.value) || 0)}
-                          className="w-full px-3 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-technical text-label-technical border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
+                          className="w-full px-2 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-technical text-xs sm:text-label-technical border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
                         />
-                        <span className="absolute right-3 top-2.5 font-label-technical text-label-technical text-tertiary">m</span>
+                        <span className="absolute right-2 sm:right-3 top-2 sm:top-2.5 font-label-technical text-[10px] sm:text-label-technical text-tertiary pointer-events-none">m</span>
                       </div>
                     </div>
 
                     {/* Height */}
-                    <div className="flex flex-col gap-1">
-                      <label className="font-body-sm text-body-sm text-tertiary">Height (meters)</label>
+                    <div className="flex flex-col gap-1 min-w-0">
+                      <label className="font-body-sm text-[11px] sm:text-body-sm text-tertiary truncate">Height (m)</label>
                       <div className="relative">
                         <input
                           type="number"
@@ -1194,9 +1203,9 @@ export default function EnglishHome() {
                           max="15"
                           value={cfmHeight}
                           onChange={(e) => setCfmHeight(parseFloat(e.target.value) || 0)}
-                          className="w-full px-3 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-technical text-label-technical border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
+                          className="w-full px-2 sm:px-3 py-2 sm:py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-technical text-xs sm:text-label-technical border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
                         />
-                        <span className="absolute right-3 top-2.5 font-label-technical text-label-technical text-tertiary">m</span>
+                        <span className="absolute right-2 sm:right-3 top-2 sm:top-2.5 font-label-technical text-[10px] sm:text-label-technical text-tertiary pointer-events-none">m</span>
                       </div>
                     </div>
                   </div>
