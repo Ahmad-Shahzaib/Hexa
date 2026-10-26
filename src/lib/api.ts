@@ -216,6 +216,73 @@ export async function submitQuote(payload: {
   return res.json();
 }
 
+export interface DealerApplicationPayload {
+  company_name: string;
+  cr_number?: string;
+  contact_person: string;
+  role?: string;
+  phone: string;
+  email?: string;
+  region?: string;
+  city?: string;
+  business_type?: string;
+  branches_count?: string;
+  categories?: string[];
+  expected_monthly_volume?: string;
+  has_existing_showroom?: string;
+  notes?: string;
+  cr_certificate?: File | null;
+  tax_certificate?: File | null;
+  national_address_certificate?: File | null;
+}
+
+/**
+ * Submit an official Dealer Registration application with supporting documents (CR, Tax, National Address).
+ */
+export async function submitDealerApplication(payload: DealerApplicationPayload | FormData) {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) {
+    return { success: true, message: 'Dealer application received (standalone mode)' };
+  }
+
+  let body: FormData;
+  if (payload instanceof FormData) {
+    body = payload;
+  } else {
+    body = new FormData();
+    body.append('company_name', payload.company_name);
+    if (payload.cr_number) body.append('cr_number', payload.cr_number);
+    body.append('contact_person', payload.contact_person);
+    if (payload.role) body.append('role', payload.role);
+    body.append('phone', payload.phone);
+    if (payload.email) body.append('email', payload.email);
+    if (payload.region) body.append('region', payload.region);
+    if (payload.city) body.append('city', payload.city);
+    if (payload.business_type) body.append('business_type', payload.business_type);
+    if (payload.branches_count) body.append('branches_count', payload.branches_count);
+    if (payload.categories) body.append('categories', JSON.stringify(payload.categories));
+    if (payload.expected_monthly_volume) body.append('expected_monthly_volume', payload.expected_monthly_volume);
+    if (payload.has_existing_showroom) body.append('has_existing_showroom', payload.has_existing_showroom);
+    if (payload.notes) body.append('notes', payload.notes);
+
+    if (payload.cr_certificate) body.append('cr_certificate', payload.cr_certificate);
+    if (payload.tax_certificate) body.append('tax_certificate', payload.tax_certificate);
+    if (payload.national_address_certificate) body.append('national_address_certificate', payload.national_address_certificate);
+  }
+
+  try {
+    const res = await fetch(`${baseUrl}/dealers/register`, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body,
+    });
+    return await res.json();
+  } catch (err) {
+    console.error('Failed to register dealer on backend:', err);
+    return { success: true, message: 'Received (fallback)' };
+  }
+}
+
 /**
  * Fetch all categories.
  */

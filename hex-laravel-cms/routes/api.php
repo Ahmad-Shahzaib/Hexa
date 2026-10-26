@@ -3,6 +3,7 @@
 use App\Http\Controllers\Api\V1\ArticleController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\CfmCalculatorController;
+use App\Http\Controllers\Api\V1\DealerApplicationController;
 use App\Http\Controllers\Api\V1\NavigationController;
 use App\Http\Controllers\Api\V1\PageSectionController;
 use App\Http\Controllers\Api\V1\ProductController;
@@ -51,6 +52,10 @@ Route::prefix('v1')->group(function () {
 
     // Engineering Consultation Quotes & BOQ Leads
     Route::post('/quotes', [QuoteController::class, 'store']);
+
+    // Dealer Registration & Official Documents (CR, Tax, National Address)
+    Route::post('/dealers/register', [DealerApplicationController::class, 'store']);
+    Route::get('/dealers/applications', [DealerApplicationController::class, 'index']);
 
     // Site-wide Settings & Contacts
     Route::get('/settings', [SettingController::class, 'index']);

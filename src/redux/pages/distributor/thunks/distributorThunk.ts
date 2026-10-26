@@ -1,5 +1,5 @@
 import { createAsyncThunk } from '@reduxjs/toolkit';
-import { getPageSections, submitQuote, PageSectionItem } from '@/lib/api';
+import { getPageSections, submitDealerApplication, submitQuote, PageSectionItem, DealerApplicationPayload } from '@/lib/api';
 
 /**
  * Thunk to fetch CMS sections for Distributor page.
@@ -18,32 +18,20 @@ export const fetchDistributorSections = createAsyncThunk<
 });
 
 /**
- * Thunk to submit a distributor partnership application.
+ * Thunk to submit an official dealer / distributor partnership application with uploaded documents.
  */
 export const submitDistributorLead = createAsyncThunk<
   any,
-  {
-    full_name: string;
-    company_name?: string;
-    email: string;
-    phone: string;
-    project_city?: string;
-    project_type?: string;
-    required_systems?: string[];
-    notes?: string;
-  },
+  DealerApplicationPayload | FormData | any,
   { rejectValue: string }
 >('distributor/submitLead', async (payload, { rejectWithValue }) => {
   try {
-    const result = await submitQuote({
-      ...payload,
-      project_type: payload.project_type || 'Distributor Partnership',
-    });
+    const result = await submitDealerApplication(payload);
     if (result && result.success === false) {
       return rejectWithValue(result.message || 'Submission failed');
     }
     return result;
   } catch (error: any) {
-    return rejectWithValue(error?.message || 'Failed to submit distributor application');
+    return rejectWithValue(error?.message || 'Failed to submit dealer application');
   }
 });

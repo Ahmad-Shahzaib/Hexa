@@ -161,10 +161,10 @@ export default function DistributorContent() {
   const defaultRoadmapSteps = [
     {
       step: '01',
-      title_ar: 'تعبئة استمارة التأهيل',
-      title_en: 'Submit Application',
-      desc_ar: 'تعبئة النموذج أدناه ببيانات منشأتك والمدينة المستهدفة (تستغرق دقيقة واحدة).',
-      desc_en: 'Complete the business qualification form below with your company profile.',
+      title_ar: 'تعبئة الاستمارة ورفع الوثائق الرسمية',
+      title_en: 'Submit Application & Official Documents',
+      desc_ar: 'تعبئة النموذج ببيانات منشأتك وإرفاق السجل التجاري والشهادة الضريبية والعنوان الوطني لتسريع الاعتماد.',
+      desc_en: 'Complete company profile and upload Commercial Registration, Tax, and National Address certificates.',
     },
     {
       step: '02',
