@@ -102,18 +102,27 @@ class ProductResource extends Resource
 
                         Forms\Components\Section::make($isAr ? 'الفيديوهات المضمنة وشروحات الاختبار' : 'Embedded Videos & Engineering Demos')
                             ->schema([
+                                Forms\Components\FileUpload::make('video_file')
+                                    ->label($isAr ? 'رفع ملف فيديو مباشر من جهازك (MP4, MOV, WebM)' : 'Upload Video File From Device (MP4, MOV, WebM)')
+                                    ->disk('public')
+                                    ->directory('products/videos')
+                                    ->visibility('public')
+                                    ->maxSize(102400)
+                                    ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/quicktime'])
+                                    ->helperText($isAr ? 'ارفع ملف فيديو مباشرة بصيغة MP4 أو WebM (الحد الأقصى 100 ميغابايت)' : 'Upload MP4 or WebM video file (max 100MB)'),
+
                                 Forms\Components\TextInput::make('video_url')
-                                    ->label($isAr ? 'رابط الفيديو الأساسي (YouTube / MP4)' : 'Primary Video URL (YouTube / MP4)')
+                                    ->label($isAr ? 'أو رابط فيديو خارجي (YouTube / Vimeo / MP4 URL)' : 'Or External Video Link (YouTube / Vimeo / MP4 URL)')
                                     ->placeholder('https://www.youtube.com/watch?v=...')
                                     ->url()
-                                    ->helperText($isAr ? 'يدعم روابط YouTube و Vimeo أو ملفات MP4 المباشرة' : 'Supports YouTube, Vimeo or direct MP4 streams'),
+                                    ->helperText($isAr ? 'يدعم روابط YouTube و Vimeo أو روابط البث المباشرة' : 'Supports YouTube, Vimeo or external video links'),
 
                                 Forms\Components\TextInput::make('video_title')
                                     ->label($isAr ? 'عنوان الفيديو التوضيحي' : 'Video Title / Demo Label')
                                     ->placeholder($isAr ? 'مثال: اختبار الأداء وتدفق الهواء والعزل الصوتي' : 'e.g. Acoustic Noise & Airflow Smoke Test'),
 
                                 Forms\Components\Repeater::make('videos')
-                                    ->label($isAr ? 'قائمة الفيديوهات الهندسية الإضافية' : 'Additional Engineering Videos')
+                                    ->label($isAr ? 'قائمة الفيديوهات الهندسية الإضافية (رفع أو روابط)' : 'Additional Engineering Videos (Upload or Link)')
                                     ->schema([
                                         Forms\Components\TextInput::make('title_ar')
                                             ->label($isAr ? 'عنوان الفيديو (عربي)' : 'Title (Arabic)')
@@ -121,10 +130,16 @@ class ProductResource extends Resource
                                         Forms\Components\TextInput::make('title_en')
                                             ->label($isAr ? 'عنوان الفيديو (إنجليزي)' : 'Title (English)')
                                             ->required(),
+                                        Forms\Components\FileUpload::make('file')
+                                            ->label($isAr ? 'رفع ملف فيديو (MP4 / WebM)' : 'Upload Video File (MP4 / WebM)')
+                                            ->disk('public')
+                                            ->directory('products/videos')
+                                            ->visibility('public')
+                                            ->maxSize(102400)
+                                            ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/quicktime']),
                                         Forms\Components\TextInput::make('url')
-                                            ->label($isAr ? 'رابط الفيديو' : 'Video URL')
-                                            ->url()
-                                            ->required(),
+                                            ->label($isAr ? 'أو رابط الفيديو' : 'Or Video URL')
+                                            ->url(),
                                         Forms\Components\TextInput::make('duration')
                                             ->label($isAr ? 'المدة الزمنية (مثال: 3:45)' : 'Duration (e.g. 3:45)'),
                                     ])
@@ -146,24 +161,50 @@ class ProductResource extends Resource
                                             ->label($isAr ? 'اسم الملف (إنجليزي)' : 'Document Title (English)')
                                             ->placeholder('e.g. Certified Technical Datasheet')
                                             ->required(),
+
+                                        Forms\Components\FileUpload::make('file_upload')
+                                            ->label($isAr ? 'رفع الملف مباشرة من جهازك (PDF, DOCX, ZIP, CAD, XLSX)' : 'Upload File Directly (PDF, DOCX, ZIP, CAD, XLSX)')
+                                            ->disk('public')
+                                            ->directory('products/documents')
+                                            ->visibility('public')
+                                            ->preserveFilenames()
+                                            ->maxSize(51200)
+                                            ->acceptedFileTypes([
+                                                'application/pdf',
+                                                'application/msword',
+                                                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+                                                'application/vnd.ms-excel',
+                                                'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
+                                                'application/zip',
+                                                'application/x-zip-compressed',
+                                                'application/octet-stream',
+                                                'image/vnd.dwg',
+                                                'application/acad',
+                                            ])
+                                            ->helperText($isAr ? 'ارفع ملف PDF أو Word أو Excel أو AutoCAD مباشرة' : 'Upload PDF, DOCX, XLSX, or CAD files directly from computer'),
+
                                         Forms\Components\TextInput::make('file_url')
-                                            ->label($isAr ? 'رابط الملف أو مساره' : 'File URL / Path')
-                                            ->default('/downloads/datasheet.pdf')
-                                            ->required(),
+                                            ->label($isAr ? 'أو رابط ملف خارجي / مسار مباشر' : 'Or External File URL / Path')
+                                            ->placeholder('/downloads/datasheet.pdf أو رابط خارجي')
+                                            ->helperText($isAr ? 'اتركه فارغاً إذا قمت برفع ملف أعلاه' : 'Leave empty if you uploaded a file above'),
+
                                         Forms\Components\Select::make('file_type')
                                             ->label($isAr ? 'صيغة الملف' : 'File Format')
                                             ->options([
-                                                'PDF' => 'PDF Document',
-                                                'CAD' => 'AutoCAD / BIM (DWG/RVT)',
-                                                'ZIP' => 'Archive (ZIP)',
-                                                'DOC' => 'Word Document (DOCX)',
+                                                'PDF' => 'PDF Document (.pdf)',
+                                                'DOC' => 'Word Document (.docx / .doc)',
+                                                'CAD' => 'AutoCAD / BIM (.dwg / .rvt)',
+                                                'ZIP' => 'Archive (.zip)',
+                                                'XLS' => 'Excel Sheet (.xlsx / .xls)',
                                             ])
                                             ->default('PDF')
                                             ->required(),
+
                                         Forms\Components\TextInput::make('file_size')
                                             ->label($isAr ? 'حجم الملف' : 'File Size')
                                             ->placeholder('e.g. 2.4 MB')
                                             ->default('2.4 MB'),
+
                                         Forms\Components\Select::make('category')
                                             ->label($isAr ? 'تصنيف المستند' : 'Document Category')
                                             ->options([
@@ -175,7 +216,7 @@ class ProductResource extends Resource
                                             ->default('datasheet')
                                             ->required(),
                                     ])
-                                    ->columns(3)
+                                    ->columns(2)
                                     ->collapsible()
                                     ->defaultItems(0),
                             ]),
@@ -185,10 +226,15 @@ class ProductResource extends Resource
                     ->schema([
                         Forms\Components\Section::make($isAr ? 'الوسائط والشارات' : 'Media & Badges')
                             ->schema([
-                                Forms\Components\TextInput::make('image')
-                                    ->label($isAr ? 'مسار الصورة' : 'Visual Image Asset Path')
-                                    ->default('/assets/ventilation.webp')
-                                    ->helperText($isAr ? 'مسار محلي بصيغة WebP أو رابط' : 'Local WebP path or URL'),
+                                Forms\Components\FileUpload::make('image')
+                                    ->label($isAr ? 'رفع صورة المنتج من جهازك (PNG, JPEG, WebP)' : 'Upload Product Image (PNG, JPEG, WebP)')
+                                    ->image()
+                                    ->disk('public')
+                                    ->directory('products/images')
+                                    ->visibility('public')
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
+                                    ->maxSize(10240)
+                                    ->helperText($isAr ? 'ارفع صورة المنتج مباشرة من جهازك (الحد الأقصى 10 ميغابايت)' : 'Upload product photo directly from your computer (max 10MB)'),
 
                                 Forms\Components\TextInput::make('source_url')
                                     ->label($isAr ? 'رابط الكتالوج أو ملف المواصفات' : 'External Source / Spec Sheet Link')

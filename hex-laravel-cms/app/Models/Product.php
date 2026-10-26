@@ -24,6 +24,7 @@ class Product extends Model
         'source_url',
         'sort_order',
         'video_url',
+        'video_file',
         'video_title',
         'videos',
         'downloadable_resources',
