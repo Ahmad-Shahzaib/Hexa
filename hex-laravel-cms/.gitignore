@@ -27,3 +27,7 @@ yarn-error.log
 /.vscode
 database/database.sqlite
 database/database.sqlite-journal
+database/database.sqlite-shm
+database/database.sqlite-wal
+/storage/app/public/*
+!/storage/app/public/.gitignore

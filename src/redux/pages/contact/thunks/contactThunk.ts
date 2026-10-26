@@ -33,6 +33,8 @@ export const submitContactInquiry = createAsyncThunk<
     estimated_volume_m3?: number;
     calculated_cfm?: number;
     notes?: string;
+    source?: string;
+    document?: File | null;
   },
   { rejectValue: string }
 >('contact/submitInquiry', async (payload, { rejectWithValue }) => {

@@ -23,12 +23,16 @@ class StoreQuoteRequest extends FormRequest
             $mappedType = 'industrial';
         }
 
+        $rawSource = (string) ($this->input('source') ?? 'contact_page');
+        $validSources = ['home_consultation', 'contact_page', 'cfm_calculator', 'product_page'];
+        $mappedSource = in_array($rawSource, $validSources, true) ? $rawSource : 'contact_page';
+
         $this->merge([
             'name' => $this->input('name') ?? $this->input('full_name'),
             'city' => $this->input('city') ?? $this->input('project_city'),
             'message' => $this->input('message') ?? $this->input('notes'),
             'project_type' => $mappedType,
-            'source' => $this->input('source') ?? 'home_consultation',
+            'source' => $mappedSource,
         ]);
     }
 
@@ -40,10 +44,12 @@ class StoreQuoteRequest extends FormRequest
             'email' => ['nullable', 'email', 'max:255'],
             'city' => ['nullable', 'string', 'max:100'],
             'project_type' => ['required', 'in:villa,commercial,hospitality,industrial'],
-            'source' => ['nullable', 'in:home_consultation,contact_page,cfm_calculator,product_page'],
+            'source' => ['nullable', 'string', 'max:50'],
             'suggested_model' => ['nullable', 'string', 'max:255'],
             'calculated_cfm' => ['nullable', 'integer', 'min:0'],
             'message' => ['nullable', 'string', 'max:5000'],
+            'document' => ['nullable', 'file', 'max:25600'],
+            'attachment' => ['nullable', 'file', 'max:25600'],
         ];
     }
 

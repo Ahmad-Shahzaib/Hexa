@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import type { Product, ProductModel, ProductVideo, DownloadableResource } from '@/data/products';
@@ -101,7 +101,40 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
     ? product.downloadableResources
     : [];
 
-  const [activeResourceFilter, setActiveResourceFilter] = useState<'all' | 'datasheet' | 'certificate' | 'manual' | 'cad'>('all');
+  // Dynamic categories available for this specific product
+  const availableCategories = useMemo(() => {
+    const set = new Set<string>();
+    resourcesList.forEach((r) => {
+      if (r.category) set.add(r.category);
+    });
+    return set;
+  }, [resourcesList]);
+
+  const allCategoryTabConfigs = [
+    { id: 'datasheet', labelAr: 'كتالوجات ومواصفات', labelEn: 'Datasheets & Specs', icon: 'description' },
+    { id: 'certificate', labelAr: 'شهادات المطابقة SASO & SBC', labelEn: 'Certificates (SASO/SBC)', icon: 'workspace_premium' },
+    { id: 'manual', labelAr: 'أدلة التركيب والتشغيل', labelEn: 'Installation Manuals', icon: 'menu_book' },
+    { id: 'cad', labelAr: 'مخططات CAD & 3D BIM', labelEn: 'CAD & 3D BIM', icon: 'architecture' },
+  ];
+
+  const dynamicTabs = useMemo(() => {
+    const available = allCategoryTabConfigs.filter((cfg) => availableCategories.has(cfg.id));
+    if (available.length > 1) {
+      return [
+        { id: 'all', labelAr: 'كافة الوثائق', labelEn: 'All Documents', icon: 'grid_view' },
+        ...available,
+      ];
+    }
+    return [];
+  }, [availableCategories]);
+
+  const [activeResourceFilter, setActiveResourceFilter] = useState<string>('all');
+
+  useEffect(() => {
+    if (activeResourceFilter !== 'all' && !availableCategories.has(activeResourceFilter)) {
+      setActiveResourceFilter('all');
+    }
+  }, [availableCategories, activeResourceFilter]);
 
   const filteredResources = activeResourceFilter === 'all'
     ? resourcesList
@@ -746,38 +779,29 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
               </div>
             </div>
 
-            {/* Category Filter Tabs */}
-            <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
-              {[
-                { id: 'all', labelAr: 'كافة الوثائق', labelEn: 'All Documents', icon: 'grid_view' },
-                { id: 'datasheet', labelAr: 'كتالوجات ومواصفات', labelEn: 'Datasheets & Specs', icon: 'description' },
-                {
-                  id: 'certificate',
-                  labelAr: 'شهادات المطابقة SASO & SBC',
-                  labelEn: 'Certificates (SASO/SBC)',
-                  icon: 'workspace_premium',
-                },
-                { id: 'manual', labelAr: 'أدلة التركيب والتشغيل', labelEn: 'Installation Manuals', icon: 'menu_book' },
-                { id: 'cad', labelAr: 'مخططات CAD & 3D BIM', labelEn: 'CAD & 3D BIM', icon: 'architecture' },
-              ].map((tab) => {
-                const isSelected = activeResourceFilter === tab.id;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    onClick={() => setActiveResourceFilter(tab.id as any)}
-                    className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-full text-xs font-label-technical font-bold transition-all whitespace-nowrap cursor-pointer shrink-0 border ${
-                      isSelected
-                        ? 'bg-primary-container text-white border-primary shadow-sm ring-2 ring-primary/30'
-                        : 'bg-surface-container-low hover:bg-surface-container text-on-surface border-surface-container-high/80'
-                    }`}
-                  >
-                    <span className="material-symbols-outlined text-[16px]">{tab.icon}</span>
-                    <span>{isArabic ? tab.labelAr : tab.labelEn}</span>
-                  </button>
-                );
-              })}
-            </div>
+            {/* Category Filter Tabs: dynamically show only existing resource categories */}
+            {dynamicTabs.length > 0 && (
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+                {dynamicTabs.map((tab) => {
+                  const isSelected = activeResourceFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveResourceFilter(tab.id)}
+                      className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-full text-xs font-label-technical font-bold transition-all whitespace-nowrap cursor-pointer shrink-0 border ${
+                        isSelected
+                          ? 'bg-primary-container text-white border-primary shadow-sm ring-2 ring-primary/30'
+                          : 'bg-surface-container-low hover:bg-surface-container text-on-surface border-surface-container-high/80'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[16px]">{tab.icon}</span>
+                      <span>{isArabic ? tab.labelAr : tab.labelEn}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
 
             {/* Resources Cards Grid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">

@@ -91,6 +91,7 @@ class ConsultationQuoteResource extends Resource
                                 'contact_page' => 'Contact & Consultation Page',
                                 'cfm_calculator' => 'CFM Interactive Calculator',
                                 'product_page' => 'Product Detail RFQ',
+                                'project_page' => 'Project Page RFQ / Showcase',
                             ])
                             ->required(),
                     ])->columns(2),
@@ -109,6 +110,15 @@ class ConsultationQuoteResource extends Resource
                         Forms\Components\Textarea::make('message')
                             ->label(__('Client Requirements / Project Notes'))
                             ->rows(3)
+                            ->columnSpanFull(),
+
+                        Forms\Components\FileUpload::make('document_path')
+                            ->label(app()->getLocale() === 'ar' ? 'المستند أو جدول الكميات المرفق من العميل (BOQ / Specs)' : 'Attached Client Document / BOQ / Specs')
+                            ->disk('public')
+                            ->directory('quotes/documents')
+                            ->visibility('public')
+                            ->openable()
+                            ->downloadable()
                             ->columnSpanFull(),
                     ])->columns(2),
 
@@ -157,6 +167,13 @@ class ConsultationQuoteResource extends Resource
                     ->label(__('Phone'))
                     ->searchable()
                     ->copyable(),
+
+                Tables\Columns\IconColumn::make('document_path')
+                    ->label(app()->getLocale() === 'ar' ? 'مرفق' : 'Attachment')
+                    ->boolean()
+                    ->trueIcon('heroicon-o-paper-clip')
+                    ->falseIcon('heroicon-o-minus')
+                    ->color(fn ($state) => $state ? 'success' : 'gray'),
 
                 Tables\Columns\TextColumn::make('project_type')
                     ->label(__('Sector'))

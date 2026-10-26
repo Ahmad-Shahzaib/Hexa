@@ -17,6 +17,18 @@ class QuoteController extends Controller
     {
         $validated = $request->validated();
 
+        $docPath = null;
+        $docName = null;
+        if ($request->hasFile('document')) {
+            $file = $request->file('document');
+            $docName = $file->getClientOriginalName();
+            $docPath = $file->store('quotes/documents', 'public');
+        } elseif ($request->hasFile('attachment')) {
+            $file = $request->file('attachment');
+            $docName = $file->getClientOriginalName();
+            $docPath = $file->store('quotes/documents', 'public');
+        }
+
         $quote = ConsultationQuote::create([
             'source' => $validated['source'] ?? 'contact_page',
             'name' => $validated['name'],
@@ -27,6 +39,8 @@ class QuoteController extends Controller
             'suggested_model' => $validated['suggested_model'] ?? null,
             'calculated_cfm' => $validated['calculated_cfm'] ?? null,
             'message' => $validated['message'] ?? null,
+            'document_path' => $docPath,
+            'document_name' => $docName,
             'status' => 'new',
         ]);
 

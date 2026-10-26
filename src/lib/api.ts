@@ -178,11 +178,36 @@ export async function submitQuote(payload: {
   estimated_volume_m3?: number;
   calculated_cfm?: number;
   notes?: string;
+  source?: string;
+  document?: File | null;
 }) {
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) {
     return { success: true, message: 'Received (standalone mode)' };
   }
+
+  // If a document file is attached, send as multipart/form-data
+  if (payload.document) {
+    const formData = new FormData();
+    formData.append('name', payload.full_name);
+    formData.append('phone', payload.phone);
+    if (payload.email) formData.append('email', payload.email);
+    if (payload.company_name) formData.append('company_name', payload.company_name);
+    if (payload.project_city) formData.append('city', payload.project_city);
+    if (payload.project_type) formData.append('project_type', payload.project_type);
+    if (payload.notes) formData.append('message', payload.notes);
+    if (payload.source) formData.append('source', payload.source);
+    if (payload.calculated_cfm) formData.append('calculated_cfm', String(payload.calculated_cfm));
+    formData.append('document', payload.document);
+
+    const res = await fetch(`${baseUrl}/quotes`, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+      body: formData,
+    });
+    return res.json();
+  }
+
   const res = await fetch(`${baseUrl}/quotes`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },

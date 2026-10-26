@@ -455,7 +455,7 @@ export default function ProjectsContent() {
                 {/* Footer Action */}
                 <div className="px-4 sm:px-5 pb-4 pt-2.5 border-t border-surface-container-high/60 flex items-center justify-between">
                   <Link
-                    href={`/contact?sector=${encodeURIComponent(sec.id)}`}
+                    href={`/contact?sector=${encodeURIComponent(sec.id)}&project=${encodeURIComponent(sec.titleEn)}`}
                     className="inline-flex items-center gap-1.5 text-primary hover:text-inverse-primary font-body-sm text-xs font-bold transition-all group/link"
                   >
                     <span>
@@ -524,8 +524,22 @@ export default function ProjectsContent() {
                     </p>
                   </div>
 
-                  <div className="pt-3 border-t border-surface-container-high/60 text-xs font-label-metric text-on-surface-variant">
-                    <T ar={p.systemsAr} en={p.systemsEn} />
+                  <div className="pt-3 border-t border-surface-container-high/60 flex items-center justify-between gap-2">
+                    <p className="text-[11px] font-label-metric text-on-surface-variant line-clamp-1 flex-1">
+                      <T ar={p.systemsAr} en={p.systemsEn} />
+                    </p>
+                    <Link
+                      href={`/contact?project=${encodeURIComponent(p.nameEn || p.nameAr)}`}
+                      className="inline-flex items-center gap-1 text-[11px] font-label-technical font-bold text-primary hover:text-inverse-primary shrink-0 transition-colors group/quote"
+                      title={isArabic ? 'طلب تسعيرة واعتماد' : 'Request Quote & Submittal'}
+                    >
+                      <span>
+                        <T ar="طلب تسعيرة" en="Request Quote" />
+                      </span>
+                      <span className="material-symbols-outlined text-[13px] transition-transform group-hover/quote:translate-x-0.5 rtl:group-hover/quote:-translate-x-0.5">
+                        arrow_forward
+                      </span>
+                    </Link>
                   </div>
                 </div>
               ))}
@@ -576,7 +590,7 @@ export default function ProjectsContent() {
 
             <div className="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3.5 w-full lg:w-auto shrink-0">
               <Link
-                href={ctaSec?.meta?.cta_primary?.url || '/contact'}
+                href="/contact?type=boq"
                 className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-primary-container text-white font-body-sm text-sm font-bold shadow-[0_4px_20px_rgba(229,25,36,0.35)] hover:bg-inverse-primary transition-all active:scale-95"
               >
                 <span className="material-symbols-outlined text-lg">calendar_month</span>

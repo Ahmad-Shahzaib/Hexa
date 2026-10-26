@@ -19,6 +19,8 @@ class ConsultationQuote extends Model
         'suggested_model',
         'calculated_cfm',
         'message',
+        'document_path',
+        'document_name',
         'status',
         'admin_notes',
     ];

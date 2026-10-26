@@ -118,3 +118,4 @@ All endpoints support `?locale=ar` or `?locale=en` query parameters, or return d
 2. **Repeater & Key-Value Editors**: Manage technical specifications, features, HUD metrics, and presets without coding.
 3. **Leads Management & Excel Export**: Export all inquiries, BOQ requests, and CFM sizing results directly to `.xlsx` using Maatwebsite Excel.
 4. **Status Badges & Quick Filters**: Track leads from `new` $\rightarrow$ `contacted` $\rightarrow$ `boq_sent` $\rightarrow$ `closed`.
+"# Hexa-CMS" 
