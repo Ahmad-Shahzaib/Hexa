@@ -238,7 +238,7 @@ export default function DistributorContent() {
   const faqsList = (faqSec?.meta?.faqs as any[]) || defaultFaqs;
 
   return (
-    <div className="w-full">
+    <div className="w-full" suppressHydrationWarning>
       {/* 1. Hero Section with Background Banner & Glow */}
       <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-10 pb-14 md:py-20 border-b border-surface-container-high/80">
         {/* Background Banner Image & Overlays */}
@@ -294,7 +294,7 @@ export default function DistributorContent() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 pt-2">
             {heroMetrics.map((item, idx) => (
               <div
-                key={idx}
+                key={`dist-metric-${idx}`}
                 className="p-3 sm:p-4 rounded-2xl bg-surface-container-low/90 backdrop-blur-md border border-surface-container-high/70 shadow-sm space-y-1 min-w-0"
               >
                 <div className={`flex items-center gap-1.5 sm:gap-2 ${idx % 2 === 0 ? 'text-primary' : 'text-secondary'}`}>
@@ -340,7 +340,7 @@ export default function DistributorContent() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             {showcaseItems.map((item, idx) => (
               <div
-                key={idx}
+                key={`dist-showcase-${item.tag || idx}`}
                 className="group rounded-2xl bg-surface-container-low border border-surface-container-high overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 flex flex-col justify-between"
               >
                 <div className="relative w-full aspect-[16/10] overflow-hidden bg-surface-container-high">
@@ -393,7 +393,7 @@ export default function DistributorContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {benefitsList.map((adv, idx) => (
               <div
-                key={idx}
+                key={`dist-benefit-${adv.icon || idx}`}
                 className="p-6 rounded-2xl bg-surface-container-low border border-surface-container-high/80 space-y-3 shadow-sm hover:border-primary/40 transition-colors"
               >
                 <span
@@ -434,7 +434,7 @@ export default function DistributorContent() {
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 relative">
             {roadmapSteps.map((step, idx) => (
               <div
-                key={idx}
+                key={`dist-step-${step.step || idx}`}
                 className="p-5 rounded-2xl bg-surface-container-low border border-surface-container-high space-y-2 relative"
               >
                 <span
@@ -562,7 +562,7 @@ export default function DistributorContent() {
                 </h4>
                 <ul className="space-y-2 font-body-sm text-xs text-tertiary">
                   {commitmentList.map((comm, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
+                    <li key={`dist-commit-${idx}`} className="flex items-start gap-2">
                       <span className="material-symbols-outlined text-secondary text-[14px] mt-0.5">check_circle</span>
                       <span>{isArabic ? comm.ar : comm.en}</span>
                     </li>
@@ -593,7 +593,7 @@ export default function DistributorContent() {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 max-w-4xl mx-auto">
             {faqsList.map((faq, idx) => (
               <div
-                key={idx}
+                key={`dist-faq-${idx}`}
                 className="p-5 rounded-2xl bg-surface-container-low border border-surface-container-high space-y-1.5"
               >
                 <h3 className="font-headline-sm text-sm font-bold text-on-surface">

@@ -62,6 +62,24 @@ export default function DistributorLeadForm() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+
+    if (
+      !formData.companyName.trim() ||
+      !formData.crNumber.trim() ||
+      !formData.contactPerson.trim() ||
+      !formData.phone.trim() ||
+      !formData.email.trim() ||
+      !formData.city.trim()
+    ) {
+      alert(
+        isArabic
+          ? 'يرجى إكمال جميع الحقول الإلزامية في الخطوة 1 قبل إرسال الطلب'
+          : 'Please complete all required fields in Step 1 before submitting'
+      );
+      setStep(1);
+      return;
+    }
+
     setIsSubmitting(true);
 
     const submissionData = new FormData();
@@ -117,16 +135,31 @@ export default function DistributorLeadForm() {
     }
   };
 
-  if (submitted) {
-    const whatsappMsg = encodeURIComponent(
-      isArabic
-        ? `السلام عليكم، تم تقديم طلب موزع معتمد لدى HEX برقم مرجعي: ${applicationId} باسم منشأة: ${formData.companyName}. تم إرفاق الوثائق الرسمية (السجل التجاري، الشهادة الضريبية، العنوان الوطني). أود متابعة دراسة الملف مع مدير التوزيع التجاري.`
-        : `Hello, I submitted an authorized dealer application to HEX with Ref ID: ${applicationId} for Company: ${formData.companyName}. Official documents (CR, Tax, National Address) were uploaded. I would like to fast-track file review with the commercial director.`
-    );
-    const whatsappUrl = `https://wa.me/966555555555?text=${whatsappMsg}`;
+  const whatsappMsg = encodeURIComponent(
+    isArabic
+      ? `السلام عليكم، تم تقديم طلب موزع معتمد لدى HEX برقم مرجعي: ${applicationId} باسم منشأة: ${formData.companyName}. تم إرفاق الوثائق الرسمية (السجل التجاري، الشهادة الضريبية، العنوان الوطني). أود متابعة دراسة الملف مع مدير التوزيع التجاري.`
+      : `Hello, I submitted an authorized dealer application to HEX with Ref ID: ${applicationId} for Company: ${formData.companyName}. Official documents (CR, Tax, National Address) were uploaded. I would like to fast-track file review with the commercial director.`
+  );
+  const whatsappUrl = `https://wa.me/966555555555?text=${whatsappMsg}`;
 
-    return (
-      <div className="p-6 sm:p-10 rounded-2xl bg-surface-container border border-surface-container-high text-center space-y-6 shadow-xl relative overflow-hidden animate-in fade-in zoom-in-95 duration-300">
+  return (
+    <div
+      suppressHydrationWarning
+      data-gramm="false"
+      data-gramm_editor="false"
+      data-enable-grammarly="false"
+      className="rounded-2xl bg-surface-container-low border border-surface-container-high shadow-xl p-5 sm:p-8 space-y-6"
+    >
+      {/* ========================================================================= */}
+      {/* 1. SUCCESS CONFIRMATION VIEW (KEPT MOUNTED TO PREVENT removeChild CRASH)  */}
+      {/* ========================================================================= */}
+      <div
+        className={
+          submitted
+            ? 'p-6 sm:p-10 rounded-2xl bg-surface-container border border-surface-container-high text-center space-y-6 shadow-xl relative overflow-hidden animate-in fade-in zoom-in-95 duration-300'
+            : 'hidden'
+        }
+      >
         <div className="w-20 h-20 mx-auto rounded-full bg-emerald-500/15 border-2 border-emerald-500/30 text-emerald-500 flex items-center justify-center shadow-lg">
           <span className="material-symbols-outlined text-4xl">verified_user</span>
         </div>
@@ -141,8 +174,8 @@ export default function DistributorLeadForm() {
           </h3>
           <p className="font-body-md text-sm sm:text-base text-tertiary leading-relaxed">
             {isArabic
-              ? `شكراً لاهتمامكم بالانضمام لشبكة موزعي HEX المعتمدين في المملكة. تم تسجيل طلبكم وتخزين الوثائق الرسمية بأمان في قاعدة البيانات، وسيقوم مدير التوزيع التجاري بدراسة الملف والتواصل معكم خلال 24 ساعة.`
-              : `Thank you for applying to become an authorized HEX dealer. Your application and official supporting certificates have been securely recorded in our database. Our commercial director will contact you within 24 hours.`}
+              ? 'شكراً لاهتمامكم بالانضمام لشبكة موزعي HEX المعتمدين في المملكة. تم تسجيل طلبكم وتخزين الوثائق الرسمية بأمان في قاعدة البيانات، وسيقوم مدير التوزيع التجاري بدراسة الملف والتواصل معكم خلال 24 ساعة.'
+              : 'Thank you for applying to become an authorized HEX dealer. Your application and official supporting certificates have been securely recorded in our database. Our commercial director will contact you within 24 hours.'}
           </p>
         </div>
 
@@ -240,6 +273,10 @@ export default function DistributorLeadForm() {
               setTaxFile(null);
               setNationalAddressFile(null);
               setAdditionalFile(null);
+              if (crInputRef.current) crInputRef.current.value = '';
+              if (taxInputRef.current) taxInputRef.current.value = '';
+              if (naInputRef.current) naInputRef.current.value = '';
+              if (additionalInputRef.current) additionalInputRef.current.value = '';
             }}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-surface-container-high text-on-surface hover:text-primary font-body-sm text-sm font-semibold border border-surface-container-highest transition-all cursor-pointer"
           >
@@ -247,45 +284,63 @@ export default function DistributorLeadForm() {
           </button>
         </div>
       </div>
-    );
-  }
 
-  return (
-    <div className="rounded-2xl bg-surface-container-low border border-surface-container-high shadow-xl p-5 sm:p-8 space-y-6">
-      {/* Form Progress Header (3 Steps) */}
-      <div className="space-y-3 border-b border-surface-container-high pb-5">
-        <div className="flex items-center justify-between">
-          <div>
-            <span className="font-label-technical text-xs font-bold text-primary uppercase tracking-wider block">
-              {isArabic ? 'استمارة تسجيل موزع معتمد // BECOME A DEALER' : 'AUTHORIZED DEALER REGISTRATION // BECOME A DEALER'}
-            </span>
-            <h3 className="font-headline-md text-xl sm:text-2xl font-bold text-on-surface mt-0.5">
-              {step === 1 && (isArabic ? 'الخطوة 1: بيانات المنشأة والمفوض الرسمي' : 'Step 1: Company Profile & Representative')}
-              {step === 2 && (isArabic ? 'الخطوة 2: الفئات المستهدفة والقدرة التوزيعية' : 'Step 2: Target Categories & Distribution Capacity')}
-              {step === 3 && (isArabic ? 'الخطوة 3: رفع الوثائق والتراخيص الرسمية المعتمدة' : 'Step 3: Official Supporting Documents Upload')}
-            </h3>
+      {/* ========================================================================= */}
+      {/* 2. MAIN REGISTRATION FORM (KEPT MOUNTED TO PREVENT removeChild CRASH)     */}
+      {/* ========================================================================= */}
+      <div className={!submitted ? 'space-y-6' : 'hidden'}>
+        {/* Form Progress Header (3 Steps) */}
+        <div className="space-y-3 border-b border-surface-container-high pb-5">
+          <div className="flex items-center justify-between">
+            <div>
+              <span className="font-label-technical text-xs font-bold text-primary uppercase tracking-wider block">
+                {isArabic ? 'استمارة تسجيل موزع معتمد // BECOME A DEALER' : 'AUTHORIZED DEALER REGISTRATION // BECOME A DEALER'}
+              </span>
+              <h3 className="font-headline-md text-xl sm:text-2xl font-bold text-on-surface mt-0.5">
+                <span>
+                  {step === 1
+                    ? isArabic
+                      ? 'الخطوة 1: بيانات المنشأة والمفوض الرسمي'
+                      : 'Step 1: Company Profile & Representative'
+                    : step === 2
+                    ? isArabic
+                      ? 'الخطوة 2: الفئات المستهدفة والقدرة التوزيعية'
+                      : 'Step 2: Target Categories & Distribution Capacity'
+                    : isArabic
+                    ? 'الخطوة 3: رفع الوثائق والتراخيص الرسمية المعتمدة'
+                    : 'Step 3: Official Supporting Documents Upload'}
+                </span>
+              </h3>
+            </div>
+            <div className="flex items-center gap-1.5 font-label-metric text-xs font-bold px-3 py-1 rounded-full bg-surface-container border border-surface-container-high text-secondary">
+              <span>{isArabic ? `مرحلة ${step} من 3` : `Step ${step} of 3`}</span>
+            </div>
           </div>
-          <div className="flex items-center gap-1.5 font-label-metric text-xs font-bold px-3 py-1 rounded-full bg-surface-container border border-surface-container-high text-secondary">
-            <span>{isArabic ? `مرحلة ${step} من 3` : `Step ${step} of 3`}</span>
+
+          {/* 3-Step Progress Bar */}
+          <div className="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden flex">
+            <div
+              className={`h-full bg-primary transition-all duration-300 ${
+                step === 1 ? 'w-1/3' : step === 2 ? 'w-2/3' : 'w-full'
+              }`}
+            />
           </div>
         </div>
 
-        {/* 3-Step Progress Bar */}
-        <div className="w-full h-1.5 rounded-full bg-surface-container-high overflow-hidden flex">
-          <div
-            className={`h-full bg-primary transition-all duration-300 ${
-              step === 1 ? 'w-1/3' : step === 2 ? 'w-2/3' : 'w-full'
-            }`}
-          />
-        </div>
-      </div>
-
-      <form onSubmit={handleSubmit} className="space-y-6">
-        {/* ========================================================================= */}
-        {/* STEP 1: Company & Basic Contact Details                                  */}
-        {/* ========================================================================= */}
-        {step === 1 && (
-          <div className="space-y-4 animate-in fade-in duration-300">
+        <form
+          noValidate
+          onSubmit={handleSubmit}
+          className="space-y-6"
+          data-gramm="false"
+          data-gramm_editor="false"
+          data-enable-grammarly="false"
+          spellCheck={false}
+          autoComplete="off"
+        >
+          {/* ========================================================================= */}
+          {/* STEP 1: Company & Basic Contact Details                                  */}
+          {/* ========================================================================= */}
+          <div className={step === 1 ? 'space-y-4 animate-in fade-in duration-200' : 'hidden'}>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               {/* Company / Showroom Name */}
               <div className="space-y-1.5">
@@ -295,11 +350,15 @@ export default function DistributorLeadForm() {
                 </label>
                 <div className="relative">
                   <input
-                    required
                     type="text"
                     value={formData.companyName}
                     onChange={(e) => setFormData({ ...formData, companyName: e.target.value })}
                     placeholder={isArabic ? 'شركة النخبة لمواد البناء' : 'Elite Trading & Building Supplies'}
+                    data-gramm="false"
+                    data-gramm_editor="false"
+                    data-enable-grammarly="false"
+                    spellCheck={false}
+                    autoComplete="off"
                     className="w-full ps-10 pe-3 py-2.5 rounded-xl bg-surface-container text-on-surface font-body-sm text-sm placeholder:text-tertiary border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
                   />
                   <span className="material-symbols-outlined absolute top-1/2 -translate-y-1/2 start-3 text-tertiary text-[18px] pointer-events-none">
@@ -316,11 +375,15 @@ export default function DistributorLeadForm() {
                 </label>
                 <div className="relative">
                   <input
-                    required
                     type="text"
                     value={formData.crNumber}
                     onChange={(e) => setFormData({ ...formData, crNumber: e.target.value })}
                     placeholder="1010xxxxxx / 2050xxxxxx"
+                    data-gramm="false"
+                    data-gramm_editor="false"
+                    data-enable-grammarly="false"
+                    spellCheck={false}
+                    autoComplete="off"
                     className="w-full ps-10 pe-3 py-2.5 rounded-xl bg-surface-container text-on-surface font-body-sm text-sm placeholder:text-tertiary border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all font-mono"
                   />
                   <span className="material-symbols-outlined absolute top-1/2 -translate-y-1/2 start-3 text-tertiary text-[18px] pointer-events-none">
@@ -338,11 +401,15 @@ export default function DistributorLeadForm() {
                 </label>
                 <div className="relative">
                   <input
-                    required
                     type="text"
                     value={formData.contactPerson}
                     onChange={(e) => setFormData({ ...formData, contactPerson: e.target.value })}
                     placeholder={isArabic ? 'م. سلطان الغامدي' : 'Eng. Sultan Al-Ghamdi'}
+                    data-gramm="false"
+                    data-gramm_editor="false"
+                    data-enable-grammarly="false"
+                    spellCheck={false}
+                    autoComplete="off"
                     className="w-full ps-10 pe-3 py-2.5 rounded-xl bg-surface-container text-on-surface font-body-sm text-sm placeholder:text-tertiary border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
                   />
                   <span className="material-symbols-outlined absolute top-1/2 -translate-y-1/2 start-3 text-tertiary text-[18px] pointer-events-none">
@@ -377,11 +444,15 @@ export default function DistributorLeadForm() {
                 </label>
                 <div className="relative">
                   <input
-                    required
                     type="tel"
                     value={formData.phone}
                     onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
                     placeholder={isArabic ? '05xxxxxxxx' : '+966 5x xxx xxxx'}
+                    data-gramm="false"
+                    data-gramm_editor="false"
+                    data-enable-grammarly="false"
+                    spellCheck={false}
+                    autoComplete="off"
                     className="w-full ps-10 pe-3 py-2.5 rounded-xl bg-surface-container text-on-surface font-body-sm text-sm placeholder:text-tertiary border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all font-mono"
                   />
                   <span className="material-symbols-outlined absolute top-1/2 -translate-y-1/2 start-3 text-tertiary text-[18px] pointer-events-none">
@@ -397,11 +468,15 @@ export default function DistributorLeadForm() {
                 </label>
                 <div className="relative">
                   <input
-                    required
                     type="email"
                     value={formData.email}
                     onChange={(e) => setFormData({ ...formData, email: e.target.value })}
                     placeholder="partner@company.sa"
+                    data-gramm="false"
+                    data-gramm_editor="false"
+                    data-enable-grammarly="false"
+                    spellCheck={false}
+                    autoComplete="off"
                     className="w-full ps-10 pe-3 py-2.5 rounded-xl bg-surface-container text-on-surface font-body-sm text-sm placeholder:text-tertiary border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
                   />
                   <span className="material-symbols-outlined absolute top-1/2 -translate-y-1/2 start-3 text-tertiary text-[18px] pointer-events-none">
@@ -439,11 +514,15 @@ export default function DistributorLeadForm() {
                 </label>
                 <div className="relative">
                   <input
-                    required
                     type="text"
                     value={formData.city}
                     onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                     placeholder={isArabic ? 'الرياض - طريق التخصصي' : 'Riyadh - Takhassusi St.'}
+                    data-gramm="false"
+                    data-gramm_editor="false"
+                    data-enable-grammarly="false"
+                    spellCheck={false}
+                    autoComplete="off"
                     className="w-full ps-10 pe-3 py-2.5 rounded-xl bg-surface-container text-on-surface font-body-sm text-sm placeholder:text-tertiary border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
                   />
                   <span className="material-symbols-outlined absolute top-1/2 -translate-y-1/2 start-3 text-tertiary text-[18px] pointer-events-none">
@@ -457,8 +536,15 @@ export default function DistributorLeadForm() {
               <button
                 type="button"
                 onClick={() => {
-                  if (!formData.companyName || !formData.contactPerson || !formData.phone || !formData.email || !formData.city) {
-                    alert(isArabic ? 'يرجى إكمال الحقول الإلزامية للمتابعة' : 'Please fill all required fields to continue');
+                  if (
+                    !formData.companyName.trim() ||
+                    !formData.crNumber.trim() ||
+                    !formData.contactPerson.trim() ||
+                    !formData.phone.trim() ||
+                    !formData.email.trim() ||
+                    !formData.city.trim()
+                  ) {
+                    alert(isArabic ? 'يرجى إكمال جميع الحقول الإلزامية للمتابعة' : 'Please fill all required fields to continue');
                     return;
                   }
                   setStep(2);
@@ -472,13 +558,11 @@ export default function DistributorLeadForm() {
               </button>
             </div>
           </div>
-        )}
 
-        {/* ========================================================================= */}
-        {/* STEP 2: Categories, Capacity & Commercial Profile                         */}
-        {/* ========================================================================= */}
-        {step === 2 && (
-          <div className="space-y-5 animate-in fade-in duration-300">
+          {/* ========================================================================= */}
+          {/* STEP 2: Categories, Capacity & Commercial Profile                         */}
+          {/* ========================================================================= */}
+          <div className={step === 2 ? 'space-y-5 animate-in fade-in duration-200' : 'hidden'}>
             {/* Target Product Lines */}
             <div className="space-y-2">
               <label className="font-label-technical text-xs font-bold text-on-surface block">
@@ -647,6 +731,11 @@ export default function DistributorLeadForm() {
                     ? 'يرجى ذكر أي معلومات عن مشاريع قائمة أو رغبة في حصرية التوزيع في مدينة معينة...'
                     : 'Mention any current project pipeline or preferred territorial exclusivity...'
                 }
+                data-gramm="false"
+                data-gramm_editor="false"
+                data-enable-grammarly="false"
+                spellCheck={false}
+                autoComplete="off"
                 className="w-full px-3 py-2.5 rounded-xl bg-surface-container text-on-surface font-body-sm text-sm placeholder:text-tertiary border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all resize-none"
               />
             </div>
@@ -676,13 +765,11 @@ export default function DistributorLeadForm() {
               </button>
             </div>
           </div>
-        )}
 
-        {/* ========================================================================= */}
-        {/* STEP 3: OFFICIAL SUPPORTING DOCUMENTS UPLOAD (CR, TAX, NATIONAL ADDRESS)   */}
-        {/* ========================================================================= */}
-        {step === 3 && (
-          <div className="space-y-6 animate-in fade-in duration-300">
+          {/* ========================================================================= */}
+          {/* STEP 3: OFFICIAL SUPPORTING DOCUMENTS UPLOAD (CR, TAX, NATIONAL ADDRESS)   */}
+          {/* ========================================================================= */}
+          <div className={step === 3 ? 'space-y-6 animate-in fade-in duration-200' : 'hidden'}>
             {/* Step 3 Header Intro */}
             <div className="p-4 rounded-xl bg-surface-container border border-surface-container-high/80 space-y-1">
               <div className="flex items-center gap-2 text-primary">
@@ -737,7 +824,7 @@ export default function DistributorLeadForm() {
                   </span>
                 </div>
 
-                {/* Upload Trigger / Selected File Box */}
+                {/* Upload Trigger / Selected File Box (Always kept mounted to avoid removeChild) */}
                 <input
                   ref={crInputRef}
                   type="file"
@@ -749,16 +836,16 @@ export default function DistributorLeadForm() {
                   className="hidden"
                 />
 
-                {crFile ? (
+                <div className={crFile ? 'block' : 'hidden'}>
                   <div className="p-3 rounded-xl bg-surface-container-low border border-emerald-500/30 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="material-symbols-outlined text-emerald-500 text-xl shrink-0">description</span>
                       <div className="min-w-0">
                         <span className="font-label-technical text-xs font-bold text-on-surface block truncate">
-                          {crFile.name}
+                          {crFile?.name || ''}
                         </span>
                         <span className="font-label-metric text-[10px] text-tertiary">
-                          {formatFileSize(crFile.size)}
+                          {crFile ? formatFileSize(crFile.size) : ''}
                         </span>
                       </div>
                     </div>
@@ -772,7 +859,10 @@ export default function DistributorLeadForm() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setCrFile(null)}
+                        onClick={() => {
+                          setCrFile(null);
+                          if (crInputRef.current) crInputRef.current.value = '';
+                        }}
                         className="text-tertiary hover:text-red-500 p-1 rounded-lg transition-colors cursor-pointer"
                         title={isArabic ? 'إزالة' : 'Remove'}
                       >
@@ -780,7 +870,9 @@ export default function DistributorLeadForm() {
                       </button>
                     </div>
                   </div>
-                ) : (
+                </div>
+
+                <div className={!crFile ? 'block' : 'hidden'}>
                   <button
                     type="button"
                     onClick={() => crInputRef.current?.click()}
@@ -796,7 +888,7 @@ export default function DistributorLeadForm() {
                       PDF, DOCX, PNG, JPG (Max 10 MB)
                     </span>
                   </button>
-                )}
+                </div>
               </div>
 
               {/* (2) Tax Registration Certificate (VAT / ZATCA) Card */}
@@ -848,16 +940,16 @@ export default function DistributorLeadForm() {
                   className="hidden"
                 />
 
-                {taxFile ? (
+                <div className={taxFile ? 'block' : 'hidden'}>
                   <div className="p-3 rounded-xl bg-surface-container-low border border-emerald-500/30 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="material-symbols-outlined text-emerald-500 text-xl shrink-0">description</span>
                       <div className="min-w-0">
                         <span className="font-label-technical text-xs font-bold text-on-surface block truncate">
-                          {taxFile.name}
+                          {taxFile?.name || ''}
                         </span>
                         <span className="font-label-metric text-[10px] text-tertiary">
-                          {formatFileSize(taxFile.size)}
+                          {taxFile ? formatFileSize(taxFile.size) : ''}
                         </span>
                       </div>
                     </div>
@@ -871,7 +963,10 @@ export default function DistributorLeadForm() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setTaxFile(null)}
+                        onClick={() => {
+                          setTaxFile(null);
+                          if (taxInputRef.current) taxInputRef.current.value = '';
+                        }}
                         className="text-tertiary hover:text-red-500 p-1 rounded-lg transition-colors cursor-pointer"
                         title={isArabic ? 'إزالة' : 'Remove'}
                       >
@@ -879,7 +974,9 @@ export default function DistributorLeadForm() {
                       </button>
                     </div>
                   </div>
-                ) : (
+                </div>
+
+                <div className={!taxFile ? 'block' : 'hidden'}>
                   <button
                     type="button"
                     onClick={() => taxInputRef.current?.click()}
@@ -895,7 +992,7 @@ export default function DistributorLeadForm() {
                       PDF, DOCX, PNG, JPG (Max 10 MB)
                     </span>
                   </button>
-                )}
+                </div>
               </div>
 
               {/* (3) National Address Certificate Card */}
@@ -947,16 +1044,16 @@ export default function DistributorLeadForm() {
                   className="hidden"
                 />
 
-                {nationalAddressFile ? (
+                <div className={nationalAddressFile ? 'block' : 'hidden'}>
                   <div className="p-3 rounded-xl bg-surface-container-low border border-emerald-500/30 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="material-symbols-outlined text-emerald-500 text-xl shrink-0">description</span>
                       <div className="min-w-0">
                         <span className="font-label-technical text-xs font-bold text-on-surface block truncate">
-                          {nationalAddressFile.name}
+                          {nationalAddressFile?.name || ''}
                         </span>
                         <span className="font-label-metric text-[10px] text-tertiary">
-                          {formatFileSize(nationalAddressFile.size)}
+                          {nationalAddressFile ? formatFileSize(nationalAddressFile.size) : ''}
                         </span>
                       </div>
                     </div>
@@ -970,7 +1067,10 @@ export default function DistributorLeadForm() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setNationalAddressFile(null)}
+                        onClick={() => {
+                          setNationalAddressFile(null);
+                          if (naInputRef.current) naInputRef.current.value = '';
+                        }}
                         className="text-tertiary hover:text-red-500 p-1 rounded-lg transition-colors cursor-pointer"
                         title={isArabic ? 'إزالة' : 'Remove'}
                       >
@@ -978,7 +1078,9 @@ export default function DistributorLeadForm() {
                       </button>
                     </div>
                   </div>
-                ) : (
+                </div>
+
+                <div className={!nationalAddressFile ? 'block' : 'hidden'}>
                   <button
                     type="button"
                     onClick={() => naInputRef.current?.click()}
@@ -994,7 +1096,7 @@ export default function DistributorLeadForm() {
                       PDF, DOCX, PNG, JPG (Max 10 MB)
                     </span>
                   </button>
-                )}
+                </div>
               </div>
 
               {/* (4) Additional Supporting Documents or Showroom Photos (Optional) */}
@@ -1046,18 +1148,18 @@ export default function DistributorLeadForm() {
                   className="hidden"
                 />
 
-                {additionalFile ? (
+                <div className={additionalFile ? 'block' : 'hidden'}>
                   <div className="p-3 rounded-xl bg-surface-container-low border border-emerald-500/30 flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5 min-w-0">
                       <span className="material-symbols-outlined text-emerald-500 text-xl shrink-0">
-                        {additionalFile.type.startsWith('image/') ? 'image' : 'description'}
+                        {additionalFile?.type.startsWith('image/') ? 'image' : 'description'}
                       </span>
                       <div className="min-w-0">
                         <span className="font-label-technical text-xs font-bold text-on-surface block truncate">
-                          {additionalFile.name}
+                          {additionalFile?.name || ''}
                         </span>
                         <span className="font-label-metric text-[10px] text-tertiary">
-                          {formatFileSize(additionalFile.size)}
+                          {additionalFile ? formatFileSize(additionalFile.size) : ''}
                         </span>
                       </div>
                     </div>
@@ -1071,7 +1173,10 @@ export default function DistributorLeadForm() {
                       </button>
                       <button
                         type="button"
-                        onClick={() => setAdditionalFile(null)}
+                        onClick={() => {
+                          setAdditionalFile(null);
+                          if (additionalInputRef.current) additionalInputRef.current.value = '';
+                        }}
                         className="text-tertiary hover:text-red-500 p-1 rounded-lg transition-colors cursor-pointer"
                         title={isArabic ? 'إزالة' : 'Remove'}
                       >
@@ -1079,7 +1184,9 @@ export default function DistributorLeadForm() {
                       </button>
                     </div>
                   </div>
-                ) : (
+                </div>
+
+                <div className={!additionalFile ? 'block' : 'hidden'}>
                   <button
                     type="button"
                     onClick={() => additionalInputRef.current?.click()}
@@ -1095,7 +1202,7 @@ export default function DistributorLeadForm() {
                       PDF, Images (JPG, PNG, WebP), Word, Excel (Max 25 MB)
                     </span>
                   </button>
-                )}
+                </div>
               </div>
             </div>
 
@@ -1145,8 +1252,8 @@ export default function DistributorLeadForm() {
               </button>
             </div>
           </div>
-        )}
-      </form>
+        </form>
+      </div>
     </div>
   );
 }

@@ -89,13 +89,14 @@ function PageTransitionLoaderContent() {
     };
   }, [clearAllTimeouts]);
 
-  if (!loading && progress === 0) return null;
+  const isVisible = loading || progress > 0;
 
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 z-[99999] pointer-events-none transition-opacity duration-300"
-      style={{ opacity: loading ? 1 : 0 }}
+      className={`fixed top-0 left-0 right-0 z-[99999] pointer-events-none transition-opacity duration-300 ${
+        isVisible ? 'opacity-100' : 'opacity-0'
+      }`}
     >
       {/* Top Gradient Progress Bar */}
       <div className="relative w-full h-[3px] bg-transparent overflow-hidden">
