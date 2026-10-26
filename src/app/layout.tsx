@@ -65,7 +65,13 @@ export default function RootLayout({
           }}
         />
       </head>
-      <body className="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen">
+      <body
+        suppressHydrationWarning
+        data-gramm="false"
+        data-gramm_editor="false"
+        data-enable-grammarly="false"
+        className="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen"
+      >
         <StoreProvider>
           <LanguageProvider>
             <Suspense fallback={null}>

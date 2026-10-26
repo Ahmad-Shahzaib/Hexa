@@ -233,13 +233,24 @@ export default function CfmCalculatorEngine({ isHome = false }: CfmCalculatorEng
     window.print();
   };
 
-  const currentDate = new Date().toLocaleDateString(isArabic ? 'ar-SA' : 'en-US', {
-    year: 'numeric',
-    month: 'long',
-    day: 'numeric',
-  });
+  // Hydration-safe states for PDF/print report (prevents Date.now / toLocaleDateString mismatch)
+  const [currentDate, setCurrentDate] = useState<string>('');
+  const [reportId, setReportId] = useState<string>('HEX-CFM-REPORT');
 
-  const reportId = `HEX-CFM-${Math.floor(Date.now() / 1000)}`;
+  React.useEffect(() => {
+    setReportId(`HEX-CFM-${Math.floor(Date.now() / 1000)}`);
+    try {
+      setCurrentDate(
+        new Date().toLocaleDateString(isArabic ? 'ar-SA' : 'en-US', {
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric',
+        })
+      );
+    } catch {
+      setCurrentDate(new Date().toISOString().split('T')[0]);
+    }
+  }, [isArabic]);
 
   return (
     <>
@@ -280,7 +291,7 @@ export default function CfmCalculatorEngine({ isHome = false }: CfmCalculatorEng
       />
 
       {/* Hidden Printable Engineering Report Document */}
-      <div id="printable-cfm-report" className="hidden" dir={isArabic ? 'rtl' : 'ltr'}>
+      <div id="printable-cfm-report" suppressHydrationWarning className="hidden" dir={isArabic ? 'rtl' : 'ltr'}>
         {/* Report Header */}
         <div style={{ borderBottom: '2px solid #BD1515', paddingBottom: '12px', marginBottom: '16px' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
