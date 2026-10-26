@@ -288,7 +288,7 @@ export default function ProjectsContent() {
               <span>{heroSec?.meta?.tag || 'PROJECTS & ACCREDITATIONS // KSA VISION 2030'}</span>
             </div>
 
-            <h1 className="font-display-hero text-3xl sm:text-4xl md:text-5xl lg:text-display-hero text-on-surface font-bold leading-tight tracking-tight">
+            <h1 className="font-display-hero text-2xl sm:text-3xl md:text-5xl lg:text-display-hero text-on-surface font-bold leading-[1.2] sm:leading-tight tracking-tight text-balance">
               {heroSec ? (
                 isArabic ? (heroSec.title_ar || heroSec.title) : (heroSec.title_en || heroSec.title)
               ) : (

@@ -135,7 +135,7 @@ export default function CfmCalculatorEngine() {
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
       {/* Input Side (7 Cols) */}
-      <div className="lg:col-span-7 bg-surface-container-low p-6 sm:p-8 rounded-2xl border border-surface-container-high shadow-sm space-y-6">
+      <div className="lg:col-span-7 bg-surface-container-low p-4 sm:p-8 rounded-2xl border border-surface-container-high shadow-sm space-y-6">
         <div className="space-y-2">
           <div className="inline-flex items-center gap-2 text-secondary font-label-technical text-xs uppercase tracking-wider">
             <span className="material-symbols-outlined text-base">functions</span>
@@ -321,7 +321,7 @@ export default function CfmCalculatorEngine() {
       </div>
 
       {/* Output Results Box (5 Cols) */}
-      <div className="lg:col-span-5 bg-surface-container-low p-6 sm:p-8 rounded-2xl border border-surface-container-high shadow-lg space-y-6">
+      <div className="lg:col-span-5 bg-surface-container-low p-4 sm:p-8 rounded-2xl border border-surface-container-high shadow-lg space-y-6">
         <div className="flex items-center justify-between">
           <span className="font-label-technical text-xs text-tertiary uppercase tracking-wider font-semibold">
             {isArabic ? 'مخرجات الحساب الهندسية' : 'Engineering Calculation Output'}

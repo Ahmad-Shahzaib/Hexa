@@ -306,7 +306,7 @@ export default function AboutContent() {
           {/* Headline and Intro */}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
             <div className="lg:col-span-8 space-y-4">
-              <h1 className="font-display-hero text-3xl sm:text-4xl md:text-5xl lg:text-6xl text-on-surface font-extrabold tracking-tight leading-[1.15]">
+              <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-6xl text-on-surface font-extrabold tracking-tight leading-[1.18] sm:leading-[1.15] text-balance">
                 {heroSec ? (
                   isArabic ? (heroSec.title_ar || heroSec.title) : (heroSec.title_en || heroSec.title)
                 ) : (

@@ -95,7 +95,7 @@ export default function ContactContent() {
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high text-secondary font-label-technical text-label-technical">
             <span>{heroSec?.meta?.tag || 'ENGINEERING HOTLINE & CONSULTATION'}</span>
           </div>
-          <h1 className="font-display-hero text-display-hero-mobile md:text-headline-lg text-on-surface font-bold">
+          <h1 className="font-display-hero text-2xl sm:text-3xl md:text-headline-lg text-on-surface font-bold leading-[1.2] sm:leading-tight text-balance">
             {isArabic
               ? heroSec?.title_ar || heroSec?.title || 'تواصل مع فريق المهندسين في HEX'
               : heroSec?.title_en || heroSec?.title || 'Connect with HEX Project Engineering Team'}

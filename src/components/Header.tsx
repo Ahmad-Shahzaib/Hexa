@@ -23,6 +23,28 @@ export default function Header() {
     dispatch(fetchHomeNav());
   }, [dispatch]);
 
+  // Automatically close mobile menu on route changes
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  // Prevent background scroll when mobile drawer is open & handle Escape key
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = 'hidden';
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setMobileOpen(false);
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        document.body.style.overflow = '';
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    } else {
+      document.body.style.overflow = '';
+    }
+  }, [mobileOpen]);
+
   useEffect(() => {
     try {
       const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
@@ -136,6 +158,27 @@ export default function Header() {
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
     return pathname.startsWith(href);
+  };
+
+  const getNavIcon = (href: string) => {
+    switch (href) {
+      case '/':
+        return 'home';
+      case '/about':
+        return 'corporate_fare';
+      case '/projects':
+        return 'apartment';
+      case '/products':
+        return 'inventory_2';
+      case '/distributor':
+        return 'handshake';
+      case '/cfm-calculator':
+        return 'calculate';
+      case '/contact':
+        return 'support_agent';
+      default:
+        return 'arrow_forward';
+    }
   };
 
   return (
@@ -316,54 +359,71 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer Backdrop */}
       {mobileOpen && (
-        <nav className="xl:hidden border-t border-surface-container-high bg-surface-container-lowest shadow-2xl max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain">
-          <div className="max-w-[1440px] mx-auto px-4 py-3 flex flex-col gap-1">
+        <div
+          className="fixed inset-0 top-16 sm:top-20 bg-black/40 backdrop-blur-sm z-40 transition-opacity duration-300 xl:hidden"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Mobile Drawer Panel */}
+      {mobileOpen && (
+        <nav
+          aria-label="Mobile Navigation"
+          className="fixed top-16 sm:top-20 inset-x-0 z-50 xl:hidden border-b border-surface-container-high/80 bg-surface-container-lowest/98 backdrop-blur-2xl shadow-2xl rounded-b-3xl max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain animate-in slide-in-from-top-2 duration-200"
+        >
+          <div className="max-w-[1440px] mx-auto px-4 py-4 flex flex-col gap-1.5">
             {/* Prominent Mobile Quote CTA */}
-            <div className="pb-2">
+            <div className="pb-1.5">
               <Link
                 href={quoteUrl}
                 onClick={() => setMobileOpen(false)}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary text-white font-bold text-sm shadow-[0_4px_16px_rgba(229,25,36,0.35)] hover:bg-inverse-primary transition-all"
+                className="w-full flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-primary to-primary-container text-white font-bold text-sm shadow-[0_4px_20px_rgba(229,25,36,0.35)] hover:bg-inverse-primary active:scale-[0.98] transition-all"
               >
-                <span className="material-symbols-outlined text-[19px]">request_quote</span>
+                <span className="material-symbols-outlined text-[20px]">request_quote</span>
                 <span>{quoteTitle}</span>
               </Link>
             </div>
+
             {navLinks.map((item) => {
               const active = isActive(item.href);
               const isProducts = item.href === '/products';
+              const iconName = getNavIcon(item.href);
 
               if (isProducts) {
                 return (
                   <div key={item.href + item.en} className="space-y-1">
                     <div
-                      className={`px-3 py-2.5 font-body-md text-body-md flex items-center justify-between border-b transition-colors ${
+                      className={`px-3 py-2.5 rounded-xl font-body-md text-sm flex items-center justify-between transition-all ${
                         active
-                          ? 'text-primary font-bold border-primary'
-                          : 'text-on-surface border-surface-container-high/40 hover:text-primary'
+                          ? 'bg-primary/10 text-primary font-bold'
+                          : 'text-on-surface hover:bg-surface-container font-medium'
                       }`}
                     >
                       <Link
                         href="/products"
                         onClick={() => setMobileOpen(false)}
-                        className="flex-1 flex items-center gap-1.5"
+                        className="flex-1 flex items-center gap-2.5 min-h-[36px]"
                       >
+                        <span className={`material-symbols-outlined text-[19px] ${active ? 'text-primary' : 'text-tertiary'}`}>
+                          {iconName}
+                        </span>
                         <span>{isArabic ? item.ar : item.en}</span>
-                        <span className="material-symbols-outlined text-primary text-[16px] leading-none select-none">
+                        <span className="material-symbols-outlined text-primary text-[15px] leading-none select-none">
                           verified
                         </span>
                       </Link>
                       <button
                         type="button"
                         onClick={() => setMobileProductsOpen(!mobileProductsOpen)}
-                        className="p-1 text-tertiary hover:text-on-surface"
+                        className="p-1.5 rounded-lg hover:bg-surface-container-high text-tertiary hover:text-on-surface transition-colors"
                         aria-label="Toggle categories"
                       >
                         <span
-                          className={`material-symbols-outlined text-[18px] transition-transform ${
-                            mobileProductsOpen ? 'rotate-180' : ''
+                          className={`material-symbols-outlined text-[18px] transition-transform duration-200 ${
+                            mobileProductsOpen ? 'rotate-180 text-primary' : ''
                           }`}
                         >
                           expand_more
@@ -373,23 +433,23 @@ export default function Header() {
 
                     {/* Nested 3 Main Categories */}
                     {mobileProductsOpen && (
-                      <div className="ps-4 pe-2 py-1 space-y-1 border-s-2 border-primary/30 ms-3">
+                      <div className="ps-3 pe-1 py-1.5 space-y-1 border-s-2 border-primary/30 ms-4 animate-in slide-in-from-top-1 duration-150">
                         <Link
                           href="/products"
                           onClick={() => setMobileOpen(false)}
-                          className="px-3 py-2 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary flex items-center gap-2"
+                          className="px-3 py-2 rounded-xl text-xs font-semibold text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center gap-2.5 min-h-[36px] transition-colors"
                         >
-                          <span className="material-symbols-outlined text-[14px]">grid_view</span>
-                          <span>{isArabic ? 'عرض جميع المنتجات' : 'View All Products'}</span>
+                          <span className="material-symbols-outlined text-[16px] text-primary">grid_view</span>
+                          <span>{isArabic ? 'عرض جميع المنتجات والأنظمة' : 'View All Products & Systems'}</span>
                         </Link>
                         {mainCategories.map((mc) => (
                           <Link
                             key={mc.id}
                             href={`/products?category=${mc.id}`}
                             onClick={() => setMobileOpen(false)}
-                            className="px-3 py-2 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary flex items-center gap-2"
+                            className="px-3 py-2 rounded-xl text-xs font-semibold text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center gap-2.5 min-h-[36px] transition-colors"
                           >
-                            <span className="material-symbols-outlined text-[14px] text-secondary">
+                            <span className="material-symbols-outlined text-[16px] text-secondary">
                               {mc.icon}
                             </span>
                             <span>{isArabic ? mc.nameAr : mc.nameEn}</span>
@@ -406,27 +466,40 @@ export default function Header() {
                   key={item.href + item.en}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`px-3 py-2.5 font-body-md text-body-md flex items-center justify-between border-b transition-colors ${
+                  className={`px-3 py-2.5 rounded-xl font-body-md text-sm flex items-center justify-between transition-all min-h-[44px] ${
                     active
-                      ? 'text-primary font-bold border-primary'
-                      : 'text-on-surface border-surface-container-high/40 hover:text-primary'
+                      ? 'bg-primary/10 text-primary font-bold shadow-sm'
+                      : 'text-on-surface hover:bg-surface-container font-medium'
                   }`}
                 >
-                  <span>{isArabic ? item.ar : item.en}</span>
-                  {item.badge && (
-                    <span className="font-label-metric text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full bg-primary text-white font-bold shadow-sm whitespace-nowrap leading-none">
+                  <div className="flex items-center gap-2.5">
+                    <span className={`material-symbols-outlined text-[19px] ${active ? 'text-primary' : 'text-tertiary'}`}>
+                      {iconName}
+                    </span>
+                    <span>{isArabic ? item.ar : item.en}</span>
+                  </div>
+                  {item.badge ? (
+                    <span className="font-label-metric text-[9px] px-2 py-0.5 rounded-full bg-primary text-white font-bold shadow-sm whitespace-nowrap leading-none">
                       {isArabic ? item.badge.ar : item.badge.en}
+                    </span>
+                  ) : (
+                    <span className="material-symbols-outlined text-[16px] text-tertiary/60 rtl:rotate-180">
+                      chevron_right
                     </span>
                   )}
                 </Link>
               );
             })}
-            <div className="flex items-center justify-between gap-3 pt-3 mt-2 border-t border-surface-container-high">
+
+            {/* Bottom Quick Action Row */}
+            <div className="flex items-center justify-between gap-3 pt-3 mt-1.5 border-t border-surface-container-high/80">
               <a
                 href={`tel:${phoneNumber.replace(/\s+/g, '')}`}
-                className="flex items-center gap-2 text-on-surface font-label-technical text-label-technical"
+                className="flex items-center gap-2 text-on-surface font-label-technical text-xs font-semibold hover:text-primary transition-colors py-1.5"
               >
-                <span className="material-symbols-outlined text-[18px] text-secondary">call</span>
+                <div className="w-7 h-7 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[16px]">call</span>
+                </div>
                 <span dir="ltr">{phoneNumber}</span>
               </a>
               <div className="flex items-center p-0.5 rounded-full bg-surface-container border border-surface-container-high text-xs font-semibold">

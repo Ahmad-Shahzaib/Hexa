@@ -406,14 +406,14 @@ export default function EnglishHome() {
               </p>
             </div>
 
-            {/* Categories Pill Bar matching Navbar hierarchy */}
-            <div className="flex max-w-full overflow-x-auto p-1 rounded-full bg-surface-container-high self-start md:self-auto gap-1">
+            {/* Categories Pill Bar matching Navbar hierarchy with smooth momentum scroll */}
+            <div className="flex max-w-full overflow-x-auto no-scrollbar overscroll-contain p-1 rounded-full bg-surface-container-high self-start md:self-auto gap-1 shadow-inner">
               {productTabs.map((tab) => (
                 <button
                   key={tab.id}
                   type="button"
                   onClick={() => setActiveCategoryTab(tab.id)}
-                  className={`shrink-0 whitespace-nowrap px-4 py-2 rounded-full font-body-sm text-xs sm:text-sm transition-all cursor-pointer ${
+                  className={`shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-full font-body-sm text-xs sm:text-sm transition-all cursor-pointer active:scale-95 ${
                     activeCategoryTab === tab.id
                       ? 'bg-primary-container text-on-primary-container font-bold shadow-md'
                       : 'text-tertiary hover:text-on-surface'

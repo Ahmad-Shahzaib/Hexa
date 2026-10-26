@@ -273,7 +273,7 @@ export default function DistributorContent() {
 
           {/* Headline & Subhead */}
           <div className="space-y-4 max-w-3xl">
-            <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-bold tracking-tight leading-tight">
+            <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-bold tracking-tight leading-[1.2] sm:leading-tight text-balance">
               {isArabic
                 ? heroSec?.title_ar || heroSec?.title || 'انضم إلى شبكة موزعي HEX المعتمدين في كافة مناطق المملكة'
                 : heroSec?.title_en || heroSec?.title || 'Become an Authorized HEX Distributor & Commercial Partner Across KSA'}
