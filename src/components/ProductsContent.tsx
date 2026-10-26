@@ -87,13 +87,18 @@ export default function ProductsContent() {
         </div>
 
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6">
-          {/* Top Pill / Breadcrumb Tag */}
+          {/* Top Dynamic Technical Pill / Breadcrumb Tag */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high border border-surface-container-highest text-secondary font-label-technical text-xs tracking-wider">
-              <span className="w-2 h-2 rounded-full bg-primary animate-ping"></span>
-              <span>{catHeader?.meta?.tag || 'HEX CATALOGUE // 2026 EDITION'}</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-secondary/10 border border-secondary/25 text-secondary shadow-[0_2px_12px_rgba(245,166,35,0.12)]">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+              </span>
+              <span className="font-label-technical text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-secondary">
+                {catHeader?.meta?.tag || 'HEX CATALOGUE // 2026 EDITION'}
+              </span>
             </div>
-            <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-tertiary font-label-technical text-xs">
+            <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container/80 border border-surface-container-high text-tertiary font-label-technical text-xs">
               <span className="material-symbols-outlined text-[15px] text-primary">verified</span>
               <span>SASO &amp; SBC COMPLIANT</span>
             </div>
@@ -101,7 +106,7 @@ export default function ProductsContent() {
 
           {/* Headline & Intro */}
           <div className="space-y-3 max-w-3xl">
-            <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-bold tracking-tight">
+            <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-extrabold tracking-tight leading-[1.2] sm:leading-[1.15] text-balance">
               {catHeader ? (
                 isArabic ? (catHeader.title_ar || catHeader.title) : (catHeader.title_en || catHeader.title)
               ) : (
@@ -126,11 +131,11 @@ export default function ProductsContent() {
           </div>
 
           {/* Quick Engineering Trust Badges */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 pt-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3.5 pt-2">
             {trustBadges.map((badge: any, idx: number) => (
               <div
                 key={idx}
-                className="flex items-center gap-2 p-2.5 sm:p-3 rounded-xl bg-surface-container-low border border-surface-container-high/60"
+                className="flex items-center gap-2 p-2.5 sm:p-3 rounded-2xl bg-surface-container-low/90 backdrop-blur-md border border-surface-container-high/70 shadow-sm min-w-0"
               >
                 <span
                   className={`material-symbols-outlined ${
@@ -139,9 +144,9 @@ export default function ProductsContent() {
                 >
                   {badge.icon}
                 </span>
-                <div className="flex flex-col">
-                  <span className="font-label-technical text-xs font-bold text-on-surface">{badge.title}</span>
-                  <span className="font-label-metric text-[10px] text-tertiary">{badge.sub}</span>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-label-technical text-xs font-bold text-on-surface truncate">{badge.title}</span>
+                  <span className="font-label-metric text-[10px] text-tertiary truncate">{badge.sub}</span>
                 </div>
               </div>
             ))}
@@ -157,10 +162,10 @@ export default function ProductsContent() {
           </Suspense>
 
           {/* Bottom Consultation Banner */}
-          <div className="mt-16 p-6 sm:p-10 rounded-2xl bg-surface-container-low border border-surface-container-high relative overflow-hidden flex flex-col md:flex-row items-center justify-between gap-6">
+          <div className="mt-12 sm:mt-16 p-6 sm:p-10 rounded-2xl bg-surface-container-low/90 backdrop-blur-md border border-surface-container-high/80 relative overflow-hidden flex flex-col lg:flex-row items-center justify-between gap-6 shadow-sm">
             <div className="absolute top-0 right-0 w-64 h-64 bg-primary/10 rounded-full blur-[80px] pointer-events-none"></div>
-            <div className="space-y-2 text-center md:text-start relative z-10">
-              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-secondary font-label-technical text-xs">
+            <div className="space-y-2 text-center lg:text-start relative z-10">
+              <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-secondary/10 border border-secondary/25 text-secondary font-label-technical text-xs">
                 <span className="material-symbols-outlined text-sm">support_agent</span>
                 <span>
                   {catCta
@@ -193,10 +198,10 @@ export default function ProductsContent() {
                 )}
               </p>
             </div>
-            <div className="flex flex-wrap items-center gap-3 shrink-0 relative z-10">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5 w-full lg:w-auto shrink-0 relative z-10">
               <Link
                 href={catCta?.meta?.cta_primary?.url || '/contact'}
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary-container text-white font-body-sm text-sm font-bold shadow-lg hover:bg-inverse-primary transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 rounded-full bg-primary-container text-white font-body-sm text-sm font-bold shadow-[0_4px_20px_rgba(229,25,36,0.35)] hover:bg-inverse-primary active:scale-[0.98] transition-all"
               >
                 <span className="material-symbols-outlined text-base">engineering</span>
                 <span>
@@ -211,7 +216,7 @@ export default function ProductsContent() {
               </Link>
               <Link
                 href={catCta?.meta?.cta_secondary?.url || '/cfm-calculator'}
-                className="inline-flex items-center gap-2 px-5 py-3 rounded-full bg-surface-container-high text-on-surface font-body-sm text-sm font-semibold hover:bg-surface-bright transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3 sm:py-3.5 rounded-full bg-surface-container border border-surface-container-high/80 text-on-surface font-body-sm text-sm font-semibold hover:bg-surface-container-high active:scale-[0.98] transition-all shadow-sm"
               >
                 <span className="material-symbols-outlined text-base text-secondary">calculate</span>
                 <span>

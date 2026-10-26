@@ -259,21 +259,26 @@ export default function DistributorContent() {
         </div>
 
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6">
-          {/* Top Pill */}
+          {/* Top Dynamic Technical Pill */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-surface-container-high border border-surface-container-highest text-secondary font-label-technical text-xs tracking-wider font-semibold">
-              <span className="w-2 h-2 rounded-full bg-primary animate-ping" />
-              <span>{heroSec?.meta?.tag || 'HEX COMMERCIAL PARTNERSHIP // B2B NETWORK'}</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-secondary/10 border border-secondary/25 text-secondary shadow-[0_2px_12px_rgba(245,166,35,0.12)]">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+              </span>
+              <span className="font-label-technical text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-secondary">
+                {heroSec?.meta?.tag || 'HEX COMMERCIAL PARTNERSHIP // B2B NETWORK'}
+              </span>
             </div>
-            <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-surface-container text-tertiary font-label-technical text-xs">
+            <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container/80 border border-surface-container-high text-tertiary font-label-technical text-xs">
               <span className="material-symbols-outlined text-[15px] text-primary">verified</span>
               <span>{heroSec?.meta?.subtag || 'TERRITORY PROTECTION GUARANTEED'}</span>
             </div>
           </div>
 
           {/* Headline & Subhead */}
-          <div className="space-y-4 max-w-3xl">
-            <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-bold tracking-tight leading-[1.2] sm:leading-tight text-balance">
+          <div className="space-y-3 sm:space-y-4 max-w-3xl">
+            <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-extrabold tracking-tight leading-[1.2] sm:leading-[1.15] text-balance">
               {isArabic
                 ? heroSec?.title_ar || heroSec?.title || 'انضم إلى شبكة موزعي HEX المعتمدين في كافة مناطق المملكة'
                 : heroSec?.title_en || heroSec?.title || 'Become an Authorized HEX Distributor & Commercial Partner Across KSA'}
@@ -286,20 +291,20 @@ export default function DistributorContent() {
           </div>
 
           {/* Key Metric Highlights */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 sm:gap-4 pt-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 pt-2">
             {heroMetrics.map((item, idx) => (
               <div
                 key={idx}
-                className="p-3.5 sm:p-4 rounded-2xl bg-surface-container-low border border-surface-container-high/70 space-y-1"
+                className="p-3 sm:p-4 rounded-2xl bg-surface-container-low/90 backdrop-blur-md border border-surface-container-high/70 shadow-sm space-y-1 min-w-0"
               >
-                <div className={`flex items-center gap-2 ${idx % 2 === 0 ? 'text-primary' : 'text-secondary'}`}>
-                  <span className="material-symbols-outlined text-2xl">{item.icon || 'workspace_premium'}</span>
-                  <span className="font-label-metric text-lg sm:text-xl font-bold">{item.metric}</span>
+                <div className={`flex items-center gap-1.5 sm:gap-2 ${idx % 2 === 0 ? 'text-primary' : 'text-secondary'}`}>
+                  <span className="material-symbols-outlined text-xl sm:text-2xl shrink-0">{item.icon || 'workspace_premium'}</span>
+                  <span className="font-label-metric text-base sm:text-xl font-bold truncate">{item.metric}</span>
                 </div>
-                <p className="font-label-technical text-xs text-on-surface font-bold">
+                <p className="font-label-technical text-xs text-on-surface font-bold truncate">
                   {isArabic ? item.label_ar : item.label_en}
                 </p>
-                <span className="font-label-metric text-[10px] text-tertiary block">
+                <span className="font-label-metric text-[10px] text-tertiary block truncate">
                   {isArabic ? item.sub_ar : item.sub_en}
                 </span>
               </div>

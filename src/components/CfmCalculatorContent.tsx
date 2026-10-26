@@ -142,7 +142,7 @@ export default function CfmCalculatorContent() {
         </div>
 
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6">
-          {/* Breadcrumbs & Badge */}
+          {/* Breadcrumbs & Dynamic Pill Badge */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="flex items-center gap-2 font-label-technical text-xs text-tertiary">
               <Link href="/" className="hover:text-primary transition-colors">
@@ -154,15 +154,20 @@ export default function CfmCalculatorContent() {
               </span>
             </div>
             <span className="text-surface-container-highest">•</span>
-            <div className="inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full bg-surface-container text-secondary font-label-technical text-xs">
-              <span className="material-symbols-outlined text-sm">architecture</span>
-              <span>{heroSec?.meta?.tag || 'SBC 501 & ASHRAE STANDARDS'}</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1 rounded-full bg-secondary/10 border border-secondary/25 text-secondary shadow-[0_2px_12px_rgba(245,166,35,0.12)]">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+              </span>
+              <span className="font-label-technical text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-secondary">
+                {heroSec?.meta?.tag || 'SBC 501 & ASHRAE STANDARDS'}
+              </span>
             </div>
           </div>
 
           {/* Headline & Description */}
           <div className="space-y-3 max-w-3xl">
-            <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-bold tracking-tight">
+            <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-extrabold tracking-tight leading-[1.2] sm:leading-[1.15] text-balance">
               {isArabic
                 ? heroSec?.title_ar || heroSec?.title || 'حاسبة تدفق الهواء الموصى بها (CFM Calculator)'
                 : heroSec?.title_en || heroSec?.title || 'Recommended Airflow Calculator (CFM Calculator)'}
@@ -175,11 +180,11 @@ export default function CfmCalculatorContent() {
           </div>
 
           {/* Quick Metrics Bar */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-4 pt-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 sm:gap-3.5 pt-2">
             {heroMetrics.map((item, idx) => (
               <div
                 key={idx}
-                className="p-3 rounded-xl bg-surface-container-low border border-surface-container-high/60 flex items-center gap-2.5"
+                className="p-2.5 sm:p-3 rounded-2xl bg-surface-container-low/90 backdrop-blur-md border border-surface-container-high/70 shadow-sm flex items-center gap-2.5 min-w-0"
               >
                 <span
                   className={`material-symbols-outlined text-2xl shrink-0 ${
@@ -188,11 +193,11 @@ export default function CfmCalculatorContent() {
                 >
                   {item.icon || 'verified'}
                 </span>
-                <div>
-                  <span className="font-label-technical text-xs font-bold text-on-surface block">
+                <div className="min-w-0">
+                  <span className="font-label-technical text-xs font-bold text-on-surface block truncate">
                     {item.title}
                   </span>
-                  <span className="font-label-metric text-[10px] text-tertiary">
+                  <span className="font-label-metric text-[10px] text-tertiary block truncate">
                     {item.sub}
                   </span>
                 </div>

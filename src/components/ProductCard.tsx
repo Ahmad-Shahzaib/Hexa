@@ -106,7 +106,7 @@ export default function ProductCard({
         </Link>
 
         {/* Content Section */}
-        <div className="p-5 space-y-2.5">
+        <div className="p-4 sm:p-5 space-y-2.5">
           {/* Breadcrumb Hierarchy Tags: Main Category / Subcategory */}
           <div className="flex flex-wrap items-center gap-1.5 font-label-technical text-[11px]">
             <span className="text-primary font-bold uppercase tracking-wider">
@@ -168,14 +168,14 @@ export default function ProductCard({
       </div>
 
       {/* Action Footer */}
-      <div className="p-5 pt-0">
+      <div className="p-4 sm:p-5 pt-0">
         <Link
           href={`/products/${product.slug}`}
           onClick={handleStartNavigating}
-          className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full font-body-sm text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+          className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-full font-body-sm text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             isNavigating
               ? 'bg-primary text-white shadow-[0_0_20px_rgba(229,25,36,0.5)] cursor-wait'
-              : 'bg-primary-container text-on-primary-container shadow-[0_2px_10px_rgba(229,25,36,0.22)] group-hover:shadow-[0_4px_18px_rgba(229,25,36,0.4)] group-hover:bg-inverse-primary hover:text-white'
+              : 'bg-primary-container text-on-primary-container shadow-[0_2px_10px_rgba(229,25,36,0.22)] group-hover:shadow-[0_4px_18px_rgba(229,25,36,0.4)] group-hover:bg-inverse-primary hover:text-white active:scale-[0.98]'
           }`}
         >
           {isNavigating ? (

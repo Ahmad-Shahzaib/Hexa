@@ -130,10 +130,10 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
             </div>
 
             {/* Quick Consultation CTAs */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full md:w-auto shrink-0 pt-2 md:pt-0">
               <Link
                 href={quoteUrl}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary-container text-white font-body-sm text-xs sm:text-sm font-bold shadow-md hover:bg-inverse-primary transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 min-h-[44px] rounded-full bg-primary-container text-white font-body-sm text-xs sm:text-sm font-bold shadow-[0_4px_18px_rgba(229,25,36,0.3)] hover:bg-inverse-primary active:scale-[0.98] transition-all"
               >
                 <span className="material-symbols-outlined text-[18px]">request_quote</span>
                 <span>{isArabic ? 'طلب تسعيرة هندسية' : 'Request Quote'}</span>
@@ -142,10 +142,10 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-surface-container text-on-surface hover:text-primary font-body-sm text-xs sm:text-sm font-semibold border border-surface-container-high hover:border-primary/40 transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 min-h-[44px] rounded-full bg-surface-container text-on-surface hover:text-primary font-body-sm text-xs sm:text-sm font-semibold border border-surface-container-high hover:border-primary/40 active:scale-[0.98] transition-all shadow-sm"
               >
                 <span className="material-symbols-outlined text-[18px] text-[#25D366]">chat</span>
-                <span className="hidden sm:inline">{isArabic ? 'واتساب' : 'WhatsApp'}</span>
+                <span>{isArabic ? 'استشارة واتساب' : 'WhatsApp Chat'}</span>
               </a>
             </div>
           </div>
@@ -368,10 +368,10 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
               )}
 
               {/* Action Buttons Bar */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2 w-full">
                 <Link
                   href={quoteUrl}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary-container text-white font-body-sm text-sm font-bold shadow-lg hover:bg-inverse-primary transition-all text-center"
+                  className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[44px] rounded-full bg-primary-container text-white font-body-sm text-sm font-bold shadow-[0_4px_20px_rgba(229,25,36,0.35)] hover:bg-inverse-primary active:scale-[0.98] transition-all text-center"
                 >
                   <span className="material-symbols-outlined text-lg">request_quote</span>
                   <span>
@@ -384,7 +384,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                 {product.mainCategory === 'indoor-ventilation' && (
                   <Link
                     href="/cfm-calculator"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-surface-container-high text-on-surface hover:text-primary font-body-sm text-sm font-semibold border border-surface-container-highest transition-all"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 min-h-[44px] rounded-full bg-surface-container border border-surface-container-high/80 text-on-surface hover:text-primary font-body-sm text-sm font-semibold hover:bg-surface-container-high active:scale-[0.98] transition-all shadow-sm"
                   >
                     <span className="material-symbols-outlined text-secondary text-lg">calculate</span>
                     <span>{isArabic ? 'حاسبة CFM' : 'CFM Calculator'}</span>
@@ -395,7 +395,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20 font-body-sm text-sm font-bold border border-[#25D366]/30 transition-all"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 min-h-[44px] rounded-full bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20 font-body-sm text-sm font-bold border border-[#25D366]/30 active:scale-[0.98] transition-all"
                 >
                   <span className="material-symbols-outlined text-lg">chat</span>
                   <span>{isArabic ? 'استشارة فورية' : 'Instant Chat'}</span>

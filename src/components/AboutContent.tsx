@@ -290,23 +290,28 @@ export default function AboutContent() {
           <div className="absolute top-1/2 left-10 w-[380px] h-[380px] bg-secondary/10 rounded-full blur-[140px]" />
         </div>
 
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-8">
-          {/* Header pill */}
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6 sm:space-y-8">
+          {/* Header Dynamic Technical Pill Badge */}
           <div className="flex flex-wrap items-center gap-2">
-            <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-surface-container-high border border-surface-container-highest text-secondary font-label-technical text-xs tracking-wider shadow-sm">
-              <span className="w-2 h-2 rounded-full bg-primary animate-pulse"></span>
-              <span>{heroSec?.meta?.tag || 'ABOUT HEX // INDUSTRIAL KSA'}</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-secondary/10 border border-secondary/25 text-secondary shadow-[0_2px_12px_rgba(245,166,35,0.12)]">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+              </span>
+              <span className="font-label-technical text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-secondary">
+                {heroSec?.meta?.tag || 'ABOUT HEX // INDUSTRIAL KSA'}
+              </span>
             </div>
-            <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container border border-surface-container-high text-tertiary font-label-technical text-xs">
+            <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container/80 border border-surface-container-high text-tertiary font-label-technical text-xs">
               <span className="material-symbols-outlined text-[15px] text-primary">verified</span>
               <span>{heroSec?.meta?.secondary_tag || '20+ YEARS OF SAUDI MANUFACTURING'}</span>
             </div>
           </div>
 
           {/* Headline and Intro */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
-            <div className="lg:col-span-8 space-y-4">
-              <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-6xl text-on-surface font-extrabold tracking-tight leading-[1.18] sm:leading-[1.15] text-balance">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-end">
+            <div className="lg:col-span-8 space-y-3 sm:space-y-4">
+              <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-extrabold tracking-tight leading-[1.2] sm:leading-[1.15] text-balance">
                 {heroSec ? (
                   isArabic ? (heroSec.title_ar || heroSec.title) : (heroSec.title_en || heroSec.title)
                 ) : (
@@ -316,7 +321,7 @@ export default function AboutContent() {
                   />
                 )}
               </h1>
-              <p className="font-body-lg text-base sm:text-lg md:text-xl text-tertiary leading-relaxed max-w-3xl">
+              <p className="font-body-lg text-sm sm:text-base md:text-lg text-tertiary leading-relaxed max-w-3xl">
                 {heroSec ? (
                   isArabic ? (heroSec.subtitle_ar || heroSec.subtitle) : (heroSec.subtitle_en || heroSec.subtitle)
                 ) : (
@@ -328,10 +333,11 @@ export default function AboutContent() {
               </p>
             </div>
 
-            <div className="lg:col-span-4 flex flex-wrap gap-3 lg:justify-end">
+            {/* CTAs: Full-width stacked on mobile, inline on desktop */}
+            <div className="lg:col-span-4 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5 pt-1 sm:pt-2 w-full lg:w-auto lg:justify-end">
               <Link
                 href="/products"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-primary text-white font-bold text-sm sm:text-base shadow-[0_0_24px_rgba(229,25,36,0.35)] hover:bg-inverse-primary hover:shadow-[0_0_32px_rgba(229,25,36,0.5)] transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 rounded-full bg-primary-container text-white font-bold text-sm sm:text-base shadow-[0_4px_20px_rgba(229,25,36,0.35)] hover:bg-inverse-primary active:scale-[0.98] transition-all"
               >
                 <span>
                   <T ar="استكشف المنتجات المعتمدة" en="Explore Certified Products" />
@@ -342,7 +348,7 @@ export default function AboutContent() {
               </Link>
               <Link
                 href="/contact"
-                className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-surface-container-high border border-surface-container-highest text-on-surface font-semibold text-sm sm:text-base hover:bg-surface-bright transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 rounded-full bg-surface-container border border-surface-container-high/80 text-on-surface font-semibold text-sm sm:text-base hover:bg-surface-container-high active:scale-[0.98] transition-all shadow-sm"
               >
                 <span className="material-symbols-outlined text-[18px] text-secondary">support_agent</span>
                 <span>
@@ -352,25 +358,25 @@ export default function AboutContent() {
             </div>
           </div>
 
-          {/* Quick Metrics Cards */}
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5 pt-4">
+          {/* Quick Metrics Cards - Mobile-optimized grid */}
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 pt-2 sm:pt-4">
             {stats.map((item, idx) => (
               <div
                 key={idx}
-                className="p-4 sm:p-5 rounded-2xl bg-surface-container-low border border-surface-container-high/70 shadow-sm hover:border-primary/40 transition-all group"
+                className="p-3 sm:p-4.5 rounded-2xl bg-surface-container-low/90 backdrop-blur-md border border-surface-container-high/70 shadow-sm hover:border-primary/40 transition-all group"
               >
-                <div className="flex items-center justify-between gap-2 mb-2">
-                  <span className="font-display-hero text-2xl sm:text-3xl lg:text-4xl font-extrabold text-primary tracking-tight group-hover:scale-105 transition-transform">
+                <div className="flex items-center justify-between gap-1.5 mb-1.5">
+                  <span className="font-display-hero text-xl sm:text-2xl lg:text-3xl font-extrabold text-primary tracking-tight group-hover:scale-105 transition-transform">
                     {item.value}
                   </span>
-                  <div className="w-10 h-10 rounded-xl bg-surface-container text-secondary flex items-center justify-center shrink-0">
-                    <span className="material-symbols-outlined text-[20px]">{item.icon}</span>
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg sm:rounded-xl bg-surface-container text-secondary flex items-center justify-center shrink-0">
+                    <span className="material-symbols-outlined text-[18px] sm:text-[20px]">{item.icon}</span>
                   </div>
                 </div>
-                <h2 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface line-clamp-1">
+                <h2 className="font-headline-sm text-xs sm:text-sm font-bold text-on-surface line-clamp-1">
                   <T ar={item.labelAr} en={item.labelEn} />
                 </h2>
-                <p className="font-body-sm text-xs sm:text-sm text-tertiary mt-0.5 line-clamp-1">
+                <p className="font-body-sm text-[11px] sm:text-xs text-tertiary mt-0.5 line-clamp-1">
                   <T ar={item.subAr} en={item.subEn} />
                 </p>
               </div>
@@ -823,10 +829,10 @@ export default function AboutContent() {
             )}
           </p>
 
-          <div className="pt-4 flex flex-wrap items-center justify-center gap-4">
+          <div className="pt-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-3 sm:gap-4 max-w-md sm:max-w-none mx-auto w-full">
             <Link
               href={ctaSec?.meta?.cta_primary?.url || '/contact'}
-              className="px-8 py-3.5 rounded-full bg-primary text-white font-bold text-base shadow-[0_0_24px_rgba(229,25,36,0.4)] hover:bg-inverse-primary hover:shadow-[0_0_32px_rgba(229,25,36,0.6)] transition-all flex items-center gap-2"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-primary-container text-white font-bold text-base shadow-[0_4px_24px_rgba(229,25,36,0.4)] hover:bg-inverse-primary hover:shadow-[0_4px_32px_rgba(229,25,36,0.6)] active:scale-[0.98] transition-all"
             >
               <span>
                 {ctaSec?.meta?.cta_primary ? (
@@ -843,7 +849,7 @@ export default function AboutContent() {
             </Link>
             <Link
               href={ctaSec?.meta?.cta_secondary?.url || '/cfm-calculator'}
-              className="px-8 py-3.5 rounded-full bg-surface-container-highest text-on-surface font-semibold text-base hover:bg-surface-bright transition-all flex items-center gap-2"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-full bg-surface-container border border-surface-container-high/80 text-on-surface font-semibold text-base hover:bg-surface-container-high active:scale-[0.98] transition-all shadow-sm"
             >
               <span className="material-symbols-outlined text-[18px] text-secondary">calculate</span>
               <span>

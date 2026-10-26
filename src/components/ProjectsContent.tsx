@@ -283,12 +283,17 @@ export default function ProjectsContent() {
 
           {/* Badge & Title */}
           <div className="space-y-3 max-w-3xl">
-            <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high border border-surface-container-highest/80 text-secondary font-label-technical text-xs">
-              <span className="w-2 h-2 rounded-full bg-secondary animate-pulse"></span>
-              <span>{heroSec?.meta?.tag || 'PROJECTS & ACCREDITATIONS // KSA VISION 2030'}</span>
+            <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-secondary/10 border border-secondary/25 text-secondary shadow-[0_2px_12px_rgba(245,166,35,0.12)]">
+              <span className="relative flex h-2 w-2 shrink-0">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+              </span>
+              <span className="font-label-technical text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-secondary">
+                {heroSec?.meta?.tag || 'PROJECTS & ACCREDITATIONS // KSA VISION 2030'}
+              </span>
             </div>
 
-            <h1 className="font-display-hero text-2xl sm:text-3xl md:text-5xl lg:text-display-hero text-on-surface font-bold leading-[1.2] sm:leading-tight tracking-tight text-balance">
+            <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-extrabold leading-[1.2] sm:leading-[1.15] tracking-tight text-balance">
               {heroSec ? (
                 isArabic ? (heroSec.title_ar || heroSec.title) : (heroSec.title_en || heroSec.title)
               ) : (
@@ -299,7 +304,7 @@ export default function ProjectsContent() {
               )}
             </h1>
 
-            <p className="font-body-lg text-sm sm:text-base md:text-body-lg text-tertiary leading-relaxed">
+            <p className="font-body-lg text-sm sm:text-base md:text-lg text-tertiary leading-relaxed">
               {heroSec ? (
                 isArabic
                   ? (heroSec.subtitle_ar || heroSec.subtitle || heroSec.content_ar)
@@ -314,20 +319,20 @@ export default function ProjectsContent() {
           </div>
 
           {/* Quick Stats Strip */}
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-3 sm:gap-4 pt-4 border-t border-surface-container-high/60">
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 sm:gap-4 pt-4 border-t border-surface-container-high/60">
             {trustMetrics.map((metric, i) => (
               <div
                 key={i}
-                className="p-4 rounded-xl bg-surface-container-low/80 border border-surface-container-high/70 flex items-center gap-3.5"
+                className="p-3 sm:p-4 rounded-2xl bg-surface-container-low/90 backdrop-blur-md border border-surface-container-high/70 shadow-sm flex items-center gap-2.5 sm:gap-3.5 min-w-0"
               >
-                <div className="w-11 h-11 shrink-0 rounded-lg bg-surface-container flex items-center justify-center text-secondary">
-                  <span className="material-symbols-outlined text-2xl">{metric.icon}</span>
+                <div className="w-9 h-9 sm:w-11 sm:h-11 shrink-0 rounded-xl bg-surface-container flex items-center justify-center text-secondary">
+                  <span className="material-symbols-outlined text-xl sm:text-2xl">{metric.icon}</span>
                 </div>
-                <div>
-                  <span className="block font-label-metric text-lg sm:text-xl font-bold text-on-surface">
+                <div className="min-w-0">
+                  <span className="block font-label-metric text-base sm:text-xl font-bold text-on-surface truncate">
                     {metric.value}
                   </span>
-                  <span className="block font-body-sm text-xs text-tertiary line-clamp-1">
+                  <span className="block font-body-sm text-[11px] sm:text-xs text-tertiary truncate">
                     <T ar={metric.labelAr} en={metric.labelEn} />
                   </span>
                 </div>
@@ -566,10 +571,10 @@ export default function ProjectsContent() {
               </p>
             </div>
 
-            <div className="relative z-10 flex flex-wrap items-center justify-center gap-3 shrink-0">
+            <div className="relative z-10 flex flex-col sm:flex-row items-stretch sm:items-center justify-center gap-2.5 sm:gap-3.5 w-full lg:w-auto shrink-0">
               <Link
                 href={ctaSec?.meta?.cta_primary?.url || '/contact'}
-                className="inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-primary-container text-white font-body-sm text-sm font-bold shadow-lg hover:bg-inverse-primary transition-all active:scale-95"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 rounded-full bg-primary-container text-white font-body-sm text-sm font-bold shadow-[0_4px_20px_rgba(229,25,36,0.35)] hover:bg-inverse-primary transition-all active:scale-95"
               >
                 <span className="material-symbols-outlined text-lg">calendar_month</span>
                 <span>
@@ -584,7 +589,7 @@ export default function ProjectsContent() {
               </Link>
               <Link
                 href={ctaSec?.meta?.cta_secondary?.url || '/cfm-calculator'}
-                className="inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-surface-container-high text-on-surface font-body-sm text-sm font-semibold hover:bg-surface-bright transition-all active:scale-95 border border-surface-container-highest"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-surface-container border border-surface-container-high/80 text-on-surface font-body-sm text-sm font-semibold hover:bg-surface-container-high transition-all active:scale-95 shadow-sm"
               >
                 <span className="material-symbols-outlined text-secondary text-lg">calculate</span>
                 <span>

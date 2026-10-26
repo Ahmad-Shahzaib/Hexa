@@ -91,16 +91,22 @@ export default function ContactContent() {
           <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:32px_32px]" />
           <div className="absolute -top-32 right-1/4 w-[380px] h-[380px] bg-primary/10 rounded-full blur-[140px]" />
         </div>
-        <div className="max-w-[1440px] mx-auto px-margin relative z-10 space-y-space-xs">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-container-high text-secondary font-label-technical text-label-technical">
-            <span>{heroSec?.meta?.tag || 'ENGINEERING HOTLINE & CONSULTATION'}</span>
+        <div className="max-w-[1440px] mx-auto px-margin relative z-10 space-y-4">
+          <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-secondary/10 border border-secondary/25 text-secondary shadow-[0_2px_12px_rgba(245,166,35,0.12)]">
+            <span className="relative flex h-2 w-2 shrink-0">
+              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
+              <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
+            </span>
+            <span className="font-label-technical text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-secondary">
+              {heroSec?.meta?.tag || 'ENGINEERING HOTLINE & CONSULTATION'}
+            </span>
           </div>
-          <h1 className="font-display-hero text-2xl sm:text-3xl md:text-headline-lg text-on-surface font-bold leading-[1.2] sm:leading-tight text-balance">
+          <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-extrabold leading-[1.2] sm:leading-[1.15] tracking-tight text-balance">
             {isArabic
               ? heroSec?.title_ar || heroSec?.title || 'تواصل مع فريق المهندسين في HEX'
               : heroSec?.title_en || heroSec?.title || 'Connect with HEX Project Engineering Team'}
           </h1>
-          <p className="font-body-lg text-body-md sm:text-body-lg text-tertiary max-w-2xl leading-relaxed">
+          <p className="font-body-lg text-sm sm:text-base md:text-lg text-tertiary max-w-2xl leading-relaxed">
             {isArabic
               ? heroSec?.subtitle_ar || heroSec?.subtitle || heroSec?.content_ar || 'نقدم الدعم الفني لحسابات تدفق الهواء CFM، مراجعة المخططات الهندسية، واعتماد كراسات المواصفات لكبرى المشاريع في المملكة.'
               : heroSec?.subtitle_en || heroSec?.subtitle || heroSec?.content_en || 'We provide technical support for CFM airflow calculations, CAD drawings, hydraulic head sizing, and project submittals.'}
@@ -111,10 +117,10 @@ export default function ContactContent() {
       {/* Main Form & Info Grid */}
       <section className="w-full bg-surface py-12 md:py-space-xl">
         <div className="max-w-[1440px] mx-auto px-margin">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-start">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-space-xl items-start">
             {/* Form */}
-            <div className="lg:col-span-7 bg-surface-container-low p-space-md sm:p-space-lg rounded-xl shadow-xl border border-surface-container-high">
-              <h2 className="font-headline-md text-headline-md text-on-surface font-bold mb-space-md">
+            <div className="lg:col-span-7 bg-surface-container-low/90 backdrop-blur-md p-4 sm:p-space-lg rounded-2xl shadow-xl border border-surface-container-high/80">
+              <h2 className="font-headline-md text-xl sm:text-2xl text-on-surface font-bold mb-4 sm:mb-space-md">
                 {isArabic
                   ? formConfigSec?.title_ar || formConfigSec?.title || 'احجز استشارة أو اطلب عرض سعر'
                   : formConfigSec?.title_en || formConfigSec?.title || 'Request Consultation or Quote'}
@@ -123,7 +129,7 @@ export default function ContactContent() {
             </div>
 
             {/* Direct Contact Cards */}
-            <div className="lg:col-span-5 space-y-space-md">
+            <div className="lg:col-span-5 space-y-3.5 sm:space-y-space-md">
               {cardsList.map((card: any, idx: number) => {
                 const cardTitle = isArabic ? card.title_ar : card.title_en;
                 const cardValue = isArabic
@@ -135,11 +141,11 @@ export default function ContactContent() {
                 return (
                   <div
                     key={idx}
-                    className="p-space-md rounded-xl bg-surface-container-low border border-surface-container-high shadow-md space-y-space-sm"
+                    className="p-4 sm:p-space-md rounded-2xl bg-surface-container-low/90 backdrop-blur-md border border-surface-container-high/80 shadow-sm space-y-2.5 sm:space-y-space-sm"
                   >
                     <div className="flex items-center gap-3">
                       <div
-                        className={`w-12 h-12 rounded-lg flex items-center justify-center shrink-0 ${
+                        className={`w-11 h-11 sm:w-12 sm:h-12 rounded-xl flex items-center justify-center shrink-0 ${
                           card.color ||
                           (idx === 0
                             ? 'bg-primary-container/15 text-primary-container'
@@ -159,7 +165,7 @@ export default function ContactContent() {
                         {isPhone ? (
                           <a
                             href={`tel:${cardValue.replace(/\s+/g, '')}`}
-                            className="text-base sm:text-[17px] text-on-surface font-semibold block hover:text-primary transition-colors tracking-wide"
+                            className="text-base sm:text-[17px] text-on-surface font-semibold inline-flex items-center min-h-[44px] hover:text-primary transition-colors tracking-wide"
                             dir="ltr"
                           >
                             {cardValue}
@@ -167,7 +173,7 @@ export default function ContactContent() {
                         ) : isEmail ? (
                           <a
                             href={`mailto:${cardValue}`}
-                            className="text-base sm:text-[17px] text-on-surface font-semibold block hover:text-primary transition-colors truncate"
+                            className="text-base sm:text-[17px] text-on-surface font-semibold inline-flex items-center min-h-[44px] hover:text-primary transition-colors truncate"
                             dir="ltr"
                           >
                             {cardValue}

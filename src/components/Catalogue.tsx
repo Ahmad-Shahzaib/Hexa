@@ -321,7 +321,7 @@ export default function Catalogue() {
       <div className="relative w-full block md:hidden">
         <input
           type="text"
-          className="w-full ps-10 pe-9 py-2.5 rounded-xl bg-surface-container-low text-on-surface font-body-sm text-xs sm:text-sm placeholder:text-tertiary border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all shadow-sm"
+          className="w-full ps-11 pe-10 py-3 min-h-[46px] rounded-xl bg-surface-container-low text-on-surface font-body-sm text-sm placeholder:text-tertiary border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all shadow-sm"
           placeholder={
             isArabic
               ? 'ابحث بالموديل (AHS90, KH9074)، الاسم...'
@@ -334,7 +334,7 @@ export default function Catalogue() {
           }}
           aria-label={isArabic ? 'البحث في المنتجات' : 'Search products'}
         />
-        <span className="material-symbols-outlined absolute top-1/2 -translate-y-1/2 start-3 text-tertiary text-[19px] pointer-events-none">
+        <span className="material-symbols-outlined absolute top-1/2 -translate-y-1/2 start-3.5 text-tertiary text-[20px] pointer-events-none">
           search
         </span>
         {query && (
@@ -342,7 +342,7 @@ export default function Catalogue() {
             type="button"
             onClick={() => startTransition(() => setQuery(''))}
             aria-label="Clear search"
-            className="absolute top-1/2 -translate-y-1/2 end-2.5 w-5 h-5 rounded-full bg-surface-container-highest text-tertiary hover:text-on-surface flex items-center justify-center text-xs cursor-pointer"
+            className="absolute top-1/2 -translate-y-1/2 end-2.5 w-7 h-7 rounded-full bg-surface-container-highest text-tertiary hover:text-on-surface flex items-center justify-center text-xs cursor-pointer active:scale-95"
           >
             ✕
           </button>
@@ -350,7 +350,7 @@ export default function Catalogue() {
       </div>
 
       {/* 3. LEVEL 2: Subcategories Bar */}
-      <div className="p-3 sm:p-4 rounded-2xl bg-surface-container-low border border-surface-container-high space-y-3">
+      <div className="p-3 sm:p-4 rounded-2xl bg-surface-container-low/90 backdrop-blur-md border border-surface-container-high/80 space-y-3 shadow-sm">
         <div className="flex items-center justify-between px-1">
           <div className="flex items-center gap-2">
             <span className="font-label-technical text-xs font-bold text-secondary uppercase tracking-wider">
@@ -366,7 +366,7 @@ export default function Catalogue() {
             <button
               type="button"
               onClick={() => handleSelectSubCat('all')}
-              className="text-primary hover:underline text-xs font-bold cursor-pointer flex items-center gap-1"
+              className="text-primary hover:underline text-xs font-bold cursor-pointer flex items-center gap-1 min-h-[36px]"
             >
               <span>{isArabic ? 'عرض كل الفئات الفرعية' : 'Show All Subcategories'}</span>
             </button>
@@ -374,12 +374,12 @@ export default function Catalogue() {
         </div>
 
         {/* Scrollable Subcategory Pills */}
-        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+        <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1 touch-pan-x">
           {/* 'All in category' Pill */}
           <button
             type="button"
             onClick={() => handleSelectSubCat('all')}
-            className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-body-sm transition-all cursor-pointer whitespace-nowrap border ${
+            className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-body-sm transition-all cursor-pointer whitespace-nowrap border ${
               activeSubCat === 'all'
                 ? 'bg-secondary text-white font-bold border-secondary shadow-md scale-[1.02]'
                 : 'bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high border-surface-container-high'
@@ -396,7 +396,7 @@ export default function Catalogue() {
                 : 'All Subcategories'}
             </span>
             <span
-              className={`text-[10px] font-label-metric px-1.5 py-0.2 rounded-full font-bold ${
+              className={`text-[10px] font-label-metric px-1.5 py-0.5 rounded-full font-bold ${
                 activeSubCat === 'all'
                   ? 'bg-white/25 text-white'
                   : 'bg-surface-container-highest text-tertiary'
@@ -416,7 +416,7 @@ export default function Catalogue() {
                 key={sc.id}
                 type="button"
                 onClick={() => handleSelectSubCat(sc.id)}
-                className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-body-sm transition-all cursor-pointer whitespace-nowrap border ${
+                className={`shrink-0 inline-flex items-center gap-2 px-3.5 py-2 min-h-[40px] rounded-xl text-xs sm:text-sm font-body-sm transition-all cursor-pointer whitespace-nowrap border ${
                   isSubActive
                     ? 'bg-secondary text-white font-bold border-secondary shadow-md scale-[1.02]'
                     : 'bg-surface-container text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high border-surface-container-high'
@@ -425,7 +425,7 @@ export default function Catalogue() {
                 <span className="material-symbols-outlined text-[16px]">{sc.icon}</span>
                 <span>{isArabic ? sc.nameAr : sc.nameEn}</span>
                 <span
-                  className={`text-[10px] font-label-metric px-1.5 py-0.2 rounded-full font-bold ${
+                  className={`text-[10px] font-label-metric px-1.5 py-0.5 rounded-full font-bold ${
                     isSubActive
                       ? 'bg-white/25 text-white'
                       : 'bg-surface-container-highest text-tertiary'
