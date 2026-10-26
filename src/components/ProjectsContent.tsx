@@ -377,74 +377,74 @@ export default function ProjectsContent() {
             </p>
           </div>
 
-          {/* Architectural Sector Cards with Rich Images */}
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 sm:gap-10">
-            {projectSectors.map((sec) => (
+          {/* Architectural Sector Cards in 1 Row of 4 Cards (Matching Homepage Style) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
+            {projectSectors.map((sec, idx) => (
               <article
                 key={sec.id}
-                className="group relative bg-surface-container-low rounded-2xl border border-surface-container-high overflow-hidden shadow-sm hover:shadow-[0_16px_40px_rgba(229,25,36,0.12)] hover:border-primary/40 transition-all duration-300 flex flex-col justify-between"
+                className="group relative bg-surface-container-low/90 backdrop-blur-md rounded-2xl border border-surface-container-high/80 overflow-hidden shadow-md hover:shadow-xl hover:border-primary/40 transition-all duration-300 flex flex-col justify-between"
               >
                 <div>
                   {/* Image Frame with Floating Technical Badges */}
-                  <div className="relative w-full aspect-[16/10] bg-surface-container-high overflow-hidden">
+                  <div className="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden">
                     <LazyImage
                       src={sec.image}
                       alt={sec.titleEn}
                       fill
-                      sizes="(max-width: 1024px) 100vw, 50vw"
-                      className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover group-hover:scale-105 transition-transform duration-500 ease-out"
                     />
 
                     {/* Gradient Overlay for Crisp Text Legibility */}
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent pointer-events-none" />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-black/30 pointer-events-none" />
 
                     {/* Top Start: Tag */}
-                    <span className="absolute top-4 start-4 font-label-technical text-xs tracking-wider uppercase font-bold px-3 py-1 rounded-full bg-surface-container-lowest/90 text-on-surface backdrop-blur-md border border-white/10 shadow-sm">
+                    <span className="absolute top-2.5 start-2.5 font-label-technical text-[10px] tracking-wider uppercase font-bold px-2.5 py-0.5 rounded-full bg-surface-container-lowest/90 text-on-surface backdrop-blur-md border border-white/10 shadow-sm">
                       {sec.tag}
                     </span>
 
                     {/* Top End: Metric Highlight */}
-                    <span className="absolute top-4 end-4 font-label-metric text-xs tracking-wider uppercase font-bold px-3 py-1 rounded-full bg-primary-container text-white shadow-sm flex items-center gap-1.5">
+                    <span className="absolute top-2.5 end-2.5 font-label-metric text-[10px] tracking-wider uppercase font-bold px-2 py-0.5 rounded-full bg-primary-container text-white shadow-sm flex items-center gap-1">
                       <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
                       <span>{sec.metric}</span>
                     </span>
 
                     {/* Bottom Bar inside Image Frame */}
-                    <div className="absolute bottom-4 start-4 end-4 flex items-center justify-between text-white text-xs font-label-metric">
-                      <span className="flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-black/60 backdrop-blur-md border border-white/15">
-                        <span className="material-symbols-outlined text-[15px] text-secondary">
+                    <div className="absolute bottom-2.5 start-2.5 end-2.5 flex items-center justify-between text-white text-[11px] font-label-metric">
+                      <span className="flex items-center gap-1 px-2 py-0.5 rounded-lg bg-black/65 backdrop-blur-md border border-white/15 max-w-full">
+                        <span className="material-symbols-outlined text-[14px] text-secondary shrink-0">
                           {sec.icon}
                         </span>
-                        <span><T ar={sec.statsAr} en={sec.statsEn} /></span>
+                        <span className="truncate"><T ar={sec.statsAr} en={sec.statsEn} /></span>
                       </span>
                     </div>
                   </div>
 
                   {/* Body Content */}
-                  <div className="p-6 sm:p-8 space-y-4">
-                    <h3 className="font-headline-md text-xl sm:text-2xl font-bold text-on-surface group-hover:text-primary transition-colors">
+                  <div className="p-4 sm:p-5 space-y-2.5">
+                    <h3 className="font-headline-sm text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
                       <T ar={sec.titleAr} en={sec.titleEn} />
                     </h3>
 
-                    <p className="font-body-md text-sm sm:text-body-md text-tertiary leading-relaxed">
+                    <p className="font-body-sm text-xs sm:text-sm text-tertiary line-clamp-3 leading-relaxed">
                       <T ar={sec.descAr} en={sec.descEn} />
                     </p>
 
                     {/* Deployed Systems Chips */}
-                    <div className="space-y-2 pt-1">
-                      <span className="font-label-technical text-xs text-secondary font-bold block uppercase tracking-wider">
-                        <T ar="الأنظمة المعتمدة في هذا القطاع:" en="Standard Approved Systems:" />
+                    <div className="space-y-1.5 pt-1">
+                      <span className="font-label-technical text-[10.5px] text-secondary font-bold block uppercase tracking-wider">
+                        <T ar="الأنظمة المعتمدة:" en="Approved Systems:" />
                       </span>
-                      <div className="flex flex-wrap gap-2">
-                        {sec.systems.map((sys: any, idx: number) => (
+                      <div className="flex flex-col gap-1">
+                        {sec.systems.slice(0, 2).map((sys: any, sIdx: number) => (
                           <span
-                            key={idx}
-                            className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-surface-container text-on-surface text-xs font-body-sm border border-surface-container-high/80"
+                            key={sIdx}
+                            className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-lg bg-surface-container text-on-surface text-[11px] font-body-sm border border-surface-container-high/80 truncate"
                           >
-                            <span className="material-symbols-outlined text-secondary text-sm">
+                            <span className="material-symbols-outlined text-secondary text-[13px] shrink-0">
                               check_circle
                             </span>
-                            <span><T ar={sys.ar} en={sys.en} /></span>
+                            <span className="truncate"><T ar={sys.ar} en={sys.en} /></span>
                           </span>
                         ))}
                       </div>
@@ -453,21 +453,24 @@ export default function ProjectsContent() {
                 </div>
 
                 {/* Footer Action */}
-                <div className="px-6 pb-6 sm:px-8 sm:pb-8 pt-2 border-t border-surface-container-high/60 flex items-center justify-between">
+                <div className="px-4 sm:px-5 pb-4 pt-2.5 border-t border-surface-container-high/60 flex items-center justify-between">
                   <Link
                     href={`/contact?sector=${encodeURIComponent(sec.id)}`}
-                    className="inline-flex items-center gap-2 text-primary hover:text-inverse-primary font-body-sm text-sm font-bold transition-all group/link"
+                    className="inline-flex items-center gap-1.5 text-primary hover:text-inverse-primary font-body-sm text-xs font-bold transition-all group/link"
                   >
                     <span>
                       <T
-                        ar="طلب كراسة مواصفات أو اعتماد لمشروعك"
-                        en="Request Project Submittal & CAD Specs"
+                        ar="طلب اعتماد وتوصيف"
+                        en="Request Submittal & Specs"
                       />
                     </span>
-                    <span className="material-symbols-outlined text-base transition-transform group-hover/link:translate-x-1 rtl:group-hover/link:-translate-x-1">
+                    <span className="material-symbols-outlined text-sm transition-transform group-hover/link:translate-x-1 rtl:group-hover/link:-translate-x-1">
                       arrow_forward
                     </span>
                   </Link>
+                  <span className="text-[10px] uppercase font-mono text-tertiary">
+                    SEC.0{idx + 1}
+                  </span>
                 </div>
               </article>
             ))}
