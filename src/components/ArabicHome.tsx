@@ -116,7 +116,7 @@ export default function ArabicHome() {
   return (
     <div className="ar-home w-full">
       {/* ================= SECTION 0: HERO ================= */} 
-      <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-6 pb-16 sm:py-12 md:py-space-xl">
+      <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-6 pb-16 sm:py-12 md:py-space-xl border-b border-surface-container-high/70">
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
@@ -304,10 +304,14 @@ export default function ArabicHome() {
       </section>
 
       {/* ================= SECTION 1: TRUST & DEPTH ================= */}
-      <section className="w-full bg-surface py-12 md:py-space-xl">
+      <section className="w-full bg-surface-container/60 dark:bg-surface-container-low/70 py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
             <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 border border-secondary/30 text-secondary font-label-technical text-xs font-bold uppercase tracking-wider mb-2">
+                <span className="material-symbols-outlined text-sm">verified</span>
+                <span>النزاهة الهندسية // الاعتماد الصناعي ومطابقة المواصفات</span>
+              </div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
                 {pillars?.title_ar || 'نؤمن بأن جودة الاختيار تعتمد على عمق التجربة'}
               </h2>
@@ -324,7 +328,7 @@ export default function ArabicHome() {
 
           {/* Trust Badges & Metrics Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-md">
-            <div className="bg-surface-container-low p-space-md rounded-xl shadow-md flex items-start gap-space-sm">
+            <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex items-start gap-space-sm">
               <div className="w-12 h-12 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-2xl">approval</span>
               </div>
@@ -336,7 +340,7 @@ export default function ArabicHome() {
               </div>
             </div>
 
-            <div className="bg-surface-container-low p-space-md rounded-xl shadow-md flex items-start gap-space-sm">
+            <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex items-start gap-space-sm">
               <div className="w-12 h-12 rounded-lg bg-primary-container/15 text-primary-container flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-2xl">verified_user</span>
               </div>
@@ -348,7 +352,7 @@ export default function ArabicHome() {
               </div>
             </div>
 
-            <div className="bg-surface-container-low p-space-md rounded-xl shadow-md flex items-start gap-space-sm">
+            <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex items-start gap-space-sm">
               <div className="w-12 h-12 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-2xl">inventory_2</span>
               </div>
@@ -360,7 +364,7 @@ export default function ArabicHome() {
               </div>
             </div>
 
-            <div className="bg-surface-container-low p-space-md rounded-xl shadow-md flex items-start gap-space-sm">
+            <div className="bg-surface-container-lowest p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex items-start gap-space-sm">
               <div className="w-12 h-12 rounded-lg bg-primary-container/15 text-primary-container flex items-center justify-center shrink-0">
                 <span className="material-symbols-outlined text-2xl">military_tech</span>
               </div>
@@ -375,8 +379,8 @@ export default function ArabicHome() {
 
           {/* Core Component Showcase Strip */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-space-sm pt-2">
-            <div className="bg-surface-container p-space-sm rounded-lg flex items-center gap-3">
-              <div className="w-10 h-10 rounded bg-surface-container-lowest flex items-center justify-center text-primary-container">
+            <div className="bg-surface-container-lowest/80 p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-3">
+              <div className="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-primary-container">
                 <span className="material-symbols-outlined">filter_alt</span>
               </div>
               <div className="flex flex-col">
@@ -385,8 +389,8 @@ export default function ArabicHome() {
               </div>
             </div>
 
-            <div className="bg-surface-container p-space-sm rounded-lg flex items-center gap-3">
-              <div className="w-10 h-10 rounded bg-surface-container-lowest flex items-center justify-center text-secondary">
+            <div className="bg-surface-container-lowest/80 p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-3">
+              <div className="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-secondary">
                 <span className="material-symbols-outlined">mode_fan</span>
               </div>
               <div className="flex flex-col">
@@ -395,8 +399,8 @@ export default function ArabicHome() {
               </div>
             </div>
 
-            <div className="bg-surface-container p-space-sm rounded-lg flex items-center gap-3">
-              <div className="w-10 h-10 rounded bg-surface-container-lowest flex items-center justify-center text-primary-container">
+            <div className="bg-surface-container-lowest/80 p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-3">
+              <div className="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-primary-container">
                 <span className="material-symbols-outlined">volume_off</span>
               </div>
               <div className="flex flex-col">
@@ -405,8 +409,8 @@ export default function ArabicHome() {
               </div>
             </div>
 
-            <div className="bg-surface-container p-space-sm rounded-lg flex items-center gap-3">
-              <div className="w-10 h-10 rounded bg-surface-container-lowest flex items-center justify-center text-secondary">
+            <div className="bg-surface-container-lowest/80 p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-3">
+              <div className="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-secondary">
                 <span className="material-symbols-outlined">grid_view</span>
               </div>
               <div className="flex flex-col">
@@ -419,15 +423,16 @@ export default function ArabicHome() {
       </section>
 
       {/* ================= SECTION 2: LATEST PRODUCTS & SYSTEMS ================= */}
-      <section className="w-full bg-surface-container-lowest py-12 md:py-space-xl" id="products-showcase">
+      <section className="w-full bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/70 relative" id="products-showcase">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
             <div className="space-y-space-xs">
-              <div className="flex items-center gap-2">
-                <span className="h-1 w-8 bg-primary-container rounded-full"></span>
-                <span className="font-label-metric text-label-metric text-primary-container uppercase font-bold">
-                  {featuredProducts?.meta?.badge_ar || 'الكتالوج المعتمد // أحدث المنتجات'}
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/25 text-primary font-label-technical text-xs font-bold uppercase tracking-wider">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
                 </span>
+                <span>{featuredProducts?.meta?.badge_ar || 'الكتالوج المعتمد // أحدث المنتجات'}</span>
               </div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
                 {featuredProducts?.title_ar || featuredProducts?.title || 'أحدث منتجات HEX الهندسية والأنظمة المعتمدة'}
@@ -438,7 +443,7 @@ export default function ArabicHome() {
             </div>
 
             {/* Categories Pill Bar matching Navbar hierarchy with smooth momentum scroll */}
-            <div className="flex max-w-full overflow-x-auto no-scrollbar overscroll-contain p-1 rounded-full bg-surface-container-high self-start md:self-auto gap-1 shadow-inner">
+            <div className="flex max-w-full overflow-x-auto no-scrollbar overscroll-contain p-1 rounded-full bg-surface-container-high/80 border border-surface-container-highest/60 self-start md:self-auto gap-1 shadow-inner">
               {productTabs.map((tab) => (
                 <button
                   key={tab.id}
@@ -446,8 +451,8 @@ export default function ArabicHome() {
                   onClick={() => setActiveCategoryTab(tab.id)}
                   className={`shrink-0 whitespace-nowrap px-3.5 sm:px-4 py-2 rounded-full font-body-sm text-xs sm:text-sm transition-all cursor-pointer active:scale-95 ${
                     activeCategoryTab === tab.id
-                      ? 'bg-primary-container text-on-primary-container font-bold shadow-md'
-                      : 'text-tertiary hover:text-on-surface'
+                      ? 'bg-primary-container text-on-primary-container font-bold shadow-md ring-2 ring-primary/30'
+                      : 'text-tertiary hover:text-on-surface hover:bg-surface-container-highest/40'
                   }`}
                 >
                   {tab.label}
@@ -463,10 +468,10 @@ export default function ArabicHome() {
               return (
                 <div
                   key={p.slug}
-                  className={`bg-surface-container-low rounded-2xl overflow-hidden shadow-md hover:shadow-xl border flex flex-col justify-between group transition-all duration-300 ${
+                  className={`bg-surface-container-low rounded-2xl overflow-hidden shadow-sm hover:shadow-xl border flex flex-col justify-between group transition-all duration-300 ${
                     isLoadingProduct
                       ? 'border-primary ring-2 ring-primary/40 shadow-[0_12px_36px_rgba(229,25,36,0.25)]'
-                      : 'border-surface-container-high/70 hover:border-primary/40'
+                      : 'border-surface-container-high/80 hover:border-primary/50'
                   }`}
                 >
                   <div>
@@ -610,12 +615,16 @@ export default function ArabicHome() {
       </section>
 
       {/* ================= SECTION 3: INTERNAL VENTILATION ================= */}
-      <section className="w-full bg-surface py-12 md:py-space-xl">
-        <div className="max-w-[1440px] mx-auto px-margin">
+      <section className="w-full bg-gradient-to-b from-surface-container-low via-surface-container/50 to-surface-container-low dark:from-surface-container-lowest dark:via-surface-container-low/80 dark:to-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/80 relative overflow-hidden">
+        {/* Ambient Laboratory Accents */}
+        <div className="absolute top-1/2 right-0 -translate-y-1/2 w-[380px] h-[380px] bg-secondary/8 rounded-full blur-[140px] pointer-events-none" />
+        <div className="absolute bottom-0 left-10 w-[300px] h-[300px] bg-emerald-500/5 rounded-full blur-[120px] pointer-events-none" />
+
+        <div className="max-w-[1440px] mx-auto px-margin relative z-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
             {/* Column: Detail copy (6 Cols) */}
             <div className="lg:col-span-6 space-y-space-md">
-              <div className="inline-flex items-start sm:items-center gap-2 px-3 py-1.5 rounded bg-secondary/15 text-secondary font-label-technical text-label-technical">
+              <div className="inline-flex items-start sm:items-center gap-2 px-3.5 py-1.5 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-label-technical text-xs font-bold uppercase tracking-wider">
                 <span className="material-symbols-outlined text-base">air</span>
                 <span>{vent?.subtitle_ar || 'أنظمة هندسية معتمدة • ACOUSTIC ENGINEERING'}</span>
               </div>
@@ -638,8 +647,8 @@ export default function ArabicHome() {
                       { icon: 'volume_down', value_ar: '18-22 dB', desc_ar: 'أهدأ من الهمس مع عزل هيدروديناميكي' },
                     ]
                 ).map((card: any, idx: number) => (
-                  <div key={idx} className="p-space-sm rounded-lg bg-surface-container-low border border-surface-container-high flex items-center gap-3">
-                    <div className="w-12 h-12 rounded bg-surface-container flex items-center justify-center text-secondary">
+                  <div key={idx} className="p-space-sm rounded-lg bg-surface-container-lowest border border-surface-container-high/80 hover:border-secondary/40 shadow-sm transition-all flex items-center gap-3">
+                    <div className="w-12 h-12 rounded bg-surface-container-low flex items-center justify-center text-secondary shrink-0">
                       <span className="material-symbols-outlined text-2xl">{card.icon || 'speed'}</span>
                     </div>
                     <div>
@@ -661,7 +670,7 @@ export default function ArabicHome() {
                       { label_ar: 'سهولة التركيب والصيانة' },
                     ]
                 ).map((pill: any, idx: number) => (
-                  <span key={idx} className="font-label-technical text-label-technical px-3 py-1.5 rounded-full bg-surface-container-high text-on-surface">
+                  <span key={idx} className="font-label-technical text-label-technical px-3 py-1.5 rounded-full bg-surface-container-lowest text-on-surface border border-surface-container-high/70 shadow-2xs">
                     {pill.label_ar || pill.label_en}
                   </span>
                 ))}
@@ -678,7 +687,7 @@ export default function ArabicHome() {
                       <Link
                         key={idx}
                         href={m.link || '/products'}
-                        className="p-2.5 rounded-lg bg-surface-container hover:bg-surface-container-high border border-surface-container-high/70 transition-all flex flex-col justify-between group"
+                        className="p-2.5 rounded-lg bg-surface-container-lowest hover:bg-surface-container-high/50 border border-surface-container-high/80 hover:border-primary/40 shadow-2xs transition-all flex flex-col justify-between group"
                       >
                         <div className="flex items-center justify-between gap-1">
                           <span className="font-body-sm text-xs font-bold text-on-surface group-hover:text-primary transition-colors truncate">
@@ -700,7 +709,7 @@ export default function ArabicHome() {
 
             {/* Column: Visual Cutaway Diagram (6 Cols) */}
             <div className="lg:col-span-6 relative">
-              <div className="relative rounded-xl overflow-hidden bg-surface-container-low p-2 shadow-2xl">
+              <div className="relative rounded-xl overflow-hidden bg-surface-container-lowest p-2 shadow-2xl border border-surface-container-high/80">
                 <div className="relative w-full aspect-[16/10] rounded-lg overflow-hidden bg-surface-container-lowest">
                   <LazyImage src={vent?.media_url || '/assets/ventilation.webp'}
                     alt="Cutaway architectural 3D view of luxury villa ceiling with HEX ventilation inline ducts"
@@ -732,7 +741,7 @@ export default function ArabicHome() {
                         { label_ar: 'عزل اهتزاز', value: '0.02 mm/s', color: 'primary' },
                       ]
                   ).map((stat: any, idx: number) => (
-                    <div key={idx} className="p-2 rounded bg-surface-container">
+                    <div key={idx} className="p-2 rounded bg-surface-container-low border border-surface-container-high/60">
                       <span className="font-label-metric text-label-metric text-tertiary block">{stat.label_ar || stat.label_en}</span>
                       <span className={`font-headline-sm text-headline-sm font-bold ${stat.color === 'secondary' ? 'text-secondary' : stat.color === 'primary' ? 'text-primary' : 'text-on-surface'}`}>
                         {stat.value}
@@ -747,17 +756,18 @@ export default function ArabicHome() {
       </section>
 
       {/* ================= SECTION 4: KITCHEN HOODS ================= */}
-      <section className="w-full bg-surface-container-lowest py-12 md:py-space-xl">
+      <section className="w-full bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
             <div>
-              <div className="flex items-center gap-2">
-                <span className="h-1 w-8 bg-primary-container rounded-full"></span>
-                <span className="font-label-metric text-label-metric text-primary-container uppercase font-bold">
-                  {hoods?.subtitle_ar || 'HEX HOOD SERIES'}
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 border border-primary/25 text-primary font-label-technical text-xs font-bold uppercase tracking-wider">
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-primary"></span>
                 </span>
+                <span>{hoods?.subtitle_ar || 'HEX HOOD SERIES'}</span>
               </div>
-              <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold mt-1">
+              <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold mt-2">
                 {hoods?.title_ar || 'شفاطات المطابخ الاحترافية (HEX HOOD)'}
               </h2>
               <p className="font-body-md text-body-md text-tertiary mt-1">
@@ -765,7 +775,7 @@ export default function ArabicHome() {
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="font-label-metric text-label-metric px-3 py-1.5 rounded-full bg-surface-container text-tertiary">
+              <span className="font-label-metric text-label-metric px-3.5 py-1.5 rounded-full bg-surface-container-low border border-surface-container-high text-tertiary font-semibold shadow-2xs">
                 {hoods?.meta?.category_tag?.ar || (typeof hoods?.meta?.category_tag === 'string' ? hoods.meta.category_tag : 'اعتماد تجاري وسكني فاخر')}
               </span>
             </div>
@@ -825,7 +835,7 @@ export default function ArabicHome() {
             ).map((hood: any, idx: number) => {
               const navKey = hood.model_code ? `hex-hood-${hood.model_code.toLowerCase()}` : `hood-${idx}`;
               return (
-                <div key={idx} className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg flex flex-col justify-between group hover:shadow-2xl transition-all">
+                <div key={idx} className="bg-surface-container-low rounded-xl overflow-hidden shadow-sm hover:shadow-2xl border border-surface-container-high/80 hover:border-primary/40 flex flex-col justify-between group transition-all duration-300">
                   <div>
                     <div className="relative w-full aspect-[16/10] bg-surface-container-high overflow-hidden">
                       <LazyImage
@@ -881,7 +891,7 @@ export default function ArabicHome() {
                     <Link
                       href={hood.link || '/products/hex-hood-kitchen-canopies'}
                       onClick={() => setNavigatingSlug(navKey)}
-                      className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container text-on-surface font-body-sm text-body-sm font-semibold hover:bg-surface-container-high transition-all"
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container hover:bg-surface-container-high border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm font-semibold transition-all"
                     >
                       {navigatingSlug === navKey ? (
                         <>
@@ -904,14 +914,16 @@ export default function ArabicHome() {
       </section>
 
       {/* ================= SECTION 5: ROOF FANS & TECHNICAL TABLE ================= */}
-      <section className="w-full bg-surface py-12 md:py-space-xl">
-        <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
+      <section className="w-full bg-surface-container/50 dark:bg-surface-container-low/70 py-12 md:py-space-xl border-b border-surface-container-high/80 relative">
+        <div className="absolute -top-20 left-1/4 w-[360px] h-[360px] bg-primary/5 rounded-full blur-[140px] pointer-events-none" />
+
+        <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg relative z-10">
           <div className="space-y-space-xs">
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-label-metric text-label-metric px-2.5 py-1 rounded bg-secondary text-on-secondary font-bold">
+              <span className="font-label-metric text-xs px-3 py-1 rounded-full bg-secondary/15 border border-secondary/30 text-secondary font-bold uppercase tracking-wider">
                 {roof?.meta?.badge1?.ar || (typeof roof?.meta?.badge1 === 'string' ? roof.meta.badge1 : 'أداء شاق')}
               </span>
-              <span className="font-label-metric text-label-metric px-2.5 py-1 rounded bg-primary-container text-on-primary-container font-bold">
+              <span className="font-label-metric text-xs px-3 py-1 rounded-full bg-primary/15 border border-primary/30 text-primary font-bold uppercase tracking-wider">
                 {roof?.meta?.badge2?.ar || (typeof roof?.meta?.badge2 === 'string' ? roof.meta.badge2 : 'تهوية صناعية')}
               </span>
             </div>
@@ -960,7 +972,7 @@ export default function ArabicHome() {
             ).map((fan: any, idx: number) => {
               const navKey = fan.model_code ? `hex-${fan.model_code.toLowerCase().replace(/[^a-z0-9]+/g, '-')}` : `fan-${idx}`;
               return (
-                <div key={idx} className="bg-surface-container-low rounded-xl p-space-md shadow-lg flex flex-col sm:flex-row gap-space-md items-center group">
+                <div key={idx} className="bg-surface-container-lowest rounded-xl p-space-md shadow-md border border-surface-container-high/80 hover:border-secondary/40 flex flex-col sm:flex-row gap-space-md items-center group transition-all">
                   <div className="space-y-space-xs flex-1">
                     <div className="flex items-center gap-2">
                       {(fan.tag1_ar || fan.tag1) && (
@@ -1024,11 +1036,11 @@ export default function ArabicHome() {
           </div>
 
           {/* Technical Comparison Table */}
-          <div className="bg-surface-container-low rounded-xl overflow-hidden shadow-lg border border-surface-container-high">
+          <div className="bg-surface-container-lowest rounded-xl overflow-hidden shadow-lg border border-surface-container-high/80">
             <div className="overflow-x-auto">
               <table className="w-full text-right font-body-sm text-body-sm border-collapse min-w-[650px]">
                 <thead>
-                  <tr className="bg-surface-container-high text-tertiary font-label-technical text-label-technical">
+                  <tr className="bg-surface-container-high/90 text-on-surface border-b border-surface-container-high font-label-technical text-label-technical">
                     <th className="p-4 font-bold">الموديل</th>
                     <th className="p-4 font-bold">نوع المحرك / القدرة</th>
                     <th className="p-4 font-bold">تدفق الهواء (CFM / m³/h)</th>
@@ -1037,7 +1049,7 @@ export default function ArabicHome() {
                     <th className="p-4 font-bold">الضمان</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-surface-container-high">
+                <tbody className="divide-y divide-surface-container-high/80">
                   {((roof?.meta?.specs_table && Array.isArray(roof.meta.specs_table) && roof.meta.specs_table.length > 0)
                     ? roof.meta.specs_table
                     : [
@@ -1046,7 +1058,7 @@ export default function ArabicHome() {
                         { model: 'HEX RAPTOR 900', motor_power: 'EC / 450W', airflow: '920 / 1,560', pressure: '310 Pa', noise: '46 dB', warranty_ar: '5 سنوات فوري' },
                       ]
                   ).map((row: any, idx: number) => (
-                    <tr key={idx} className="hover:bg-surface-container/50 transition-colors">
+                    <tr key={idx} className="hover:bg-surface-container-low/70 transition-colors">
                       <td className="p-4 font-bold text-on-surface">{row.model}</td>
                       <td className="p-4 font-label-technical text-tertiary">{row.motor_power || row.power}</td>
                       <td className="p-4 font-label-technical text-secondary font-bold">{row.airflow || row.cfm}</td>
@@ -1063,16 +1075,18 @@ export default function ArabicHome() {
       </section>
 
       {/* ================= SECTION 6: CFM CALCULATOR ================= */}
-      <section className="w-full bg-surface-container-lowest py-12 md:py-space-xl" id="cfm-calculator">
-        <div className="max-w-[1440px] mx-auto px-margin">
-          <div className="relative bg-surface-container-low rounded-xl p-space-md md:p-space-xl shadow-[0_0_36px_rgba(229,25,36,0.12)] overflow-hidden">
+      <section className="w-full bg-surface-container-lowest py-14 sm:py-20 md:py-space-xl border-b border-surface-container-high/70 relative" id="cfm-calculator">
+        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-primary/5 rounded-full blur-[160px] pointer-events-none" />
+
+        <div className="max-w-[1440px] mx-auto px-margin relative z-10">
+          <div className="relative bg-gradient-to-br from-surface-container-low via-surface-container/60 to-surface-container-low dark:from-surface-container-low/90 dark:via-surface-container/80 dark:to-surface-container-low/90 rounded-2xl p-space-md md:p-space-xl shadow-[0_16px_48px_rgba(229,25,36,0.08)] border border-primary/25 overflow-hidden">
             <div className="absolute top-0 right-0 left-0 h-1 bg-gradient-to-l from-transparent via-primary-container to-transparent"></div>
 
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-lg items-center">
               {/* Column: Form input side (7 Cols) */}
               <div className="lg:col-span-7 space-y-space-md">
                 <div className="space-y-space-xs">
-                  <div className="flex items-center gap-2 text-secondary font-label-technical text-label-technical">
+                  <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 border border-secondary/30 text-secondary font-label-technical text-xs font-bold uppercase tracking-wider">
                     <span className="material-symbols-outlined text-base">functions</span>
                     <span>{cfm?.subtitle_ar || 'CALCULATION ENGINE // CFM PRO'}</span>
                   </div>
@@ -1097,7 +1111,7 @@ export default function ArabicHome() {
                           max="50"
                           value={cfmLength}
                           onChange={(e) => setCfmLength(parseFloat(e.target.value) || 0)}
-                          className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-label-technical text-label-technical focus:outline-none focus:ring-1 focus:ring-primary-container"
+                          className="w-full px-3 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-technical text-label-technical border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
                         />
                         <span className="absolute left-3 top-2.5 font-label-technical text-label-technical text-tertiary">m</span>
                       </div>
@@ -1114,7 +1128,7 @@ export default function ArabicHome() {
                           max="50"
                           value={cfmWidth}
                           onChange={(e) => setCfmWidth(parseFloat(e.target.value) || 0)}
-                          className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-label-technical text-label-technical focus:outline-none focus:ring-1 focus:ring-primary-container"
+                          className="w-full px-3 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-technical text-label-technical border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
                         />
                         <span className="absolute left-3 top-2.5 font-label-technical text-label-technical text-tertiary">m</span>
                       </div>
@@ -1131,7 +1145,7 @@ export default function ArabicHome() {
                           max="15"
                           value={cfmHeight}
                           onChange={(e) => setCfmHeight(parseFloat(e.target.value) || 0)}
-                          className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-label-technical text-label-technical focus:outline-none focus:ring-1 focus:ring-primary-container"
+                          className="w-full px-3 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-label-technical text-label-technical border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
                         />
                         <span className="absolute left-3 top-2.5 font-label-technical text-label-technical text-tertiary">m</span>
                       </div>
@@ -1146,7 +1160,7 @@ export default function ArabicHome() {
                     <select
                       value={cfmUsage}
                       onChange={(e) => setCfmUsage(parseInt(e.target.value))}
-                      className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
+                      className="w-full px-3 py-2.5 rounded-lg bg-surface-container-lowest text-on-surface font-body-sm text-body-sm border border-surface-container-high focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
                     >
                       <option value={18}>مطبخ منزلي أو تجاري (18 دورة في الساعة)</option>
                       <option value={12}>دورات مياه رئيسية / مجمعات (12 دورة في الساعة)</option>
@@ -1159,13 +1173,13 @@ export default function ArabicHome() {
 
               {/* Column: Live Result Display Box (5 Cols) */}
               <div className="lg:col-span-5">
-                <div className="bg-surface-container p-space-md rounded-xl space-y-space-md shadow-inner text-right">
+                <div className="bg-surface-container-lowest border border-secondary/30 p-space-md rounded-xl space-y-space-md shadow-md text-right">
                   <div className="flex items-center justify-between">
                     <span className="font-label-technical text-label-technical text-tertiary">CALCULATION OUTPUT</span>
                     <span className="w-3 h-3 rounded-full bg-secondary animate-pulse"></span>
                   </div>
 
-                  <div className="bg-surface-container-lowest p-space-md rounded-lg space-y-1">
+                  <div className="bg-surface-container-low/70 border border-surface-container-high/80 p-space-md rounded-lg space-y-1">
                     <span className="font-body-sm text-body-sm text-tertiary block">القدرة الهوائية الموصى بها للمساحة:</span>
                     <div className="flex items-baseline gap-2">
                       <span className="font-display-hero text-[44px] sm:text-display-hero text-secondary font-bold font-label-technical leading-none">
@@ -1183,7 +1197,7 @@ export default function ArabicHome() {
                       <span className="material-symbols-outlined text-primary text-[18px]">verified</span>
                       <span>الموديل المقترح من HEX المطابق لهذه السعة:</span>
                     </span>
-                    <div className="p-space-sm rounded bg-surface-container-high flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+                    <div className="p-space-sm rounded-lg bg-surface-container-high/80 border border-surface-container-highest/60 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
                       <div className="flex flex-col">
                         <span className="font-headline-sm text-headline-sm text-on-surface font-bold">
                           {suggestedModel}
@@ -1212,20 +1226,22 @@ export default function ArabicHome() {
       </section>
 
       {/* ================= SECTION 7: WARRANTY & CONSULTATION ================= */}
-      <section className="w-full bg-surface py-12 md:py-space-xl" id="quote">
-        <div className="max-w-[1440px] mx-auto px-margin space-y-space-xl">
+      <section className="w-full bg-gradient-to-b from-surface-container-low/60 via-surface to-surface-container-lowest py-14 sm:py-20 md:py-space-xl relative" id="quote">
+        <div className="absolute -bottom-24 left-1/4 w-[420px] h-[420px] bg-secondary/8 rounded-full blur-[160px] pointer-events-none" />
+
+        <div className="max-w-[1440px] mx-auto px-margin space-y-space-xl relative z-10">
           {/* Prominent 5-Year Immediate Replacement Badge Container */}
-          <div className="relative bg-gradient-to-l from-surface-container via-surface-container-low to-surface-container p-space-md sm:p-space-lg md:p-space-xl rounded-xl shadow-2xl flex flex-col md:flex-row items-center justify-between gap-space-lg overflow-hidden">
+          <div className="relative bg-gradient-to-l from-surface-container via-surface-container-low to-surface-container border border-secondary/35 p-space-md sm:p-space-lg md:p-space-xl rounded-2xl shadow-xl flex flex-col md:flex-row items-center justify-between gap-space-lg overflow-hidden">
             <div className="absolute -left-20 -bottom-20 w-64 h-64 bg-secondary/15 rounded-full blur-[80px] pointer-events-none"></div>
 
             <div className="flex flex-col md:flex-row items-center gap-space-lg text-center md:text-right">
               {/* Big Golden Seal */}
-              <div className="w-24 h-24 rounded-2xl bg-secondary/20 flex flex-col items-center justify-center text-secondary shadow-[0_0_30px_rgba(255,185,85,0.25)] shrink-0">
+              <div className="w-24 h-24 rounded-2xl bg-secondary/20 border border-secondary/30 flex flex-col items-center justify-center text-secondary shadow-[0_0_30px_rgba(255,185,85,0.25)] shrink-0">
                 <span className="material-symbols-outlined text-4xl">workspace_premium</span>
                 <span className="font-label-metric text-label-metric font-bold mt-1">5 YEARS</span>
               </div>
               <div className="space-y-space-xs">
-                <div className="inline-flex items-center gap-2 px-3 py-1 rounded bg-secondary/15 text-secondary font-label-technical text-label-technical">
+                <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 border border-secondary/30 text-secondary font-label-technical text-xs font-bold uppercase tracking-wider">
                   <span>ضمان HEX الذهبي الحصري</span>
                 </div>
                 <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
@@ -1285,7 +1301,7 @@ export default function ArabicHome() {
             </div>
 
             {/* Consultation Form Box */}
-            <div className="lg:col-span-7 bg-surface-container-low p-space-md sm:p-space-lg rounded-xl shadow-xl">
+            <div className="lg:col-span-7 bg-surface-container-lowest p-space-md sm:p-space-lg rounded-2xl shadow-xl border border-surface-container-high/80">
               {consultSubmitted ? (
                 <div className="p-space-md rounded-lg bg-surface-container text-secondary text-center space-y-2">
                   <span className="material-symbols-outlined text-4xl text-primary-container">check_circle</span>
@@ -1332,7 +1348,7 @@ export default function ArabicHome() {
                         value={fullName}
                         onChange={(e) => setFullName(e.target.value)}
                         placeholder="الاسم الكامل"
-                        className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
+                        className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
                       />
                     </div>
                     <div className="flex flex-col gap-1">
@@ -1343,7 +1359,7 @@ export default function ArabicHome() {
                         value={phone}
                         onChange={(e) => setPhone(e.target.value)}
                         placeholder="05xxxxxxxx"
-                        className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
+                        className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
                       />
                     </div>
                   </div>
@@ -1357,7 +1373,7 @@ export default function ArabicHome() {
                         value={projectCity}
                         onChange={(e) => setProjectCity(e.target.value)}
                         placeholder="الرياض، جدة، نيوم..."
-                        className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
+                        className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
                       />
                     </div>
                     <div className="flex flex-col gap-1">
@@ -1365,7 +1381,7 @@ export default function ArabicHome() {
                       <select
                         value={projectType}
                         onChange={(e) => setProjectType(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
+                        className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
                       >
                         <option value="فيلا سكنية خاصة">فيلا سكنية خاصة</option>
                         <option value="مجمع تجاري / مطاعم">مجمع تجاري / مطاعم</option>
@@ -1382,7 +1398,7 @@ export default function ArabicHome() {
                       value={notes}
                       onChange={(e) => setNotes(e.target.value)}
                       placeholder="حدد الأنظمة المطلوبة: شفاطات، مراوح أسطح، فلاتر، صفايات..."
-                      className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container"
+                      className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
                     ></textarea>
                   </div>
 
