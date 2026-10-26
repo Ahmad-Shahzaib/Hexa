@@ -104,7 +104,6 @@ export default function AboutContent() {
       descEn:
         'State-of-the-art robotic cutting, CNC SUS 304 stamping, and computerized impeller balancing eliminate mechanical vibration and ensure over 100,000 continuous operating hours.',
       tag: 'CNC PRECISION',
-      cols: 'lg:col-span-7',
     },
     {
       image: '/assets/about-lab.webp',
@@ -117,7 +116,6 @@ export default function AboutContent() {
       descEn:
         'Specialized wind-tunnel testing and laser sensors calibrate static pressure and acoustic performance, maintaining whisper-quiet operation under 22dB.',
       tag: 'NOISE < 22dB',
-      cols: 'lg:col-span-5',
     },
     {
       image: '/assets/about-quality.webp',
@@ -130,7 +128,6 @@ export default function AboutContent() {
       descEn:
         'Every unit undergoes 55°C extreme heat endurance tests and 10-bar hydrostatic pressure verification, meeting stringent SASO and Gulf market standards.',
       tag: '10-BAR CERTIFIED',
-      cols: 'lg:col-span-5',
     },
     {
       image: '/assets/about-warehouse.webp',
@@ -143,7 +140,6 @@ export default function AboutContent() {
       descEn:
         'Over 25,000 m² of dedicated logistics hubs across Riyadh, Jeddah, and Dammam guarantee continuous buffer stock and fast 48-hour delivery to major project sites.',
       tag: '48H DISPATCH',
-      cols: 'lg:col-span-7',
     },
   ];
 
@@ -158,7 +154,6 @@ export default function AboutContent() {
           descAr: card.desc_ar || card.descAr || '',
           descEn: card.desc_en || card.descEn || '',
           tag: card.tag || '',
-          cols: card.cols || 'lg:col-span-6',
         }))
       : defaultPillars;
 
@@ -385,11 +380,11 @@ export default function AboutContent() {
         </div>
       </section>
 
-      {/* ================= 2. BENTO GRID: THE 4 PILLARS OF HEX ================= */}
-      <section className="w-full py-14 sm:py-20 bg-surface border-b border-surface-container-high/80">
-        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      {/* ================= 2. THE 4 PILLARS OF HEX: 4 CARDS IN ONE ROW ================= */}
+      <section className="w-full py-12 sm:py-16 md:py-20 bg-surface border-b border-surface-container-high/80">
+        <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
           {/* Section Heading */}
-          <div className="space-y-3 max-w-3xl">
+          <div className="space-y-2.5 max-w-3xl">
             <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 text-secondary font-label-technical text-xs font-bold">
               <span>
                 {pillarsSec
@@ -399,7 +394,7 @@ export default function AboutContent() {
                   : 'MANUFACTURING PILLARS // ركائز الصناعة'}
               </span>
             </div>
-            <h2 className="font-display-hero text-2xl sm:text-3xl md:text-4xl text-on-surface font-extrabold">
+            <h2 className="font-display-hero text-2xl sm:text-3xl md:text-4xl text-on-surface font-extrabold tracking-tight">
               {pillarsSec ? (
                 isArabic ? (pillarsSec.title_ar || pillarsSec.title) : (pillarsSec.title_en || pillarsSec.title)
               ) : (
@@ -421,42 +416,55 @@ export default function AboutContent() {
             </p>
           </div>
 
-          {/* Bento Grid */}
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 sm:gap-6">
+          {/* 4 Cards in 1 Row Grid (Matching Homepage Style) */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 sm:gap-6">
             {pillars.map((card, idx) => (
               <div
                 key={idx}
-                className={`${card.cols} group relative rounded-2xl overflow-hidden bg-surface-container-low border border-surface-container-high/80 shadow-md hover:shadow-xl transition-all flex flex-col justify-between`}
+                className="group relative rounded-2xl overflow-hidden bg-surface-container-low/90 backdrop-blur-md border border-surface-container-high/80 shadow-md hover:shadow-xl hover:border-primary/40 transition-all duration-300 flex flex-col justify-between"
               >
-                {/* Visual Media Frame */}
-                <div className="relative w-full aspect-[16/10] overflow-hidden bg-surface-container-high">
-                  <LazyImage
-                    src={card.image}
-                    alt={isArabic ? card.titleAr : card.titleEn}
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-700"
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-surface-container-low via-surface-container-low/30 to-transparent"></div>
+                <div>
+                  {/* Visual Media Frame */}
+                  <div className="relative w-full aspect-[4/3] overflow-hidden bg-surface-container-high">
+                    <LazyImage
+                      src={card.image}
+                      alt={isArabic ? card.titleAr : card.titleEn}
+                      fill
+                      className="object-cover group-hover:scale-105 transition-transform duration-500"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/20 pointer-events-none"></div>
 
-                  {/* Corner Tech Tag */}
-                  {card.tag && (
-                    <div className="absolute top-4 right-4 rtl:right-auto rtl:left-4 z-10 px-2.5 py-1 rounded-md bg-surface-container-lowest/80 backdrop-blur-md border border-surface-container-high text-secondary font-label-technical text-[10px] font-bold">
-                      {card.tag}
+                    {/* Corner Tech Tag */}
+                    {card.tag && (
+                      <div className="absolute top-2.5 end-2.5 z-10 px-2.5 py-1 rounded-md bg-surface-container-lowest/90 backdrop-blur-md border border-surface-container-high text-secondary font-label-technical text-[10px] font-bold shadow-sm uppercase tracking-wider">
+                        {card.tag}
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Content Details */}
+                  <div className="p-4 sm:p-5 space-y-2.5">
+                    <div className="inline-block px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-label-technical text-xs font-bold">
+                      <T ar={card.badgeAr} en={card.badgeEn} />
                     </div>
-                  )}
+                    <h3 className="font-headline-sm text-base sm:text-lg font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-2 leading-snug">
+                      <T ar={card.titleAr} en={card.titleEn} />
+                    </h3>
+                    <p className="font-body-sm text-xs sm:text-sm text-tertiary line-clamp-4 leading-relaxed">
+                      <T ar={card.descAr} en={card.descEn} />
+                    </p>
+                  </div>
                 </div>
 
-                {/* Content Details */}
-                <div className="p-5 sm:p-6 space-y-3 relative z-10 -mt-6 bg-gradient-to-t from-surface-container-low via-surface-container-low to-transparent">
-                  <div className="inline-block px-2.5 py-0.5 rounded-full bg-primary/10 text-primary font-label-technical text-xs font-bold">
-                    <T ar={card.badgeAr} en={card.badgeEn} />
-                  </div>
-                  <h3 className="font-headline-sm text-lg sm:text-xl font-bold text-on-surface">
-                    <T ar={card.titleAr} en={card.titleEn} />
-                  </h3>
-                  <p className="font-body-md text-xs sm:text-sm text-tertiary leading-relaxed">
-                    <T ar={card.descAr} en={card.descEn} />
-                  </p>
+                {/* Bottom Verification Accent Bar */}
+                <div className="px-4 sm:px-5 pb-4 pt-2.5 flex items-center justify-between text-xs font-label-technical text-tertiary border-t border-surface-container-high/60">
+                  <span className="flex items-center gap-1 text-secondary font-semibold text-[11px]">
+                    <span className="material-symbols-outlined text-[14px]">verified</span>
+                    <span>{isArabic ? 'معتمد' : 'VERIFIED'}</span>
+                  </span>
+                  <span className="text-[10px] uppercase tracking-wider font-mono text-tertiary">
+                    HEX.ENG // 0{idx + 1}
+                  </span>
                 </div>
               </div>
             ))}
