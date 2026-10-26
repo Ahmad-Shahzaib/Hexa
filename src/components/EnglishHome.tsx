@@ -115,7 +115,7 @@ export default function EnglishHome() {
   return (
     <div className="en-home w-full" dir="ltr">
       {/* ================= SECTION 0: HERO ================= */}
-      <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-8 pb-12 sm:py-12 md:py-space-xl">
+      <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-6 pb-16 sm:py-12 md:py-space-xl">
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
@@ -134,11 +134,11 @@ export default function EnglishHome() {
         </div>
 
         <div className="max-w-[1440px] mx-auto px-margin relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-space-xl items-center">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-space-xl items-center">
             {/* Column: Visual Centerpiece 3D Mockup Frame (5 Cols) on Left in English Screenshot */}
-            <div className="lg:col-span-5 relative order-2 lg:order-1">
-              <div className="relative w-full rounded-xl overflow-hidden bg-surface-container-low shadow-[0_20px_50px_rgba(15,23,42,0.08)] p-2">
-                <div className="relative w-full aspect-[4/4] sm:aspect-[4/4.8] rounded-lg overflow-hidden bg-surface-container-lowest">
+            <div className="lg:col-span-5 relative order-2 lg:order-1 pt-4 lg:pt-0">
+              <div className="relative w-full rounded-2xl overflow-visible bg-surface-container-low shadow-[0_20px_50px_rgba(15,23,42,0.08)] p-2 border border-surface-container-high/60">
+                <div className="relative w-full aspect-[4/4] sm:aspect-[4/4.8] rounded-xl overflow-hidden bg-surface-container-lowest">
                   <Image
                     src={hero?.media_url || '/assets/hero.webp'}
                     alt="High-tech industrial rendering of advanced HVAC ducted ventilation fans"
@@ -147,29 +147,29 @@ export default function EnglishHome() {
                     priority
                   />
                   {/* Tech overlay HUD */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/30 to-transparent flex flex-col justify-between p-space-md">
+                  <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/30 to-transparent flex flex-col justify-between p-3 sm:p-space-md">
                     <div className="flex items-center justify-between w-full">
-                      <span className="font-label-technical text-label-technical px-2.5 py-1 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-md">
+                      <span className="font-label-technical text-[10px] sm:text-label-technical px-2 sm:px-2.5 py-0.5 sm:py-1 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-md">
                         SYS.REV // 2025.4
                       </span>
-                      <span className="font-label-metric text-label-metric px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-bold">
+                      <span className="font-label-metric text-[10px] sm:text-label-metric px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-bold">
                         ONLINE ACTIVE
                       </span>
                     </div>
-                    <div className="space-y-space-xs bg-surface-container-high/90 backdrop-blur-md p-space-sm rounded-lg shadow-xl">
+                    <div className="space-y-1 sm:space-y-space-xs bg-surface-container-high/90 backdrop-blur-md p-2.5 sm:p-space-sm rounded-xl shadow-xl border border-surface-container-highest/60">
                       <div className="flex items-center justify-between text-tertiary">
-                        <span className="font-body-sm text-body-sm text-on-surface font-semibold">
+                        <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-semibold">
                           Synchronized Airflow Efficiency
                         </span>
-                        <span className="font-label-technical text-label-technical text-secondary">
+                        <span className="font-label-technical text-xs sm:text-label-technical text-secondary">
                           {hero?.meta?.hud_metrics?.efficiency || '98.4%'}
                         </span>
                       </div>
-                      <div className="w-full h-2 rounded-full bg-surface-container-lowest overflow-hidden flex">
+                      <div className="w-full h-1.5 sm:h-2 rounded-full bg-surface-container-lowest overflow-hidden flex">
                         <div className="h-full bg-primary-container w-[72%]"></div>
                         <div className="h-full bg-secondary w-[20%]"></div>
                       </div>
-                      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 font-label-metric text-[10px] sm:text-label-metric text-tertiary pt-1">
+                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-label-metric text-[9px] sm:text-label-metric text-tertiary pt-0.5 sm:pt-1">
                         <span>{hero?.meta?.hud_metrics?.max_cfm || '1,300 CFM MAX'}</span>
                         <span className="text-on-surface font-semibold">
                           {hero?.meta?.hud_metrics?.noise || '< 28 dB SILENT'}
@@ -181,90 +181,89 @@ export default function EnglishHome() {
                 </div>
 
                 {/* Floating Micro Metric Tag */}
-                <div className="absolute -bottom-4 left-3 sm:-left-4 bg-surface-container-high p-space-sm rounded-lg shadow-2xl flex items-center gap-space-sm">
-                  <div className="w-10 h-10 rounded-lg bg-primary-container/20 flex items-center justify-center text-primary-container">
-                    <span className="material-symbols-outlined">verified</span>
+                <div className="absolute -bottom-3 sm:-bottom-4 left-3 sm:left-4 bg-surface-container-high/95 backdrop-blur-md p-2 sm:p-space-sm rounded-xl border border-surface-container-highest/60 shadow-2xl flex items-center gap-2 sm:gap-space-sm max-w-[calc(100%-1.5rem)]">
+                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-primary-container/20 flex items-center justify-center text-primary-container shrink-0">
+                    <span className="material-symbols-outlined text-lg sm:text-2xl">verified</span>
                   </div>
-                  <div className="flex flex-col">
-                    <span className="font-body-sm text-body-sm text-on-surface font-bold">Approved for Major Projects</span>
-                    <span className="font-label-metric text-label-metric text-tertiary">NEOM • RIYADH METRO</span>
+                  <div className="flex flex-col min-w-0">
+                    <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-bold truncate">
+                      Approved for Major Projects
+                    </span>
+                    <span className="font-label-metric text-[9px] sm:text-label-metric text-tertiary truncate">
+                      NEOM • RIYADH METRO
+                    </span>
                   </div>
                 </div>
               </div>
             </div>
 
             {/* Column: Text copy & CTAs (7 Cols) on Right */}
-            <div className="lg:col-span-7 flex flex-col items-start gap-space-md order-1 lg:order-2">
-              {/* Top Sub-Badge */}
-              {/* <div className="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-surface-container-high text-on-surface shadow-[0_0_24px_rgba(245,166,35,0.18)]">
-                <span className="relative flex h-2.5 w-2.5">
+            <div className="lg:col-span-7 flex flex-col items-start gap-3 sm:gap-4 md:gap-space-md order-1 lg:order-2">
+              {/* Top Eyebrow Technical Pill Badge */}
+              <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-secondary/10 border border-secondary/25 text-secondary shadow-[0_2px_12px_rgba(245,166,35,0.12)]">
+                <span className="relative flex h-2 w-2 shrink-0">
                   <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-secondary"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
                 </span>
-                <span className="font-label-technical text-[11px] sm:text-label-technical text-secondary uppercase font-bold tracking-wider">
-                  OPTIMAL PERFORMANCE
+                <span className="font-label-technical text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-secondary">
+                  {hero?.subtitle_en || hero?.subtitle || 'Harmonized Engineering // Precision & Reliability'}
                 </span>
-              </div> */}
-
-              {/* Highlight Subheadline in Warm Gold */}
-              <p className="font-headline-md text-headline-sm sm:text-headline-md text-secondary font-bold tracking-tight">
-                {hero?.subtitle_en || hero?.subtitle || 'A more harmonious value proposition, where design quality meets performance efficiency.'}
-              </p>
+              </div>
 
               {/* Main H1 Title */}
-              <h1 className="font-display-hero text-display-hero-mobile md:text-display-hero text-on-surface font-bold leading-[1.25] md:leading-[1.15] tracking-tight">
+              <h1 className="font-display-hero text-[26px] sm:text-[34px] md:text-[44px] lg:text-[52px] font-extrabold text-on-surface leading-[1.18] sm:leading-[1.15] tracking-tight text-balance">
                 {hero?.title_en || hero?.title || 'A leading Saudi brand in building materials and finishes'}
               </h1>
 
               {/* Supporting Lead Paragraph */}
-              <p className="font-body-lg text-body-md sm:text-body-lg text-tertiary leading-relaxed max-w-2xl">
-                {hero?.content_en || hero?.content || 'We believe that the quality of choice depends on the depth of experience and we care about the smallest details. Integrated solutions to suit modern construction requirements, supported by a five-year immediate replacement guarantee.'}
+              <p className="font-body-md text-xs sm:text-sm md:text-base text-tertiary leading-relaxed max-w-2xl">
+                {hero?.content_en || hero?.content || 'Pioneering integrated mechanical ventilation and hydraulic water systems built to the highest Saudi and international building codes for luxury residential and mega commercial projects.'}
               </p>
 
-              {/* Action Buttons */}
-              <div className="flex flex-wrap items-center gap-space-sm pt-2 w-full sm:w-auto">
-                <Link
-                  href={hero?.meta?.cta_secondary?.url || '/cfm-calculator'}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-surface-container-high text-on-surface font-body-md text-body-md font-semibold hover:bg-surface-bright transition-all shadow-md"
-                >
-                  <span className="material-symbols-outlined text-secondary text-lg">calculate</span>
-                  <span>{hero?.meta?.cta_secondary?.label_en || 'CFM Airflow Calculator'}</span>
-                </Link>
+              {/* Action Buttons: Primary first, Secondary second */}
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5 pt-1 sm:pt-2 w-full sm:w-auto">
                 <Link
                   href={hero?.meta?.cta_primary?.url || '/products'}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary-container text-on-primary-container font-body-md text-body-md font-bold shadow-[0_0_28px_rgba(229,25,36,0.45)] hover:bg-inverse-primary transition-all group"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-sm sm:text-base font-bold shadow-[0_4px_20px_rgba(229,25,36,0.35)] hover:bg-inverse-primary active:scale-[0.98] transition-all group"
                 >
-                  <span>{hero?.meta?.cta_primary?.label_en || 'Explore more +'}</span>
+                  <span>{hero?.meta?.cta_primary?.label_en || 'Explore Products'}</span>
                   <span className="material-symbols-outlined text-lg group-hover:translate-x-1 transition-transform">
                     arrow_forward
                   </span>
                 </Link>
+                <Link
+                  href={hero?.meta?.cta_secondary?.url || '/cfm-calculator'}
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 rounded-full bg-surface-container border border-surface-container-high/80 text-on-surface font-body-sm text-sm sm:text-base font-semibold hover:bg-surface-container-high active:scale-[0.98] transition-all shadow-sm"
+                >
+                  <span className="material-symbols-outlined text-secondary text-lg">calculate</span>
+                  <span>{hero?.meta?.cta_secondary?.label_en || 'Calculate CFM Airflow'}</span>
+                </Link>
               </div>
 
-              {/* Quick trust anchors */}
-              <div className="grid grid-cols-3 gap-2 sm:gap-space-md pt-space-md w-full max-w-xl">
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-label-metric text-[10px] sm:text-label-metric text-secondary font-bold">
+              {/* Quick trust anchors in modern micro-cards */}
+              <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-2 sm:pt-3 w-full max-w-xl">
+                <div className="p-2 sm:p-2.5 rounded-xl bg-surface-container/60 border border-surface-container-high/70 flex flex-col justify-center">
+                  <span className="font-label-metric text-[9px] sm:text-[10px] text-secondary font-bold uppercase tracking-wider truncate">
                     {hero?.meta?.trust_anchors?.[0]?.code || 'SBC CODE'}
                   </span>
-                  <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-semibold leading-tight">
+                  <span className="font-body-sm text-[11px] sm:text-xs text-on-surface font-semibold leading-tight mt-0.5 line-clamp-2">
                     {hero?.meta?.trust_anchors?.[0]?.label_en || 'SBC 501 Compliant'}
                   </span>
                 </div>
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-label-metric text-[10px] sm:text-label-metric text-primary-container font-bold">
-                    {hero?.meta?.trust_anchors?.[1]?.code || 'WARRANTY'}
+                <div className="p-2 sm:p-2.5 rounded-xl bg-surface-container/60 border border-surface-container-high/70 flex flex-col justify-center">
+                  <span className="font-label-metric text-[9px] sm:text-[10px] text-primary-container font-bold uppercase tracking-wider truncate">
+                    {hero?.meta?.trust_anchors?.[1]?.code || 'SASO CERT'}
                   </span>
-                  <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-semibold leading-tight">
-                    {hero?.meta?.trust_anchors?.[1]?.label_en || '5-Year Direct Warranty'}
+                  <span className="font-body-sm text-[11px] sm:text-xs text-on-surface font-semibold leading-tight mt-0.5 line-clamp-2">
+                    {hero?.meta?.trust_anchors?.[1]?.label_en || 'SASO Certified'}
                   </span>
                 </div>
-                <div className="flex flex-col gap-0.5">
-                  <span className="font-label-metric text-[10px] sm:text-label-metric text-secondary font-bold">
-                    {hero?.meta?.trust_anchors?.[2]?.code || 'EFFICIENCY'}
+                <div className="p-2 sm:p-2.5 rounded-xl bg-surface-container/60 border border-surface-container-high/70 flex flex-col justify-center">
+                  <span className="font-label-metric text-[9px] sm:text-[10px] text-secondary font-bold uppercase tracking-wider truncate">
+                    {hero?.meta?.trust_anchors?.[2]?.code || '5Y WARRANTY'}
                   </span>
-                  <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-semibold leading-tight">
-                    {hero?.meta?.trust_anchors?.[2]?.label_en || 'Class A+ Energy Efficiency'}
+                  <span className="font-body-sm text-[11px] sm:text-xs text-on-surface font-semibold leading-tight mt-0.5 line-clamp-2">
+                    {hero?.meta?.trust_anchors?.[2]?.label_en || '5-Year Direct Warranty'}
                   </span>
                 </div>
               </div>
