@@ -38,6 +38,23 @@ export default function ProductCard({
 
   const modelCount = product.models?.length || 0;
 
+  // Media availability checks (dynamic)
+  const hasVideo = Boolean(
+    (product.videoUrl && product.videoUrl.trim() !== '') ||
+    (product.videos && product.videos.length > 0) ||
+    (product as any).video ||
+    (product as any).media?.some((m: any) => m.type === 'video' || m.is_video)
+  );
+
+  const hasDatasheet = Boolean(
+    (product.brochureUrl && product.brochureUrl.trim() !== '') ||
+    (product.downloadableResources && product.downloadableResources.length > 0) ||
+    (product as any).datasheetUrl ||
+    (product as any).datasheet ||
+    (product as any).pdfUrl ||
+    ((product as any).resources && (product as any).resources.length > 0)
+  );
+
   const featuresList = isArabic
     ? product.featuresAr && product.featuresAr.length > 0
       ? product.featuresAr
@@ -82,24 +99,34 @@ export default function ProductCard({
           )}
 
           {/* Gradient Overlay for Crisp Badge Contrast */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30 pointer-events-none" />
+          <div
+            className={`absolute inset-0 bg-gradient-to-t via-transparent to-black/30 pointer-events-none ${
+              hasVideo || hasDatasheet ? 'from-black/50' : 'from-black/20'
+            }`}
+          />
 
           {/* Technical Spec Tag (Top Start) */}
           <span className="absolute top-3 start-3 font-label-technical text-[10px] sm:text-[11px] tracking-wider uppercase font-semibold px-2.5 py-1 rounded bg-surface-container-lowest/90 text-on-surface backdrop-blur-md border border-white/10 shadow-sm">
             {product.tag}
           </span>
 
-          {/* Bottom Floating Media Badges: Video & PDF Datasheet */}
-          <div className="absolute bottom-2.5 start-2.5 flex items-center gap-1.5 z-10 pointer-events-none">
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/75 text-white backdrop-blur-md text-[10px] font-label-technical font-medium border border-white/10 shadow-sm">
-              <span className="material-symbols-outlined text-[13px] text-primary">smart_display</span>
-              <span className="hidden sm:inline">{isArabic ? 'فيديو' : 'Video'}</span>
-            </span>
-            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/75 text-white backdrop-blur-md text-[10px] font-label-technical font-medium border border-white/10 shadow-sm">
-              <span className="material-symbols-outlined text-[13px] text-secondary">description</span>
-              <span className="hidden sm:inline">{isArabic ? 'كتالوج' : 'Datasheet'}</span>
-            </span>
-          </div>
+          {/* Bottom Floating Media Badges: Video & PDF Datasheet (ONLY when present) */}
+          {(hasVideo || hasDatasheet) && (
+            <div className="absolute bottom-2.5 start-2.5 flex items-center gap-1.5 z-10 pointer-events-none">
+              {hasVideo && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/75 text-white backdrop-blur-md text-[10px] font-label-technical font-medium border border-white/10 shadow-sm">
+                  <span className="material-symbols-outlined text-[13px] text-primary">smart_display</span>
+                  <span className="hidden sm:inline">{isArabic ? 'فيديو' : 'Video'}</span>
+                </span>
+              )}
+              {hasDatasheet && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/75 text-white backdrop-blur-md text-[10px] font-label-technical font-medium border border-white/10 shadow-sm">
+                  <span className="material-symbols-outlined text-[13px] text-secondary">description</span>
+                  <span className="hidden sm:inline">{isArabic ? 'كتالوج' : 'Datasheet'}</span>
+                </span>
+              )}
+            </div>
+          )}
 
           {/* Model Count Badge (Top End) */}
           {modelCount > 0 ? (
