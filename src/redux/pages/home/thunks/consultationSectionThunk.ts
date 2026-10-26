@@ -30,6 +30,7 @@ export const submitHomeConsultation = createAsyncThunk<
     notes?: string;
     email?: string;
     calculated_cfm?: number;
+    document?: File | null;
   },
   { rejectValue: string }
 >('consultationSection/submit', async (payload, { rejectWithValue }) => {
@@ -42,6 +43,8 @@ export const submitHomeConsultation = createAsyncThunk<
       project_type: payload.project_type,
       notes: payload.notes,
       calculated_cfm: payload.calculated_cfm,
+      document: payload.document,
+      source: 'home_consultation',
     });
     return data;
   } catch (error: any) {

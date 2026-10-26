@@ -185,11 +185,22 @@ class DealerApplicationResource extends Resource
                             ->label(__('(3) شهادة العنوان الوطني (National Address Certificate / SPL)'))
                             ->disk('public')
                             ->directory('dealers/national_address')
-                            ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png'])
-                            ->maxSize(10240)
+                            ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(15360)
                             ->openable()
                             ->downloadable()
                             ->helperText(__('شهادة إثبات العنوان الوطني المعتمد للمنشأة من البريد السعودي سبل')),
+
+                        // (4) Additional Supporting Documents or Showroom Photos
+                        Forms\Components\FileUpload::make('additional_document_path')
+                            ->label(__('(4) وثائق ومرفقات إضافية أو صور المعرض (Additional Documents / Showroom Photos)'))
+                            ->disk('public')
+                            ->directory('dealers/additional')
+                            ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'])
+                            ->maxSize(25600)
+                            ->openable()
+                            ->downloadable()
+                            ->helperText(__('ملف، مستند، أو صور للمعرض وصالة العرض، أو رخص تجارية إضافية (بحد أقصى 25MB)')),
                     ])->columns(1),
 
                 Forms\Components\Section::make(__('المراجعة الإدارية والاعتماد التجاري | Administrative Review'))
@@ -273,6 +284,14 @@ class DealerApplicationResource extends Resource
                     ->trueIcon('heroicon-o-document-check')
                     ->falseIcon('heroicon-o-x-circle')
                     ->trueColor('success')
+                    ->falseColor('gray'),
+
+                Tables\Columns\IconColumn::make('additional_document_path')
+                    ->label(__('Extra Docs / Photos'))
+                    ->boolean()
+                    ->trueIcon('heroicon-o-paper-clip')
+                    ->falseIcon('heroicon-o-x-circle')
+                    ->trueColor('info')
                     ->falseColor('gray'),
 
                 Tables\Columns\TextColumn::make('status')

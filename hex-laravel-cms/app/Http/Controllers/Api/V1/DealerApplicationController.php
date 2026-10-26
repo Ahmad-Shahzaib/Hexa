@@ -74,6 +74,19 @@ class DealerApplicationController extends Controller
             $naPath = $naFile->store('dealers/national_address', 'public');
         }
 
+        // 4. Additional Supporting Documents or Showroom Images
+        $additionalPath = null;
+        $additionalName = null;
+        if ($request->hasFile('additional_document')) {
+            $addFile = $request->file('additional_document');
+            $additionalName = $addFile->getClientOriginalName();
+            $additionalPath = $addFile->store('dealers/additional', 'public');
+        } elseif ($request->hasFile('additional_documents')) {
+            $addFile = $request->file('additional_documents');
+            $additionalName = $addFile->getClientOriginalName();
+            $additionalPath = $addFile->store('dealers/additional', 'public');
+        }
+
         $application = DealerApplication::create([
             'company_name' => $validated['company_name'],
             'cr_number' => $validated['cr_number'] ?? null,
@@ -97,6 +110,8 @@ class DealerApplicationController extends Controller
             'tax_certificate_name' => $taxName,
             'national_address_certificate_path' => $naPath,
             'national_address_certificate_name' => $naName,
+            'additional_document_path' => $additionalPath,
+            'additional_document_name' => $additionalName,
 
             'status' => 'new',
         ]);
@@ -118,6 +133,7 @@ class DealerApplicationController extends Controller
                     'cr_certificate' => $application->cr_certificate_url,
                     'tax_certificate' => $application->tax_certificate_url,
                     'national_address_certificate' => $application->national_address_certificate_url,
+                    'additional_document' => $application->additional_document_url,
                 ],
                 'created_at' => $application->created_at->toIso8601String(),
             ],

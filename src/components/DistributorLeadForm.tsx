@@ -32,15 +32,17 @@ export default function DistributorLeadForm() {
     notes: '',
   });
 
-  // Official Supporting Documents States (Requirement 1, 2, 3)
+  // Official Supporting Documents States (Requirement 1, 2, 3 + Extra Files/Images)
   const [crFile, setCrFile] = useState<File | null>(null);
   const [taxFile, setTaxFile] = useState<File | null>(null);
   const [nationalAddressFile, setNationalAddressFile] = useState<File | null>(null);
+  const [additionalFile, setAdditionalFile] = useState<File | null>(null);
 
   // File Input Refs for direct click-to-upload
   const crInputRef = useRef<HTMLInputElement>(null);
   const taxInputRef = useRef<HTMLInputElement>(null);
   const naInputRef = useRef<HTMLInputElement>(null);
+  const additionalInputRef = useRef<HTMLInputElement>(null);
 
   const formatFileSize = (bytes: number) => {
     if (bytes < 1024) return `${bytes} B`;
@@ -91,6 +93,11 @@ export default function DistributorLeadForm() {
     // Append (3) National Address Certificate (SPL)
     if (nationalAddressFile) {
       submissionData.append('national_address_certificate', nationalAddressFile);
+    }
+
+    // Append (4) Additional Supporting Documents or Showroom Images
+    if (additionalFile) {
+      submissionData.append('additional_document', additionalFile);
     }
 
     try {
@@ -197,6 +204,18 @@ export default function DistributorLeadForm() {
                 {nationalAddressFile ? nationalAddressFile.name : (isArabic ? 'تم التأكيد' : 'Verified')}
               </span>
             </div>
+
+            {additionalFile && (
+              <div className="flex items-center justify-between text-xs font-label-technical">
+                <span className="flex items-center gap-1.5 text-on-surface">
+                  <span className="material-symbols-outlined text-emerald-500 text-sm">check_circle</span>
+                  <span>{isArabic ? '(4) وثائق / صور إضافية' : '(4) Extra Docs / Photos'}</span>
+                </span>
+                <span className="text-[11px] text-tertiary font-mono truncate max-w-[140px]">
+                  {additionalFile.name}
+                </span>
+              </div>
+            )}
           </div>
         </div>
 
@@ -220,6 +239,7 @@ export default function DistributorLeadForm() {
               setCrFile(null);
               setTaxFile(null);
               setNationalAddressFile(null);
+              setAdditionalFile(null);
             }}
             className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-surface-container-high text-on-surface hover:text-primary font-body-sm text-sm font-semibold border border-surface-container-highest transition-all cursor-pointer"
           >
@@ -972,6 +992,107 @@ export default function DistributorLeadForm() {
                     </span>
                     <span className="font-label-technical text-[10.5px] text-tertiary">
                       PDF, DOCX, PNG, JPG (Max 10 MB)
+                    </span>
+                  </button>
+                )}
+              </div>
+
+              {/* (4) Additional Supporting Documents or Showroom Photos (Optional) */}
+              <div className="p-4 sm:p-5 rounded-2xl bg-surface-container border border-surface-container-high/90 space-y-3">
+                <div className="flex items-start justify-between gap-3">
+                  <div className="flex items-start gap-3 min-w-0">
+                    <div className="w-10 h-10 rounded-xl bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
+                      <span className="material-symbols-outlined text-2xl">add_photo_alternate</span>
+                    </div>
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2">
+                        <h5 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface">
+                          {isArabic ? '(4) وثائق إضافية أو صور المعرض وصالة العرض' : '(4) Extra Documents or Showroom Photos'}
+                        </h5>
+                        <span className="font-label-technical text-[10px] px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-bold">
+                          {isArabic ? 'اختياري' : 'Optional'}
+                        </span>
+                      </div>
+                      <p className="font-body-sm text-xs text-tertiary mt-0.5">
+                        {isArabic
+                          ? 'ملف، رخصة بلدية، صور لمعرضك، أو كشف حساب بنكي لتعزيز سرعة الاعتماد'
+                          : 'Additional file, municipality license, showroom photos, or company profile'}
+                      </p>
+                    </div>
+                  </div>
+
+                  <span
+                    className={`font-label-technical text-xs font-bold px-2.5 py-1 rounded-full shrink-0 flex items-center gap-1 ${
+                      additionalFile
+                        ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
+                        : 'bg-surface-container-high text-tertiary'
+                    }`}
+                  >
+                    <span className="material-symbols-outlined text-sm">
+                      {additionalFile ? 'check_circle' : 'upload_file'}
+                    </span>
+                    <span>{additionalFile ? (isArabic ? 'تم الإرفاق' : 'Attached') : (isArabic ? 'اختياري' : 'Optional')}</span>
+                  </span>
+                </div>
+
+                <input
+                  ref={additionalInputRef}
+                  type="file"
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.xls,.xlsx"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0] || null;
+                    setAdditionalFile(file);
+                  }}
+                  className="hidden"
+                />
+
+                {additionalFile ? (
+                  <div className="p-3 rounded-xl bg-surface-container-low border border-emerald-500/30 flex items-center justify-between gap-3">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <span className="material-symbols-outlined text-emerald-500 text-xl shrink-0">
+                        {additionalFile.type.startsWith('image/') ? 'image' : 'description'}
+                      </span>
+                      <div className="min-w-0">
+                        <span className="font-label-technical text-xs font-bold text-on-surface block truncate">
+                          {additionalFile.name}
+                        </span>
+                        <span className="font-label-metric text-[10px] text-tertiary">
+                          {formatFileSize(additionalFile.size)}
+                        </span>
+                      </div>
+                    </div>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() => additionalInputRef.current?.click()}
+                        className="text-xs font-label-technical text-primary hover:underline cursor-pointer"
+                      >
+                        {isArabic ? 'تغيير الملف' : 'Change'}
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setAdditionalFile(null)}
+                        className="text-tertiary hover:text-red-500 p-1 rounded-lg transition-colors cursor-pointer"
+                        title={isArabic ? 'إزالة' : 'Remove'}
+                      >
+                        <span className="material-symbols-outlined text-base">close</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => additionalInputRef.current?.click()}
+                    className="w-full py-3 px-4 rounded-xl border border-dashed border-surface-container-highest hover:border-secondary/60 bg-surface-container-low/70 hover:bg-surface-container text-center transition-all cursor-pointer flex flex-col items-center justify-center gap-1 group"
+                  >
+                    <span className="material-symbols-outlined text-2xl text-tertiary group-hover:text-secondary transition-colors">
+                      add_photo_alternate
+                    </span>
+                    <span className="font-body-sm text-xs font-bold text-on-surface">
+                      {isArabic ? 'انقر لإرفاق ملف إضافي، صورة، أو مستند' : 'Click to select extra file, image, or document'}
+                    </span>
+                    <span className="font-label-technical text-[10.5px] text-tertiary">
+                      PDF, Images (JPG, PNG, WebP), Word, Excel (Max 25 MB)
                     </span>
                   </button>
                 )}

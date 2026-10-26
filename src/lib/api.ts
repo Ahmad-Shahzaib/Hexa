@@ -234,6 +234,7 @@ export interface DealerApplicationPayload {
   cr_certificate?: File | null;
   tax_certificate?: File | null;
   national_address_certificate?: File | null;
+  additional_document?: File | null;
 }
 
 /**
@@ -268,6 +269,7 @@ export async function submitDealerApplication(payload: DealerApplicationPayload 
     if (payload.cr_certificate) body.append('cr_certificate', payload.cr_certificate);
     if (payload.tax_certificate) body.append('tax_certificate', payload.tax_certificate);
     if (payload.national_address_certificate) body.append('national_address_certificate', payload.national_address_certificate);
+    if (payload.additional_document) body.append('additional_document', payload.additional_document);
   }
 
   try {

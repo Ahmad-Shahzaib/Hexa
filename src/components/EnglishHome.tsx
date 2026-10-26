@@ -93,6 +93,7 @@ export default function EnglishHome() {
   const [projectCity, setProjectCity] = useState('');
   const [projectType, setProjectType] = useState('Private Residential Villa');
   const [notes, setNotes] = useState('');
+  const [consultDoc, setConsultDoc] = useState<File | null>(null);
 
   return (
     <div className="en-home w-full" dir="ltr">
@@ -1175,6 +1176,7 @@ export default function EnglishHome() {
                           project_type: projectType,
                           notes: notes,
                           calculated_cfm: calculatedCFM,
+                          document: consultDoc,
                         })
                       ).unwrap();
                       setConsultSubmitted(true);
@@ -1248,6 +1250,36 @@ export default function EnglishHome() {
                       placeholder="Specify required systems: Kitchen hoods, roof fans, water filters, floor drains..."
                       className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
                     ></textarea>
+                  </div>
+
+                  {/* Optional File / Image / Document Upload */}
+                  <div className="flex flex-col gap-1">
+                    <label className="font-body-sm text-xs text-tertiary flex items-center justify-between">
+                      <span className="flex items-center gap-1 font-semibold text-on-surface">
+                        <span className="material-symbols-outlined text-sm text-primary">upload_file</span>
+                        <span>Attach Project BOQ, Drawings, or Images (Optional)</span>
+                      </span>
+                      <span className="text-[10.5px]">PDF, DOCX, JPG, PNG (Up to 25MB)</span>
+                    </label>
+                    {consultDoc ? (
+                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface-container border border-primary/30 text-xs">
+                        <span className="font-mono text-on-surface truncate max-w-[220px]">{consultDoc.name}</span>
+                        <button
+                          type="button"
+                          onClick={() => setConsultDoc(null)}
+                          className="text-tertiary hover:text-red-500 text-xs cursor-pointer font-bold"
+                        >
+                          Remove
+                        </button>
+                      </div>
+                    ) : (
+                      <input
+                        type="file"
+                        accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.jpg,.jpeg,.png,.webp"
+                        onChange={(e) => setConsultDoc(e.target.files?.[0] || null)}
+                        className="w-full text-xs text-tertiary file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer"
+                      />
+                    )}
                   </div>
 
                   <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">

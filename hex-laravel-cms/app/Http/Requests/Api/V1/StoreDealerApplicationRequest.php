@@ -59,14 +59,18 @@ class StoreDealerApplicationRequest extends FormRequest
             'has_existing_showroom' => ['nullable', 'string', 'max:50'],
             'notes' => ['nullable', 'string', 'max:5000'],
 
-            // (1) Commercial Registration Certificate
-            'cr_certificate' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
+            // (1) Commercial Registration Certificate (File, Image, or Document)
+            'cr_certificate' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:15360'],
 
-            // (2) Tax Registration Certificate
-            'tax_certificate' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
+            // (2) Tax Registration Certificate (File, Image, or Document)
+            'tax_certificate' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:15360'],
 
-            // (3) National Address Certificate
-            'national_address_certificate' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png', 'max:10240'],
+            // (3) National Address Certificate (File, Image, or Document)
+            'national_address_certificate' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:15360'],
+
+            // (4) Additional Supporting Documents or Showroom Photos (File, Image, or Document)
+            'additional_document' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp,xls,xlsx,zip', 'max:25600'],
+            'additional_documents' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp,xls,xlsx,zip', 'max:25600'],
         ];
     }
 

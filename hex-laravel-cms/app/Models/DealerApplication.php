@@ -31,6 +31,8 @@ class DealerApplication extends Model
         'tax_certificate_name',
         'national_address_certificate_path',
         'national_address_certificate_name',
+        'additional_document_path',
+        'additional_document_name',
         'status',
         'admin_notes',
     ];
@@ -43,6 +45,7 @@ class DealerApplication extends Model
         'cr_certificate_url',
         'tax_certificate_url',
         'national_address_certificate_url',
+        'additional_document_url',
     ];
 
     public function getCrCertificateUrlAttribute(): ?string
@@ -58,6 +61,11 @@ class DealerApplication extends Model
     public function getNationalAddressCertificateUrlAttribute(): ?string
     {
         return $this->national_address_certificate_path ? Storage::disk('public')->url($this->national_address_certificate_path) : null;
+    }
+
+    public function getAdditionalDocumentUrlAttribute(): ?string
+    {
+        return $this->additional_document_path ? Storage::disk('public')->url($this->additional_document_path) : null;
     }
 
     /**
