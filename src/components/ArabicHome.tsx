@@ -210,62 +210,92 @@ export default function ArabicHome() {
 
             {/* Column: Visual Centerpiece 3D Mockup Frame (5 Cols) */}
             <div className="lg:col-span-5 relative pt-4 lg:pt-0">
-              <div className="relative w-full rounded-2xl overflow-visible bg-surface-container-low shadow-[0_20px_50px_rgba(15,23,42,0.08)] p-2 border border-surface-container-high/60">
-                <div className="relative w-full aspect-[4/4] sm:aspect-[4/4.8] rounded-xl overflow-hidden bg-surface-container-lowest">
+              <div className="relative w-full rounded-2xl sm:rounded-3xl bg-surface-container-low shadow-[0_20px_50px_rgba(15,23,42,0.12)] p-2.5 sm:p-3.5 border border-surface-container-high/80 flex flex-col gap-2.5 sm:gap-3">
+                {/* 3D Hardware Visual Frame */}
+                <div className="relative w-full aspect-[4/3] sm:aspect-[4/3.2] rounded-xl sm:rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container-high/50 group">
                   <Image
                     src={hero?.media_url || '/assets/hero.webp'}
                     alt="تصميم هندسي عالي الكفاءة لمراوح وأنظمة التهوية الميكانيكية"
                     fill
-                    className="object-cover"
+                    className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
                     priority
                   />
-                  {/* Tech overlay HUD */}
-                  <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/30 to-transparent flex flex-col justify-between p-3 sm:p-space-md">
-                    <div className="flex items-center justify-between w-full">
-                      <span className="font-label-technical text-[10px] sm:text-label-technical px-2 sm:px-2.5 py-0.5 sm:py-1 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-md">
-                        SYS.REV // 2025.4
-                      </span>
-                      <span className="font-label-metric text-[10px] sm:text-label-metric px-2 py-0.5 rounded bg-primary-container text-on-primary-container font-bold">
-                        ONLINE ACTIVE
+                  <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/80 via-transparent to-surface-container-lowest/40 pointer-events-none" />
+
+                  {/* Top Telemetry Overlay Pills */}
+                  <div className="absolute top-2.5 sm:top-3 inset-x-2.5 sm:inset-x-3 flex items-center justify-between z-10 pointer-events-none">
+                    <span className="font-label-technical text-[10px] sm:text-xs px-2.5 py-1 rounded-full bg-surface-container-lowest/90 text-secondary border border-secondary/25 backdrop-blur-md font-semibold tracking-wider shadow-sm flex items-center gap-1.5">
+                      <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
+                      SYS.REV // 2026.1
+                    </span>
+                    <span className="font-label-metric text-[10px] sm:text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 backdrop-blur-md font-bold flex items-center gap-1.5 shadow-sm">
+                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                      ONLINE ACTIVE
+                    </span>
+                  </div>
+                </div>
+
+                {/* Telemetry HUD Panel - Docked directly below image (Zero overlap) */}
+                <div className="bg-surface-container-high/90 backdrop-blur-md p-3 sm:p-3.5 rounded-xl border border-surface-container-highest/60 shadow-lg space-y-2">
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-2">
+                      <span className="material-symbols-outlined text-secondary text-base sm:text-lg">speed</span>
+                      <span className="font-body-sm text-xs sm:text-sm text-on-surface font-bold">
+                        كفاءة تدفق الهواء المتزامنة
                       </span>
                     </div>
-                    <div className="space-y-1 sm:space-y-space-xs bg-surface-container-high/90 backdrop-blur-md p-2.5 sm:p-space-sm rounded-xl shadow-xl border border-surface-container-highest/60">
-                      <div className="flex items-center justify-between text-tertiary">
-                        <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-semibold">
-                          كفاءة تدفق الهواء المتزامنة
-                        </span>
-                        <span className="font-label-technical text-xs sm:text-label-technical text-secondary">
-                          {hero?.meta?.hud_metrics?.efficiency || '98.4%'}
-                        </span>
-                      </div>
-                      <div className="w-full h-1.5 sm:h-2 rounded-full bg-surface-container-lowest overflow-hidden flex">
-                        <div className="h-full bg-primary-container w-[72%]"></div>
-                        <div className="h-full bg-secondary w-[20%]"></div>
-                      </div>
-                      <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 font-label-metric text-[9px] sm:text-label-metric text-tertiary pt-0.5 sm:pt-1">
-                        <span>{hero?.meta?.hud_metrics?.max_cfm || '1,300 CFM MAX'}</span>
-                        <span className="text-on-surface font-semibold">
-                          {hero?.meta?.hud_metrics?.noise || '< 28 dB SILENT'}
-                        </span>
-                        <span>{hero?.meta?.hud_metrics?.cert || 'SASO REG. SA-889'}</span>
-                      </div>
+                    <span className="font-label-technical text-xs sm:text-sm font-extrabold text-secondary tracking-tight">
+                      {hero?.meta?.hud_metrics?.efficiency || '98.4%'}
+                    </span>
+                  </div>
+
+                  {/* Precision Progress Bar */}
+                  <div className="w-full h-1.5 sm:h-2 rounded-full bg-surface-container-lowest overflow-hidden flex p-0.5 border border-surface-container-highest/40">
+                    <div className="h-full bg-primary-container rounded-full w-[72%] shadow-[0_0_8px_rgba(229,25,36,0.4)]"></div>
+                    <div className="h-full bg-secondary rounded-full w-[20%] mr-1"></div>
+                  </div>
+
+                  {/* 3 Metric Pills */}
+                  <div className="grid grid-cols-3 gap-1.5 pt-0.5 text-center">
+                    <div className="bg-surface-container-lowest/70 rounded-lg py-1 px-1.5 border border-surface-container-highest/40">
+                      <span className="block font-label-metric text-[8.5px] sm:text-[9.5px] text-tertiary uppercase tracking-wider">القدرة القصوى</span>
+                      <span className="block font-label-metric text-[10px] sm:text-xs font-bold text-on-surface truncate">
+                        {hero?.meta?.hud_metrics?.max_cfm || '1,300 CFM'}
+                      </span>
+                    </div>
+                    <div className="bg-surface-container-lowest/70 rounded-lg py-1 px-1.5 border border-surface-container-highest/40">
+                      <span className="block font-label-metric text-[8.5px] sm:text-[9.5px] text-tertiary uppercase tracking-wider">مستوى الضجيج</span>
+                      <span className="block font-label-metric text-[10px] sm:text-xs font-bold text-emerald-400 truncate">
+                        {hero?.meta?.hud_metrics?.noise || '< 28 dB'}
+                      </span>
+                    </div>
+                    <div className="bg-surface-container-lowest/70 rounded-lg py-1 px-1.5 border border-surface-container-highest/40">
+                      <span className="block font-label-metric text-[8.5px] sm:text-[9.5px] text-tertiary uppercase tracking-wider">المطابقة</span>
+                      <span className="block font-label-metric text-[10px] sm:text-xs font-bold text-secondary truncate">
+                        {hero?.meta?.hud_metrics?.cert || 'SASO SA-889'}
+                      </span>
                     </div>
                   </div>
                 </div>
 
-                {/* Floating Micro Metric Tag */}
-                <div className="absolute -bottom-3 sm:-bottom-4 right-3 sm:right-4 bg-surface-container-high/95 backdrop-blur-md p-2 sm:p-space-sm rounded-xl border border-surface-container-highest/60 shadow-2xl flex items-center gap-2 sm:gap-space-sm max-w-[calc(100%-1.5rem)]">
-                  <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-lg bg-primary-container/20 flex items-center justify-center text-primary-container shrink-0">
-                    <span className="material-symbols-outlined text-lg sm:text-2xl">verified</span>
+                {/* Major Projects Accreditation Dock */}
+                <div className="bg-gradient-to-l from-surface-container-highest/50 via-surface-container-high/50 to-surface-container-highest/50 p-2.5 rounded-xl border border-surface-container-highest/50 flex items-center justify-between gap-2 shadow-sm">
+                  <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="w-8 h-8 rounded-lg bg-primary-container/15 border border-primary-container/25 flex items-center justify-center text-primary-container shrink-0">
+                      <span className="material-symbols-outlined text-lg sm:text-xl">verified</span>
+                    </div>
+                    <div className="flex flex-col min-w-0">
+                      <span className="font-body-sm text-xs sm:text-sm text-on-surface font-bold truncate">
+                        معتمد للمشاريع الكبرى
+                      </span>
+                      <span className="font-label-metric text-[9px] sm:text-[10px] text-tertiary tracking-wider truncate">
+                        نيوم • قطار الرياض • البحر الأحمر
+                      </span>
+                    </div>
                   </div>
-                  <div className="flex flex-col min-w-0">
-                    <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-bold truncate">
-                      معتمد للمشاريع الكبرى
-                    </span>
-                    <span className="font-label-metric text-[9px] sm:text-label-metric text-tertiary truncate">
-                      NEOM • RIYADH METRO
-                    </span>
-                  </div>
+                  <span className="px-2 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-secondary/15 text-secondary border border-secondary/30 shrink-0 uppercase tracking-wider">
+                    معتمد
+                  </span>
                 </div>
               </div>
             </div>
