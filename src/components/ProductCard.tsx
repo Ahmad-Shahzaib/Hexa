@@ -89,6 +89,18 @@ export default function ProductCard({
             {product.tag}
           </span>
 
+          {/* Bottom Floating Media Badges: Video & PDF Datasheet */}
+          <div className="absolute bottom-2.5 start-2.5 flex items-center gap-1.5 z-10 pointer-events-none">
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/75 text-white backdrop-blur-md text-[10px] font-label-technical font-medium border border-white/10 shadow-sm">
+              <span className="material-symbols-outlined text-[13px] text-primary">smart_display</span>
+              <span className="hidden sm:inline">{isArabic ? 'فيديو' : 'Video'}</span>
+            </span>
+            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/75 text-white backdrop-blur-md text-[10px] font-label-technical font-medium border border-white/10 shadow-sm">
+              <span className="material-symbols-outlined text-[13px] text-secondary">description</span>
+              <span className="hidden sm:inline">{isArabic ? 'كتالوج' : 'Datasheet'}</span>
+            </span>
+          </div>
+
           {/* Model Count Badge (Top End) */}
           {modelCount > 0 ? (
             <span className="absolute top-3 end-3 font-label-metric text-[10px] sm:text-[11px] font-bold px-2 py-0.5 rounded-full bg-secondary/90 text-white backdrop-blur-md shadow-sm flex items-center gap-1">

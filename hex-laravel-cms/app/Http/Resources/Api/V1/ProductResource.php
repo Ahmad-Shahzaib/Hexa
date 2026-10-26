@@ -32,6 +32,12 @@ class ProductResource extends JsonResource
             'verified' => (bool) $this->verified,
             'source_url' => $this->source_url,
             'sort_order' => $this->sort_order,
+            'video_url' => $this->video_url,
+            'video_title' => $this->getTranslation('video_title', $locale, false) ?: $this->getTranslations('video_title'),
+            'video_title_ar' => $this->getTranslation('video_title', 'ar', false),
+            'video_title_en' => $this->getTranslation('video_title', 'en', false),
+            'videos' => $this->videos ?? [],
+            'downloadable_resources' => $this->downloadable_resources ?? [],
         ];
     }
 }

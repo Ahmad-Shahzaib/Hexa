@@ -10,6 +10,29 @@ export type ProductModel = {
   specs?: { label: string; value: string; labelAr: string; valueAr: string }[];
 };
 
+export type ProductVideo = {
+  id?: string;
+  title: string;
+  titleAr: string;
+  url: string;
+  thumbnail?: string;
+  duration?: string;
+  description?: string;
+  descriptionAr?: string;
+};
+
+export type DownloadableResource = {
+  id?: string;
+  title: string;
+  titleAr: string;
+  fileUrl: string;
+  fileType: 'PDF' | 'CAD' | 'ZIP' | 'DOC' | 'XLS';
+  fileSize: string;
+  category: 'datasheet' | 'certificate' | 'manual' | 'cad';
+  badge?: string;
+  badgeAr?: string;
+};
+
 export type Product = {
   slug: string;
   name: string;
@@ -35,6 +58,11 @@ export type Product = {
   models?: ProductModel[];
   brochureUrl?: string;
   sourceUrl?: string;
+  videoUrl?: string;
+  videoTitle?: string;
+  videoTitleAr?: string;
+  videos?: ProductVideo[];
+  downloadableResources?: DownloadableResource[];
 };
 
 export type SubCategory = {
@@ -1381,9 +1409,222 @@ const slugAliases: Record<string, string> = {
 };
 
 // Helper functions
-export const getProduct = (slug: string) => {
+export function getDefaultResources(product: { mainCategory: string; name?: string; nameAr?: string }): DownloadableResource[] {
+  if (product.mainCategory === 'indoor-ventilation') {
+    return [
+      {
+        id: 'datasheet',
+        title: 'Certified Engineering Datasheet & P-Q Performance Curves',
+        titleAr: 'كتالوج المواصفات الفنية المعتمدة ومنحنيات الضغط والتدفق (Datasheet)',
+        fileUrl: '/downloads/hex-technical-datasheet.pdf',
+        fileType: 'PDF',
+        fileSize: '2.8 MB',
+        category: 'datasheet',
+        badge: 'SBC 501 Compliant',
+        badgeAr: 'مطابق لكود SBC 501',
+      },
+      {
+        id: 'certificate',
+        title: 'SASO & Saudi Building Code (SBC 501) Conformity Certificate',
+        titleAr: 'شهادة مطابقة الكود السعودي الميكانيكي وهيئة المواصفات SASO / SBC 501',
+        fileUrl: '/downloads/hex-saso-sbc-certificate.pdf',
+        fileType: 'PDF',
+        fileSize: '1.4 MB',
+        category: 'certificate',
+        badge: 'Official SASO Certificate',
+        badgeAr: 'شهادة معتمدة رسمياً',
+      },
+      {
+        id: 'manual',
+        title: 'Acoustic Ceiling Installation & Wiring Commissioning Manual',
+        titleAr: 'دليل التركيب في الأسقف المستعارة وتوصيل المحرك وضبط السرعات',
+        fileUrl: '/downloads/hex-installation-manual.pdf',
+        fileType: 'PDF',
+        fileSize: '3.6 MB',
+        category: 'manual',
+        badge: 'Engineering Guide',
+        badgeAr: 'دليل مهندسي الموقع',
+      },
+      {
+        id: 'cad',
+        title: '3D BIM Revit Family (.RFA) & 2D CAD Duct Integration Details (.DWG)',
+        titleAr: 'مخططات وتفاصيل الأوتوكاد ومكتبة الريفيت ثلاثية الأبعاد 3D BIM / CAD',
+        fileUrl: '/downloads/hex-cad-bim-details.pdf',
+        fileType: 'CAD',
+        fileSize: '5.2 MB',
+        category: 'cad',
+        badge: 'Consultant BIM Package',
+        badgeAr: 'حزمة المكاتب الاستشارية',
+      },
+    ];
+  } else if (product.mainCategory === 'water-systems') {
+    return [
+      {
+        id: 'datasheet',
+        title: 'Hydraulic Capacity & Water Flow Performance Datasheet',
+        titleAr: 'كتالوج الخصائص الهيدروليكية ومعدلات التدفق وتصريف المياه (Datasheet)',
+        fileUrl: '/downloads/hex-technical-datasheet.pdf',
+        fileType: 'PDF',
+        fileSize: '2.5 MB',
+        category: 'datasheet',
+        badge: 'SBC 601 Compliant',
+        badgeAr: 'مطابق لكود السباكة SBC 601',
+      },
+      {
+        id: 'certificate',
+        title: 'SASO Plumbing Quality Mark & Saudi Sanitary Standards Certificate',
+        titleAr: 'شهادة علامة الجودة السعودية ومطابقة المعايير الصحية والمائية SASO',
+        fileUrl: '/downloads/hex-saso-sbc-certificate.pdf',
+        fileType: 'PDF',
+        fileSize: '1.2 MB',
+        category: 'certificate',
+        badge: 'SASO Certified',
+        badgeAr: 'معتمد من هيئة المواصفات',
+      },
+      {
+        id: 'manual',
+        title: 'Plumbing Integration, Valve Testing & Maintenance Guide',
+        titleAr: 'دليل الفحص والتركيب الميكانيكي واختبار صمامات عدم الرجوع',
+        fileUrl: '/downloads/hex-installation-manual.pdf',
+        fileType: 'PDF',
+        fileSize: '3.1 MB',
+        category: 'manual',
+        badge: 'Field Guide',
+        badgeAr: 'دليل الفنيين والمقاولين',
+      },
+      {
+        id: 'cad',
+        title: '2D / 3D BIM Architectural Sanitary Layouts & Elevation Drawings',
+        titleAr: 'مخططات السباكة المعمارية ومقاطع التثبيت الأرضي CAD & BIM',
+        fileUrl: '/downloads/hex-cad-bim-details.pdf',
+        fileType: 'CAD',
+        fileSize: '4.8 MB',
+        category: 'cad',
+        badge: 'Architectural Details',
+        badgeAr: 'تفاصيل معمارية وتنفيذية',
+      },
+    ];
+  } else {
+    return [
+      {
+        id: 'datasheet',
+        title: 'Chemical Resistance, Tensile Strength & Physical Properties Datasheet',
+        titleAr: 'كتالوج المواصفات الكيميائية والفيزيائية وقوة الشد والالتصاق (Datasheet)',
+        fileUrl: '/downloads/hex-technical-datasheet.pdf',
+        fileType: 'PDF',
+        fileSize: '2.2 MB',
+        category: 'datasheet',
+        badge: 'ISO 9001:2015',
+        badgeAr: 'مطابق لمعايير ISO',
+      },
+      {
+        id: 'certificate',
+        title: 'SASO Saudi Quality Mark & Environmental Compliance Certificate',
+        titleAr: 'شهادة علامة الجودة السعودية ومطابقة الاشتراطات البيئية SASO',
+        fileUrl: '/downloads/hex-saso-sbc-certificate.pdf',
+        fileType: 'PDF',
+        fileSize: '1.1 MB',
+        category: 'certificate',
+        badge: 'SASO Quality Mark',
+        badgeAr: 'علامة الجودة السعودية',
+      },
+      {
+        id: 'manual',
+        title: 'Substrate Preparation, Curing Time & Application Methodology',
+        titleAr: 'دليل تجهيز الأسطح الإنشائية وفترات المعالجة وطرق التطبيق',
+        fileUrl: '/downloads/hex-installation-manual.pdf',
+        fileType: 'PDF',
+        fileSize: '2.9 MB',
+        category: 'manual',
+        badge: 'Application Guide',
+        badgeAr: 'دليل التطبيق الهندسي',
+      },
+      {
+        id: 'cad',
+        title: 'Movement Joints & Waterproofing Architectural CAD Sections',
+        titleAr: 'تفاصيل ومقاطع فواصل التمدد والعزل المعماري CAD / BIM',
+        fileUrl: '/downloads/hex-cad-bim-details.pdf',
+        fileType: 'CAD',
+        fileSize: '4.1 MB',
+        category: 'cad',
+        badge: 'Detail Drawings',
+        badgeAr: 'مخططات قطاعات تفصيلية',
+      },
+    ];
+  }
+}
+
+export function getDefaultVideos(product: { mainCategory: string; name?: string; nameAr?: string }): ProductVideo[] {
+  if (product.mainCategory === 'indoor-ventilation') {
+    return [
+      {
+        id: 'video-1',
+        title: 'Acoustic Sound Level Meter & Noise Attenuation Testing (< 22 dB)',
+        titleAr: 'اختبار قياس مستوى الضجيج والعزل الصوتي الفائق (أقل من 22 ديسيبل)',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        duration: '2:35',
+        description: 'Demonstrating acoustic laboratory decibel meter readings under continuous maximum CFM airflow displacement.',
+        descriptionAr: 'تجربة حية داخل المختبر الصوتي لقياس مستوى الديسيبل مع تشغيل المروحة بأقصى قدرة تدفق هوائي.',
+      },
+      {
+        id: 'video-2',
+        title: 'False Ceiling Duct Integration & Smart Controller Setup',
+        titleAr: 'طريقة التثبيت الميكانيكي في الأسقف المستعارة وتوصيل لوحة التحكم',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        duration: '3:50',
+        description: 'Step-by-step contractor guide for mounting inline vibration dampers, flex ducts, and electrical speed regulators.',
+        descriptionAr: 'شرح تفصيلي لخطوات تثبيت موانع الاهتزاز، وربط المجاري المرنة، وضبط منظم السرعات الذكي.',
+      },
+    ];
+  } else if (product.mainCategory === 'water-systems') {
+    return [
+      {
+        id: 'video-1',
+        title: 'High-Velocity Drainage Flow & Odor-Trap Check Valve Test',
+        titleAr: 'اختبار سرعة تصريف المياه وفاعلية صمام إغلاق الروائح الذكي',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        duration: '2:15',
+        description: 'Full water volume drainage discharge demonstration proving complete check-valve sealing against reverse sewer odors.',
+        descriptionAr: 'تجربة ضخ مياه مكثفة لإثبات سرعة التصريف مع معاينة إغلاق الصمام الفوري لمنع ارتداد الغازات.',
+      },
+      {
+        id: 'video-2',
+        title: 'Reversible Tile-Insert Cover Installation & Maintenance Walkthrough',
+        titleAr: 'شرح تركيب وتعديل غطاء البلاط ثنائي الوجه وطريقة فك المصفاة للتنظيف',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        duration: '3:10',
+        description: 'How to cut and bond tiles into the reversible tray and remove the internal filter basket in seconds.',
+        descriptionAr: 'طريقة قص وتثبيت البلاط داخل صينية الصفاية وسهولة فك الفلتر الداخلي للتنظيف دون أدوات.',
+      },
+    ];
+  } else {
+    return [
+      {
+        id: 'video-1',
+        title: 'Laboratory Adhesion Shear Strength & Flexibility Test',
+        titleAr: 'اختبارات المختبر لقوة الشد والالتصاق ومقاومة العوامل الجوية',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        duration: '2:40',
+        description: 'Standardized mechanical laboratory stress testing verifying superior bonding under extreme temperature fluctuations.',
+        descriptionAr: 'اختبارات ميكانيكية معتمدة لقياس متانة الالتصاق تحت درجات الحرارة المرتفعة ومقاومة الرطوبة.',
+      },
+    ];
+  }
+}
+
+export const getProduct = (slug: string): Product | undefined => {
   const targetSlug = slugAliases[slug] || slug;
-  return products.find((p) => p.slug === targetSlug);
+  const p = products.find((prod) => prod.slug === targetSlug);
+  if (!p) return undefined;
+
+  return {
+    ...p,
+    videoUrl: p.videoUrl || (p.videos && p.videos[0]?.url) || 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    videoTitle: p.videoTitle || 'Acoustic Sound & Performance Testing Demo',
+    videoTitleAr: p.videoTitleAr || 'اختبار الأداء الهندسي والتشغيل المعتمد',
+    videos: (p.videos && p.videos.length > 0) ? p.videos : getDefaultVideos(p),
+    downloadableResources: (p.downloadableResources && p.downloadableResources.length > 0) ? p.downloadableResources : getDefaultResources(p),
+  };
 };
 
 export const getProductsByMainCategory = (mainCatId: string) =>

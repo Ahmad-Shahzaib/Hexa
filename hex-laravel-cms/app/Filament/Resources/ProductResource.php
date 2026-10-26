@@ -99,6 +99,86 @@ class ProductResource extends Resource
                                     ->collapsible()
                                     ->defaultItems(2),
                             ]),
+
+                        Forms\Components\Section::make($isAr ? 'الفيديوهات المضمنة وشروحات الاختبار' : 'Embedded Videos & Engineering Demos')
+                            ->schema([
+                                Forms\Components\TextInput::make('video_url')
+                                    ->label($isAr ? 'رابط الفيديو الأساسي (YouTube / MP4)' : 'Primary Video URL (YouTube / MP4)')
+                                    ->placeholder('https://www.youtube.com/watch?v=...')
+                                    ->url()
+                                    ->helperText($isAr ? 'يدعم روابط YouTube و Vimeo أو ملفات MP4 المباشرة' : 'Supports YouTube, Vimeo or direct MP4 streams'),
+
+                                Forms\Components\TextInput::make('video_title')
+                                    ->label($isAr ? 'عنوان الفيديو التوضيحي' : 'Video Title / Demo Label')
+                                    ->placeholder($isAr ? 'مثال: اختبار الأداء وتدفق الهواء والعزل الصوتي' : 'e.g. Acoustic Noise & Airflow Smoke Test'),
+
+                                Forms\Components\Repeater::make('videos')
+                                    ->label($isAr ? 'قائمة الفيديوهات الهندسية الإضافية' : 'Additional Engineering Videos')
+                                    ->schema([
+                                        Forms\Components\TextInput::make('title_ar')
+                                            ->label($isAr ? 'عنوان الفيديو (عربي)' : 'Title (Arabic)')
+                                            ->required(),
+                                        Forms\Components\TextInput::make('title_en')
+                                            ->label($isAr ? 'عنوان الفيديو (إنجليزي)' : 'Title (English)')
+                                            ->required(),
+                                        Forms\Components\TextInput::make('url')
+                                            ->label($isAr ? 'رابط الفيديو' : 'Video URL')
+                                            ->url()
+                                            ->required(),
+                                        Forms\Components\TextInput::make('duration')
+                                            ->label($isAr ? 'المدة الزمنية (مثال: 3:45)' : 'Duration (e.g. 3:45)'),
+                                    ])
+                                    ->columns(2)
+                                    ->collapsible()
+                                    ->defaultItems(0),
+                            ]),
+
+                        Forms\Components\Section::make($isAr ? 'الملفات القابلة للتحميل وشهادات الاعتماد' : 'Downloadable Resources & Technical Certificates')
+                            ->schema([
+                                Forms\Components\Repeater::make('downloadable_resources')
+                                    ->label($isAr ? 'قائمة الملفات والشهادات القابلة للتنزيل' : 'Downloadable Technical Documents & Certs')
+                                    ->schema([
+                                        Forms\Components\TextInput::make('title_ar')
+                                            ->label($isAr ? 'اسم الملف (عربي)' : 'Document Title (Arabic)')
+                                            ->placeholder($isAr ? 'مثال: كتالوج المواصفات الفنية المعتمدة' : 'e.g. Certified Technical Datasheet')
+                                            ->required(),
+                                        Forms\Components\TextInput::make('title_en')
+                                            ->label($isAr ? 'اسم الملف (إنجليزي)' : 'Document Title (English)')
+                                            ->placeholder('e.g. Certified Technical Datasheet')
+                                            ->required(),
+                                        Forms\Components\TextInput::make('file_url')
+                                            ->label($isAr ? 'رابط الملف أو مساره' : 'File URL / Path')
+                                            ->default('/downloads/datasheet.pdf')
+                                            ->required(),
+                                        Forms\Components\Select::make('file_type')
+                                            ->label($isAr ? 'صيغة الملف' : 'File Format')
+                                            ->options([
+                                                'PDF' => 'PDF Document',
+                                                'CAD' => 'AutoCAD / BIM (DWG/RVT)',
+                                                'ZIP' => 'Archive (ZIP)',
+                                                'DOC' => 'Word Document (DOCX)',
+                                            ])
+                                            ->default('PDF')
+                                            ->required(),
+                                        Forms\Components\TextInput::make('file_size')
+                                            ->label($isAr ? 'حجم الملف' : 'File Size')
+                                            ->placeholder('e.g. 2.4 MB')
+                                            ->default('2.4 MB'),
+                                        Forms\Components\Select::make('category')
+                                            ->label($isAr ? 'تصنيف المستند' : 'Document Category')
+                                            ->options([
+                                                'datasheet' => $isAr ? 'كتالوج ومواصفات (Datasheet)' : 'Datasheet',
+                                                'certificate' => $isAr ? 'شهادة اعتماد SASO / SBC' : 'SASO / SBC Certificate',
+                                                'manual' => $isAr ? 'دليل التركيب والتشغيل' : 'Installation Manual',
+                                                'cad' => $isAr ? 'مخططات هندسية CAD / BIM' : 'CAD / BIM Drawings',
+                                            ])
+                                            ->default('datasheet')
+                                            ->required(),
+                                    ])
+                                    ->columns(3)
+                                    ->collapsible()
+                                    ->defaultItems(0),
+                            ]),
                     ])->columnSpan(['lg' => 2]),
 
                 Forms\Components\Group::make()

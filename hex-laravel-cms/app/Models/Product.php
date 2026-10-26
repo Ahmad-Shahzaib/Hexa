@@ -23,15 +23,21 @@ class Product extends Model
         'verified',
         'source_url',
         'sort_order',
+        'video_url',
+        'video_title',
+        'videos',
+        'downloadable_resources',
     ];
 
-    public array $translatable = ['name', 'intro', 'features'];
+    public array $translatable = ['name', 'intro', 'features', 'video_title'];
 
     protected $casts = [
         'features' => 'array',
         'specs' => 'array',
         'verified' => 'boolean',
         'sort_order' => 'integer',
+        'videos' => 'array',
+        'downloadable_resources' => 'array',
     ];
 
     /**
