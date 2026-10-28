@@ -38,6 +38,23 @@ export default function ProductCard({
 
   const modelCount = product.models?.length || 0;
 
+  // Media availability checks (dynamic)
+  const hasVideo = Boolean(
+    (product.videoUrl && product.videoUrl.trim() !== '') ||
+    (product.videos && product.videos.length > 0) ||
+    (product as any).video ||
+    (product as any).media?.some((m: any) => m.type === 'video' || m.is_video)
+  );
+
+  const hasDatasheet = Boolean(
+    (product.brochureUrl && product.brochureUrl.trim() !== '') ||
+    (product.downloadableResources && product.downloadableResources.length > 0) ||
+    (product as any).datasheetUrl ||
+    (product as any).datasheet ||
+    (product as any).pdfUrl ||
+    ((product as any).resources && (product as any).resources.length > 0)
+  );
+
   const featuresList = isArabic
     ? product.featuresAr && product.featuresAr.length > 0
       ? product.featuresAr
@@ -82,12 +99,34 @@ export default function ProductCard({
           )}
 
           {/* Gradient Overlay for Crisp Badge Contrast */}
-          <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-black/30 pointer-events-none" />
+          <div
+            className={`absolute inset-0 bg-gradient-to-t via-transparent to-black/30 pointer-events-none ${
+              hasVideo || hasDatasheet ? 'from-black/50' : 'from-black/20'
+            }`}
+          />
 
           {/* Technical Spec Tag (Top Start) */}
           <span className="absolute top-3 start-3 font-label-technical text-[10px] sm:text-[11px] tracking-wider uppercase font-semibold px-2.5 py-1 rounded bg-surface-container-lowest/90 text-on-surface backdrop-blur-md border border-white/10 shadow-sm">
             {product.tag}
           </span>
+
+          {/* Bottom Floating Media Badges: Video & PDF Datasheet (ONLY when present) */}
+          {(hasVideo || hasDatasheet) && (
+            <div className="absolute bottom-2.5 start-2.5 flex items-center gap-1.5 z-10 pointer-events-none">
+              {hasVideo && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/75 text-white backdrop-blur-md text-[10px] font-label-technical font-medium border border-white/10 shadow-sm">
+                  <span className="material-symbols-outlined text-[13px] text-primary">smart_display</span>
+                  <span className="hidden sm:inline">{isArabic ? 'فيديو' : 'Video'}</span>
+                </span>
+              )}
+              {hasDatasheet && (
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-black/75 text-white backdrop-blur-md text-[10px] font-label-technical font-medium border border-white/10 shadow-sm">
+                  <span className="material-symbols-outlined text-[13px] text-secondary">description</span>
+                  <span className="hidden sm:inline">{isArabic ? 'كتالوج' : 'Datasheet'}</span>
+                </span>
+              )}
+            </div>
+          )}
 
           {/* Model Count Badge (Top End) */}
           {modelCount > 0 ? (
@@ -106,7 +145,7 @@ export default function ProductCard({
         </Link>
 
         {/* Content Section */}
-        <div className="p-5 space-y-2.5">
+        <div className="p-4 sm:p-5 space-y-2.5">
           {/* Breadcrumb Hierarchy Tags: Main Category / Subcategory */}
           <div className="flex flex-wrap items-center gap-1.5 font-label-technical text-[11px]">
             <span className="text-primary font-bold uppercase tracking-wider">
@@ -168,14 +207,14 @@ export default function ProductCard({
       </div>
 
       {/* Action Footer */}
-      <div className="p-5 pt-0">
+      <div className="p-4 sm:p-5 pt-0">
         <Link
           href={`/products/${product.slug}`}
           onClick={handleStartNavigating}
-          className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full font-body-sm text-xs sm:text-sm font-bold transition-all cursor-pointer ${
+          className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 min-h-[44px] rounded-full font-body-sm text-xs sm:text-sm font-bold transition-all cursor-pointer ${
             isNavigating
               ? 'bg-primary text-white shadow-[0_0_20px_rgba(229,25,36,0.5)] cursor-wait'
-              : 'bg-primary-container text-on-primary-container shadow-[0_2px_10px_rgba(229,25,36,0.22)] group-hover:shadow-[0_4px_18px_rgba(229,25,36,0.4)] group-hover:bg-inverse-primary hover:text-white'
+              : 'bg-primary-container text-on-primary-container shadow-[0_2px_10px_rgba(229,25,36,0.22)] group-hover:shadow-[0_4px_18px_rgba(229,25,36,0.4)] group-hover:bg-inverse-primary hover:text-white active:scale-[0.98]'
           }`}
         >
           {isNavigating ? (

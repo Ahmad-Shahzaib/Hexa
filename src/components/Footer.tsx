@@ -4,19 +4,20 @@ import React, { useState, useEffect } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useLanguage } from '@/context/LanguageContext';
-import { getNavigationFooter, NavigationFooterData } from '@/lib/api';
+import { NavigationFooterData } from '@/lib/api';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { fetchNavigationFooter } from '@/redux/pages/navigation';
 
 export default function Footer() {
   const { isArabic, setLanguage } = useLanguage();
+  const dispatch = useAppDispatch();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
-  const [footerData, setFooterData] = useState<NavigationFooterData | null>(null);
+  const footerData = useAppSelector((state) => state.navigation.footer);
 
   useEffect(() => {
-    getNavigationFooter().then((data) => {
-      if (data) setFooterData(data);
-    });
-  }, []);
+    dispatch(fetchNavigationFooter());
+  }, [dispatch]);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -55,13 +56,31 @@ export default function Footer() {
                         ? 'ضمان 5 سنوات استبدال فوري معتمد'
                         : '5-Year Certified Immediate Replacement Guarantee'}
                     </h3>
-                    <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label-metric text-[10px] sm:text-xs font-bold tracking-wider shadow-sm">
-                      <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
-                      <span>SASO CERTIFIED</span>
-                    </span>
-                    <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high border border-surface-container-highest text-tertiary font-label-technical text-[10px] font-semibold">
-                      SBC 501
-                    </span>
+                    {footerData?.accreditation_badges && footerData.accreditation_badges.length > 0 ? (
+                      footerData.accreditation_badges.map((badge, idx) => (
+                        <span
+                          key={idx}
+                          className={
+                            idx === 0
+                              ? 'inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label-metric text-[10px] sm:text-xs font-bold tracking-wider shadow-sm'
+                              : 'inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high border border-surface-container-highest text-tertiary font-label-technical text-[10px] font-semibold'
+                          }
+                        >
+                          {idx === 0 && <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />}
+                          <span>{badge}</span>
+                        </span>
+                      ))
+                    ) : (
+                      <>
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-secondary text-on-secondary font-label-metric text-[10px] sm:text-xs font-bold tracking-wider shadow-sm">
+                          <span className="w-1.5 h-1.5 rounded-full bg-white animate-pulse" />
+                          <span>SASO CERTIFIED</span>
+                        </span>
+                        <span className="inline-flex items-center px-2 py-0.5 rounded-full bg-surface-container-high border border-surface-container-highest text-tertiary font-label-technical text-[10px] font-semibold">
+                          SBC 501
+                        </span>
+                      </>
+                    )}
                   </div>
 
                   {/* Descriptive Subtitle */}
@@ -177,37 +196,49 @@ export default function Footer() {
               </ul>
             </div>
 
-            {/* Column 4: Solutions and Support */}
+            {/* Column 4: Quick Links (Dynamic from CMS) */}
             <div>
               <h4 className="font-headline-sm text-headline-sm text-on-surface font-semibold mb-space-sm">
-                {isArabic ? 'الحلول والدعم' : 'Solutions & Support'}
+                {isArabic ? 'روابط سريعة' : 'Quick Links'}
               </h4>
               <ul className="space-y-2.5 font-body-sm text-body-sm text-tertiary">
-                <li>
-                  <Link href="/cfm-calculator" className="hover:text-primary transition-colors">
-                    {isArabic ? 'حاسبة تدفق الهواء (CFM)' : 'Airflow CFM Calculator'}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/distributor" className="hover:text-primary transition-colors">
-                    {isArabic ? 'بوابة الموزعين المعتمدين' : 'Authorized Distributors'}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/projects" className="hover:text-primary transition-colors">
-                    {isArabic ? 'مشاريع البنية التحتية' : 'Major Projects Portfolio'}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/about" className="hover:text-primary transition-colors">
-                    {isArabic ? 'سياسة الاستبدال والضمان' : 'Warranty & Replacement Policy'}
-                  </Link>
-                </li>
-                <li>
-                  <Link href="/contact" className="hover:text-primary transition-colors">
-                    {isArabic ? 'طلب استشارة هندسية' : 'Request Engineering Consultation'}
-                  </Link>
-                </li>
+                {footerData?.quick_links && footerData.quick_links.length > 0 ? (
+                  footerData.quick_links.map((link, idx) => (
+                    <li key={idx}>
+                      <Link href={link.url || '#'} className="hover:text-primary transition-colors">
+                        {isArabic ? link.title_ar || link.title_en : link.title_en || link.title_ar}
+                      </Link>
+                    </li>
+                  ))
+                ) : (
+                  <>
+                    <li>
+                      <Link href="/cfm-calculator" className="hover:text-primary transition-colors">
+                        {isArabic ? 'حاسبة تدفق الهواء (CFM)' : 'Airflow CFM Calculator'}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/distributor" className="hover:text-primary transition-colors">
+                        {isArabic ? 'بوابة الموزعين المعتمدين' : 'Authorized Distributors'}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/projects" className="hover:text-primary transition-colors">
+                        {isArabic ? 'مشاريع البنية التحتية' : 'Major Projects Portfolio'}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/about" className="hover:text-primary transition-colors">
+                        {isArabic ? 'سياسة الاستبدال والضمان' : 'Warranty & Replacement Policy'}
+                      </Link>
+                    </li>
+                    <li>
+                      <Link href="/contact" className="hover:text-primary transition-colors">
+                        {isArabic ? 'طلب استشارة هندسية' : 'Request Engineering Consultation'}
+                      </Link>
+                    </li>
+                  </>
+                )}
               </ul>
             </div>
 

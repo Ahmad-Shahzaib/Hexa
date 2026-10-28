@@ -5,22 +5,49 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
-import { getNavigationHeader, NavigationHeaderData } from '@/lib/api';
-import { mainCategories } from '@/data/products';
+import { NavigationHeaderData, resolveMediaUrl } from '@/lib/api';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { fetchHomeNav } from '@/redux/pages/home/thunks/homeNavThunk';
+import { fetchCategories } from '@/redux/pages/products';
 
 export default function Header() {
   const pathname = usePathname();
   const { setLanguage, isArabic } = useLanguage();
+  const dispatch = useAppDispatch();
+  const navData = useAppSelector((state) => state.homeNav.data);
+  const apiCategories = useAppSelector((state) => state.productsCategories?.items || []);
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
-  const [navData, setNavData] = useState<NavigationHeaderData | null>(null);
+  const [logoError, setLogoError] = useState(false);
 
   useEffect(() => {
-    getNavigationHeader().then((data) => {
-      if (data) setNavData(data);
-    });
-  }, []);
+    dispatch(fetchHomeNav());
+    dispatch(fetchCategories());
+  }, [dispatch]);
+
+  // Automatically close mobile menu on route changes
+  useEffect(() => {
+    setMobileOpen(false);
+  }, [pathname]);
+
+  // Prevent background scroll when mobile drawer is open & handle Escape key
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = 'hidden';
+      const handleKeyDown = (e: KeyboardEvent) => {
+        if (e.key === 'Escape') setMobileOpen(false);
+      };
+      window.addEventListener('keydown', handleKeyDown);
+      return () => {
+        document.body.style.overflow = '';
+        window.removeEventListener('keydown', handleKeyDown);
+      };
+    } else {
+      document.body.style.overflow = '';
+    }
+  }, [mobileOpen]);
 
   useEffect(() => {
     try {
@@ -85,6 +112,7 @@ export default function Header() {
   };
 
   interface NavLinkItem {
+    key: string;
     ar: string;
     en: string;
     href: string;
@@ -92,33 +120,24 @@ export default function Header() {
   }
 
   const defaultLinks: NavLinkItem[] = [
-    { ar: 'الرئيسية', en: 'Home', href: '/' },
-    { ar: 'من نحن', en: 'About US', href: '/about' },
-    { ar: 'المشاريع', en: 'Projects', href: '/projects' },
-    { ar: 'المنتجات', en: 'Products', href: '/products' },
-    { ar: 'كن موزعاً', en: 'Become a Distributor', href: '/distributor' },
-    { ar: 'حاسبة CFM', en: 'CFM Calculator', href: '/cfm-calculator' },
-    { ar: 'اتصل بنا', en: 'Contact US', href: '/contact' },
+    { key: 'nav_home', ar: 'الرئيسية', en: 'Home', href: '/' },
+    { key: 'nav_about', ar: 'حول HEX', en: 'About', href: '/about' },
+    { key: 'nav_projects', ar: 'المشاريع', en: 'Projects', href: '/projects' },
+    { key: 'nav_products', ar: 'المنتجات', en: 'Products', href: '/products' },
+    { key: 'nav_distributor', ar: 'كن موزعاً', en: 'Become a Distributor', href: '/distributor' },
+    { key: 'nav_cfm', ar: 'حاسبة CFM', en: 'CFM Calculator', href: '/cfm-calculator' },
+    { key: 'nav_contact', ar: 'اتصل بنا', en: 'Contact Us', href: '/contact' },
   ];
 
-  const navLinks = navData?.menu_items && navData.menu_items.length > 0
-    ? navData.menu_items.map((item) => {
-        let titleEn = item.title_en;
-        let titleAr = item.title_ar;
-        let url = item.url;
+  const navLinks: NavLinkItem[] = navData?.menu_items && navData.menu_items.length > 0
+    ? navData.menu_items.map((item, idx) => {
+        const titleEn = item.title_en || '';
+        const titleAr = item.title_ar || '';
+        let url = item.url || '/';
         let badge = item.badge_ar || item.badge_en ? { ar: item.badge_ar || '', en: item.badge_en || '' } : undefined;
-
-        if (item.url === '/about' || titleEn.toLowerCase().includes('about')) {
-          titleEn = 'About US';
-          if (titleAr === 'حول HEX') titleAr = 'من نحن';
-        }
 
         if (item.url === '/products') {
           badge = undefined; // Products itself is styled as the badge
-        }
-
-        if (item.url === '/contact' && titleEn.toLowerCase() === 'contact us') {
-          titleEn = 'Contact US';
         }
 
         if (item.url === '/become-a-distributor' || item.url === '/distributor' || titleEn.toLowerCase().includes('distributor') || titleAr.includes('موزع')) {
@@ -126,6 +145,7 @@ export default function Header() {
         }
 
         return {
+          key: item.key || `nav_${idx}_${url}`,
           ar: titleAr,
           en: titleEn,
           href: url,
@@ -139,11 +159,46 @@ export default function Header() {
     ? (navData?.action_buttons?.quote_pill?.title_ar || 'طلب تسعيرة')
     : (navData?.action_buttons?.quote_pill?.title_en || 'Request a Quote');
   const quoteUrl = navData?.action_buttons?.quote_pill?.url || '/contact';
-  const brandLogo = (isDark ? navData?.brand?.logo_dark : navData?.brand?.logo_light) || '/assets/hex-logo.png';
+  const rawLogo = (isDark ? navData?.brand?.logo_dark : navData?.brand?.logo_light) || '/assets/hex-logo.png';
+  const brandLogo = resolveMediaUrl(rawLogo) || '/assets/hex-logo.png';
+
+  useEffect(() => {
+    setLogoError(false);
+  }, [brandLogo]);
+
+  // 100% Dynamic CMS Categories in Navbar (No static data fallback)
+  const categoriesList = (apiCategories || []).map((c: any) => ({
+    id: c.slug || String(c.id),
+    nameAr: c.name_ar || c.name || '',
+    nameEn: c.name_en || c.name || '',
+    icon: c.icon && !c.icon.includes(' ') && c.icon.length < 25 ? c.icon : 'category',
+    count: c.products_count !== undefined ? c.products_count : null,
+  }));
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
     return pathname.startsWith(href);
+  };
+
+  const getNavIcon = (href: string) => {
+    switch (href) {
+      case '/':
+        return 'home';
+      case '/about':
+        return 'corporate_fare';
+      case '/projects':
+        return 'apartment';
+      case '/products':
+        return 'inventory_2';
+      case '/distributor':
+        return 'handshake';
+      case '/cfm-calculator':
+        return 'calculate';
+      case '/contact':
+        return 'support_agent';
+      default:
+        return 'arrow_forward';
+    }
   };
 
   return (
@@ -154,11 +209,12 @@ export default function Header() {
           <Link href="/" className="flex items-center gap-2 group shrink-0">
             <Image
               alt="HEX"
-              src={brandLogo}
+              src={logoError ? '/assets/hex-logo.png' : brandLogo}
               width={120}
               height={32}
               className="h-6 sm:h-7 2xl:h-8 w-auto object-contain"
               priority
+              onError={() => setLogoError(true)}
             />
           </Link>
 
@@ -176,7 +232,7 @@ export default function Header() {
 
               if (isProducts) {
                 return (
-                  <div key={item.href + item.en} className="relative group/mega">
+                  <div key={item.key || item.href} className="relative group/mega">
                     <Link
                       href="/products"
                       className={linkClasses}
@@ -209,22 +265,24 @@ export default function Header() {
                           <span>{isArabic ? 'جميع المنتجات والأنظمة' : 'All Products & Systems'}</span>
                         </Link>
                         <div className="h-px bg-surface-container-high my-1"></div>
-                        {mainCategories.map((mc) => (
+                        {categoriesList.map((mc) => (
                           <Link
                             key={mc.id}
-                            href={`/products?category=${mc.id}`}
+                            href={`/products/category/${encodeURIComponent(mc.id)}`}
                             className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-surface-container text-xs transition-colors group/item"
                           >
-                            <span className="w-7 h-7 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center group-hover/item:text-primary group-hover/item:bg-primary/10 transition-colors">
+                            <span className="w-7 h-7 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center group-hover/item:text-primary group-hover/item:bg-primary/10 transition-colors shrink-0">
                               <span className="material-symbols-outlined text-[16px]">{mc.icon}</span>
                             </span>
-                            <div className="flex flex-col">
-                              <span className="font-bold text-on-surface group-hover/item:text-primary transition-colors">
+                            <div className="flex flex-col min-w-0">
+                              <span className="font-bold text-on-surface group-hover/item:text-primary transition-colors truncate">
                                 {isArabic ? mc.nameAr : mc.nameEn}
                               </span>
-                              <span className="font-label-metric text-[10px] text-tertiary">
-                                {mc.subcategories.length} {isArabic ? 'فئات فرعية' : 'Subcategories'}
-                              </span>
+                              {mc.count !== null && (
+                                <span className="font-label-metric text-[10px] text-tertiary">
+                                  {mc.count} {isArabic ? 'منتجات' : 'Products'}
+                                </span>
+                              )}
                             </div>
                           </Link>
                         ))}
@@ -236,7 +294,7 @@ export default function Header() {
 
               return (
                 <Link
-                  key={item.href + item.en}
+                  key={item.key || item.href}
                   href={item.href}
                   className={linkClasses}
                 >
@@ -324,54 +382,71 @@ export default function Header() {
         </div>
       </div>
 
-      {/* Mobile Drawer */}
+      {/* Mobile Drawer Backdrop */}
       {mobileOpen && (
-        <nav className="xl:hidden border-t border-surface-container-high bg-surface-container-lowest shadow-2xl max-h-[calc(100dvh-4rem)] sm:max-h-[calc(100dvh-5rem)] overflow-y-auto overscroll-contain">
-          <div className="max-w-[1440px] mx-auto px-4 py-3 flex flex-col gap-1">
+        <div
+          className="fixed inset-0 top-16 sm:top-20 bg-black/40 backdrop-blur-sm z-40 transition-opacity duration-300 xl:hidden"
+          onClick={() => setMobileOpen(false)}
+          aria-hidden="true"
+        />
+      )}
+
+      {/* Mobile Drawer Panel */}
+      {mobileOpen && (
+        <nav
+          aria-label="Mobile Navigation"
+          className="fixed top-16 sm:top-20 inset-x-0 z-50 xl:hidden border-b border-surface-container-high bg-white dark:bg-surface-container-lowest shadow-2xl rounded-b-3xl max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain animate-in slide-in-from-top-2 duration-200"
+        >
+          <div className="max-w-[1440px] mx-auto px-4 py-4 flex flex-col gap-1.5">
             {/* Prominent Mobile Quote CTA */}
-            <div className="pb-2">
+            <div className="pb-1.5">
               <Link
                 href={quoteUrl}
                 onClick={() => setMobileOpen(false)}
-                className="w-full flex items-center justify-center gap-2 py-3 px-4 rounded-xl bg-primary text-white font-bold text-sm shadow-[0_4px_16px_rgba(229,25,36,0.35)] hover:bg-inverse-primary transition-all"
+                className="w-full flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-primary to-primary-container text-white font-bold text-sm shadow-[0_4px_20px_rgba(229,25,36,0.35)] hover:bg-inverse-primary active:scale-[0.98] transition-all"
               >
-                <span className="material-symbols-outlined text-[19px]">request_quote</span>
+                <span className="material-symbols-outlined text-[20px]">request_quote</span>
                 <span>{quoteTitle}</span>
               </Link>
             </div>
+
             {navLinks.map((item) => {
               const active = isActive(item.href);
               const isProducts = item.href === '/products';
+              const iconName = getNavIcon(item.href);
 
               if (isProducts) {
                 return (
-                  <div key={item.href + item.en} className="space-y-1">
+                  <div key={item.key || item.href} className="space-y-1">
                     <div
-                      className={`px-3 py-2.5 font-body-md text-body-md flex items-center justify-between border-b transition-colors ${
+                      className={`px-3 py-2.5 rounded-xl font-body-md text-sm flex items-center justify-between transition-all ${
                         active
-                          ? 'text-primary font-bold border-primary'
-                          : 'text-on-surface border-surface-container-high/40 hover:text-primary'
+                          ? 'bg-primary/10 text-primary font-bold'
+                          : 'text-on-surface hover:bg-surface-container font-medium'
                       }`}
                     >
                       <Link
                         href="/products"
                         onClick={() => setMobileOpen(false)}
-                        className="flex-1 flex items-center gap-1.5"
+                        className="flex-1 flex items-center gap-2.5 min-h-[36px]"
                       >
+                        <span className={`material-symbols-outlined text-[19px] ${active ? 'text-primary' : 'text-tertiary'}`}>
+                          {iconName}
+                        </span>
                         <span>{isArabic ? item.ar : item.en}</span>
-                        <span className="material-symbols-outlined text-primary text-[16px] leading-none select-none">
+                        <span className="material-symbols-outlined text-primary text-[15px] leading-none select-none">
                           verified
                         </span>
                       </Link>
                       <button
                         type="button"
                         onClick={() => setMobileProductsOpen(!mobileProductsOpen)}
-                        className="p-1 text-tertiary hover:text-on-surface"
+                        className="p-1.5 rounded-lg hover:bg-surface-container-high text-tertiary hover:text-on-surface transition-colors"
                         aria-label="Toggle categories"
                       >
                         <span
-                          className={`material-symbols-outlined text-[18px] transition-transform ${
-                            mobileProductsOpen ? 'rotate-180' : ''
+                          className={`material-symbols-outlined text-[18px] transition-transform duration-200 ${
+                            mobileProductsOpen ? 'rotate-180 text-primary' : ''
                           }`}
                         >
                           expand_more
@@ -381,26 +456,33 @@ export default function Header() {
 
                     {/* Nested 3 Main Categories */}
                     {mobileProductsOpen && (
-                      <div className="ps-4 pe-2 py-1 space-y-1 border-s-2 border-primary/30 ms-3">
+                      <div className="ps-3 pe-1 py-1.5 space-y-1 border-s-2 border-primary/30 ms-4 animate-in slide-in-from-top-1 duration-150">
                         <Link
                           href="/products"
                           onClick={() => setMobileOpen(false)}
-                          className="px-3 py-2 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary flex items-center gap-2"
+                          className="px-3 py-2 rounded-xl text-xs font-semibold text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center gap-2.5 min-h-[36px] transition-colors"
                         >
-                          <span className="material-symbols-outlined text-[14px]">grid_view</span>
-                          <span>{isArabic ? 'عرض جميع المنتجات' : 'View All Products'}</span>
+                          <span className="material-symbols-outlined text-[16px] text-primary">grid_view</span>
+                          <span>{isArabic ? 'عرض جميع المنتجات والأنظمة' : 'View All Products & Systems'}</span>
                         </Link>
-                        {mainCategories.map((mc) => (
+                        {categoriesList.map((mc) => (
                           <Link
                             key={mc.id}
-                            href={`/products?category=${mc.id}`}
+                            href={`/products/category/${encodeURIComponent(mc.id)}`}
                             onClick={() => setMobileOpen(false)}
-                            className="px-3 py-2 rounded-lg text-xs font-semibold text-on-surface-variant hover:text-primary flex items-center gap-2"
+                            className="px-3 py-2 rounded-xl text-xs font-semibold text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-between gap-2.5 min-h-[36px] transition-colors"
                           >
-                            <span className="material-symbols-outlined text-[14px] text-secondary">
-                              {mc.icon}
-                            </span>
-                            <span>{isArabic ? mc.nameAr : mc.nameEn}</span>
+                            <div className="flex items-center gap-2.5 truncate">
+                              <span className="material-symbols-outlined text-[16px] text-secondary">
+                                {mc.icon}
+                              </span>
+                              <span className="truncate">{isArabic ? mc.nameAr : mc.nameEn}</span>
+                            </div>
+                            {mc.count !== null && (
+                              <span className="text-[10px] font-mono text-tertiary px-1.5 py-0.5 rounded bg-surface-container-high/60 shrink-0">
+                                {mc.count}
+                              </span>
+                            )}
                           </Link>
                         ))}
                       </div>
@@ -411,30 +493,43 @@ export default function Header() {
 
               return (
                 <Link
-                  key={item.href + item.en}
+                  key={item.key || item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
-                  className={`px-3 py-2.5 font-body-md text-body-md flex items-center justify-between border-b transition-colors ${
+                  className={`px-3 py-2.5 rounded-xl font-body-md text-sm flex items-center justify-between transition-all min-h-[44px] ${
                     active
-                      ? 'text-primary font-bold border-primary'
-                      : 'text-on-surface border-surface-container-high/40 hover:text-primary'
+                      ? 'bg-primary/10 text-primary font-bold shadow-sm'
+                      : 'text-on-surface hover:bg-surface-container font-medium'
                   }`}
                 >
-                  <span>{isArabic ? item.ar : item.en}</span>
-                  {item.badge && (
-                    <span className="font-label-metric text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full bg-primary text-white font-bold shadow-sm whitespace-nowrap leading-none">
+                  <div className="flex items-center gap-2.5">
+                    <span className={`material-symbols-outlined text-[19px] ${active ? 'text-primary' : 'text-tertiary'}`}>
+                      {iconName}
+                    </span>
+                    <span>{isArabic ? item.ar : item.en}</span>
+                  </div>
+                  {item.badge ? (
+                    <span className="font-label-metric text-[9px] px-2 py-0.5 rounded-full bg-primary text-white font-bold shadow-sm whitespace-nowrap leading-none">
                       {isArabic ? item.badge.ar : item.badge.en}
+                    </span>
+                  ) : (
+                    <span className="material-symbols-outlined text-[16px] text-tertiary/60 rtl:rotate-180">
+                      chevron_right
                     </span>
                   )}
                 </Link>
               );
             })}
-            <div className="flex items-center justify-between gap-3 pt-3 mt-2 border-t border-surface-container-high">
+
+            {/* Bottom Quick Action Row */}
+            <div className="flex items-center justify-between gap-3 pt-3 mt-1.5 border-t border-surface-container-high/80">
               <a
                 href={`tel:${phoneNumber.replace(/\s+/g, '')}`}
-                className="flex items-center gap-2 text-on-surface font-label-technical text-label-technical"
+                className="flex items-center gap-2 text-on-surface font-label-technical text-xs font-semibold hover:text-primary transition-colors py-1.5"
               >
-                <span className="material-symbols-outlined text-[18px] text-secondary">call</span>
+                <div className="w-7 h-7 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center">
+                  <span className="material-symbols-outlined text-[16px]">call</span>
+                </div>
                 <span dir="ltr">{phoneNumber}</span>
               </a>
               <div className="flex items-center p-0.5 rounded-full bg-surface-container border border-surface-container-high text-xs font-semibold">

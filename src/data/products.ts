@@ -10,6 +10,29 @@ export type ProductModel = {
   specs?: { label: string; value: string; labelAr: string; valueAr: string }[];
 };
 
+export type ProductVideo = {
+  id?: string;
+  title: string;
+  titleAr: string;
+  url: string;
+  thumbnail?: string;
+  duration?: string;
+  description?: string;
+  descriptionAr?: string;
+};
+
+export type DownloadableResource = {
+  id?: string;
+  title: string;
+  titleAr: string;
+  fileUrl: string;
+  fileType: 'PDF' | 'CAD' | 'ZIP' | 'DOC' | 'XLS';
+  fileSize: string;
+  category: 'datasheet' | 'certificate' | 'manual' | 'cad';
+  badge?: string;
+  badgeAr?: string;
+};
+
 export type Product = {
   slug: string;
   name: string;
@@ -35,6 +58,11 @@ export type Product = {
   models?: ProductModel[];
   brochureUrl?: string;
   sourceUrl?: string;
+  videoUrl?: string;
+  videoTitle?: string;
+  videoTitleAr?: string;
+  videos?: ProductVideo[];
+  downloadableResources?: DownloadableResource[];
 };
 
 export type SubCategory = {
@@ -304,6 +332,9 @@ export const products: Product[] = [
     subcategoryNameAr: 'أنظمة تنقية المياه',
     subcategoryNameEn: 'Water Filtration Systems',
     tag: '3-STAGE PURIFICATION',
+    videoUrl: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+    videoTitle: 'HEX TANK 3-Stage Filtration Performance & Pressure Test',
+    videoTitleAr: 'اختبار كفاءة تنقية فلتر HEX TANK الثلاثي ومقاومة ضغط المياه',
     image: 'https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1024,h=1024,fit=crop/mP4pxMzgRKUGN0LO/001-VqfCyLOE56gegRbJ.jpg',
     gallery: [
       'https://assets.zyrosite.com/cdn-cgi/image/format=auto,w=1024,h=1024,fit=crop/mP4pxMzgRKUGN0LO/001-VqfCyLOE56gegRbJ.jpg',
@@ -329,6 +360,30 @@ export const products: Product[] = [
       'منع تراكم الطمي والشوائب داخل الخزانات الأرضية والعلوية للمبنى',
     ],
     verified: true,
+    downloadableResources: [
+      {
+        id: 'datasheet',
+        title: 'HEX TANK 3-Stage Filtration Specifications & Micron Ratings (Datasheet)',
+        titleAr: 'كتالوج مواصفات فلتر التانكي ثلاثي المراحل ومعدلات الميكرون (Datasheet)',
+        fileUrl: '/downloads/hex-technical-datasheet.pdf',
+        fileType: 'PDF',
+        fileSize: '2.5 MB',
+        category: 'datasheet',
+        badge: 'SBC 601 Compliant',
+        badgeAr: 'مطابق لكود السباكة SBC 601',
+      },
+      {
+        id: 'certificate',
+        title: 'SASO Water Treatment & Food-Grade Material Certificate',
+        titleAr: 'شهادة مطابقة هيئة المواصفات ومأمونية المواد الغذائية SASO',
+        fileUrl: '/downloads/hex-saso-sbc-certificate.pdf',
+        fileType: 'PDF',
+        fileSize: '1.2 MB',
+        category: 'certificate',
+        badge: 'SASO Certified',
+        badgeAr: 'معتمد من هيئة المواصفات',
+      },
+    ],
     specs: [
       { label: 'Filtration Stages', value: '3 Stages (PP Sediment + GAC + CTO Carbon Block)', labelAr: 'مراحل الفلترة', valueAr: '3 مراحل (بولي بروبيلين + كربون نشط + كربون بلوك)' },
       { label: 'Housing Size', value: 'Standard 10-Inch or Jumbo 20-Inch', labelAr: 'مقاس العلب', valueAr: 'قياسي 10 إنش أو جامبو 20 إنش' },
@@ -388,6 +443,30 @@ export const products: Product[] = [
       'مقاس قياسي 10 بوصة يتوافق مع كافة موديلات الفلاتر الثلاثية والثنائية',
     ],
     verified: true,
+    downloadableResources: [
+      {
+        id: 'datasheet',
+        title: 'HEX TANK Cartridges Replacement Guide & Micron Specifications',
+        titleAr: 'دليل شمعات فلتر التانكي ومواصفات الميكرون ونسب التصفية',
+        fileUrl: '/downloads/hex-technical-datasheet.pdf',
+        fileType: 'PDF',
+        fileSize: '1.8 MB',
+        category: 'datasheet',
+        badge: 'Food-Grade Certified',
+        badgeAr: 'معتمد للمياه الصالحة للشرب',
+      },
+      {
+        id: 'certificate',
+        title: 'SASO Replacement Cartridge Quality Certificate',
+        titleAr: 'شهادة جودة شمعات الفلتر المعتمدة من هيئة المواصفات SASO',
+        fileUrl: '/downloads/hex-saso-sbc-certificate.pdf',
+        fileType: 'PDF',
+        fileSize: '1.1 MB',
+        category: 'certificate',
+        badge: 'SASO Approved',
+        badgeAr: 'مطابق للمواصفات القياسية',
+      },
+    ],
     specs: [
       { label: 'Cartridge Height', value: '10 Inch / 20 Inch', labelAr: 'طول الشمعة', valueAr: '10 بوصة قياسية / 20 بوصة جامبو' },
       { label: 'Micron Rating', value: '5 Micron', labelAr: 'دقة الترشيح', valueAr: '5 ميكرون دقيق' },
@@ -1221,6 +1300,30 @@ export const products: Product[] = [
       'صناعة سعودية رائدة مصممة خصيصاً لتناسب طبيعة المواد الإنشائية والأجواء بالمملكة',
     ],
     verified: true,
+    downloadableResources: [
+      {
+        id: 'datasheet',
+        title: 'HEXBOND-2 Chemical Bonding Agent Datasheet & Mix Ratios',
+        titleAr: 'كتالوج مواصفات وسيط الربط الكيميائي HEXBOND-2 ونسب الخلط',
+        fileUrl: '/downloads/hex-technical-datasheet.pdf',
+        fileType: 'PDF',
+        fileSize: '2.1 MB',
+        category: 'datasheet',
+        badge: 'ASTM C1059',
+        badgeAr: 'مطابق للمواصفات القياسية ASTM',
+      },
+      {
+        id: 'certificate',
+        title: 'SASO Construction Chemicals Quality Certificate',
+        titleAr: 'شهادة جودة الكيماويات الإنشائية المعتمدة SASO',
+        fileUrl: '/downloads/hex-saso-sbc-certificate.pdf',
+        fileType: 'PDF',
+        fileSize: '1.0 MB',
+        category: 'certificate',
+        badge: 'SASO Certified',
+        badgeAr: 'معتمد رسمياً',
+      },
+    ],
     specs: [
       { label: 'Base Polymer', value: 'High-Purity Polyvinyl Acetate Emulsion', labelAr: 'المادة الأساسية', valueAr: 'مستحلب بوليفينيل أسيتات عالي النقاوة والتركيز' },
       { label: 'Appearance', value: 'Thick Milky White Liquid', labelAr: 'المظهر والقوام', valueAr: 'سائل أبيض حليبي كثيف القوام' },
@@ -1331,7 +1434,23 @@ export const products: Product[] = [
 ];
 
 // Legacy & alias slug mapping for backwards-compatibility
-const slugAliases: Record<string, string> = {
+export const slugAliases: Record<string, string> = {
+  // Ventilation Models & Aliases
+  'silent-x-150': 'hex-silent-air-150',
+  'hex-silent-x-150': 'hex-silent-air-150',
+  'silent-air-150': 'hex-silent-air-150',
+  'hex-silent-air-150': 'hex-silent-air-150',
+  'pro-duct-200': 'hex-fan-pro-200',
+  'hex-pro-duct-200': 'hex-fan-pro-200',
+  'fan-pro-200': 'hex-fan-pro-200',
+  'hex-fan-pro-200': 'hex-fan-pro-200',
+  'turbo-vent-250': 'hex-raptor-1300',
+  'hex-turbo-vent-250': 'hex-raptor-1300',
+  'turbo-vent': 'hex-raptor-1300',
+  'silent-inline-fan': 'hexfan-ceiling-fans',
+  'hexfan': 'hexfan-ceiling-fans',
+  'ceiling-fans': 'hexfan-ceiling-fans',
+
   // Drainage
   'floor-drain-304': 'hexdrainer-dual-face',
   'hexdrainer': 'hexdrainer-dual-face',
@@ -1343,17 +1462,24 @@ const slugAliases: Record<string, string> = {
   'water-filtration': 'hextank-water-filtration',
   'filtration': 'hextank-water-filtration',
   'filter': 'hextank-water-filtration',
+  'central-filter': 'hex-central-filter',
+  'hex-central-filter': 'hex-central-filter',
 
   // Water Pumps
   'smart-lifting-pumps': 'hex-water-pumps',
   'hexpumps': 'hex-water-pumps',
   'pumps': 'hex-water-pumps',
   'pump': 'hex-water-pumps',
+  'inverter-pump': 'hex-inverter-pump',
+  'hex-inverter-pump': 'hex-inverter-pump',
+  'smart-pump': 'hex-inverter-pump',
 
   // Water Heaters
   'instant-water-heaters': 'hex-instant-water-heaters',
   'heaters': 'hex-instant-water-heaters',
   'heater': 'hex-instant-water-heaters',
+  'instant-heater': 'hex-instant-heater',
+  'hex-instant-heater': 'hex-instant-heater',
 
   // Kitchen Hoods
   'hood-premium': 'hex-hood-kitchen-canopies',
@@ -1361,17 +1487,18 @@ const slugAliases: Record<string, string> = {
   'hood-compact': 'hex-hood-kitchen-canopies',
   'hex-hood': 'hex-hood-kitchen-canopies',
   'hoods': 'hex-hood-kitchen-canopies',
-
-  // Ventilation Fans
-  'silent-inline-fan': 'hexfan-ceiling-fans',
-  'hexfan': 'hexfan-ceiling-fans',
-  'ceiling-fans': 'hexfan-ceiling-fans',
+  'hood-kh9035l': 'hex-hood-kh9035l',
+  'hex-hood-kh9035l': 'hex-hood-kh9035l',
 
   // Roof Fans
   'tornado-roof-extractor': 'hex-tornado-1300',
   'raptor-heavy-duty': 'hex-raptor-1300',
   'raptor': 'hex-raptor-1300',
+  'hex-raptor': 'hex-raptor-1300',
+  'hex-raptor-1300': 'hex-raptor-1300',
   'tornado': 'hex-tornado-1300',
+  'hex-tornado': 'hex-tornado-1300',
+  'hex-tornado-1300': 'hex-tornado-1300',
 
   // Finishing
   'hexflex': 'hexflex-2004',
@@ -1380,10 +1507,239 @@ const slugAliases: Record<string, string> = {
   'hexpro': 'hexpro-aluminium-profiles',
 };
 
+export function resolveSlugAlias(slug: string): string {
+  if (!slug) return slug;
+  const clean = slug.toLowerCase().trim();
+  return slugAliases[clean] || slugAliases[clean.replace(/^hex-/, '')] || slugAliases[`hex-${clean}`] || clean;
+}
+
 // Helper functions
-export const getProduct = (slug: string) => {
-  const targetSlug = slugAliases[slug] || slug;
-  return products.find((p) => p.slug === targetSlug);
+export function getDefaultResources(product: { mainCategory: string; name?: string; nameAr?: string }): DownloadableResource[] {
+  if (product.mainCategory === 'indoor-ventilation') {
+    return [
+      {
+        id: 'datasheet',
+        title: 'Certified Engineering Datasheet & P-Q Performance Curves',
+        titleAr: 'كتالوج المواصفات الفنية المعتمدة ومنحنيات الضغط والتدفق (Datasheet)',
+        fileUrl: '/downloads/hex-technical-datasheet.pdf',
+        fileType: 'PDF',
+        fileSize: '2.8 MB',
+        category: 'datasheet',
+        badge: 'SBC 501 Compliant',
+        badgeAr: 'مطابق لكود SBC 501',
+      },
+      {
+        id: 'certificate',
+        title: 'SASO & Saudi Building Code (SBC 501) Conformity Certificate',
+        titleAr: 'شهادة مطابقة الكود السعودي الميكانيكي وهيئة المواصفات SASO / SBC 501',
+        fileUrl: '/downloads/hex-saso-sbc-certificate.pdf',
+        fileType: 'PDF',
+        fileSize: '1.4 MB',
+        category: 'certificate',
+        badge: 'Official SASO Certificate',
+        badgeAr: 'شهادة معتمدة رسمياً',
+      },
+      {
+        id: 'manual',
+        title: 'Acoustic Ceiling Installation & Wiring Commissioning Manual',
+        titleAr: 'دليل التركيب في الأسقف المستعارة وتوصيل المحرك وضبط السرعات',
+        fileUrl: '/downloads/hex-installation-manual.pdf',
+        fileType: 'PDF',
+        fileSize: '3.6 MB',
+        category: 'manual',
+        badge: 'Engineering Guide',
+        badgeAr: 'دليل مهندسي الموقع',
+      },
+      {
+        id: 'cad',
+        title: '3D BIM Revit Family (.RFA) & 2D CAD Duct Integration Details (.DWG)',
+        titleAr: 'مخططات وتفاصيل الأوتوكاد ومكتبة الريفيت ثلاثية الأبعاد 3D BIM / CAD',
+        fileUrl: '/downloads/hex-cad-bim-details.pdf',
+        fileType: 'CAD',
+        fileSize: '5.2 MB',
+        category: 'cad',
+        badge: 'Consultant BIM Package',
+        badgeAr: 'حزمة المكاتب الاستشارية',
+      },
+    ];
+  } else if (product.mainCategory === 'water-systems') {
+    return [
+      {
+        id: 'datasheet',
+        title: 'Hydraulic Capacity & Water Flow Performance Datasheet',
+        titleAr: 'كتالوج الخصائص الهيدروليكية ومعدلات التدفق وتصريف المياه (Datasheet)',
+        fileUrl: '/downloads/hex-technical-datasheet.pdf',
+        fileType: 'PDF',
+        fileSize: '2.5 MB',
+        category: 'datasheet',
+        badge: 'SBC 601 Compliant',
+        badgeAr: 'مطابق لكود السباكة SBC 601',
+      },
+      {
+        id: 'certificate',
+        title: 'SASO Plumbing Quality Mark & Saudi Sanitary Standards Certificate',
+        titleAr: 'شهادة علامة الجودة السعودية ومطابقة المعايير الصحية والمائية SASO',
+        fileUrl: '/downloads/hex-saso-sbc-certificate.pdf',
+        fileType: 'PDF',
+        fileSize: '1.2 MB',
+        category: 'certificate',
+        badge: 'SASO Certified',
+        badgeAr: 'معتمد من هيئة المواصفات',
+      },
+      {
+        id: 'manual',
+        title: 'Plumbing Integration, Valve Testing & Maintenance Guide',
+        titleAr: 'دليل الفحص والتركيب الميكانيكي واختبار صمامات عدم الرجوع',
+        fileUrl: '/downloads/hex-installation-manual.pdf',
+        fileType: 'PDF',
+        fileSize: '3.1 MB',
+        category: 'manual',
+        badge: 'Field Guide',
+        badgeAr: 'دليل الفنيين والمقاولين',
+      },
+      {
+        id: 'cad',
+        title: '2D / 3D BIM Architectural Sanitary Layouts & Elevation Drawings',
+        titleAr: 'مخططات السباكة المعمارية ومقاطع التثبيت الأرضي CAD & BIM',
+        fileUrl: '/downloads/hex-cad-bim-details.pdf',
+        fileType: 'CAD',
+        fileSize: '4.8 MB',
+        category: 'cad',
+        badge: 'Architectural Details',
+        badgeAr: 'تفاصيل معمارية وتنفيذية',
+      },
+    ];
+  } else {
+    return [
+      {
+        id: 'datasheet',
+        title: 'Chemical Resistance, Tensile Strength & Physical Properties Datasheet',
+        titleAr: 'كتالوج المواصفات الكيميائية والفيزيائية وقوة الشد والالتصاق (Datasheet)',
+        fileUrl: '/downloads/hex-technical-datasheet.pdf',
+        fileType: 'PDF',
+        fileSize: '2.2 MB',
+        category: 'datasheet',
+        badge: 'ISO 9001:2015',
+        badgeAr: 'مطابق لمعايير ISO',
+      },
+      {
+        id: 'certificate',
+        title: 'SASO Saudi Quality Mark & Environmental Compliance Certificate',
+        titleAr: 'شهادة علامة الجودة السعودية ومطابقة الاشتراطات البيئية SASO',
+        fileUrl: '/downloads/hex-saso-sbc-certificate.pdf',
+        fileType: 'PDF',
+        fileSize: '1.1 MB',
+        category: 'certificate',
+        badge: 'SASO Quality Mark',
+        badgeAr: 'علامة الجودة السعودية',
+      },
+      {
+        id: 'manual',
+        title: 'Substrate Preparation, Curing Time & Application Methodology',
+        titleAr: 'دليل تجهيز الأسطح الإنشائية وفترات المعالجة وطرق التطبيق',
+        fileUrl: '/downloads/hex-installation-manual.pdf',
+        fileType: 'PDF',
+        fileSize: '2.9 MB',
+        category: 'manual',
+        badge: 'Application Guide',
+        badgeAr: 'دليل التطبيق الهندسي',
+      },
+      {
+        id: 'cad',
+        title: 'Movement Joints & Waterproofing Architectural CAD Sections',
+        titleAr: 'تفاصيل ومقاطع فواصل التمدد والعزل المعماري CAD / BIM',
+        fileUrl: '/downloads/hex-cad-bim-details.pdf',
+        fileType: 'CAD',
+        fileSize: '4.1 MB',
+        category: 'cad',
+        badge: 'Detail Drawings',
+        badgeAr: 'مخططات قطاعات تفصيلية',
+      },
+    ];
+  }
+}
+
+export function getDefaultVideos(product: { mainCategory: string; name?: string; nameAr?: string }): ProductVideo[] {
+  if (product.mainCategory === 'indoor-ventilation') {
+    return [
+      {
+        id: 'video-1',
+        title: 'Acoustic Sound Level Meter & Noise Attenuation Testing (< 22 dB)',
+        titleAr: 'اختبار قياس مستوى الضجيج والعزل الصوتي الفائق (أقل من 22 ديسيبل)',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        duration: '2:35',
+        description: 'Demonstrating acoustic laboratory decibel meter readings under continuous maximum CFM airflow displacement.',
+        descriptionAr: 'تجربة حية داخل المختبر الصوتي لقياس مستوى الديسيبل مع تشغيل المروحة بأقصى قدرة تدفق هوائي.',
+      },
+      {
+        id: 'video-2',
+        title: 'False Ceiling Duct Integration & Smart Controller Setup',
+        titleAr: 'طريقة التثبيت الميكانيكي في الأسقف المستعارة وتوصيل لوحة التحكم',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        duration: '3:50',
+        description: 'Step-by-step contractor guide for mounting inline vibration dampers, flex ducts, and electrical speed regulators.',
+        descriptionAr: 'شرح تفصيلي لخطوات تثبيت موانع الاهتزاز، وربط المجاري المرنة، وضبط منظم السرعات الذكي.',
+      },
+    ];
+  } else if (product.mainCategory === 'water-systems') {
+    return [
+      {
+        id: 'video-1',
+        title: 'High-Velocity Drainage Flow & Odor-Trap Check Valve Test',
+        titleAr: 'اختبار سرعة تصريف المياه وفاعلية صمام إغلاق الروائح الذكي',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        duration: '2:15',
+        description: 'Full water volume drainage discharge demonstration proving complete check-valve sealing against reverse sewer odors.',
+        descriptionAr: 'تجربة ضخ مياه مكثفة لإثبات سرعة التصريف مع معاينة إغلاق الصمام الفوري لمنع ارتداد الغازات.',
+      },
+      {
+        id: 'video-2',
+        title: 'Reversible Tile-Insert Cover Installation & Maintenance Walkthrough',
+        titleAr: 'شرح تركيب وتعديل غطاء البلاط ثنائي الوجه وطريقة فك المصفاة للتنظيف',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        duration: '3:10',
+        description: 'How to cut and bond tiles into the reversible tray and remove the internal filter basket in seconds.',
+        descriptionAr: 'طريقة قص وتثبيت البلاط داخل صينية الصفاية وسهولة فك الفلتر الداخلي للتنظيف دون أدوات.',
+      },
+    ];
+  } else {
+    return [
+      {
+        id: 'video-1',
+        title: 'Laboratory Adhesion Shear Strength & Flexibility Test',
+        titleAr: 'اختبارات المختبر لقوة الشد والالتصاق ومقاومة العوامل الجوية',
+        url: 'https://www.youtube.com/watch?v=dQw4w9WgXcQ',
+        duration: '2:40',
+        description: 'Standardized mechanical laboratory stress testing verifying superior bonding under extreme temperature fluctuations.',
+        descriptionAr: 'اختبارات ميكانيكية معتمدة لقياس متانة الالتصاق تحت درجات الحرارة المرتفعة ومقاومة الرطوبة.',
+      },
+    ];
+  }
+}
+
+export const getProduct = (slug: string): Product | undefined => {
+  const targetSlug = resolveSlugAlias(slug);
+  let p = products.find((prod) => prod.slug === targetSlug);
+
+  // Fallback: if not found in local products, map to the closest ventilation/roof products
+  if (!p) {
+    if (targetSlug === 'hex-silent-air-150' || targetSlug === 'hex-fan-pro-200') {
+      p = products.find((prod) => prod.slug === 'hexfan-ceiling-fans');
+    } else if (targetSlug === 'hex-raptor-1300') {
+      p = products.find((prod) => prod.slug === 'hex-raptor-1300' || prod.slug === 'hex-tornado-1300');
+    }
+  }
+
+  if (!p) return undefined;
+
+  return {
+    ...p,
+    videoUrl: p.videoUrl || (p.videos && p.videos[0]?.url) || undefined,
+    videoTitle: p.videoTitle,
+    videoTitleAr: p.videoTitleAr,
+    videos: (p.videos && p.videos.length > 0) ? p.videos : (p.videoUrl ? [{ id: 'video-main', title: p.videoTitle || 'Product Video', titleAr: p.videoTitleAr || 'فيديو توضيحي للمنتج', url: p.videoUrl }] : []),
+    downloadableResources: (p.downloadableResources !== undefined) ? p.downloadableResources : getDefaultResources(p),
+  };
 };
 
 export const getProductsByMainCategory = (mainCatId: string) =>

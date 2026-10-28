@@ -1,9 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
-import type { Product, ProductModel } from '@/data/products';
+import type { Product, ProductModel, ProductVideo, DownloadableResource } from '@/data/products';
 import { useLanguage } from '@/context/LanguageContext';
 import LazyImage from '@/components/LazyImage';
 import ProductCard from '@/components/ProductCard';
@@ -13,13 +13,43 @@ interface ProductDetailViewProps {
   relatedProducts: Product[];
 }
 
+function getEmbedDetails(url?: string): { type: 'youtube' | 'vimeo' | 'mp4' | 'other'; src: string } {
+  if (!url) return { type: 'other', src: '' };
+
+  // YouTube match
+  const ytRegex = /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/;
+  const ytMatch = url.match(ytRegex);
+  if (ytMatch && ytMatch[1]) {
+    return {
+      type: 'youtube',
+      src: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0&modestbranding=1`,
+    };
+  }
+
+  // Vimeo match
+  const vimeoRegex = /vimeo\.com\/(?:channels\/(?:\w+\/)?|groups\/(?:[^\/]*)\/videos\/|album\/(?:\d+)\/video\/|)(\d+)/;
+  const vimeoMatch = url.match(vimeoRegex);
+  if (vimeoMatch && vimeoMatch[1]) {
+    return {
+      type: 'vimeo',
+      src: `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1`,
+    };
+  }
+
+  // Direct MP4 / WebM video
+  if (url.endsWith('.mp4') || url.endsWith('.webm')) {
+    return { type: 'mp4', src: url };
+  }
+
+  return { type: 'youtube', src: url };
+}
+
 export default function ProductDetailView({ product, relatedProducts }: ProductDetailViewProps) {
   const { isArabic } = useLanguage();
 
   // All available gallery images: main image + gallery items (deduplicated)
   const allImages = Array.from(new Set([product.image, ...(product.gallery || [])])).filter(Boolean);
 
-  const [activeImage, setActiveImage] = useState<string>(allImages[0] || product.image);
   const [selectedModelIndex, setSelectedModelIndex] = useState<number>(0);
 
   const models = product.models || [];
@@ -45,6 +75,100 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
   const activeSpecs = activeModel?.specs && activeModel.specs.length > 0
     ? activeModel.specs
     : product.specs || [];
+
+  // Videos list: only if videoUrl or videos exist
+  const videoList: ProductVideo[] = (product.videos && product.videos.length > 0)
+    ? product.videos
+    : (product.videoUrl
+        ? [{
+            id: 'video-main',
+            title: product.videoTitle || 'Certified Product Video & Demo',
+            titleAr: product.videoTitleAr || 'فيديو توثيق واختبار المنتج المعتمد',
+            url: product.videoUrl,
+            duration: '2:45',
+            description: 'Engineering performance and quality verification demonstration.',
+            descriptionAr: 'اختبار وتوثيق الأداء الهندسي وجودة التشغيل المعتمدة وفق كود البناء السعودي.',
+          }]
+        : []);
+
+  // Unified Interactive Media Gallery items: Images + Videos
+  type MediaItem =
+    | { type: 'image'; id: string; url: string; label: string }
+    | { type: 'video'; id: string; url: string; title: string; titleAr?: string; duration?: string; poster?: string };
+
+  const mediaItems: MediaItem[] = useMemo(() => {
+    const items: MediaItem[] = allImages.map((imgUrl, idx) => ({
+      type: 'image',
+      id: `img-${idx}`,
+      url: imgUrl,
+      label: `${title} - Photo ${idx + 1}`,
+    }));
+
+    videoList.forEach((vid, vIdx) => {
+      items.push({
+        type: 'video',
+        id: `vid-${vid.id || vIdx}`,
+        url: vid.url,
+        title: vid.title,
+        titleAr: vid.titleAr,
+        duration: vid.duration || '2:30',
+        poster: allImages[0] || product.image,
+      });
+    });
+
+    return items;
+  }, [allImages, videoList, title, product.image]);
+
+  const [activeMediaIndex, setActiveMediaIndex] = useState<number>(0);
+  const activeMedia = mediaItems[activeMediaIndex] || mediaItems[0];
+
+  useEffect(() => {
+    setActiveMediaIndex(0);
+  }, [selectedModelIndex]);
+
+  // Downloadable Resources list & filter
+  const resourcesList: DownloadableResource[] = (product.downloadableResources && product.downloadableResources.length > 0)
+    ? product.downloadableResources
+    : [];
+
+  // Dynamic categories available for this specific product
+  const availableCategories = useMemo(() => {
+    const set = new Set<string>();
+    resourcesList.forEach((r) => {
+      if (r.category) set.add(r.category);
+    });
+    return set;
+  }, [resourcesList]);
+
+  const allCategoryTabConfigs = [
+    { id: 'datasheet', labelAr: 'كتالوجات ومواصفات', labelEn: 'Datasheets & Specs', icon: 'description' },
+    { id: 'certificate', labelAr: 'شهادات المطابقة SASO & SBC', labelEn: 'Certificates (SASO/SBC)', icon: 'workspace_premium' },
+    { id: 'manual', labelAr: 'أدلة التركيب والتشغيل', labelEn: 'Installation Manuals', icon: 'menu_book' },
+    { id: 'cad', labelAr: 'مخططات CAD & 3D BIM', labelEn: 'CAD & 3D BIM', icon: 'architecture' },
+  ];
+
+  const dynamicTabs = useMemo(() => {
+    const available = allCategoryTabConfigs.filter((cfg) => availableCategories.has(cfg.id));
+    if (available.length > 1) {
+      return [
+        { id: 'all', labelAr: 'كافة الوثائق', labelEn: 'All Documents', icon: 'grid_view' },
+        ...available,
+      ];
+    }
+    return [];
+  }, [availableCategories]);
+
+  const [activeResourceFilter, setActiveResourceFilter] = useState<string>('all');
+
+  useEffect(() => {
+    if (activeResourceFilter !== 'all' && !availableCategories.has(activeResourceFilter)) {
+      setActiveResourceFilter('all');
+    }
+  }, [availableCategories, activeResourceFilter]);
+
+  const filteredResources = activeResourceFilter === 'all'
+    ? resourcesList
+    : resourcesList.filter((r) => r.category === activeResourceFilter);
 
   // Quote link with prefilled product and active model
   const quoteUrl = `/contact?product=${encodeURIComponent(product.name)}${
@@ -82,7 +206,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
             </Link>
             <span>/</span>
             <Link
-              href={`/products?category=${product.mainCategory}`}
+              href={`/products/category/${encodeURIComponent(product.mainCategory)}`}
               className="hover:text-primary transition-colors font-medium text-on-surface-variant"
             >
               {mainCatName}
@@ -91,7 +215,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
               <>
                 <span>/</span>
                 <Link
-                  href={`/products?category=${product.mainCategory}&subcategory=${product.subcategory}`}
+                  href={`/products/category/${encodeURIComponent(product.mainCategory)}?sub=${encodeURIComponent(product.subcategory)}`}
                   className="hover:text-primary transition-colors text-secondary font-medium"
                 >
                   {subCatName}
@@ -104,7 +228,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
             </span>
           </nav>
 
-          {/* Title & Tagline */}
+          {/* Title & Tagline & Jump Badges */}
           <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 pt-1">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
@@ -123,6 +247,31 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                     </span>
                   </span>
                 )}
+                {/* Jump-to Anchors for Videos & Resources */}
+                {videoList.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const vidIdx = mediaItems.findIndex((m) => m.type === 'video');
+                      if (vidIdx !== -1) setActiveMediaIndex(vidIdx);
+                    }}
+                    className="font-label-technical text-xs px-2.5 py-0.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 border border-primary/25 font-semibold flex items-center gap-1 transition-all active:scale-95 cursor-pointer"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">smart_display</span>
+                    <span>{isArabic ? 'فيديو توضيحي' : 'Watch Video'}</span>
+                  </button>
+                )}
+                {resourcesList.length > 0 && (
+                  <a
+                    href="#downloads"
+                    className="font-label-technical text-xs px-2.5 py-0.5 rounded-full bg-secondary/15 text-secondary hover:bg-secondary/25 border border-secondary/30 font-semibold flex items-center gap-1 transition-all active:scale-95"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">download</span>
+                    <span>
+                      {resourcesList.length} {isArabic ? 'وثائق للتحميل' : 'Datasheets'}
+                    </span>
+                  </a>
+                )}
               </div>
               <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl text-on-surface font-bold tracking-tight">
                 {title}
@@ -130,10 +279,10 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
             </div>
 
             {/* Quick Consultation CTAs */}
-            <div className="flex items-center gap-2 shrink-0">
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3 w-full md:w-auto shrink-0 pt-2 md:pt-0">
               <Link
                 href={quoteUrl}
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-primary-container text-white font-body-sm text-xs sm:text-sm font-bold shadow-md hover:bg-inverse-primary transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-2.5 sm:py-3 min-h-[44px] rounded-full bg-primary-container text-white font-body-sm text-xs sm:text-sm font-bold shadow-[0_4px_18px_rgba(229,25,36,0.3)] hover:bg-inverse-primary active:scale-[0.98] transition-all"
               >
                 <span className="material-symbols-outlined text-[18px]">request_quote</span>
                 <span>{isArabic ? 'طلب تسعيرة هندسية' : 'Request Quote'}</span>
@@ -142,10 +291,10 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                 href={whatsappUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-full bg-surface-container text-on-surface hover:text-primary font-body-sm text-xs sm:text-sm font-semibold border border-surface-container-high hover:border-primary/40 transition-all"
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 sm:py-3 min-h-[44px] rounded-full bg-surface-container text-on-surface hover:text-primary font-body-sm text-xs sm:text-sm font-semibold border border-surface-container-high hover:border-primary/40 active:scale-[0.98] transition-all shadow-sm"
               >
                 <span className="material-symbols-outlined text-[18px] text-[#25D366]">chat</span>
-                <span className="hidden sm:inline">{isArabic ? 'واتساب' : 'WhatsApp'}</span>
+                <span>{isArabic ? 'استشارة واتساب' : 'WhatsApp Chat'}</span>
               </a>
             </div>
           </div>
@@ -156,50 +305,157 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
       <section className="w-full bg-surface py-10 sm:py-14">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
-            {/* Left Column: Interactive Image Gallery */}
+            {/* Left Column: Interactive Media Gallery (Images + Integrated Video) */}
             <div className="lg:col-span-6 space-y-4">
-              {/* Primary Active Image Card */}
+              {/* Primary Active Media Card (Image or Video) */}
               <div className="relative w-full aspect-[4/3] rounded-2xl bg-surface-container-low border border-surface-container-high overflow-hidden shadow-lg p-2">
                 <div className="relative w-full h-full rounded-xl overflow-hidden bg-surface-container-high">
-                  <LazyImage
-                    src={activeImage}
-                    alt={title}
-                    fill
-                    priority
-                    sizes="(max-width: 1024px) 100vw, 50vw"
-                    className="object-cover transition-all duration-500"
-                  />
-                  {/* Floating Tag */}
-                  <div className="absolute top-3 start-3 font-label-technical text-xs px-3 py-1 rounded bg-black/60 text-white backdrop-blur-md border border-white/20 font-semibold uppercase tracking-wider">
-                    {activeModel ? activeModel.modelCode : product.tag}
-                  </div>
+                  {activeMedia?.type === 'video' ? (
+                    <div className="relative w-full h-full bg-black flex items-center justify-center">
+                      {(() => {
+                        const embed = getEmbedDetails(activeMedia.url);
+                        if (embed.type === 'mp4') {
+                          return (
+                            <video
+                              src={embed.src}
+                              controls
+                              autoPlay
+                              playsInline
+                              className="w-full h-full object-cover"
+                            />
+                          );
+                        }
+                        return (
+                          <iframe
+                            src={embed.src}
+                            title={isArabic ? activeMedia.titleAr || activeMedia.title : activeMedia.title}
+                            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                            allowFullScreen
+                            className="w-full h-full border-0"
+                          />
+                        );
+                      })()}
+
+                      {/* Top Floating Badge */}
+                      <div className="absolute top-3 start-3 font-label-technical text-xs px-3 py-1 rounded bg-black/70 text-white backdrop-blur-md border border-white/20 font-semibold uppercase tracking-wider flex items-center gap-1.5 z-10 pointer-events-none">
+                        <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
+                        <span>{isArabic ? 'فيديو توثيق واختبار' : 'Product Video'}</span>
+                      </div>
+
+                      {/* Switch back to Photos button */}
+                      <button
+                        type="button"
+                        onClick={() => setActiveMediaIndex(0)}
+                        className="absolute top-3 end-3 font-label-technical text-xs px-3 py-1 rounded-full bg-black/70 hover:bg-black/90 text-white backdrop-blur-md border border-white/20 font-semibold flex items-center gap-1.5 transition-all cursor-pointer z-10"
+                      >
+                        <span className="material-symbols-outlined text-[15px]">photo_library</span>
+                        <span>{isArabic ? 'عرض الصور' : 'View Photos'}</span>
+                      </button>
+                    </div>
+                  ) : (
+                    <>
+                      <LazyImage
+                        src={activeMedia?.url || product.image}
+                        alt={title}
+                        fill
+                        priority
+                        sizes="(max-width: 1024px) 100vw, 50vw"
+                        className="object-cover transition-all duration-500"
+                      />
+                      {/* Floating Tag */}
+                      <div className="absolute top-3 start-3 font-label-technical text-xs px-3 py-1 rounded bg-black/60 text-white backdrop-blur-md border border-white/20 font-semibold uppercase tracking-wider">
+                        {activeModel ? activeModel.modelCode : product.tag}
+                      </div>
+
+                      {/* Floating Watch Video Button if video exists */}
+                      {videoList.length > 0 && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            const vidIdx = mediaItems.findIndex((m) => m.type === 'video');
+                            if (vidIdx !== -1) setActiveMediaIndex(vidIdx);
+                          }}
+                          className="absolute bottom-3 end-3 inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-black/75 hover:bg-black/90 text-white font-label-technical text-xs font-semibold backdrop-blur-md border border-white/20 transition-all cursor-pointer shadow-md group"
+                        >
+                          <span className="material-symbols-outlined text-primary text-[18px] group-hover:scale-110 transition-transform">
+                            play_circle
+                          </span>
+                          <span>{isArabic ? 'شاهد الفيديو' : 'Watch Video'}</span>
+                        </button>
+                      )}
+                    </>
+                  )}
                 </div>
               </div>
 
-              {/* Gallery Thumbnails */}
-              {allImages.length > 1 && (
+              {/* Gallery Thumbnails (Images + Videos if given) */}
+              {mediaItems.length > 1 && (
                 <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-1">
-                  {allImages.map((imgUrl, idx) => {
-                    const isCurrent = activeImage === imgUrl;
+                  {mediaItems.map((item, idx) => {
+                    const isCurrent = activeMediaIndex === idx;
+
+                    if (item.type === 'image') {
+                      return (
+                        <button
+                          key={item.id}
+                          type="button"
+                          onClick={() => setActiveMediaIndex(idx)}
+                          aria-label={`View photo ${idx + 1}`}
+                          className={`relative w-20 h-20 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-surface-container-high ${
+                            isCurrent
+                              ? 'border-primary ring-2 ring-primary/40 scale-105 shadow-md'
+                              : 'border-surface-container-high hover:border-tertiary opacity-70 hover:opacity-100'
+                          }`}
+                        >
+                          <Image
+                            src={item.url}
+                            alt={`${title} thumbnail ${idx + 1}`}
+                            fill
+                            sizes="80px"
+                            className="object-cover"
+                          />
+                        </button>
+                      );
+                    }
+
+                    // Video Thumbnail Item
                     return (
                       <button
-                        key={idx}
+                        key={item.id}
                         type="button"
-                        onClick={() => setActiveImage(imgUrl)}
-                        aria-label={`View photo ${idx + 1}`}
-                        className={`relative w-20 h-20 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-surface-container-high ${
+                        onClick={() => setActiveMediaIndex(idx)}
+                        aria-label={`Play video: ${item.title}`}
+                        className={`relative w-20 h-20 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-surface-container-high group ${
                           isCurrent
                             ? 'border-primary ring-2 ring-primary/40 scale-105 shadow-md'
-                            : 'border-surface-container-high hover:border-tertiary opacity-70 hover:opacity-100'
+                            : 'border-surface-container-high hover:border-primary/60 opacity-85 hover:opacity-100'
                         }`}
                       >
+                        {/* Background Poster */}
                         <Image
-                          src={imgUrl}
-                          alt={`${title} thumbnail ${idx + 1}`}
+                          src={item.poster || allImages[0] || product.image}
+                          alt={item.title}
                           fill
                           sizes="80px"
-                          className="object-cover"
+                          className="object-cover opacity-60 group-hover:scale-105 transition-transform duration-300"
                         />
+                        <div className="absolute inset-0 bg-black/40 group-hover:bg-black/25 transition-colors" />
+
+                        {/* Center Play Icon */}
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <div className="w-8 h-8 rounded-full bg-primary-container text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
+                            <span className="material-symbols-outlined text-[18px] translate-x-0.5 rtl:-translate-x-0.5">
+                              play_arrow
+                            </span>
+                          </div>
+                        </div>
+
+                        {/* Bottom Video Badge */}
+                        <div className="absolute bottom-1 inset-x-1 flex justify-center">
+                          <span className="font-label-technical text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/80 text-white uppercase tracking-wider backdrop-blur-xs">
+                            {isArabic ? 'فيديو' : 'Video'}
+                          </span>
+                        </div>
                       </button>
                     );
                   })}
@@ -284,7 +540,10 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                           onClick={() => {
                             setSelectedModelIndex(idx);
                             if (mod.image) {
-                              setActiveImage(mod.image);
+                              const foundIdx = mediaItems.findIndex((m) => m.url === mod.image);
+                              if (foundIdx !== -1) setActiveMediaIndex(foundIdx);
+                            } else {
+                              setActiveMediaIndex(0);
                             }
                           }}
                           className={`p-3 rounded-xl text-start transition-all cursor-pointer border flex flex-col justify-between ${
@@ -368,10 +627,10 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
               )}
 
               {/* Action Buttons Bar */}
-              <div className="flex flex-wrap items-center gap-3 pt-2">
+              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 pt-2 w-full">
                 <Link
                   href={quoteUrl}
-                  className="flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 rounded-full bg-primary-container text-white font-body-sm text-sm font-bold shadow-lg hover:bg-inverse-primary transition-all text-center"
+                  className="w-full sm:flex-1 inline-flex items-center justify-center gap-2 px-6 py-3.5 min-h-[44px] rounded-full bg-primary-container text-white font-body-sm text-sm font-bold shadow-[0_4px_20px_rgba(229,25,36,0.35)] hover:bg-inverse-primary active:scale-[0.98] transition-all text-center"
                 >
                   <span className="material-symbols-outlined text-lg">request_quote</span>
                   <span>
@@ -384,7 +643,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                 {product.mainCategory === 'indoor-ventilation' && (
                   <Link
                     href="/cfm-calculator"
-                    className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-surface-container-high text-on-surface hover:text-primary font-body-sm text-sm font-semibold border border-surface-container-highest transition-all"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 min-h-[44px] rounded-full bg-surface-container border border-surface-container-high/80 text-on-surface hover:text-primary font-body-sm text-sm font-semibold hover:bg-surface-container-high active:scale-[0.98] transition-all shadow-sm"
                   >
                     <span className="material-symbols-outlined text-secondary text-lg">calculate</span>
                     <span>{isArabic ? 'حاسبة CFM' : 'CFM Calculator'}</span>
@@ -395,7 +654,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                   href={whatsappUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-full bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20 font-body-sm text-sm font-bold border border-[#25D366]/30 transition-all"
+                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-5 py-3.5 min-h-[44px] rounded-full bg-[#25D366]/10 text-[#25D366] hover:bg-[#25D366]/20 font-body-sm text-sm font-bold border border-[#25D366]/30 active:scale-[0.98] transition-all"
                 >
                   <span className="material-symbols-outlined text-lg">chat</span>
                   <span>{isArabic ? 'استشارة فورية' : 'Instant Chat'}</span>
@@ -403,87 +662,258 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
               </div>
             </div>
           </div>
-
-          {/* 4. Full Technical Specifications Table */}
-          {activeSpecs.length > 0 && (
-            <div className="pt-8 space-y-6">
-              <div className="border-b border-surface-container-high pb-4">
-                <span className="font-label-technical text-xs font-bold text-primary uppercase tracking-wider block">
-                  {isArabic ? 'جدول المواصفات الفنية التفصيلية' : 'Detailed Technical Specifications'}
-                </span>
-                <h3 className="font-headline-md text-xl sm:text-2xl font-bold text-on-surface mt-1">
-                  {isArabic
-                    ? `مواصفات ${activeModel ? activeModel.modelCode : product.tag}`
-                    : `Specifications for ${activeModel ? activeModel.modelCode : product.tag}`}
-                </h3>
-              </div>
-
-              <div className="rounded-2xl bg-surface-container-low border border-surface-container-high overflow-hidden shadow-sm">
-                <div className="overflow-x-auto">
-                  <table className="w-full text-start text-xs sm:text-sm font-body-sm">
-                    <thead>
-                      <tr className="bg-surface-container border-b border-surface-container-high text-on-surface font-label-technical text-xs">
-                        <th className="py-3.5 px-4 sm:px-6 text-start font-bold uppercase tracking-wider w-1/3">
-                          {isArabic ? 'المعيار / الخاصية الهندسية' : 'Engineering Parameter'}
-                        </th>
-                        <th className="py-3.5 px-4 sm:px-6 text-start font-bold uppercase tracking-wider">
-                          {isArabic ? 'القيمة والمواصفة المعتمدة' : 'Certified Specification Value'}
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-surface-container-high/60">
-                      {activeSpecs.map((sp, idx) => (
-                        <tr
-                          key={idx}
-                          className={idx % 2 === 0 ? 'bg-transparent' : 'bg-surface-container/30'}
-                        >
-                          <td className="py-3 px-4 sm:px-6 font-semibold text-on-surface">
-                            {isArabic ? sp.labelAr : sp.label}
-                          </td>
-                          <td className="py-3 px-4 sm:px-6 text-on-surface-variant font-mono">
-                            {isArabic ? sp.valueAr : sp.value}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* 5. Related Products in the same category */}
-          {relatedProducts.length > 0 && (
-            <div className="pt-10 border-t border-surface-container-high/80 space-y-6">
-              <div className="flex items-center justify-between">
-                <div>
-                  <span className="font-label-technical text-xs font-bold text-secondary uppercase tracking-wider">
-                    {isArabic ? 'أنظمة مكملة وموصى بها' : 'Recommended & Complementary Systems'}
-                  </span>
-                  <h3 className="font-headline-md text-xl sm:text-2xl font-bold text-on-surface mt-1">
-                    {isArabic ? 'منتجات ذات صلة من نفس الفئة' : 'Related Systems in Category'}
-                  </h3>
-                </div>
-                <Link
-                  href={`/products?category=${product.mainCategory}`}
-                  className="text-primary hover:underline text-xs sm:text-sm font-bold flex items-center gap-1"
-                >
-                  <span>{isArabic ? 'عرض كل الفئة' : 'View All in Category'}</span>
-                  <span className="material-symbols-outlined text-[16px]">
-                    {isArabic ? 'arrow_back' : 'arrow_forward'}
-                  </span>
-                </Link>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                {relatedProducts.map((item) => (
-                  <ProductCard key={item.slug} product={item} />
-                ))}
-              </div>
-            </div>
-          )}
         </div>
       </section>
+
+      {/* ========================================================================= */}
+      {/* 3. DOWNLOADABLE TECHNICAL RESOURCES, DATASHEETS & CERTIFICATES */}
+      {/* ========================================================================= */}
+      {resourcesList.length > 0 && (
+        <section
+          id="downloads"
+          className="w-full bg-surface py-10 sm:py-16 border-b border-surface-container-high/80 relative"
+        >
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
+            {/* Header & Subtitle */}
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary/15 border border-secondary/30 text-secondary font-label-technical text-xs font-bold uppercase tracking-wider">
+                  <span className="material-symbols-outlined text-base">download_for_offline</span>
+                  <span>
+                    {isArabic
+                      ? 'المواصفات الفنية والمخططات • TECHNICAL RESOURCES'
+                      : 'TECHNICAL DOCUMENTATION // ARCHITECTURAL SPECS'}
+                  </span>
+                </div>
+                <h2 className="font-headline-lg text-2xl sm:text-3xl md:text-4xl font-bold text-on-surface">
+                  {isArabic
+                    ? 'الكتالوجات الفنية وشهادات الاعتماد المعتمدة'
+                    : 'Downloadable Datasheets, Certificates & BIM Models'}
+                </h2>
+                <p className="font-body-md text-sm sm:text-base text-tertiary max-w-2xl leading-relaxed">
+                  {isArabic
+                    ? 'قم بتحميل المواصفات الهندسية الكاملة، وشهادات مطابقة الكود السعودي (SASO & SBC)، ومخططات CAD/BIM لمشروعك السكني أو التجاري.'
+                    : 'Download complete technical datasheets, official SASO and Saudi Building Code certificates of conformity, and Revit BIM models for your project.'}
+                </p>
+              </div>
+
+              {/* Quick Total Count Badge */}
+              <div className="font-label-technical text-xs px-3.5 py-2 rounded-full bg-surface-container-low border border-surface-container-high text-on-surface font-semibold flex items-center gap-2 self-start md:self-end shadow-2xs">
+                <span className="material-symbols-outlined text-primary text-[18px]">verified_user</span>
+                <span>
+                  {resourcesList.length} {isArabic ? 'وثائق رسمية للتحميل' : 'Official Documents'}
+                </span>
+              </div>
+            </div>
+
+            {/* Category Filter Tabs: dynamically show only existing resource categories */}
+            {dynamicTabs.length > 0 && (
+              <div className="flex items-center gap-2 overflow-x-auto no-scrollbar py-1">
+                {dynamicTabs.map((tab) => {
+                  const isSelected = activeResourceFilter === tab.id;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      onClick={() => setActiveResourceFilter(tab.id)}
+                      className={`inline-flex items-center gap-2 px-4 py-2 min-h-[40px] rounded-full text-xs font-label-technical font-bold transition-all whitespace-nowrap cursor-pointer shrink-0 border ${
+                        isSelected
+                          ? 'bg-primary-container text-white border-primary shadow-sm ring-2 ring-primary/30'
+                          : 'bg-surface-container-low hover:bg-surface-container text-on-surface border-surface-container-high/80'
+                      }`}
+                    >
+                      <span className="material-symbols-outlined text-[16px]">{tab.icon}</span>
+                      <span>{isArabic ? tab.labelAr : tab.labelEn}</span>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+
+            {/* Resources Cards Grid */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {filteredResources.map((res, idx) => {
+                const isPdf = res.fileType === 'PDF';
+                const isCad = res.fileType === 'CAD';
+                const isCert = res.category === 'certificate';
+
+                const iconColor = isCert
+                  ? 'bg-amber-500/15 text-amber-500 border-amber-500/30'
+                  : isPdf
+                  ? 'bg-primary/15 text-primary border-primary/30'
+                  : isCad
+                  ? 'bg-cyan-500/15 text-cyan-400 border-cyan-500/30'
+                  : 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30';
+
+                const docIcon = isCert
+                  ? 'workspace_premium'
+                  : isCad
+                  ? 'architecture'
+                  : isPdf
+                  ? 'picture_as_pdf'
+                  : 'folder_zip';
+
+                return (
+                  <div
+                    key={res.id || idx}
+                    className="p-5 rounded-2xl bg-surface-container-low border border-surface-container-high/80 hover:border-secondary/50 shadow-sm hover:shadow-md transition-all flex flex-col justify-between group"
+                  >
+                    <div className="space-y-3.5">
+                      {/* Top Row: Type Icon & Size Badges */}
+                      <div className="flex items-center justify-between">
+                        <div
+                          className={`w-11 h-11 rounded-xl flex items-center justify-center border ${iconColor} shadow-2xs`}
+                        >
+                          <span className="material-symbols-outlined text-2xl">{docIcon}</span>
+                        </div>
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-label-technical text-[11px] px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-semibold border border-surface-container-high">
+                            {res.fileType} • {res.fileSize}
+                          </span>
+                        </div>
+                      </div>
+
+                      {/* Document Title */}
+                      <div className="space-y-1">
+                        <h3 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface line-clamp-2 leading-snug group-hover:text-primary transition-colors">
+                          {isArabic ? res.titleAr : res.title}
+                        </h3>
+                        <p className="font-body-sm text-[11.5px] text-tertiary">
+                          {res.badgeAr && isArabic
+                            ? res.badgeAr
+                            : res.badge
+                            ? res.badge
+                            : isArabic
+                            ? 'معتمد للاستخدام في المشروعات الهندسية'
+                            : 'Certified for engineering specifications'}
+                        </p>
+                      </div>
+                    </div>
+
+                    {/* Action Buttons: Direct Download + Preview */}
+                    <div className="pt-5 flex items-center gap-2">
+                      <a
+                        href={res.fileUrl}
+                        download
+                        className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[42px] rounded-xl bg-primary-container text-white text-xs font-label-technical font-bold hover:bg-inverse-primary active:scale-[0.98] transition-all shadow-sm text-center"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">download</span>
+                        <span>{isArabic ? 'تحميل' : 'Download'}</span>
+                      </a>
+                      <a
+                        href={res.fileUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center justify-center gap-1 px-3 py-2.5 min-h-[42px] rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface border border-surface-container-high text-xs font-label-technical font-semibold active:scale-[0.98] transition-all"
+                        aria-label="Preview Document in new tab"
+                      >
+                        <span className="material-symbols-outlined text-[16px]">visibility</span>
+                        <span className="hidden sm:inline">{isArabic ? 'معاينة' : 'Preview'}</span>
+                      </a>
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ========================================================================= */}
+      {/* 5. FULL TECHNICAL SPECIFICATIONS TABLE */}
+      {/* ========================================================================= */}
+      {activeSpecs.length > 0 && (
+        <section className="w-full bg-surface-container-lowest py-10 sm:py-14 border-b border-surface-container-high/80">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <div className="border-b border-surface-container-high pb-4">
+              <span className="font-label-technical text-xs font-bold text-primary uppercase tracking-wider block">
+                {isArabic ? 'جدول المواصفات الفنية التفصيلية' : 'Detailed Technical Specifications'}
+              </span>
+              <h3 className="font-headline-md text-xl sm:text-2xl font-bold text-on-surface mt-1">
+                {isArabic
+                  ? `مواصفات ${activeModel ? activeModel.modelCode : product.tag}`
+                  : `Specifications for ${activeModel ? activeModel.modelCode : product.tag}`}
+              </h3>
+            </div>
+
+            <div className="rounded-2xl bg-surface-container-low border border-surface-container-high overflow-hidden shadow-sm">
+              {/* Mobile swipe helper cue */}
+              <div className="sm:hidden flex items-center justify-between px-3 py-2 bg-surface-container-high/60 border-b border-surface-container-high text-[11px] text-tertiary font-label-technical">
+                <span className="flex items-center gap-1.5 text-on-surface font-semibold">
+                  <span className="material-symbols-outlined text-sm text-secondary animate-pulse">swipe</span>
+                  <span>{isArabic ? 'اسحب الجدول أفقياً للاطلاع على المواصفات' : 'Swipe table horizontally to view specs'}</span>
+                </span>
+                <span className="text-secondary font-bold font-label-metric">SBC 501</span>
+              </div>
+
+              <div className="overflow-x-auto">
+                <table className="w-full text-start text-xs sm:text-sm font-body-sm min-w-[550px]">
+                  <thead>
+                    <tr className="bg-surface-container border-b border-surface-container-high text-on-surface font-label-technical text-xs">
+                      <th className="py-3.5 px-4 sm:px-6 text-start font-bold uppercase tracking-wider w-1/3">
+                        {isArabic ? 'المعيار / الخاصية الهندسية' : 'Engineering Parameter'}
+                      </th>
+                      <th className="py-3.5 px-4 sm:px-6 text-start font-bold uppercase tracking-wider">
+                        {isArabic ? 'القيمة والمواصفة المعتمدة' : 'Certified Specification Value'}
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-surface-container-high/60">
+                    {activeSpecs.map((sp, idx) => (
+                      <tr
+                        key={idx}
+                        className={idx % 2 === 0 ? 'bg-transparent' : 'bg-surface-container/30'}
+                      >
+                        <td className="py-3 px-4 sm:px-6 font-semibold text-on-surface">
+                          {isArabic ? sp.labelAr : sp.label}
+                        </td>
+                        <td className="py-3 px-4 sm:px-6 text-on-surface-variant font-mono">
+                          {isArabic ? sp.valueAr : sp.value}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {/* ========================================================================= */}
+      {/* 6. RELATED PRODUCTS IN CATEGORY */}
+      {/* ========================================================================= */}
+      {relatedProducts.length > 0 && (
+        <section className="w-full bg-surface py-10 sm:py-16">
+          <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="font-label-technical text-xs font-bold text-secondary uppercase tracking-wider">
+                  {isArabic ? 'أنظمة مكملة وموصى بها' : 'Recommended & Complementary Systems'}
+                </span>
+                <h3 className="font-headline-md text-xl sm:text-2xl font-bold text-on-surface mt-1">
+                  {isArabic ? 'منتجات ذات صلة من نفس الفئة' : 'Related Systems in Category'}
+                </h3>
+              </div>
+              <Link
+                href={`/products/category/${encodeURIComponent(product.mainCategory)}`}
+                className="text-primary hover:underline text-xs sm:text-sm font-bold flex items-center gap-1"
+              >
+                <span>{isArabic ? 'عرض كل الفئة' : 'View All in Category'}</span>
+                <span className="material-symbols-outlined text-[16px]">
+                  {isArabic ? 'arrow_back' : 'arrow_forward'}
+                </span>
+              </Link>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+              {relatedProducts.map((item) => (
+                <ProductCard key={item.slug} product={item} />
+              ))}
+            </div>
+          </div>
+        </section>
+      )}
     </div>
   );
 }
