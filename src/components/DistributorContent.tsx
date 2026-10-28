@@ -13,24 +13,28 @@ import {
   fetchDistributorRoadmap,
   fetchDistributorContact,
   fetchDistributorFaq,
+  setDistributorSections,
 } from '@/redux/pages/distributor';
 
-export default function DistributorContent() {
+export default function DistributorContent({ initialSections }: { initialSections?: Record<string, any> }) {
   const { isArabic } = useLanguage();
   const dispatch = useAppDispatch();
 
   // Redux bulk sections
   const reduxSections = useAppSelector((state) => state.distributor.sections);
 
-  // Redux dedicated section selectors with fallback to bulk sections
-  const heroSec = useAppSelector((state) => state.distributorHero.data) || reduxSections['distributor_hero'];
-  const showcaseSec = useAppSelector((state) => state.distributorShowcase.data) || reduxSections['distributor_showcase'];
-  const benefitsSec = useAppSelector((state) => state.distributorBenefits.data) || reduxSections['distributor_benefits'];
-  const roadmapSec = useAppSelector((state) => state.distributorRoadmap.data) || reduxSections['distributor_roadmap'] || reduxSections['distributor_criteria'];
-  const contactSec = useAppSelector((state) => state.distributorContact.data) || reduxSections['distributor_contact'] || reduxSections['distributor_form_config'];
-  const faqSec = useAppSelector((state) => state.distributorFaq.data) || reduxSections['distributor_faqs'];
+  // Redux dedicated section selectors with fallback to bulk sections and server initialSections
+  const heroSec = useAppSelector((state) => state.distributorHero.data) || reduxSections['distributor_hero'] || initialSections?.['distributor_hero'];
+  const showcaseSec = useAppSelector((state) => state.distributorShowcase.data) || reduxSections['distributor_showcase'] || initialSections?.['distributor_showcase'];
+  const benefitsSec = useAppSelector((state) => state.distributorBenefits.data) || reduxSections['distributor_benefits'] || initialSections?.['distributor_benefits'];
+  const roadmapSec = useAppSelector((state) => state.distributorRoadmap.data) || reduxSections['distributor_roadmap'] || reduxSections['distributor_criteria'] || initialSections?.['distributor_roadmap'] || initialSections?.['distributor_criteria'];
+  const contactSec = useAppSelector((state) => state.distributorContact.data) || reduxSections['distributor_contact'] || reduxSections['distributor_form_config'] || initialSections?.['distributor_contact'] || initialSections?.['distributor_form_config'];
+  const faqSec = useAppSelector((state) => state.distributorFaq.data) || reduxSections['distributor_faqs'] || initialSections?.['distributor_faqs'];
 
   useEffect(() => {
+    if (initialSections && Object.keys(initialSections).length > 0) {
+      dispatch(setDistributorSections(initialSections));
+    }
     dispatch(fetchDistributorSections());
     dispatch(fetchDistributorHero());
     dispatch(fetchDistributorShowcase());
@@ -38,7 +42,7 @@ export default function DistributorContent() {
     dispatch(fetchDistributorRoadmap());
     dispatch(fetchDistributorContact());
     dispatch(fetchDistributorFaq());
-  }, [dispatch]);
+  }, [dispatch, initialSections]);
 
   // Fallback defaults
   const defaultHeroMetrics = [

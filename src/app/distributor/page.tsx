@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import DistributorContent from '@/components/DistributorContent';
+import { getPageSections } from '@/lib/api';
+
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: 'كن موزعاً معتمداً | Become an Authorized Distributor | HEX Saudi Arabia',
@@ -13,6 +16,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function DistributorPage() {
-  return <DistributorContent />;
+export default async function DistributorPage() {
+  const initialSections = await getPageSections('distributor');
+  return <DistributorContent initialSections={initialSections} />;
 }

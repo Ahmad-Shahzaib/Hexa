@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import ContactContent from '@/components/ContactContent';
+import { getPageSections } from '@/lib/api';
+
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: 'اتصل بنا وحجز استشارة | Contact Us | HEX Industrial KSA',
@@ -13,6 +16,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ContactPage() {
-  return <ContactContent />;
+export default async function ContactPage() {
+  const initialSections = await getPageSections('contact');
+  return <ContactContent initialSections={initialSections} />;
 }
