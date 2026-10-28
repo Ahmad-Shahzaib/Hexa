@@ -11,6 +11,7 @@ import CfmCalculatorEngine from '@/components/CfmCalculatorEngine';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import {
   fetchHomeSections,
+  setHomeSections,
   fetchHeroSection,
   fetchFeaturedProductsSection,
   fetchPillarsSection,
@@ -24,23 +25,26 @@ import {
   submitHomeConsultation,
 } from '@/redux/pages/home';
 
-export default function ArabicHome() {
+export default function ArabicHome({ initialSections }: { initialSections?: Record<string, PageSectionItem> } = {}) {
   const dispatch = useAppDispatch();
   const reduxSections = useAppSelector((state) => state.home.sections);
 
-  // Redux dedicated section selectors with fallback to bulk sections
-  const hero = useAppSelector((state) => state.homeHero.data) || reduxSections['home_hero'];
-  const featuredProducts = useAppSelector((state) => state.homeFeaturedProducts.data) || reduxSections['home_featured_products'];
-  const pillars = useAppSelector((state) => state.homePillars.data) || reduxSections['home_engineering_pillars'];
-  const water = useAppSelector((state) => state.homeWaterSystems.data) || reduxSections['home_water_systems'];
-  const vent = useAppSelector((state) => state.homeInternalVentilation.data) || reduxSections['home_internal_ventilation'];
-  const hoods = useAppSelector((state) => state.homeKitchenHoods.data) || reduxSections['home_kitchen_hoods'];
-  const roof = useAppSelector((state) => state.homeRoofFans.data) || reduxSections['home_roof_fans'];
-  const cfm = useAppSelector((state) => state.homeCfmTeaser.data) || reduxSections['home_cfm_calculator_teaser'];
-  const warranty = useAppSelector((state) => state.homeWarrantySeal.data) || reduxSections['home_warranty_seal'];
-  const consult = useAppSelector((state) => state.homeConsultation.data) || reduxSections['home_consultation_form'];
+  // Redux dedicated section selectors with fallback to bulk sections and server initialSections
+  const hero = useAppSelector((state) => state.homeHero.data) || reduxSections['home_hero'] || initialSections?.['home_hero'];
+  const featuredProducts = useAppSelector((state) => state.homeFeaturedProducts.data) || reduxSections['home_featured_products'] || initialSections?.['home_featured_products'];
+  const pillars = useAppSelector((state) => state.homePillars.data) || reduxSections['home_engineering_pillars'] || initialSections?.['home_engineering_pillars'];
+  const water = useAppSelector((state) => state.homeWaterSystems.data) || reduxSections['home_water_systems'] || initialSections?.['home_water_systems'];
+  const vent = useAppSelector((state) => state.homeInternalVentilation.data) || reduxSections['home_internal_ventilation'] || initialSections?.['home_internal_ventilation'];
+  const hoods = useAppSelector((state) => state.homeKitchenHoods.data) || reduxSections['home_kitchen_hoods'] || initialSections?.['home_kitchen_hoods'];
+  const roof = useAppSelector((state) => state.homeRoofFans.data) || reduxSections['home_roof_fans'] || initialSections?.['home_roof_fans'];
+  const cfm = useAppSelector((state) => state.homeCfmTeaser.data) || reduxSections['home_cfm_calculator_teaser'] || initialSections?.['home_cfm_calculator_teaser'];
+  const warranty = useAppSelector((state) => state.homeWarrantySeal.data) || reduxSections['home_warranty_seal'] || initialSections?.['home_warranty_seal'];
+  const consult = useAppSelector((state) => state.homeConsultation.data) || reduxSections['home_consultation_form'] || initialSections?.['home_consultation_form'];
 
   useEffect(() => {
+    if (initialSections && Object.keys(initialSections).length > 0) {
+      dispatch(setHomeSections(initialSections));
+    }
     dispatch(fetchHomeSections());
     dispatch(fetchHeroSection());
     dispatch(fetchFeaturedProductsSection());
@@ -286,19 +290,20 @@ export default function ArabicHome() {
       </section>
 
       {/* ================= SECTION 1: TRUST & DEPTH ================= */}
+      {(!pillars || pillars.is_active !== false) && (
       <section className="w-full bg-surface-container/60 dark:bg-surface-container-low/70 py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 border border-secondary/30 text-secondary font-label-technical text-xs font-bold uppercase tracking-wider mb-2">
                 <span className="material-symbols-outlined text-sm">verified</span>
-                <span>النزاهة الهندسية // الاعتماد الصناعي ومطابقة المواصفات</span>
+                <span>{pillars?.subtitle_ar || pillars?.subtitle || 'النزاهة الهندسية // الاعتماد الصناعي ومطابقة المواصفات'}</span>
               </div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                {pillars?.title_ar || 'نؤمن بأن جودة الاختيار تعتمد على عمق التجربة'}
+                {pillars?.title_ar || pillars?.title || 'نؤمن بأن جودة الاختيار تعتمد على عمق التجربة'}
               </h2>
               <p className="font-body-md text-body-md text-tertiary mt-1">
-                {pillars?.subtitle_ar || 'أكثر من 1,500 مشروع نوعي في مختلف مدن المملكة، من الرياض وجدة والدمام إلى نيوم.'}
+                {pillars?.content_ar || pillars?.content || pillars?.subtitle_ar || 'أكثر من 1,500 مشروع نوعي في مختلف مدن المملكة، من الرياض وجدة والدمام إلى نيوم.'}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -310,99 +315,74 @@ export default function ArabicHome() {
 
           {/* Trust Badges & Metrics Grid */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4 md:gap-space-md">
-            <div className="bg-surface-container-lowest p-3 sm:p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex flex-col sm:flex-row items-start gap-2 sm:gap-space-sm">
-              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-xl sm:text-2xl">approval</span>
+            {(pillars?.meta?.badges && Array.isArray(pillars.meta.badges) && pillars.meta.badges.length > 0
+              ? pillars.meta.badges
+              : [
+                  { icon: 'approval', title_ar: 'اعتماد استشاري', desc_ar: 'معتمد لدى كبرى المكاتب الاستشارية والهندسية السعودية.' },
+                  { icon: 'verified_user', title_ar: 'مطابقة SASO', desc_ar: 'مطابق لكافة اللوائح الفنية لهيئة المواصفات السعودية.' },
+                  { icon: 'inventory_2', title_ar: 'توريد مباشر', desc_ar: 'مستودعات مركزية في الرياض وجدة والدمام لتوريد فوري.' },
+                  { icon: 'military_tech', title_ar: 'ستانلس ستيل 304', desc_ar: 'سبيكة مقاومة للأملاح والصدأ تدوم لعقود.' },
+                ]
+            ).map((badge: any, idx: number) => (
+              <div
+                key={idx}
+                className="bg-surface-container-lowest p-3 sm:p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex flex-col sm:flex-row items-start gap-2 sm:gap-space-sm"
+              >
+                <div
+                  className={`w-9 h-9 sm:w-12 sm:h-12 rounded-lg ${
+                    idx % 2 === 0 ? 'bg-secondary/10 text-secondary' : 'bg-primary-container/15 text-primary-container'
+                  } flex items-center justify-center shrink-0`}
+                >
+                  <span className="material-symbols-outlined text-xl sm:text-2xl">{badge.icon || 'verified_user'}</span>
+                </div>
+                <div className="min-w-0">
+                  <h3 className="font-headline-sm text-xs sm:text-headline-sm text-on-surface font-bold leading-tight">
+                    {badge.title_ar || badge.title_en || badge.title}
+                  </h3>
+                  <p className="font-body-sm text-[11px] sm:text-body-sm text-tertiary mt-0.5 sm:mt-1 leading-snug line-clamp-3 sm:line-clamp-none">
+                    {badge.desc_ar || badge.desc_en || badge.desc}
+                  </p>
+                </div>
               </div>
-              <div className="min-w-0">
-                <h3 className="font-headline-sm text-xs sm:text-headline-sm text-on-surface font-bold leading-tight">اعتماد استشاري</h3>
-                <p className="font-body-sm text-[11px] sm:text-body-sm text-tertiary mt-0.5 sm:mt-1 leading-snug line-clamp-3 sm:line-clamp-none">
-                  معتمد لدى كبرى المكاتب الاستشارية والهندسية السعودية.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-surface-container-lowest p-3 sm:p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex flex-col sm:flex-row items-start gap-2 sm:gap-space-sm">
-              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-lg bg-primary-container/15 text-primary-container flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-xl sm:text-2xl">verified_user</span>
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-headline-sm text-xs sm:text-headline-sm text-on-surface font-bold leading-tight">مطابقة SASO</h3>
-                <p className="font-body-sm text-[11px] sm:text-body-sm text-tertiary mt-0.5 sm:mt-1 leading-snug line-clamp-3 sm:line-clamp-none">
-                  مطابق لكافة اللوائح الفنية لهيئة المواصفات السعودية.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-surface-container-lowest p-3 sm:p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex flex-col sm:flex-row items-start gap-2 sm:gap-space-sm">
-              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-lg bg-secondary/10 text-secondary flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-xl sm:text-2xl">inventory_2</span>
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-headline-sm text-xs sm:text-headline-sm text-on-surface font-bold leading-tight">توريد مباشر</h3>
-                <p className="font-body-sm text-[11px] sm:text-body-sm text-tertiary mt-0.5 sm:mt-1 leading-snug line-clamp-3 sm:line-clamp-none">
-                  مستودعات مركزية في الرياض وجدة والدمام لتوريد فوري.
-                </p>
-              </div>
-            </div>
-
-            <div className="bg-surface-container-lowest p-3 sm:p-space-md rounded-xl shadow-sm hover:shadow-md border border-surface-container-high/80 hover:border-secondary/40 transition-all flex flex-col sm:flex-row items-start gap-2 sm:gap-space-sm">
-              <div className="w-9 h-9 sm:w-12 sm:h-12 rounded-lg bg-primary-container/15 text-primary-container flex items-center justify-center shrink-0">
-                <span className="material-symbols-outlined text-xl sm:text-2xl">military_tech</span>
-              </div>
-              <div className="min-w-0">
-                <h3 className="font-headline-sm text-xs sm:text-headline-sm text-on-surface font-bold leading-tight">ستانلس ستيل 304</h3>
-                <p className="font-body-sm text-[11px] sm:text-body-sm text-tertiary mt-0.5 sm:mt-1 leading-snug line-clamp-3 sm:line-clamp-none">
-                  سبيكة مقاومة للأملاح والصدأ تدوم لعقود.
-                </p>
-              </div>
-            </div>
+            ))}
           </div>
 
           {/* Core Component Showcase Strip */}
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-2 sm:gap-space-sm pt-1 sm:pt-2">
-            <div className="bg-surface-container-lowest/80 p-2 sm:p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-2 sm:gap-3 min-w-0">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded bg-surface-container flex items-center justify-center text-primary-container shrink-0">
-                <span className="material-symbols-outlined text-lg sm:text-2xl">filter_alt</span>
+            {(pillars?.meta?.components_strip && Array.isArray(pillars.meta.components_strip) && pillars.meta.components_strip.length > 0
+              ? pillars.meta.components_strip
+              : [
+                  { icon: 'filter_alt', title_ar: 'فلاتر مياه ذكية', sub_ar: 'تنقية ميكرونية 5 مراحل' },
+                  { icon: 'mode_fan', title_ar: 'مراوح سحب سقفية', sub_ar: 'محركات صامتة EC' },
+                  { icon: 'volume_off', title_ar: 'مواسير عزل صوتي', sub_ar: 'ثلاثية الطبقات وكاتمة للصوت' },
+                  { icon: 'grid_view', title_ar: 'صفايات أرضية فاخرة', sub_ar: 'صمام مغناطيسي مانع للروائح' },
+                ]
+            ).map((comp: any, idx: number) => (
+              <div
+                key={idx}
+                className="bg-surface-container-lowest/80 p-2 sm:p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-2 sm:gap-3 min-w-0"
+              >
+                <div
+                  className={`w-8 h-8 sm:w-10 sm:h-10 rounded bg-surface-container flex items-center justify-center ${
+                    idx % 2 === 0 ? 'text-primary-container' : 'text-secondary'
+                  } shrink-0`}
+                >
+                  <span className="material-symbols-outlined text-lg sm:text-2xl">{comp.icon || 'grid_view'}</span>
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-bold truncate">
+                    {comp.title_ar || comp.title_en || comp.title}
+                  </span>
+                  <span className="font-label-metric text-[9px] sm:text-label-metric text-tertiary truncate">
+                    {comp.sub_ar || comp.sub_en || comp.sub}
+                  </span>
+                </div>
               </div>
-              <div className="flex flex-col min-w-0">
-                <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-bold truncate">فلاتر مياه ذكية</span>
-                <span className="font-label-metric text-[9px] sm:text-label-metric text-tertiary truncate">تنقية ميكرونية 5 مراحل</span>
-              </div>
-            </div>
-
-            <div className="bg-surface-container-lowest/80 p-2 sm:p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-2 sm:gap-3 min-w-0">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded bg-surface-container flex items-center justify-center text-secondary shrink-0">
-                <span className="material-symbols-outlined text-lg sm:text-2xl">mode_fan</span>
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-bold truncate">مراوح سحب سقفية</span>
-                <span className="font-label-metric text-[9px] sm:text-label-metric text-tertiary truncate">محركات صامتة EC</span>
-              </div>
-            </div>
-
-            <div className="bg-surface-container-lowest/80 p-2 sm:p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-2 sm:gap-3 min-w-0">
-              <div className="w-8 h-8 sm:w-10 sm:h-10 rounded bg-surface-container flex items-center justify-center text-primary-container shrink-0">
-                <span className="material-symbols-outlined text-lg sm:text-2xl">volume_off</span>
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-bold truncate">مواسير عزل صوتي</span>
-                <span className="font-label-metric text-[9px] sm:text-label-metric text-tertiary truncate">ثلاثية الطبقات وكاتمة للصوت</span>
-              </div>
-            </div>
-
-            <div className="bg-surface-container-lowest/80 p-2 sm:p-space-sm rounded-lg border border-surface-container-high/70 hover:border-primary/30 shadow-2xs transition-all flex items-center gap-2 sm:gap-3 min-w-0">
-              <div className="w-10 h-10 rounded bg-surface-container flex items-center justify-center text-secondary shrink-0">
-                <span className="material-symbols-outlined text-lg sm:text-2xl">grid_view</span>
-              </div>
-              <div className="flex flex-col min-w-0">
-                <span className="font-body-sm text-xs sm:text-body-sm text-on-surface font-bold truncate">صفايات أرضية فاخرة</span>
-                <span className="font-label-metric text-[9px] sm:text-label-metric text-tertiary truncate">صمام مغناطيسي مانع للروائح</span>
-              </div>
-            </div>
+            ))}
           </div>
         </div>
       </section>
+      )}
 
       {/* ================= SECTION 2: LATEST PRODUCTS & SYSTEMS ================= */}
       <section className="w-full bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/70 relative" id="products-showcase">
@@ -597,6 +577,121 @@ export default function ArabicHome() {
         </div>
       </section>
 
+      {/* ================= SECTION: WATER SYSTEMS ================= */}
+      {(!water || water.is_active !== false) && (
+      <section className="w-full bg-surface-container/40 dark:bg-surface-container-low/60 py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
+        <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
+            <div>
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-600 dark:text-cyan-400 font-label-technical text-xs font-bold uppercase tracking-wider mb-2">
+                <span className="material-symbols-outlined text-sm">water_drop</span>
+                <span>{water?.subtitle_ar || water?.subtitle || 'HYDRAULIC ENGINEERING // PRECISION SUS 304 DRAINAGE'}</span>
+              </div>
+              <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
+                {water?.title_ar || water?.title || 'أنظمة تدفق المياه والضخ الذكي والصرف الهندسي'}
+              </h2>
+              <p className="font-body-md text-body-md text-tertiary mt-1 max-w-3xl">
+                {water?.content_ar || water?.content || 'مضخات تردد متغير VFD ذكية توفر ضغطاً ثابتاً ومحطات تنقية نانوية متطورة وصفايات ستانلس ستيل 304 غير قابلة للصدأ.'}
+              </p>
+            </div>
+            <div className="flex items-center gap-2">
+              <span className="font-label-metric text-label-metric px-3.5 py-1.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-bold border border-cyan-500/30">
+                {water?.meta?.pump_technology || 'Smart Inverter VFD'}
+              </span>
+            </div>
+          </div>
+
+          {/* 4 Water Products Grid */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-space-md">
+            {(water?.meta?.products && Array.isArray(water.meta.products) && water.meta.products.length > 0
+              ? water.meta.products
+              : [
+                  {
+                    image: '/assets/drain.webp',
+                    badge: 'SS 304 GRADE',
+                    title_ar: 'صفايات أرضية فاخرة ستانلس ستيل 304',
+                    desc_ar: 'مزوّدة بصمام مغناطيسي يمنع ارتداد الروائح والحشرات تماماً، مع تدفق تصريف عالٍ يصل إلى 60 لتر/دقيقة.',
+                    link: '/products/hexdrainer-dual-face',
+                  },
+                  {
+                    image: '/assets/filter.webp',
+                    badge: '5-STAGE NANO',
+                    title_ar: 'فلاتر تنقية ومعالجة مركزية متعددة المراحل',
+                    desc_ar: 'تنقية ميكرونية شاملة من الشوائب والكلور والمعادن الثقيلة، تحمي تمديدات المبنى وأجهزته من الترسبات.',
+                    link: '/products/hextank-water-filtration',
+                  },
+                  {
+                    image: '/assets/pump.webp',
+                    badge: 'INVERTER VFD',
+                    title_ar: 'مضخات رفع وضغط ذكية فائقة الهدوء',
+                    desc_ar: 'محرك بتردد متغير (VFD) يضبط ضغط الماء تلقائياً حسب الاستهلاك، بتوفير في الكهرباء يصل إلى 50%.',
+                    link: '/products/hex-water-pumps',
+                  },
+                  {
+                    image: '/assets/heater.webp',
+                    badge: 'INSTANT 85°C',
+                    title_ar: 'سخانات مياه ذكية وفورية عالية الكفاءة',
+                    desc_ar: 'تسخين فوري بالطلب يقلل الهدر الحراري بنسبة 60% مع شاشة لمس للتحكم الدقيق بدرجة الحرارة.',
+                    link: '/products/hex-instant-water-heaters',
+                  },
+                ]
+            ).map((prod: any, idx: number) => {
+              const navKey = prod.link ? prod.link.replace('/products/', '') : `water-${idx}`;
+              return (
+                <div
+                  key={idx}
+                  className="bg-surface-container-lowest rounded-xl overflow-hidden shadow-sm hover:shadow-xl border border-surface-container-high/80 hover:border-cyan-500/40 flex flex-col justify-between group transition-all duration-300"
+                >
+                  <div>
+                    <div className="relative w-full aspect-[4/3] bg-surface-container-high overflow-hidden">
+                      <LazyImage
+                        src={prod.image || '/assets/drain.webp'}
+                        alt={prod.title_ar || prod.title || 'Water System Product'}
+                        fill
+                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                      />
+                      {prod.badge && (
+                        <span className="absolute top-2.5 right-2.5 font-label-metric text-[10px] px-2 py-0.5 rounded bg-surface-container-lowest/90 text-cyan-600 dark:text-cyan-400 font-bold backdrop-blur-sm border border-cyan-500/20">
+                          {prod.badge}
+                        </span>
+                      )}
+                    </div>
+                    <div className="p-3.5 space-y-1.5">
+                      <h3 className="font-headline-sm text-sm sm:text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors line-clamp-1">
+                        {prod.title_ar || prod.title_en || prod.title}
+                      </h3>
+                      <p className="font-body-sm text-xs text-tertiary line-clamp-2 leading-relaxed">
+                        {prod.desc_ar || prod.desc_en || prod.desc}
+                      </p>
+                    </div>
+                  </div>
+                  <div className="p-3.5 pt-0">
+                    <Link
+                      href={prod.link || '/products'}
+                      onClick={() => setNavigatingSlug(navKey)}
+                      className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-surface-container hover:bg-surface-container-high border border-surface-container-high/80 text-on-surface font-body-sm text-xs font-semibold transition-all group-hover:border-primary/30"
+                    >
+                      {navigatingSlug === navKey ? (
+                        <>
+                          <Loader2 className="w-3.5 h-3.5 animate-spin text-primary shrink-0" />
+                          <span>جاري التحميل...</span>
+                        </>
+                      ) : (
+                        <>
+                          <span>عرض التفاصيل الفنية</span>
+                          <span className="material-symbols-outlined text-sm">arrow_back</span>
+                        </>
+                      )}
+                    </Link>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+      )}
+
       {/* ================= SECTION 3: INTERNAL VENTILATION ================= */}
       <section className="w-full bg-gradient-to-b from-surface-container-low via-surface-container/50 to-surface-container-low dark:from-surface-container-lowest dark:via-surface-container-low/80 dark:to-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/80 relative overflow-hidden">
         {/* Ambient Laboratory Accents */}
@@ -680,9 +775,9 @@ export default function ArabicHome() {
                             {m.tag_ar || m.tag_en}
                           </span>
                         </div>
-                        <p className="text-[11px] text-tertiary mt-1 truncate">
+                        <span className="block text-[11px] text-tertiary mt-1 truncate">
                           {m.spec_ar || m.spec_en}
-                        </p>
+                        </span>
                       </Link>
                     ))}
                   </div>
@@ -1019,7 +1114,21 @@ export default function ArabicHome() {
           </div>
 
           {/* Technical Comparison Table */}
-          <div className="bg-surface-container-lowest rounded-xl overflow-hidden shadow-lg border border-surface-container-high/80">
+          <div className="space-y-space-sm pt-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <span className="font-label-technical text-xs font-bold text-secondary uppercase tracking-wider block">
+                  {reduxSections['home_technical_table']?.subtitle_ar || 'SBC 501 / SASO VERIFIED SPECIFICATIONS'}
+                </span>
+                <h3 className="font-headline-md text-headline-md text-on-surface font-bold mt-1">
+                  {reduxSections['home_technical_table']?.title_ar || 'جدول المقارنة الفنية لموديلات مراوح وشفاطات HEX'}
+                </h3>
+              </div>
+              <span className="font-label-metric text-xs px-3 py-1 rounded-full bg-surface-container text-tertiary font-semibold self-start sm:self-auto">
+                {reduxSections['home_technical_table']?.content_ar ? 'بيانات هندسية معتمدة' : 'Official Benchmark Matrix'}
+              </span>
+            </div>
+            <div className="bg-surface-container-lowest rounded-xl overflow-hidden shadow-lg border border-surface-container-high/80">
             {/* Mobile swipe helper cue */}
             <div className="sm:hidden flex items-center justify-between px-3 py-2 bg-surface-container-high/60 border-b border-surface-container-high text-[11px] text-tertiary font-label-technical">
               <span className="flex items-center gap-1.5 text-on-surface font-semibold">
@@ -1061,6 +1170,7 @@ export default function ArabicHome() {
                 </tbody>
               </table>
             </div>
+          </div>
           </div>
         </div>
       </section>

@@ -3,10 +3,12 @@
 import React, { useState } from 'react';
 import Image, { ImageProps } from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
+import { resolveMediaUrl } from '@/lib/api';
 
 export interface LazyImageProps extends Omit<ImageProps, 'onLoad'> {
   wrapperClassName?: string;
   showSkeleton?: boolean;
+  fallbackSrc?: string;
 }
 
 /**
@@ -22,11 +24,17 @@ export default function LazyImage({
   className = '',
   wrapperClassName = '',
   showSkeleton = true,
+  fallbackSrc = '/assets/hero.webp',
   priority = false,
   sizes,
   ...rest
 }: LazyImageProps) {
   const [isLoaded, setIsLoaded] = useState(false);
+  const [hasError, setHasError] = useState(false);
+
+  const rawSrc = typeof src === 'string' ? src : '';
+  const resolvedSrc = rawSrc ? resolveMediaUrl(rawSrc) : src;
+  const finalSrc = hasError ? fallbackSrc : (resolvedSrc || fallbackSrc);
 
   return (
     <div
@@ -42,7 +50,7 @@ export default function LazyImage({
       )}
 
       <Image
-        src={src}
+        src={finalSrc}
         alt={alt}
         fill={fill}
         width={width}
@@ -51,6 +59,10 @@ export default function LazyImage({
         loading={priority ? undefined : 'lazy'}
         sizes={sizes || (fill ? '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw' : undefined)}
         onLoad={() => setIsLoaded(true)}
+        onError={() => {
+          setHasError(true);
+          setIsLoaded(true);
+        }}
         className={`${className} transition-opacity duration-500 ease-in-out ${
           isLoaded ? 'opacity-100' : 'opacity-0'
         }`}

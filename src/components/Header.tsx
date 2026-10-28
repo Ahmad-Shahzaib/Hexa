@@ -5,22 +5,26 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
-import { NavigationHeaderData } from '@/lib/api';
-import { mainCategories } from '@/data/products';
+import { NavigationHeaderData, resolveMediaUrl } from '@/lib/api';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { fetchHomeNav } from '@/redux/pages/home/thunks/homeNavThunk';
+import { fetchCategories } from '@/redux/pages/products';
 
 export default function Header() {
   const pathname = usePathname();
   const { setLanguage, isArabic } = useLanguage();
   const dispatch = useAppDispatch();
   const navData = useAppSelector((state) => state.homeNav.data);
+  const apiCategories = useAppSelector((state) => state.productsCategories?.items || []);
+
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
+  const [logoError, setLogoError] = useState(false);
 
   useEffect(() => {
     dispatch(fetchHomeNav());
+    dispatch(fetchCategories());
   }, [dispatch]);
 
   // Automatically close mobile menu on route changes
@@ -108,6 +112,7 @@ export default function Header() {
   };
 
   interface NavLinkItem {
+    key: string;
     ar: string;
     en: string;
     href: string;
@@ -115,17 +120,17 @@ export default function Header() {
   }
 
   const defaultLinks: NavLinkItem[] = [
-    { ar: 'الرئيسية', en: 'Home', href: '/' },
-    { ar: 'حول HEX', en: 'About', href: '/about' },
-    { ar: 'المشاريع', en: 'Projects', href: '/projects' },
-    { ar: 'المنتجات', en: 'Products', href: '/products' },
-    { ar: 'كن موزعاً', en: 'Become a Distributor', href: '/distributor' },
-    { ar: 'حاسبة CFM', en: 'CFM Calculator', href: '/cfm-calculator' },
-    { ar: 'اتصل بنا', en: 'Contact Us', href: '/contact' },
+    { key: 'nav_home', ar: 'الرئيسية', en: 'Home', href: '/' },
+    { key: 'nav_about', ar: 'حول HEX', en: 'About', href: '/about' },
+    { key: 'nav_projects', ar: 'المشاريع', en: 'Projects', href: '/projects' },
+    { key: 'nav_products', ar: 'المنتجات', en: 'Products', href: '/products' },
+    { key: 'nav_distributor', ar: 'كن موزعاً', en: 'Become a Distributor', href: '/distributor' },
+    { key: 'nav_cfm', ar: 'حاسبة CFM', en: 'CFM Calculator', href: '/cfm-calculator' },
+    { key: 'nav_contact', ar: 'اتصل بنا', en: 'Contact Us', href: '/contact' },
   ];
 
-  const navLinks = navData?.menu_items && navData.menu_items.length > 0
-    ? navData.menu_items.map((item) => {
+  const navLinks: NavLinkItem[] = navData?.menu_items && navData.menu_items.length > 0
+    ? navData.menu_items.map((item, idx) => {
         const titleEn = item.title_en || '';
         const titleAr = item.title_ar || '';
         let url = item.url || '/';
@@ -140,6 +145,7 @@ export default function Header() {
         }
 
         return {
+          key: item.key || `nav_${idx}_${url}`,
           ar: titleAr,
           en: titleEn,
           href: url,
@@ -153,7 +159,21 @@ export default function Header() {
     ? (navData?.action_buttons?.quote_pill?.title_ar || 'طلب تسعيرة')
     : (navData?.action_buttons?.quote_pill?.title_en || 'Request a Quote');
   const quoteUrl = navData?.action_buttons?.quote_pill?.url || '/contact';
-  const brandLogo = (isDark ? navData?.brand?.logo_dark : navData?.brand?.logo_light) || '/assets/hex-logo.png';
+  const rawLogo = (isDark ? navData?.brand?.logo_dark : navData?.brand?.logo_light) || '/assets/hex-logo.png';
+  const brandLogo = resolveMediaUrl(rawLogo) || '/assets/hex-logo.png';
+
+  useEffect(() => {
+    setLogoError(false);
+  }, [brandLogo]);
+
+  // 100% Dynamic CMS Categories in Navbar (No static data fallback)
+  const categoriesList = (apiCategories || []).map((c: any) => ({
+    id: c.slug || String(c.id),
+    nameAr: c.name_ar || c.name || '',
+    nameEn: c.name_en || c.name || '',
+    icon: c.icon && !c.icon.includes(' ') && c.icon.length < 25 ? c.icon : 'category',
+    count: c.products_count !== undefined ? c.products_count : null,
+  }));
 
   const isActive = (href: string) => {
     if (href === '/') return pathname === '/';
@@ -189,11 +209,12 @@ export default function Header() {
           <Link href="/" className="flex items-center gap-2 group shrink-0">
             <Image
               alt="HEX"
-              src={brandLogo}
+              src={logoError ? '/assets/hex-logo.png' : brandLogo}
               width={120}
               height={32}
               className="h-6 sm:h-7 2xl:h-8 w-auto object-contain"
               priority
+              onError={() => setLogoError(true)}
             />
           </Link>
 
@@ -211,7 +232,7 @@ export default function Header() {
 
               if (isProducts) {
                 return (
-                  <div key={item.href + item.en} className="relative group/mega">
+                  <div key={item.key || item.href} className="relative group/mega">
                     <Link
                       href="/products"
                       className={linkClasses}
@@ -244,22 +265,24 @@ export default function Header() {
                           <span>{isArabic ? 'جميع المنتجات والأنظمة' : 'All Products & Systems'}</span>
                         </Link>
                         <div className="h-px bg-surface-container-high my-1"></div>
-                        {mainCategories.map((mc) => (
+                        {categoriesList.map((mc) => (
                           <Link
                             key={mc.id}
-                            href={`/products?category=${mc.id}`}
+                            href={`/products/category/${encodeURIComponent(mc.id)}`}
                             className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl hover:bg-surface-container text-xs transition-colors group/item"
                           >
-                            <span className="w-7 h-7 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center group-hover/item:text-primary group-hover/item:bg-primary/10 transition-colors">
+                            <span className="w-7 h-7 rounded-lg bg-surface-container-high text-secondary flex items-center justify-center group-hover/item:text-primary group-hover/item:bg-primary/10 transition-colors shrink-0">
                               <span className="material-symbols-outlined text-[16px]">{mc.icon}</span>
                             </span>
-                            <div className="flex flex-col">
-                              <span className="font-bold text-on-surface group-hover/item:text-primary transition-colors">
+                            <div className="flex flex-col min-w-0">
+                              <span className="font-bold text-on-surface group-hover/item:text-primary transition-colors truncate">
                                 {isArabic ? mc.nameAr : mc.nameEn}
                               </span>
-                              <span className="font-label-metric text-[10px] text-tertiary">
-                                {mc.subcategories.length} {isArabic ? 'فئات فرعية' : 'Subcategories'}
-                              </span>
+                              {mc.count !== null && (
+                                <span className="font-label-metric text-[10px] text-tertiary">
+                                  {mc.count} {isArabic ? 'منتجات' : 'Products'}
+                                </span>
+                              )}
                             </div>
                           </Link>
                         ))}
@@ -271,7 +294,7 @@ export default function Header() {
 
               return (
                 <Link
-                  key={item.href + item.en}
+                  key={item.key || item.href}
                   href={item.href}
                   className={linkClasses}
                 >
@@ -372,7 +395,7 @@ export default function Header() {
       {mobileOpen && (
         <nav
           aria-label="Mobile Navigation"
-          className="fixed top-16 sm:top-20 inset-x-0 z-50 xl:hidden border-b border-surface-container-high/80 bg-surface-container-lowest/98 backdrop-blur-2xl shadow-2xl rounded-b-3xl max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain animate-in slide-in-from-top-2 duration-200"
+          className="fixed top-16 sm:top-20 inset-x-0 z-50 xl:hidden border-b border-surface-container-high bg-white dark:bg-surface-container-lowest shadow-2xl rounded-b-3xl max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain animate-in slide-in-from-top-2 duration-200"
         >
           <div className="max-w-[1440px] mx-auto px-4 py-4 flex flex-col gap-1.5">
             {/* Prominent Mobile Quote CTA */}
@@ -394,7 +417,7 @@ export default function Header() {
 
               if (isProducts) {
                 return (
-                  <div key={item.href + item.en} className="space-y-1">
+                  <div key={item.key || item.href} className="space-y-1">
                     <div
                       className={`px-3 py-2.5 rounded-xl font-body-md text-sm flex items-center justify-between transition-all ${
                         active
@@ -442,17 +465,24 @@ export default function Header() {
                           <span className="material-symbols-outlined text-[16px] text-primary">grid_view</span>
                           <span>{isArabic ? 'عرض جميع المنتجات والأنظمة' : 'View All Products & Systems'}</span>
                         </Link>
-                        {mainCategories.map((mc) => (
+                        {categoriesList.map((mc) => (
                           <Link
                             key={mc.id}
-                            href={`/products?category=${mc.id}`}
+                            href={`/products/category/${encodeURIComponent(mc.id)}`}
                             onClick={() => setMobileOpen(false)}
-                            className="px-3 py-2 rounded-xl text-xs font-semibold text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center gap-2.5 min-h-[36px] transition-colors"
+                            className="px-3 py-2 rounded-xl text-xs font-semibold text-on-surface-variant hover:text-primary hover:bg-surface-container flex items-center justify-between gap-2.5 min-h-[36px] transition-colors"
                           >
-                            <span className="material-symbols-outlined text-[16px] text-secondary">
-                              {mc.icon}
-                            </span>
-                            <span>{isArabic ? mc.nameAr : mc.nameEn}</span>
+                            <div className="flex items-center gap-2.5 truncate">
+                              <span className="material-symbols-outlined text-[16px] text-secondary">
+                                {mc.icon}
+                              </span>
+                              <span className="truncate">{isArabic ? mc.nameAr : mc.nameEn}</span>
+                            </div>
+                            {mc.count !== null && (
+                              <span className="text-[10px] font-mono text-tertiary px-1.5 py-0.5 rounded bg-surface-container-high/60 shrink-0">
+                                {mc.count}
+                              </span>
+                            )}
                           </Link>
                         ))}
                       </div>
@@ -463,7 +493,7 @@ export default function Header() {
 
               return (
                 <Link
-                  key={item.href + item.en}
+                  key={item.key || item.href}
                   href={item.href}
                   onClick={() => setMobileOpen(false)}
                   className={`px-3 py-2.5 rounded-xl font-body-md text-sm flex items-center justify-between transition-all min-h-[44px] ${

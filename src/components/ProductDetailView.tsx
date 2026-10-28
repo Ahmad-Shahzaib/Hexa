@@ -206,7 +206,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
             </Link>
             <span>/</span>
             <Link
-              href={`/products?category=${product.mainCategory}`}
+              href={`/products/category/${encodeURIComponent(product.mainCategory)}`}
               className="hover:text-primary transition-colors font-medium text-on-surface-variant"
             >
               {mainCatName}
@@ -215,7 +215,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
               <>
                 <span>/</span>
                 <Link
-                  href={`/products?category=${product.mainCategory}&subcategory=${product.subcategory}`}
+                  href={`/products/category/${encodeURIComponent(product.mainCategory)}?sub=${encodeURIComponent(product.subcategory)}`}
                   className="hover:text-primary transition-colors text-secondary font-medium"
                 >
                   {subCatName}
@@ -896,7 +896,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                 </h3>
               </div>
               <Link
-                href={`/products?category=${product.mainCategory}`}
+                href={`/products/category/${encodeURIComponent(product.mainCategory)}`}
                 className="text-primary hover:underline text-xs sm:text-sm font-bold flex items-center gap-1"
               >
                 <span>{isArabic ? 'عرض كل الفئة' : 'View All in Category'}</span>

@@ -17,7 +17,17 @@ import {
   fetchProductsList,
 } from '@/redux/pages/products';
 
-export default function ProductsContent() {
+export default function ProductsContent({
+  initialCategories = [],
+  initialProducts = [],
+  initialCategorySlug,
+  categoryData,
+}: {
+  initialCategories?: any[];
+  initialProducts?: any[];
+  initialCategorySlug?: string;
+  categoryData?: any;
+}) {
   const { isArabic } = useLanguage();
   const dispatch = useAppDispatch();
 
@@ -87,6 +97,23 @@ export default function ProductsContent() {
         </div>
 
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 space-y-6">
+          {/* Breadcrumb Trail for Category Route */}
+          {categoryData && (
+            <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-xs text-tertiary font-medium">
+              <Link href="/" className="hover:text-primary transition-colors">
+                {isArabic ? 'الرئيسية' : 'Home'}
+              </Link>
+              <span>/</span>
+              <Link href="/products" className="hover:text-primary transition-colors">
+                {isArabic ? 'المنتجات' : 'Products'}
+              </Link>
+              <span>/</span>
+              <span className="text-secondary font-bold">
+                {isArabic ? (categoryData.name_ar || categoryData.name) : (categoryData.name_en || categoryData.name)}
+              </span>
+            </nav>
+          )}
+
           {/* Top Dynamic Technical Pill / Breadcrumb Tag */}
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-secondary/10 border border-secondary/25 text-secondary shadow-[0_2px_12px_rgba(245,166,35,0.12)]">
@@ -95,7 +122,9 @@ export default function ProductsContent() {
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
               </span>
               <span className="font-label-technical text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-secondary">
-                {catHeader?.meta?.tag || 'HEX CATALOGUE // 2026 EDITION'}
+                {categoryData
+                  ? `HEX // ${(categoryData.name_en || categoryData.slug || categoryData.name || '').toUpperCase()}`
+                  : (catHeader?.meta?.tag || 'HEX CATALOGUE // 2026 EDITION')}
               </span>
             </div>
             <div className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container/80 border border-surface-container-high text-tertiary font-label-technical text-xs">
@@ -107,7 +136,9 @@ export default function ProductsContent() {
           {/* Headline & Intro */}
           <div className="space-y-3 max-w-3xl">
             <h1 className="font-display-hero text-2xl sm:text-3xl md:text-4xl lg:text-5xl text-on-surface font-extrabold tracking-tight leading-[1.2] sm:leading-[1.15] text-balance">
-              {catHeader ? (
+              {categoryData ? (
+                isArabic ? (categoryData.name_ar || categoryData.name) : (categoryData.name_en || categoryData.name)
+              ) : catHeader ? (
                 isArabic ? (catHeader.title_ar || catHeader.title) : (catHeader.title_en || catHeader.title)
               ) : (
                 <T
@@ -117,7 +148,11 @@ export default function ProductsContent() {
               )}
             </h1>
             <p className="font-body-lg text-sm sm:text-base md:text-lg text-tertiary leading-relaxed">
-              {catHeader ? (
+              {categoryData ? (
+                isArabic
+                  ? (categoryData.description_ar || categoryData.description || `أنظمة ومعدات ${categoryData.name_ar || categoryData.name} المعتمدة وفق كود البناء السعودي SBC والمواصفات القياسية SASO.`)
+                  : (categoryData.description_en || categoryData.description || `Certified ${categoryData.name_en || categoryData.name} systems and equipment compliant with Saudi Building Code SBC and SASO.`)
+              ) : catHeader ? (
                 isArabic
                   ? (catHeader.subtitle_ar || catHeader.subtitle || catHeader.content_ar)
                   : (catHeader.subtitle_en || catHeader.subtitle || catHeader.content_en)
@@ -158,7 +193,11 @@ export default function ProductsContent() {
       <section className="w-full bg-surface py-10 md:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <Suspense fallback={<CatalogueSkeleton count={6} />}>
-            <Catalogue />
+            <Catalogue
+              initialCategories={initialCategories}
+              initialProducts={initialProducts}
+              initialCategorySlug={initialCategorySlug}
+            />
           </Suspense>
 
           {/* Bottom Consultation Banner */}

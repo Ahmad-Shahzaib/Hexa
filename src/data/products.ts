@@ -1434,7 +1434,23 @@ export const products: Product[] = [
 ];
 
 // Legacy & alias slug mapping for backwards-compatibility
-const slugAliases: Record<string, string> = {
+export const slugAliases: Record<string, string> = {
+  // Ventilation Models & Aliases
+  'silent-x-150': 'hex-silent-air-150',
+  'hex-silent-x-150': 'hex-silent-air-150',
+  'silent-air-150': 'hex-silent-air-150',
+  'hex-silent-air-150': 'hex-silent-air-150',
+  'pro-duct-200': 'hex-fan-pro-200',
+  'hex-pro-duct-200': 'hex-fan-pro-200',
+  'fan-pro-200': 'hex-fan-pro-200',
+  'hex-fan-pro-200': 'hex-fan-pro-200',
+  'turbo-vent-250': 'hex-raptor-1300',
+  'hex-turbo-vent-250': 'hex-raptor-1300',
+  'turbo-vent': 'hex-raptor-1300',
+  'silent-inline-fan': 'hexfan-ceiling-fans',
+  'hexfan': 'hexfan-ceiling-fans',
+  'ceiling-fans': 'hexfan-ceiling-fans',
+
   // Drainage
   'floor-drain-304': 'hexdrainer-dual-face',
   'hexdrainer': 'hexdrainer-dual-face',
@@ -1446,17 +1462,24 @@ const slugAliases: Record<string, string> = {
   'water-filtration': 'hextank-water-filtration',
   'filtration': 'hextank-water-filtration',
   'filter': 'hextank-water-filtration',
+  'central-filter': 'hex-central-filter',
+  'hex-central-filter': 'hex-central-filter',
 
   // Water Pumps
   'smart-lifting-pumps': 'hex-water-pumps',
   'hexpumps': 'hex-water-pumps',
   'pumps': 'hex-water-pumps',
   'pump': 'hex-water-pumps',
+  'inverter-pump': 'hex-inverter-pump',
+  'hex-inverter-pump': 'hex-inverter-pump',
+  'smart-pump': 'hex-inverter-pump',
 
   // Water Heaters
   'instant-water-heaters': 'hex-instant-water-heaters',
   'heaters': 'hex-instant-water-heaters',
   'heater': 'hex-instant-water-heaters',
+  'instant-heater': 'hex-instant-heater',
+  'hex-instant-heater': 'hex-instant-heater',
 
   // Kitchen Hoods
   'hood-premium': 'hex-hood-kitchen-canopies',
@@ -1464,17 +1487,18 @@ const slugAliases: Record<string, string> = {
   'hood-compact': 'hex-hood-kitchen-canopies',
   'hex-hood': 'hex-hood-kitchen-canopies',
   'hoods': 'hex-hood-kitchen-canopies',
-
-  // Ventilation Fans
-  'silent-inline-fan': 'hexfan-ceiling-fans',
-  'hexfan': 'hexfan-ceiling-fans',
-  'ceiling-fans': 'hexfan-ceiling-fans',
+  'hood-kh9035l': 'hex-hood-kh9035l',
+  'hex-hood-kh9035l': 'hex-hood-kh9035l',
 
   // Roof Fans
   'tornado-roof-extractor': 'hex-tornado-1300',
   'raptor-heavy-duty': 'hex-raptor-1300',
   'raptor': 'hex-raptor-1300',
+  'hex-raptor': 'hex-raptor-1300',
+  'hex-raptor-1300': 'hex-raptor-1300',
   'tornado': 'hex-tornado-1300',
+  'hex-tornado': 'hex-tornado-1300',
+  'hex-tornado-1300': 'hex-tornado-1300',
 
   // Finishing
   'hexflex': 'hexflex-2004',
@@ -1482,6 +1506,12 @@ const slugAliases: Record<string, string> = {
   'hexbond2': 'hexbond2-chemical-agent',
   'hexpro': 'hexpro-aluminium-profiles',
 };
+
+export function resolveSlugAlias(slug: string): string {
+  if (!slug) return slug;
+  const clean = slug.toLowerCase().trim();
+  return slugAliases[clean] || slugAliases[clean.replace(/^hex-/, '')] || slugAliases[`hex-${clean}`] || clean;
+}
 
 // Helper functions
 export function getDefaultResources(product: { mainCategory: string; name?: string; nameAr?: string }): DownloadableResource[] {
@@ -1688,8 +1718,18 @@ export function getDefaultVideos(product: { mainCategory: string; name?: string;
 }
 
 export const getProduct = (slug: string): Product | undefined => {
-  const targetSlug = slugAliases[slug] || slug;
-  const p = products.find((prod) => prod.slug === targetSlug);
+  const targetSlug = resolveSlugAlias(slug);
+  let p = products.find((prod) => prod.slug === targetSlug);
+
+  // Fallback: if not found in local products, map to the closest ventilation/roof products
+  if (!p) {
+    if (targetSlug === 'hex-silent-air-150' || targetSlug === 'hex-fan-pro-200') {
+      p = products.find((prod) => prod.slug === 'hexfan-ceiling-fans');
+    } else if (targetSlug === 'hex-raptor-1300') {
+      p = products.find((prod) => prod.slug === 'hex-raptor-1300' || prod.slug === 'hex-tornado-1300');
+    }
+  }
+
   if (!p) return undefined;
 
   return {

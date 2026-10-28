@@ -1,22 +1,64 @@
+export const LIVE_API_BASE_URL = 'https://api.xpvalue.com/api/v1';
+
 export function getApiBaseUrl(): string {
   // Primary source of truth: .env / .env.local
-  if (process.env.NEXT_PUBLIC_API_URL) {
-    return process.env.NEXT_PUBLIC_API_URL.replace(/\/$/, '');
-  }
-
-  // Fallback for development if .env is missing
-  if (typeof window !== 'undefined') {
-    const hostname = window.location.hostname;
-    const isLocalhost =
-      hostname === 'localhost' ||
-      hostname === '127.0.0.1' ||
-      hostname === '0.0.0.0';
-    if (isLocalhost) {
-      return 'http://127.0.0.1:8000/api/v1';
+  const envUrl = process.env.NEXT_PUBLIC_API_URL;
+  if (envUrl && !envUrl.includes('127.0.0.1') && !envUrl.includes('localhost:8000')) {
+    let raw = envUrl.replace(/\/+$/, '');
+    if (!raw.endsWith('/api/v1')) {
+      if (raw.endsWith('/api')) {
+        raw = `${raw}/v1`;
+      } else {
+        raw = `${raw}/api/v1`;
+      }
     }
+    return raw;
   }
 
-  return 'http://127.0.0.1:8000/api/v1';
+  // Always fallback to live API URL - never to local CMS
+  return LIVE_API_BASE_URL;
+}
+
+/**
+ * Resolves the root origin for backend uploaded media assets.
+ * e.g., "https://api.xpvalue.com"
+ */
+export function getMediaBaseUrl(): string {
+  const apiUrl = getApiBaseUrl();
+  return apiUrl.replace(/\/api(\/v\d+)?\/?$/, '');
+}
+
+/**
+ * Ensures any image URL pointing to storage (/storage/...) or CMS uploads
+ * resolves to the live backend URL instead of localhost.
+ */
+export function resolveMediaUrl(url?: string | null): string {
+  if (!url) return '';
+  const trimmed = String(url).trim();
+  if (!trimmed) return '';
+
+  // Already an absolute URL or data URI
+  if (/^(https?:|\/\/|data:|blob:)/i.test(trimmed)) {
+    return trimmed;
+  }
+
+  const mediaBase = getMediaBaseUrl();
+
+  // If path starts with /storage/ or storage/
+  if (trimmed.startsWith('/storage/')) {
+    return `${mediaBase}${trimmed}`;
+  }
+  if (trimmed.startsWith('storage/')) {
+    return `${mediaBase}/${trimmed}`;
+  }
+
+  // If path is an uploaded asset folder without /storage prefix (e.g. sections/..., products/...)
+  if (/^\/?(sections|products|projects|articles|categories|dealers|quotes|media)\//i.test(trimmed)) {
+    const clean = trimmed.startsWith('/') ? trimmed : `/${trimmed}`;
+    return `${mediaBase}/storage${clean}`;
+  }
+
+  return trimmed;
 }
 
 export interface PageSectionItem {
@@ -35,6 +77,7 @@ export interface PageSectionItem {
   media_url?: string;
   meta: Record<string, any>;
   sort_order: number;
+  is_active?: boolean;
 }
 
 export interface PageSectionsResponse {
@@ -91,13 +134,26 @@ export async function getPageSections(page: string): Promise<Record<string, Page
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) return {};
   try {
-    const res = await fetch(`${baseUrl}/page-sections/${page}`, {
+    const res = await fetch(`${baseUrl}/page-sections/${page}?t=${Date.now()}`, {
       next: { revalidate: 0 },
       cache: 'no-store',
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        Pragma: 'no-cache',
+      },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const data: any = await res.json();
-    return data.by_key || data.data || {};
+    const raw = data.by_key || data.data || {};
+    const result: Record<string, PageSectionItem> = {};
+    for (const [k, v] of Object.entries(raw)) {
+      const item = v as PageSectionItem;
+      result[k] = {
+        ...item,
+        media_url: item.media_url ? resolveMediaUrl(item.media_url) : item.media_url,
+      };
+    }
+    return result;
   } catch (err) {
     console.warn(`[API] Failed to fetch sections for ${page}:`, err);
     return {};
@@ -111,13 +167,21 @@ export async function getSectionByKey(sectionKey: string): Promise<PageSectionIt
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) return null;
   try {
-    const res = await fetch(`${baseUrl}/page-sections/key/${sectionKey}`, {
+    const res = await fetch(`${baseUrl}/page-sections/key/${sectionKey}?t=${Date.now()}`, {
       next: { revalidate: 0 },
       cache: 'no-store',
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        Pragma: 'no-cache',
+      },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json: any = await res.json();
-    return json.data || null;
+    const item = (json.data || null) as PageSectionItem | null;
+    if (item && item.media_url) {
+      item.media_url = resolveMediaUrl(item.media_url);
+    }
+    return item;
   } catch (err) {
     console.warn(`[API] Failed to fetch section by key ${sectionKey}:`, err);
     return null;
@@ -131,13 +195,22 @@ export async function getNavigationHeader(): Promise<NavigationHeaderData | null
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) return null;
   try {
-    const res = await fetch(`${baseUrl}/navigation/header`, {
+    const res = await fetch(`${baseUrl}/navigation/header?t=${Date.now()}`, {
       next: { revalidate: 0 },
       cache: 'no-store',
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        Pragma: 'no-cache',
+      },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
-    return json.data || null;
+    const data = json.data || null;
+    if (data?.brand) {
+      if (data.brand.logo_dark) data.brand.logo_dark = resolveMediaUrl(data.brand.logo_dark);
+      if (data.brand.logo_light) data.brand.logo_light = resolveMediaUrl(data.brand.logo_light);
+    }
+    return data;
   } catch (err) {
     console.warn('[API] Failed to fetch navigation header:', err);
     return null;
@@ -151,9 +224,13 @@ export async function getNavigationFooter(): Promise<NavigationFooterData | null
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) return null;
   try {
-    const res = await fetch(`${baseUrl}/navigation/footer`, {
+    const res = await fetch(`${baseUrl}/navigation/footer?t=${Date.now()}`, {
       next: { revalidate: 0 },
       cache: 'no-store',
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        Pragma: 'no-cache',
+      },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -186,18 +263,30 @@ export async function submitQuote(payload: {
     return { success: true, message: 'Received (standalone mode)' };
   }
 
+  const quoteBody = {
+    name: payload.full_name || (payload as any).name || '',
+    phone: payload.phone,
+    email: payload.email || undefined,
+    company_name: payload.company_name || undefined,
+    city: payload.project_city || (payload as any).city || undefined,
+    project_type: payload.project_type || 'commercial',
+    message: payload.notes || (payload as any).message || undefined,
+    source: payload.source || 'contact_page',
+    calculated_cfm: payload.calculated_cfm ? Number(payload.calculated_cfm) : undefined,
+  };
+
   // If a document file is attached, send as multipart/form-data
   if (payload.document) {
     const formData = new FormData();
-    formData.append('name', payload.full_name);
-    formData.append('phone', payload.phone);
-    if (payload.email) formData.append('email', payload.email);
-    if (payload.company_name) formData.append('company_name', payload.company_name);
-    if (payload.project_city) formData.append('city', payload.project_city);
-    if (payload.project_type) formData.append('project_type', payload.project_type);
-    if (payload.notes) formData.append('message', payload.notes);
-    if (payload.source) formData.append('source', payload.source);
-    if (payload.calculated_cfm) formData.append('calculated_cfm', String(payload.calculated_cfm));
+    formData.append('name', quoteBody.name);
+    formData.append('phone', quoteBody.phone);
+    if (quoteBody.email) formData.append('email', quoteBody.email);
+    if (quoteBody.company_name) formData.append('company_name', quoteBody.company_name);
+    if (quoteBody.city) formData.append('city', quoteBody.city);
+    formData.append('project_type', quoteBody.project_type);
+    if (quoteBody.message) formData.append('message', quoteBody.message);
+    if (quoteBody.source) formData.append('source', quoteBody.source);
+    if (quoteBody.calculated_cfm) formData.append('calculated_cfm', String(quoteBody.calculated_cfm));
     formData.append('document', payload.document);
 
     const res = await fetch(`${baseUrl}/quotes`, {
@@ -211,7 +300,7 @@ export async function submitQuote(payload: {
   const res = await fetch(`${baseUrl}/quotes`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify(payload),
+    body: JSON.stringify(quoteBody),
   });
   return res.json();
 }
@@ -292,7 +381,11 @@ export async function getCategories() {
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) return [];
   try {
-    const res = await fetch(`${baseUrl}/categories`, { next: { revalidate: 60 } });
+    const res = await fetch(`${baseUrl}/categories?t=${Date.now()}`, {
+      next: { revalidate: 0 },
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+    });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
     return json.data || [];
@@ -310,13 +403,27 @@ export async function getProducts(params?: { category?: string; search?: string;
   if (!baseUrl) return { data: [], meta: {} };
   try {
     const query = new URLSearchParams();
-    if (params?.category && params.category !== 'All products') query.append('category', params.category);
+    if (params?.category && params.category !== 'All products' && params.category !== 'all') {
+      query.append('category', params.category);
+    }
     if (params?.search) query.append('search', params.search);
     if (params?.page) query.append('page', String(params.page));
 
-    const res = await fetch(`${baseUrl}/products?${query.toString()}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${baseUrl}/products?${query.toString()}`, {
+      next: { revalidate: 0 },
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+    });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-    return await res.json();
+    const json = await res.json();
+    if (Array.isArray(json.data)) {
+      json.data = json.data.map((p: any) => ({
+        ...p,
+        image: resolveMediaUrl(p.image),
+        gallery: Array.isArray(p.gallery) ? p.gallery.map((g: string) => resolveMediaUrl(g)) : [],
+      }));
+    }
+    return json;
   } catch (err) {
     console.warn('[API] Failed to fetch products:', err);
     return { data: [], meta: {} };
@@ -330,10 +437,16 @@ export async function getProduct(slug: string) {
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) return null;
   try {
-    const res = await fetch(`${baseUrl}/products/${slug}`, { next: { revalidate: 60 } });
+    const encoded = encodeURIComponent(decodeURIComponent(slug));
+    const res = await fetch(`${baseUrl}/products/${encoded}`, { next: { revalidate: 60 } });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
-    return json.data || null;
+    const p = json.data || null;
+    if (p) {
+      p.image = resolveMediaUrl(p.image);
+      p.gallery = Array.isArray(p.gallery) ? p.gallery.map((g: string) => resolveMediaUrl(g)) : [];
+    }
+    return p;
   } catch (err) {
     console.warn(`[API] Failed to fetch product ${slug}:`, err);
     return null;
@@ -351,7 +464,22 @@ export async function getProjects(sector?: string) {
     const res = await fetch(url, { next: { revalidate: 60 } });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
-    return json.data || {};
+    const data = json.data || {};
+    if (Array.isArray(data)) {
+      return data.map((proj: any) => ({ ...proj, image: resolveMediaUrl(proj.image) }));
+    }
+    if (typeof data === 'object' && data !== null) {
+      const formatted: Record<string, any> = {};
+      for (const [key, list] of Object.entries(data)) {
+        if (Array.isArray(list)) {
+          formatted[key] = list.map((proj: any) => ({ ...proj, image: resolveMediaUrl(proj.image) }));
+        } else {
+          formatted[key] = list;
+        }
+      }
+      return formatted;
+    }
+    return data;
   } catch (err) {
     console.warn('[API] Failed to fetch projects:', err);
     return {};
@@ -368,7 +496,14 @@ export async function getArticles(category?: string) {
     const url = category ? `${baseUrl}/articles?category=${encodeURIComponent(category)}` : `${baseUrl}/articles`;
     const res = await fetch(url, { next: { revalidate: 60 } });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
-    return await res.json();
+    const json = await res.json();
+    if (Array.isArray(json.data)) {
+      json.data = json.data.map((art: any) => ({
+        ...art,
+        image: resolveMediaUrl(art.image),
+      }));
+    }
+    return json;
   } catch (err) {
     console.warn('[API] Failed to fetch articles:', err);
     return { data: [], meta: {} };
@@ -385,7 +520,11 @@ export async function getArticle(slug: string) {
     const res = await fetch(`${baseUrl}/articles/${slug}`, { next: { revalidate: 60 } });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
-    return json.data || null;
+    const art = json.data || null;
+    if (art) {
+      art.image = resolveMediaUrl(art.image);
+    }
+    return art;
   } catch (err) {
     console.warn(`[API] Failed to fetch article ${slug}:`, err);
     return null;

@@ -1,54 +1,52 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { products, getProduct } from '@/data/products';
-import { getProduct as getApiProduct } from '@/lib/api';
+import { products, getProduct, resolveSlugAlias, slugAliases } from '@/data/products';
+import { getProduct as getApiProduct, getProducts } from '@/lib/api';
 import ProductDetailView from '@/components/ProductDetailView';
 
 type Props = { params: Promise<{ slug: string }> };
 
-const legacyAliases = [
-  'floor-drain-304',
-  'hexdrainer',
-  'drain',
-  'multi-stage-filtration',
-  'hextank',
-  'water-filtration',
-  'filtration',
-  'filter',
-  'smart-lifting-pumps',
-  'hexpumps',
-  'pumps',
-  'pump',
-  'instant-water-heaters',
-  'heaters',
-  'heater',
-  'hood-premium',
-  'hood-tshape',
-  'hood-compact',
-  'hex-hood',
-  'hoods',
-  'silent-inline-fan',
-  'hexfan',
-  'ceiling-fans',
-  'tornado-roof-extractor',
-  'raptor-heavy-duty',
-  'raptor',
-  'tornado',
-  'hexflex',
-  'hexbond',
-  'hexbond2',
-  'hexpro',
-];
-
 export async function generateStaticParams() {
   const official = products.map((p) => ({ slug: p.slug }));
-  const aliases = legacyAliases.map((slug) => ({ slug }));
+  const aliases = Object.keys(slugAliases).map((slug) => ({ slug }));
   return [...official, ...aliases];
 }
 
+export const dynamicParams = true;
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const resolvedParams = await params;
-  const p = getProduct(resolvedParams.slug);
+  const rawSlug = decodeURIComponent(resolvedParams.slug);
+  const slug = resolveSlugAlias(rawSlug);
+  let p = getProduct(slug) || getProduct(rawSlug);
+  if (!p) {
+    try {
+      let cmsProduct = await getApiProduct(slug);
+      if (!cmsProduct && slug !== rawSlug) {
+        cmsProduct = await getApiProduct(rawSlug);
+      }
+      if (!cmsProduct) {
+        const allProductsRes = await getProducts();
+        const list = allProductsRes.data || [];
+        const norm = rawSlug.toLowerCase().replace(/[^a-z0-9]/g, '');
+        cmsProduct = list.find((item: any) => {
+          const s = (item.slug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          const t = (item.tag || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+          return s === norm || t === norm || s.includes(norm) || norm.includes(s);
+        }) || null;
+      }
+      if (cmsProduct) {
+        p = {
+          name: cmsProduct.name_en || cmsProduct.name || slug,
+          nameAr: cmsProduct.name_ar || cmsProduct.name || slug,
+          intro: cmsProduct.intro_en || cmsProduct.intro || '',
+          introAr: cmsProduct.intro_ar || cmsProduct.intro || '',
+          image: cmsProduct.image || '/assets/hero.webp',
+        } as any;
+      }
+    } catch (e) {}
+  }
+
   if (!p) {
     return {
       title: 'Product Not Found | HEX Industrial KSA',
@@ -72,17 +70,36 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProductDetailPage({ params }: Props) {
   const resolvedParams = await params;
-  let p = getProduct(resolvedParams.slug);
+  const rawSlug = decodeURIComponent(resolvedParams.slug);
+  const slug = resolveSlugAlias(rawSlug);
+  let p = getProduct(slug) || getProduct(rawSlug);
 
   // Attempt to fetch from CMS backend to merge dynamic videos and resources
   try {
-    const cmsProduct = await getApiProduct(resolvedParams.slug);
+    let cmsProduct = await getApiProduct(slug);
+    if (!cmsProduct && slug !== rawSlug) {
+      cmsProduct = await getApiProduct(rawSlug);
+    }
+    if (!cmsProduct) {
+      const allProductsRes = await getProducts();
+      const list = allProductsRes.data || [];
+      const norm = rawSlug.toLowerCase().replace(/[^a-z0-9]/g, '');
+      const matched = list.find((item: any) => {
+        const s = (item.slug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        const t = (item.tag || '').toLowerCase().replace(/[^a-z0-9]/g, '');
+        return s === norm || t === norm || s.includes(norm) || norm.includes(s);
+      });
+      if (matched && matched.slug) {
+        cmsProduct = (await getApiProduct(matched.slug)) || matched;
+      }
+    }
+
     if (cmsProduct) {
       if (!p) {
         p = {
           slug: cmsProduct.slug,
-          name: cmsProduct.name_en || cmsProduct.name || resolvedParams.slug,
-          nameAr: cmsProduct.name_ar || cmsProduct.name || resolvedParams.slug,
+          name: cmsProduct.name_en || cmsProduct.name || slug,
+          nameAr: cmsProduct.name_ar || cmsProduct.name || slug,
           mainCategory: (cmsProduct.category_slug as any) || 'indoor-ventilation',
           mainCategoryNameAr: cmsProduct.category_name || 'الأنظمة الهندسية',
           mainCategoryNameEn: cmsProduct.category_name || 'Engineering Systems',
@@ -90,22 +107,36 @@ export default async function ProductDetailPage({ params }: Props) {
           subcategoryNameAr: cmsProduct.category_name || 'الأنظمة',
           subcategoryNameEn: cmsProduct.category_name || 'Systems',
           tag: cmsProduct.tag || 'HEX-CERTIFIED',
-          image: cmsProduct.image || '/assets/ventilation.webp',
+          image: cmsProduct.image || '/assets/hero.webp',
           intro: cmsProduct.intro_en || cmsProduct.intro || '',
           introAr: cmsProduct.intro_ar || cmsProduct.intro || '',
-          features: Array.isArray(cmsProduct.features_en) ? cmsProduct.features_en : (Array.isArray(cmsProduct.features) ? cmsProduct.features : []),
-          featuresAr: Array.isArray(cmsProduct.features_ar) ? cmsProduct.features_ar : [],
+          features: Array.isArray(cmsProduct.features)
+            ? cmsProduct.features.map((f: any) => (typeof f === 'string' ? f : f?.item || String(f)))
+            : (Array.isArray(cmsProduct.features_en) ? cmsProduct.features_en : []),
+          featuresAr: Array.isArray(cmsProduct.features_ar)
+            ? cmsProduct.features_ar.map((f: any) => (typeof f === 'string' ? f : f?.item || String(f)))
+            : [],
           verified: cmsProduct.verified ?? true,
-          specs: Array.isArray(cmsProduct.specs) ? cmsProduct.specs : [],
+          specs: Array.isArray(cmsProduct.specs)
+            ? cmsProduct.specs
+            : (typeof cmsProduct.specs === 'object' && cmsProduct.specs
+                ? Object.entries(cmsProduct.specs).map(([label, value]) => ({ label, value: String(value) }))
+                : []),
           videoUrl: cmsProduct.video_url,
           videoTitle: cmsProduct.video_title_en,
           videoTitleAr: cmsProduct.video_title_ar,
-          videos: cmsProduct.videos,
-          downloadableResources: cmsProduct.downloadable_resources,
+          videos: cmsProduct.videos || [],
+          downloadableResources: cmsProduct.downloadable_resources || [],
+          models: [],
         };
       } else {
         p = {
           ...p,
+          name: cmsProduct.name_en || p.name,
+          nameAr: cmsProduct.name_ar || p.nameAr,
+          intro: cmsProduct.intro_en || p.intro,
+          introAr: cmsProduct.intro_ar || p.introAr,
+          image: cmsProduct.image || p.image,
           videoUrl: cmsProduct.video_url || p.videoUrl,
           videoTitle: cmsProduct.video_title_en || cmsProduct.video_title || p.videoTitle,
           videoTitleAr: cmsProduct.video_title_ar || p.videoTitleAr,
