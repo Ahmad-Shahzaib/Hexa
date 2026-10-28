@@ -127,15 +127,16 @@ export const CFM_PRODUCTS: CfmProductModel[] = [
 
 interface CfmCalculatorEngineProps {
   isHome?: boolean;
+  initialSections?: Record<string, any>;
 }
 
-export default function CfmCalculatorEngine({ isHome = false }: CfmCalculatorEngineProps) {
+export default function CfmCalculatorEngine({ isHome = false, initialSections }: CfmCalculatorEngineProps) {
   const { isArabic } = useLanguage();
   const dispatch = useAppDispatch();
 
-  // Read section configuration from Redux
+  // Read section configuration from Redux with fallback to server initialSections
   const reduxSections = useAppSelector((state) => state.cfmCalculator.sections);
-  const engineSec = useAppSelector((state) => state.cfmEngine.data) || reduxSections['calculator_engine_config'];
+  const engineSec = useAppSelector((state) => state.cfmEngine.data) || reduxSections['calculator_engine_config'] || initialSections?.['calculator_engine_config'];
 
   // User input states (Room Dimensions & Air Exchange)
   const [length, setLength] = useState<number>(4.0);

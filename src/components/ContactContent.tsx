@@ -10,26 +10,30 @@ import {
   fetchContactHero,
   fetchContactFormConfig,
   fetchContactInfoCards,
+  setContactSections,
 } from '@/redux/pages/contact';
 
-export default function ContactContent() {
+export default function ContactContent({ initialSections }: { initialSections?: Record<string, any> }) {
   const { isArabic } = useLanguage();
   const dispatch = useAppDispatch();
 
   // Redux bulk sections
   const reduxSections = useAppSelector((state) => state.contact.sections);
 
-  // Redux dedicated section selectors with fallback to bulk sections
-  const heroSec = useAppSelector((state) => state.contactHero.data) || reduxSections['contact_hero'];
-  const formConfigSec = useAppSelector((state) => state.contactForm.data) || reduxSections['contact_form_config'];
-  const infoCardsSec = useAppSelector((state) => state.contactInfo.data) || reduxSections['contact_info_cards'];
+  // Redux dedicated section selectors with fallback to bulk sections and server initialSections
+  const heroSec = useAppSelector((state) => state.contactHero.data) || reduxSections['contact_hero'] || initialSections?.['contact_hero'];
+  const formConfigSec = useAppSelector((state) => state.contactForm.data) || reduxSections['contact_form_config'] || initialSections?.['contact_form_config'];
+  const infoCardsSec = useAppSelector((state) => state.contactInfo.data) || reduxSections['contact_info_cards'] || initialSections?.['contact_info_cards'];
 
   useEffect(() => {
+    if (initialSections && Object.keys(initialSections).length > 0) {
+      dispatch(setContactSections(initialSections));
+    }
     dispatch(fetchContactSections());
     dispatch(fetchContactHero());
     dispatch(fetchContactFormConfig());
     dispatch(fetchContactInfoCards());
-  }, [dispatch]);
+  }, [dispatch, initialSections]);
 
   const defaultCards = [
     {
@@ -73,7 +77,13 @@ export default function ContactContent() {
   const cardsList = (infoCardsSec?.meta?.cards as any[]) || defaultCards;
 
   return (
-    <div className="w-full">
+    <div
+      suppressHydrationWarning
+      data-gramm="false"
+      data-gramm_editor="false"
+      data-enable-grammarly="false"
+      className="w-full"
+    >
       {/* Hero */}
       <section className="relative w-full overflow-hidden bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high">
         {/* Background Banner Image & Overlays */}

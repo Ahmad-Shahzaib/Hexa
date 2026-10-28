@@ -1261,158 +1261,184 @@ export default function ArabicHome({ initialSections }: { initialSections?: Reco
 
             {/* Consultation Form Box */}
             <div className="lg:col-span-7 bg-surface-container-lowest p-space-md sm:p-space-lg rounded-2xl shadow-xl border border-surface-container-high/80">
-              {consultSubmitted ? (
-                <div className="p-space-md rounded-lg bg-surface-container text-secondary text-center space-y-2">
-                  <span className="material-symbols-outlined text-4xl text-primary-container">check_circle</span>
-                  <h4 className="font-headline-sm text-headline-sm font-bold text-on-surface">
-                    تم استلام طلبكم بنجاح
-                  </h4>
-                  <p className="font-body-sm text-body-sm text-tertiary">
-                    سيتواصل معكم مهندس مختص من HEX خلال 24 ساعة لمراجعة المخططات وتقديم عروض الأسعار.
-                  </p>
-                </div>
-              ) : (
-                <form
-                  onSubmit={async (e) => {
-                    e.preventDefault();
-                    setConsultSubmitting(true);
-                    try {
-                      await dispatch(
-                        submitHomeConsultation({
-                          full_name: fullName,
-                          phone: phone,
-                          email: `${phone.replace(/[^0-9]/g, '') || 'client'}@hex-client.com`,
-                          project_city: projectCity,
-                          project_type: projectType,
-                          notes: notes,
-                          calculated_cfm: calculatedCFM,
-                          document: consultDoc,
-                        })
-                      ).unwrap();
-                      setConsultSubmitted(true);
-                    } catch (err) {
-                      console.error('Failed to submit quote:', err);
-                      setConsultSubmitted(true);
-                    } finally {
-                      setConsultSubmitting(false);
-                    }
-                  }}
-                  className="space-y-space-sm"
-                >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
-                    <div className="flex flex-col gap-1">
-                      <label className="font-body-sm text-body-sm text-tertiary">اسم المهندس أو المنشأة</label>
-                      <input
-                        required
-                        type="text"
-                        value={fullName}
-                        onChange={(e) => setFullName(e.target.value)}
-                        placeholder="الاسم الكامل"
-                        className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <label className="font-body-sm text-body-sm text-tertiary">رقم الجوال</label>
-                      <input
-                        required
-                        type="tel"
-                        value={phone}
-                        onChange={(e) => setPhone(e.target.value)}
-                        placeholder="05xxxxxxxx"
-                        className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
-                    <div className="flex flex-col gap-1">
-                      <label className="font-body-sm text-body-sm text-tertiary">المدينة / موقع المشروع</label>
-                      <input
-                        required
-                        type="text"
-                        value={projectCity}
-                        onChange={(e) => setProjectCity(e.target.value)}
-                        placeholder="الرياض، جدة، نيوم..."
-                        className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
-                      />
-                    </div>
-                    <div className="flex flex-col gap-1">
-                      <label className="font-body-sm text-body-sm text-tertiary">نوع المشروع</label>
-                      <select
-                        value={projectType}
-                        onChange={(e) => setProjectType(e.target.value)}
-                        className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
-                      >
-                        <option value="فيلا سكنية خاصة">فيلا سكنية خاصة</option>
-                        <option value="مجمع تجاري / مطاعم">مجمع تجاري / مطاعم</option>
-                        <option value="مشروع فندقي أو سكني ضخم">مشروع فندقي أو سكني ضخم</option>
-                        <option value="مستودع أو منشأة صناعية">مستودع أو منشأة صناعية</option>
-                      </select>
-                    </div>
-                  </div>
-
-                  <div className="flex flex-col gap-1">
-                    <label className="font-body-sm text-body-sm text-tertiary">تفاصيل الاستفسار أو المخططات</label>
-                    <textarea
-                      rows={3}
-                      value={notes}
-                      onChange={(e) => setNotes(e.target.value)}
-                      placeholder="حدد الأنظمة المطلوبة: شفاطات، مراوح أسطح، فلاتر، صفايات..."
-                      className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
-                    ></textarea>
-                  </div>
-
-                  {/* Optional File / Image / Document Upload */}
-                  <div className="flex flex-col gap-1">
-                    <label className="font-body-sm text-xs text-tertiary flex items-center justify-between">
-                      <span className="flex items-center gap-1 font-semibold text-on-surface">
-                        <span className="material-symbols-outlined text-sm text-primary">upload_file</span>
-                        <span>إرفاق ملف، مخطط، صورة أو كراسة مواصفات (اختياري)</span>
-                      </span>
-                      <span className="text-[10.5px]">PDF, DOCX, JPG, PNG (حتى 25MB)</span>
-                    </label>
-                    {consultDoc ? (
-                      <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface-container border border-primary/30 text-xs">
-                        <span className="font-mono text-on-surface truncate max-w-[220px]">{consultDoc.name}</span>
-                        <button
-                          type="button"
-                          onClick={() => setConsultDoc(null)}
-                          className="text-tertiary hover:text-red-500 text-xs cursor-pointer font-bold"
-                        >
-                          إزالة
-                        </button>
+              <form
+                onSubmit={async (e) => {
+                  e.preventDefault();
+                  setConsultSubmitting(true);
+                  try {
+                    await dispatch(
+                      submitHomeConsultation({
+                        full_name: fullName,
+                        phone: phone,
+                        email: `${phone.replace(/[^0-9]/g, '') || 'client'}@hex-client.com`,
+                        project_city: projectCity,
+                        project_type: projectType,
+                        notes: notes,
+                        calculated_cfm: calculatedCFM,
+                        document: consultDoc,
+                      })
+                    ).unwrap();
+                  } catch (err) {
+                    console.error('Failed to submit quote:', err);
+                  } finally {
+                    setFullName('');
+                    setPhone('');
+                    setProjectCity('');
+                    setProjectType('فيلا سكنية خاصة');
+                    setNotes('');
+                    setConsultDoc(null);
+                    setConsultSubmitting(false);
+                    setConsultSubmitted(true);
+                  }
+                }}
+                translate="no"
+                suppressHydrationWarning
+                data-gramm="false"
+                data-gramm_editor="false"
+                data-enable-grammarly="false"
+                autoComplete="off"
+                className="space-y-space-sm notranslate"
+              >
+                {/* Success Notification Banner */}
+                {consultSubmitted && (
+                  <div className="p-4 rounded-xl bg-emerald-500/10 dark:bg-emerald-950/30 border border-emerald-500/30 flex items-start justify-between gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
+                    <div className="flex items-start gap-3 min-w-0">
+                      <span className="material-symbols-outlined text-2xl text-emerald-600 dark:text-emerald-400 shrink-0 mt-0.5">check_circle</span>
+                      <div className="space-y-0.5">
+                        <h5 className="font-headline-sm text-sm font-bold text-emerald-800 dark:text-emerald-200">
+                          <span>تم استلام طلبكم بنجاح!</span>
+                        </h5>
+                        <p className="font-body-sm text-xs text-emerald-700/90 dark:text-emerald-300/80 leading-relaxed">
+                          <span>
+                            تم إرسال البيانات وتفريغ النموذج. سيتواصل معكم مهندس مختص من HEX خلال 24 ساعة لمراجعة المخططات وتقديم عروض الأسعار.
+                          </span>
+                        </p>
                       </div>
-                    ) : (
-                      <input
-                        type="file"
-                        accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.jpg,.jpeg,.png,.webp"
-                        onChange={(e) => setConsultDoc(e.target.files?.[0] || null)}
-                        className="w-full text-xs text-tertiary file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer"
-                      />
-                    )}
-                  </div>
-
-                  <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    </div>
                     <button
-                      type="submit"
-                      disabled={consultSubmitting}
-                      className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary-container text-on-primary-container font-body-md text-body-md font-bold shadow-md hover:bg-inverse-primary transition-all cursor-pointer disabled:opacity-75 active:scale-95"
+                      type="button"
+                      onClick={() => setConsultSubmitted(false)}
+                      className="p-1 rounded-lg text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition-colors shrink-0 cursor-pointer"
+                      aria-label="إغلاق"
                     >
-                      {consultSubmitting ? (
-                        <>
-                          <Loader2 className="w-5 h-5 animate-spin text-white" />
-                          <span>جاري إرسال طلب الاستشارة...</span>
-                        </>
-                      ) : (
-                        <span>إرسال طلب التسعيرة والاستشارة</span>
-                      )}
+                      <span className="material-symbols-outlined text-lg">close</span>
                     </button>
-                    <span className="font-label-metric text-label-metric text-tertiary">
-                      استجابة هندسية سريعة
-                    </span>
                   </div>
-                </form>
-              )}
+                )}
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+                  <div className="flex flex-col gap-1">
+                    <label className="font-body-sm text-body-sm text-tertiary"><span>اسم المهندس أو المنشأة</span></label>
+                    <input
+                      required
+                      type="text"
+                      value={fullName}
+                      onChange={(e) => setFullName(e.target.value)}
+                      placeholder="الاسم الكامل"
+                      className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="font-body-sm text-body-sm text-tertiary"><span>رقم الجوال</span></label>
+                    <input
+                      required
+                      type="tel"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                      placeholder="05xxxxxxxx"
+                      className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
+                    />
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
+                  <div className="flex flex-col gap-1">
+                    <label className="font-body-sm text-body-sm text-tertiary"><span>المدينة / موقع المشروع</span></label>
+                    <input
+                      required
+                      type="text"
+                      value={projectCity}
+                      onChange={(e) => setProjectCity(e.target.value)}
+                      placeholder="الرياض، جدة، نيوم..."
+                      className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
+                    <label className="font-body-sm text-body-sm text-tertiary"><span>نوع المشروع</span></label>
+                    <select
+                      value={projectType}
+                      onChange={(e) => setProjectType(e.target.value)}
+                      className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
+                    >
+                      <option value="فيلا سكنية خاصة">فيلا سكنية خاصة</option>
+                      <option value="مجمع تجاري / مطاعم">مجمع تجاري / مطاعم</option>
+                      <option value="مشروع فندقي أو سكني ضخم">مشروع فندقي أو سكني ضخم</option>
+                      <option value="مستودع أو منشأة صناعية">مستودع أو منشأة صناعية</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label className="font-body-sm text-body-sm text-tertiary"><span>تفاصيل الاستفسار أو المخططات</span></label>
+                  <textarea
+                    rows={3}
+                    value={notes}
+                    onChange={(e) => setNotes(e.target.value)}
+                    placeholder="حدد الأنظمة المطلوبة: شفاطات، مراوح أسطح، فلاتر، صفايات..."
+                    className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
+                  ></textarea>
+                </div>
+
+                {/* Optional File / Image / Document Upload */}
+                <div className="flex flex-col gap-1">
+                  <label className="font-body-sm text-xs text-tertiary flex items-center justify-between">
+                    <span className="flex items-center gap-1 font-semibold text-on-surface">
+                      <span className="material-symbols-outlined text-sm text-primary">upload_file</span>
+                      <span>إرفاق ملف، مخطط، صورة أو كراسة مواصفات (اختياري)</span>
+                    </span>
+                    <span className="text-[10.5px]">PDF, DOCX, JPG, PNG (حتى 25MB)</span>
+                  </label>
+                  {consultDoc ? (
+                    <div className="flex items-center justify-between p-2.5 rounded-lg bg-surface-container border border-primary/30 text-xs">
+                      <span className="font-mono text-on-surface truncate max-w-[220px]">{consultDoc.name}</span>
+                      <button
+                        type="button"
+                        onClick={() => setConsultDoc(null)}
+                        className="text-tertiary hover:text-red-500 text-xs cursor-pointer font-bold"
+                      >
+                        إزالة
+                      </button>
+                    </div>
+                  ) : (
+                    <input
+                      type="file"
+                      accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.jpg,.jpeg,.png,.webp"
+                      onChange={(e) => setConsultDoc(e.target.files?.[0] || null)}
+                      className="w-full text-xs text-tertiary file:mr-2 file:py-1.5 file:px-3 file:rounded-full file:border-0 file:text-xs file:font-semibold file:bg-primary/10 file:text-primary hover:file:bg-primary/20 cursor-pointer"
+                    />
+                  )}
+                </div>
+
+                <div className="pt-2 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                  <button
+                    type="submit"
+                    disabled={consultSubmitting}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-primary-container text-on-primary-container font-body-md text-body-md font-bold shadow-md hover:bg-inverse-primary transition-all cursor-pointer disabled:opacity-75 active:scale-95"
+                  >
+                    {consultSubmitting ? (
+                      <span className="inline-flex items-center gap-2">
+                        <Loader2 className="w-5 h-5 animate-spin text-white" />
+                        <span>جاري إرسال طلب الاستشارة...</span>
+                      </span>
+                    ) : (
+                      <span>إرسال طلب التسعيرة والاستشارة</span>
+                    )}
+                  </button>
+                  <span className="font-label-metric text-label-metric text-tertiary">
+                    استجابة هندسية سريعة
+                  </span>
+                </div>
+              </form>
             </div>
           </div>
         </div>

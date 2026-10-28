@@ -14,29 +14,33 @@ import {
   fetchCfmSteps,
   fetchCfmFaq,
   fetchCfmCta,
+  setCfmSections,
 } from '@/redux/pages/cfmCalculator';
 
-export default function CfmCalculatorContent() {
+export default function CfmCalculatorContent({ initialSections }: { initialSections?: Record<string, any> }) {
   const { isArabic } = useLanguage();
   const dispatch = useAppDispatch();
 
   // Redux bulk sections
   const reduxSections = useAppSelector((state) => state.cfmCalculator.sections);
 
-  // Redux dedicated section selectors with fallback to bulk sections
-  const heroSec = useAppSelector((state) => state.cfmHero.data) || reduxSections['calculator_hero'];
-  const stepsSec = useAppSelector((state) => state.cfmSteps.data) || reduxSections['calculator_steps'];
-  const faqSec = useAppSelector((state) => state.cfmFaq.data) || reduxSections['calculator_faq'];
-  const ctaSec = useAppSelector((state) => state.cfmCta.data) || reduxSections['calculator_cta'];
+  // Redux dedicated section selectors with fallback to bulk sections and server initialSections
+  const heroSec = useAppSelector((state) => state.cfmHero.data) || reduxSections['calculator_hero'] || initialSections?.['calculator_hero'];
+  const stepsSec = useAppSelector((state) => state.cfmSteps.data) || reduxSections['calculator_steps'] || initialSections?.['calculator_steps'];
+  const faqSec = useAppSelector((state) => state.cfmFaq.data) || reduxSections['calculator_faq'] || initialSections?.['calculator_faq'];
+  const ctaSec = useAppSelector((state) => state.cfmCta.data) || reduxSections['calculator_cta'] || initialSections?.['calculator_cta'];
 
   useEffect(() => {
+    if (initialSections && Object.keys(initialSections).length > 0) {
+      dispatch(setCfmSections(initialSections));
+    }
     dispatch(fetchCfmSections());
     dispatch(fetchCfmHero());
     dispatch(fetchCfmEngine());
     dispatch(fetchCfmSteps());
     dispatch(fetchCfmFaq());
     dispatch(fetchCfmCta());
-  }, [dispatch]);
+  }, [dispatch, initialSections]);
 
   // Fallback defaults
   const defaultHeroMetrics = [
@@ -211,7 +215,7 @@ export default function CfmCalculatorContent() {
       <section className="w-full bg-surface py-10 md:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Main Calculator */}
-          <CfmCalculatorEngine />
+          <CfmCalculatorEngine initialSections={initialSections} />
 
           {/* Engineering Guide / FAQ */}
           <div className="pt-8 border-t border-surface-container-high/80 space-y-8">

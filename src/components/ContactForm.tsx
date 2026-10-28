@@ -23,9 +23,7 @@ function ContactFormInner() {
   const reduxSections = useAppSelector((state) => state.contact.sections);
   const formConfigSec = useAppSelector((state) => state.contactForm.data) || reduxSections['contact_form_config'];
 
-  const [activeReference, setActiveReference] = useState<string | null>(
-    projectParam || productParam || (typeParam === 'boq' ? 'BOQ Specification' : null)
-  );
+  const [activeReference, setActiveReference] = useState<string | null>(null);
 
   const [submitted, setSubmitted] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -50,21 +48,30 @@ function ContactFormInner() {
     name: '',
     phone: '',
     email: '',
-    projectType: sectorParam ? mapInitialSector(sectorParam) : 'villa',
+    projectType: 'villa',
     message: '',
   });
 
-  // Keep project reference in sync if search param loads
+  // Keep project reference in sync after hydration
   useEffect(() => {
-    if (projectParam) {
-      setActiveReference(projectParam);
-    } else if (productParam) {
-      setActiveReference(`${productParam}${modelParam ? ` (${modelParam})` : ''}`);
+    const pParam = searchParams.get('project') || searchParams.get('projectName') || '';
+    const prodParam = searchParams.get('product') || searchParams.get('productName') || '';
+    const mParam = searchParams.get('model') || '';
+    const sParam = searchParams.get('sector') || '';
+    const tParam = searchParams.get('type') || '';
+
+    if (pParam) {
+      setActiveReference(pParam);
+    } else if (prodParam) {
+      setActiveReference(`${prodParam}${mParam ? ` (${mParam})` : ''}`);
+    } else if (tParam === 'boq') {
+      setActiveReference('BOQ Specification');
     }
-    if (sectorParam) {
-      setFormData((prev) => ({ ...prev, projectType: mapInitialSector(sectorParam) }));
+
+    if (sParam) {
+      setFormData((prev) => ({ ...prev, projectType: mapInitialSector(sParam) }));
     }
-  }, [projectParam, productParam, modelParam, sectorParam]);
+  }, [searchParams]);
 
   const defaultProjectOptions = [
     { value: 'villa', label_ar: 'فيلا سكنية خاصة', label_en: 'Private Villa' },
@@ -179,6 +186,29 @@ function ContactFormInner() {
         })
       );
 
+      // Reset all form inputs to empty
+      setFormData({
+        name: '',
+        phone: '',
+        email: '',
+        projectType: 'villa',
+        message: '',
+      });
+      setAttachedFile(null);
+      setFileError(null);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+      setActiveReference(null);
+
+      // Clean URL query parameters so linked product is unlinked cleanly
+      try {
+        if (typeof window !== 'undefined' && window.location.search) {
+          window.history.replaceState({}, '', window.location.pathname);
+        }
+      } catch {}
+
+      // Trigger success confirmation banner
       setSubmitted(true);
     } catch (err: any) {
       console.warn('Quote submission notice:', err);
@@ -192,57 +222,48 @@ function ContactFormInner() {
     }
   };
 
-  if (submitted) {
-    return (
-      <div className="p-6 sm:p-8 rounded-2xl bg-surface-container border border-surface-container-high text-center space-y-4 animate-in fade-in zoom-in-95 duration-300">
-        <div className="w-16 h-16 rounded-full bg-emerald-500/15 border border-emerald-500/30 text-emerald-500 flex items-center justify-center mx-auto shadow-inner">
-          <span className="material-symbols-outlined text-3xl">check_circle</span>
-        </div>
-        <div className="space-y-1.5">
-          <h3 className="font-headline-sm text-xl sm:text-2xl font-bold text-on-surface">
-            {isArabic ? 'تم استلام طلبكم بنجاح' : 'Consultation Request Received'}
-          </h3>
-          <p className="font-body-sm text-xs sm:text-sm text-tertiary max-w-md mx-auto leading-relaxed">
-            {isArabic
-              ? 'سيتواصل معكم مهندس مختص من HEX خلال 24 ساعة لتقديم عروض الأسعار والدراسة الهندسية المعتمدة.'
-              : 'A specialized HEX MEP engineer will contact you within 24 hours with certified project calculations and official quotation.'}
-          </p>
-        </div>
-
-        {attachedFile && (
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-surface-container-low border border-surface-container-high text-xs font-label-technical text-on-surface">
-            <span className="material-symbols-outlined text-primary text-[16px]">attach_file</span>
-            <span className="truncate max-w-[200px]">{attachedFile.name}</span>
-            <span className="text-tertiary">({formatFileSize(attachedFile.size)})</span>
+  return (
+    <form
+      onSubmit={handleSubmit}
+      translate="no"
+      suppressHydrationWarning
+      data-gramm="false"
+      data-gramm_editor="false"
+      data-enable-grammarly="false"
+      autoComplete="off"
+      className="space-y-4 notranslate"
+    >
+      {/* Success Notification Banner */}
+      {submitted && (
+        <div className="p-4 sm:p-5 rounded-2xl bg-emerald-500/10 dark:bg-emerald-950/30 border border-emerald-500/30 flex items-start justify-between gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="flex items-start gap-3 min-w-0">
+            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+              <span className="material-symbols-outlined text-2xl">check_circle</span>
+            </div>
+            <div className="space-y-1">
+              <h4 className="font-headline-sm text-sm sm:text-base font-bold text-emerald-800 dark:text-emerald-200">
+                <span>{isArabic ? 'تم استلام طلبكم بنجاح!' : 'Your Request Has Been Submitted Successfully!'}</span>
+              </h4>
+              <p className="font-body-sm text-xs sm:text-sm text-emerald-700/90 dark:text-emerald-300/80 leading-relaxed">
+                <span>
+                  {isArabic
+                    ? 'تم إرسال البيانات وتفريغ النموذج. سيتواصل معكم مهندس مختص من HEX خلال 24 ساعة لتقديم عروض الأسعار والدراسة الهندسية المعتمدة.'
+                    : 'The form has been cleared. A specialized HEX MEP engineer will contact you within 24 hours with certified project calculations and official quotation.'}
+                </span>
+              </p>
+            </div>
           </div>
-        )}
-
-        <div className="pt-2">
           <button
             type="button"
-            onClick={() => {
-              setSubmitted(false);
-              setAttachedFile(null);
-              setFormData({
-                name: '',
-                phone: '',
-                email: '',
-                projectType: 'villa',
-                message: '',
-              });
-            }}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full bg-surface-container-low hover:bg-surface-container text-on-surface text-xs font-label-technical font-bold border border-surface-container-high transition-all"
+            onClick={() => setSubmitted(false)}
+            className="p-1 rounded-lg text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition-colors shrink-0 cursor-pointer"
+            aria-label="Dismiss"
           >
-            <span className="material-symbols-outlined text-base">refresh</span>
-            <span>{isArabic ? 'إرسال طلب استشارة آخر' : 'Submit Another Request'}</span>
+            <span className="material-symbols-outlined text-lg">close</span>
           </button>
         </div>
-      </div>
-    );
-  }
+      )}
 
-  return (
-    <form onSubmit={handleSubmit} className="space-y-4">
       {/* Target Project / Product Reference Badge */}
       {activeReference && (
         <div className="p-3 sm:p-3.5 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-between gap-3 text-sm animate-in fade-in duration-200">
@@ -259,14 +280,14 @@ function ContactFormInner() {
                   : (isArabic ? 'طلب دراسة وتسعير جدول كميات BOQ' : 'BOQ Schedule & Engineering Review')}
               </span>
               <span className="font-bold text-on-surface text-xs sm:text-sm truncate block">
-                {activeReference}
+                <span>{activeReference}</span>
               </span>
             </div>
           </div>
           <button
             type="button"
             onClick={() => setActiveReference(null)}
-            className="p-1 rounded-full text-tertiary hover:text-on-surface hover:bg-black/5 dark:hover:bg-white/5 transition-colors shrink-0"
+            className="p-1 rounded-full text-tertiary hover:text-on-surface hover:bg-black/5 dark:hover:bg-white/5 transition-colors shrink-0 cursor-pointer"
             title={isArabic ? 'إلغاء الربط' : 'Clear Reference'}
             aria-label="Clear Reference"
           >
@@ -278,8 +299,9 @@ function ContactFormInner() {
       {/* Name and Phone */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         <div className="flex flex-col gap-1.5">
-          <label className="font-body-sm text-xs sm:text-sm font-semibold text-on-surface">
-            {nameLabel} <span className="text-primary">*</span>
+          <label className="font-body-sm text-xs sm:text-sm font-semibold text-on-surface flex items-center gap-1">
+            <span>{nameLabel}</span>
+            <span className="text-primary">*</span>
           </label>
           <input
             required
@@ -291,8 +313,9 @@ function ContactFormInner() {
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className="font-body-sm text-xs sm:text-sm font-semibold text-on-surface">
-            {phoneLabel} <span className="text-primary">*</span>
+          <label className="font-body-sm text-xs sm:text-sm font-semibold text-on-surface flex items-center gap-1">
+            <span>{phoneLabel}</span>
+            <span className="text-primary">*</span>
           </label>
           <input
             required
@@ -308,8 +331,8 @@ function ContactFormInner() {
       {/* Email and Project Type */}
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
         <div className="flex flex-col gap-1.5">
-          <label className="font-body-sm text-xs sm:text-sm font-semibold text-on-surface">
-            {emailLabel}
+          <label className="font-body-sm text-xs sm:text-sm font-semibold text-on-surface flex items-center gap-1">
+            <span>{emailLabel}</span>
           </label>
           <input
             type="email"
@@ -320,8 +343,9 @@ function ContactFormInner() {
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className="font-body-sm text-xs sm:text-sm font-semibold text-on-surface">
-            {projectTypeLabel} <span className="text-primary">*</span>
+          <label className="font-body-sm text-xs sm:text-sm font-semibold text-on-surface flex items-center gap-1">
+            <span>{projectTypeLabel}</span>
+            <span className="text-primary">*</span>
           </label>
           <select
             value={formData.projectType}
@@ -339,8 +363,8 @@ function ContactFormInner() {
 
       {/* Message and Requirements */}
       <div className="flex flex-col gap-1.5">
-        <label className="font-body-sm text-xs sm:text-sm font-semibold text-on-surface">
-          {messageLabel}
+        <label className="font-body-sm text-xs sm:text-sm font-semibold text-on-surface flex items-center gap-1">
+          <span>{messageLabel}</span>
         </label>
         <textarea
           rows={3}
@@ -369,7 +393,7 @@ function ContactFormInner() {
             </span>
           </span>
           <span className="text-[11px] font-label-technical text-tertiary">
-            {isArabic ? 'اختياري • حتى 25MB' : 'Optional • Max 25MB'}
+            <span>{isArabic ? 'اختياري • حتى 25MB' : 'Optional • Max 25MB'}</span>
           </span>
         </label>
 
@@ -384,7 +408,7 @@ function ContactFormInner() {
         />
 
         {/* Selected File State Card */}
-        {attachedFile ? (
+        {attachedFile && (
           <div className="p-3 rounded-xl bg-surface-container border border-primary/40 flex items-center justify-between gap-3 shadow-2xs">
             <div className="flex items-center gap-2.5 min-w-0">
               <div className="w-10 h-10 rounded-lg bg-primary/15 text-primary flex items-center justify-center shrink-0 border border-primary/25">
@@ -402,26 +426,30 @@ function ContactFormInner() {
               </div>
               <div className="min-w-0">
                 <p className="font-headline-sm text-xs sm:text-sm font-bold text-on-surface truncate">
-                  {attachedFile.name}
+                  <span>{attachedFile.name}</span>
                 </p>
-                <p className="font-label-technical text-[11px] text-tertiary">
-                  {formatFileSize(attachedFile.size)} • {isArabic ? 'جاهز للإرسال' : 'Ready to upload'}
-                </p>
+                <div className="font-label-technical text-[11px] text-tertiary flex items-center gap-1.5" translate="no">
+                  <span>{formatFileSize(attachedFile.size)}</span>
+                  <span>•</span>
+                  <span>{isArabic ? 'جاهز للإرسال' : 'Ready to upload'}</span>
+                </div>
               </div>
             </div>
 
             <button
               type="button"
               onClick={handleRemoveFile}
-              className="p-1.5 rounded-lg text-tertiary hover:text-primary hover:bg-primary/10 transition-colors shrink-0"
+              className="p-1.5 rounded-lg text-tertiary hover:text-primary hover:bg-primary/10 transition-colors shrink-0 cursor-pointer"
               title={isArabic ? 'حذف المرفق' : 'Remove attachment'}
               aria-label="Remove attachment"
             >
               <span className="material-symbols-outlined text-[18px]">delete</span>
             </button>
           </div>
-        ) : (
-          /* Dropzone Area */
+        )}
+
+        {/* Dropzone Area */}
+        {!attachedFile && (
           <div
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
@@ -439,14 +467,10 @@ function ContactFormInner() {
               </div>
               <div className="space-y-0.5">
                 <p className="font-body-sm text-xs sm:text-sm font-semibold text-on-surface">
-                  {isArabic
-                    ? 'اضغط لاختيار ملف من جهازك أو اسحبه وأفلته هنا'
-                    : 'Click to browse or drag and drop your project file here'}
+                  <span>{isArabic ? 'اضغط لاختيار ملف من جهازك أو اسحبه وأفلته هنا' : 'Click to browse or drag and drop your project file here'}</span>
                 </p>
                 <p className="font-label-technical text-[11px] text-tertiary">
-                  {isArabic
-                    ? 'يدعم ملفات: PDF, Excel, Word, DWG, ZIP (بحد أقصى 25 ميجابايت)'
-                    : 'Supports: PDF, Excel, Word, DWG, ZIP (up to 25 MB)'}
+                  <span>{isArabic ? 'يدعم ملفات: PDF, Excel, Word, DWG, ZIP (بحد أقصى 25 ميجابايت)' : 'Supports: PDF, Excel, Word, DWG, ZIP (up to 25 MB)'}</span>
                 </p>
               </div>
             </div>
@@ -462,6 +486,7 @@ function ContactFormInner() {
         )}
       </div>
 
+      {/* Submission Error Banner */}
       {submitError && (
         <div className="p-3 rounded-xl bg-primary/10 border border-primary/30 text-primary text-xs flex items-center gap-2">
           <span className="material-symbols-outlined text-base shrink-0">warning</span>
@@ -477,25 +502,27 @@ function ContactFormInner() {
           className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3 rounded-full bg-primary-container text-white font-body-md text-sm font-bold shadow-[0_4px_18px_rgba(229,25,36,0.3)] hover:bg-inverse-primary transition-all cursor-pointer disabled:opacity-75 disabled:cursor-wait active:scale-[0.98]"
         >
           {isSubmitting ? (
-            <>
+            <span className="inline-flex items-center gap-2">
               <Loader2 className="w-4 h-4 animate-spin" />
               <span>{isArabic ? 'جاري رفع الملف وإرسال الطلب...' : 'Uploading & Submitting...'}</span>
-            </>
+            </span>
           ) : (
-            <>
+            <span className="inline-flex items-center gap-2">
               <span className="material-symbols-outlined text-[18px]">send</span>
               <span>{submitButtonText}</span>
               <span className="material-symbols-outlined text-[18px]">
                 {isArabic ? 'arrow_backward' : 'arrow_forward'}
               </span>
-            </>
+            </span>
           )}
         </button>
 
         <p className="text-[11px] font-label-technical text-tertiary text-center sm:text-start">
-          {isArabic
-            ? 'مشفّر ومحمي • استجابة مهندسي المشاريع خلال 24 ساعة'
-            : 'Encrypted & Confidential • Project engineer response within 24h'}
+          <span>
+            {isArabic
+              ? 'مشفّر ومحمي • استجابة مهندسي المشاريع خلال 24 ساعة'
+              : 'Encrypted & Confidential • Project engineer response within 24h'}
+          </span>
         </p>
       </div>
     </form>
@@ -522,8 +549,15 @@ function ContactFormSkeleton() {
 
 export default function ContactForm() {
   return (
-    <Suspense fallback={<ContactFormSkeleton />}>
-      <ContactFormInner />
-    </Suspense>
+    <div
+      suppressHydrationWarning
+      data-gramm="false"
+      data-gramm_editor="false"
+      data-enable-grammarly="false"
+    >
+      <Suspense fallback={<ContactFormSkeleton />}>
+        <ContactFormInner />
+      </Suspense>
+    </div>
   );
 }

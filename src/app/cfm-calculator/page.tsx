@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import CfmCalculatorContent from '@/components/CfmCalculatorContent';
+import { getPageSections } from '@/lib/api';
+
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: 'حاسبة تدفق الهواء CFM المعتمدة | CFM Airflow Calculator | HEX Industrial KSA',
@@ -13,6 +16,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function CfmCalculatorPage() {
-  return <CfmCalculatorContent />;
+export default async function CfmCalculatorPage() {
+  const initialSections = await getPageSections('cfm-calculator');
+  return <CfmCalculatorContent initialSections={initialSections} />;
 }
