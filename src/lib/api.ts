@@ -3,7 +3,7 @@ export const LIVE_API_BASE_URL = 'https://api.xpvalue.com/api/v1';
 export function getApiBaseUrl(): string {
   // Primary source of truth: .env / .env.local
   const envUrl = process.env.NEXT_PUBLIC_API_URL;
-  if (envUrl && !envUrl.includes('127.0.0.1') && !envUrl.includes('localhost:8000')) {
+  if (envUrl) {
     let raw = envUrl.replace(/\/+$/, '');
     if (!raw.endsWith('/api/v1')) {
       if (raw.endsWith('/api')) {
@@ -15,7 +15,7 @@ export function getApiBaseUrl(): string {
     return raw;
   }
 
-  // Always fallback to live API URL - never to local CMS
+  // Fallback to live API URL
   return LIVE_API_BASE_URL;
 }
 
@@ -25,6 +25,9 @@ export function getApiBaseUrl(): string {
  */
 export function getMediaBaseUrl(): string {
   const apiUrl = getApiBaseUrl();
+  if (apiUrl.includes('127.0.0.1') || apiUrl.includes('localhost')) {
+    return 'https://api.xpvalue.com';
+  }
   return apiUrl.replace(/\/api(\/v\d+)?\/?$/, '');
 }
 

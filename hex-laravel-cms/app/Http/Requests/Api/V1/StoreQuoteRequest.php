@@ -24,7 +24,7 @@ class StoreQuoteRequest extends FormRequest
         }
 
         $rawSource = (string) ($this->input('source') ?? 'contact_page');
-        $validSources = ['home_consultation', 'contact_page', 'cfm_calculator', 'product_page'];
+        $validSources = ['home_consultation', 'contact_page', 'cfm_calculator', 'product_page', 'project_page'];
         $mappedSource = in_array($rawSource, $validSources, true) ? $rawSource : 'contact_page';
 
         $this->merge([

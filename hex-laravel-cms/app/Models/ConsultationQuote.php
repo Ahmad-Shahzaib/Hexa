@@ -30,6 +30,16 @@ class ConsultationQuote extends Model
     ];
 
     /**
+     * Prevent null or empty status values from violating database constraints.
+     */
+    public function setStatusAttribute($value)
+    {
+        $this->attributes['status'] = (!empty($value) && $value !== '') 
+            ? $value 
+            : ($this->attributes['status'] ?? 'new');
+    }
+
+    /**
      * Scope for filtering by status.
      */
     public function scopeStatus($query, string $status)

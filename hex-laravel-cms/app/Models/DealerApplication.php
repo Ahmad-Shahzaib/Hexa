@@ -41,6 +41,16 @@ class DealerApplication extends Model
         'categories' => 'array',
     ];
 
+    /**
+     * Prevent null or empty status values from violating database constraints.
+     */
+    public function setStatusAttribute($value)
+    {
+        $this->attributes['status'] = (!empty($value) && $value !== '')
+            ? $value
+            : ($this->attributes['status'] ?? 'new');
+    }
+
     protected $appends = [
         'cr_certificate_url',
         'tax_certificate_url',

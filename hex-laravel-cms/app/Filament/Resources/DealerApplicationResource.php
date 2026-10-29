@@ -20,12 +20,12 @@ class DealerApplicationResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return app()->getLocale() === 'ar' ? 'إدارة العملاء والتواصل' : 'CRM & Contact';
+        return app()->getLocale() === 'ar' ? 'إدارة العملاء (CRM)' : 'CRM';
     }
 
     public static function getNavigationLabel(): string
     {
-        return app()->getLocale() === 'ar' ? 'طلبات اعتماد الموزعين' : 'Dealer Applications';
+        return app()->getLocale() === 'ar' ? 'طلبات اعتماد الموزعين' : 'Distributor Applications';
     }
 
     public static function getNavigationBadge(): ?string
@@ -40,12 +40,12 @@ class DealerApplicationResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return app()->getLocale() === 'ar' ? 'طلب موزع معتمد' : 'Dealer Application';
+        return app()->getLocale() === 'ar' ? 'طلب موزع معتمد' : 'Distributor Application';
     }
 
     public static function getPluralModelLabel(): string
     {
-        return app()->getLocale() === 'ar' ? 'طلبات اعتماد الموزعين' : 'Dealer Applications';
+        return app()->getLocale() === 'ar' ? 'طلبات اعتماد الموزعين' : 'Distributor Applications';
     }
 
     public static function form(Form $form): Form
@@ -210,7 +210,7 @@ class DealerApplicationResource extends Resource
                             ->options([
                                 'new' => 'New Application (جديد قيد الانتظار)',
                                 'under_review' => 'Under Technical & Legal Review (قيد التدقيق والدراسة)',
-                                'approved' => 'Approved Authorized Dealer (معتمد كموزع رسمي)',
+                                'approved' => 'Approved Authorized Distributor (معتمد كموزع رسمي)',
                                 'rejected' => 'Rejected / Not Qualified (مرفوض / غير مؤهل)',
                             ])
                             ->required()
@@ -294,15 +294,17 @@ class DealerApplicationResource extends Resource
                     ->trueColor('info')
                     ->falseColor('gray'),
 
-                Tables\Columns\TextColumn::make('status')
+                Tables\Columns\SelectColumn::make('status')
                     ->label(__('Status'))
-                    ->badge()
-                    ->colors([
-                        'warning' => 'new',
-                        'info' => 'under_review',
-                        'success' => 'approved',
-                        'danger' => 'rejected',
-                    ]),
+                    ->options([
+                        'new' => 'New (جديد)',
+                        'under_review' => 'Under Review (قيد التدقيق)',
+                        'approved' => 'Approved (معتمد كموزع)',
+                        'rejected' => 'Rejected (مرفوض)',
+                    ])
+                    ->selectablePlaceholder(false)
+                    ->rules(['required', 'in:new,under_review,approved,rejected'])
+                    ->sortable(),
             ])
             ->defaultSort('created_at', 'desc')
             ->filters([

@@ -1,0 +1,378 @@
+/* ==========================================================================
+   HEX INDUSTRIAL — High-End Enterprise Design System for Filament CRM & CMS
+   Powered by ui-styling & ui-ux-pro-max
+   ========================================================================== */
+
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@300;400;500;600;700&display=swap');
+
+:root {
+    --font-family-sans: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    --sidebar-width: 15.5rem !important; /* Compact, refined sidebar (fixes empty dead space) */
+    --fi-sidebar-width: 15.5rem !important;
+}
+
+body, html {
+    font-family: var(--font-family-sans) !important;
+    letter-spacing: -0.011em;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* ==========================================================================
+   1. SIDEBAR & NAVIGATION POLISH (Fixing wide/empty look)
+   ========================================================================== */
+
+/* Compact Sidebar Layout */
+aside.fi-sidebar {
+    width: var(--sidebar-width) !important;
+    border-right: 1px solid rgba(226, 232, 240, 0.8) !important;
+    background-color: #ffffff !important;
+    transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1) !important;
+    box-shadow: 1px 0 3px 0 rgba(0, 0, 0, 0.02) !important;
+}
+
+.dark aside.fi-sidebar {
+    border-right: 1px solid rgba(39, 39, 42, 0.9) !important;
+    background-color: #0d0f12 !important;
+    box-shadow: 1px 0 10px 0 rgba(0, 0, 0, 0.4) !important;
+}
+
+/* Sidebar Nav Items */
+.fi-sidebar-item-btn {
+    border-radius: 0.5rem !important;
+    padding: 0.45rem 0.65rem !important;
+    margin-bottom: 0.2rem !important;
+    font-size: 0.84rem !important;
+    font-weight: 500 !important;
+    transition: all 0.15s ease-in-out !important;
+}
+
+.fi-sidebar-item-btn:hover {
+    background-color: rgba(241, 245, 249, 0.9) !important;
+    color: #0f172a !important;
+    transform: translateX(2px);
+}
+
+.dark .fi-sidebar-item-btn:hover {
+    background-color: rgba(39, 39, 42, 0.6) !important;
+    color: #f8fafc !important;
+}
+
+/* Active Sidebar Item with Brand Red Accent Bar */
+.fi-sidebar-item-active .fi-sidebar-item-btn {
+    background: linear-gradient(90deg, rgba(229, 25, 36, 0.08) 0%, rgba(229, 25, 36, 0.02) 100%) !important;
+    color: #e51924 !important;
+    font-weight: 600 !important;
+    border-left: 3px solid #e51924 !important;
+    box-shadow: inset 0 0 0 1px rgba(229, 25, 36, 0.1) !important;
+}
+
+.dark .fi-sidebar-item-active .fi-sidebar-item-btn {
+    background: linear-gradient(90deg, rgba(229, 25, 36, 0.18) 0%, rgba(229, 25, 36, 0.04) 100%) !important;
+    color: #ff4d58 !important;
+    border-left: 3px solid #e51924 !important;
+}
+
+/* Navigation Group Titles */
+.fi-sidebar-group-label {
+    font-size: 0.68rem !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.08em !important;
+    font-weight: 700 !important;
+    color: #64748b !important;
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.25rem !important;
+}
+
+.dark .fi-sidebar-group-label {
+    color: #94a3b8 !important;
+}
+
+/* Navigation Badge Styling */
+.fi-sidebar-item-badge {
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    border-radius: 9999px !important;
+    padding: 0.1rem 0.45rem !important;
+    letter-spacing: 0.02em !important;
+}
+
+/* Sidebar Footer Enterprise Card */
+.hex-sidebar-footer-card {
+    padding: 0.75rem 0.85rem;
+    margin: 0.5rem 0.75rem 0.75rem 0.75rem;
+    background: linear-gradient(135deg, rgba(248, 250, 252, 0.9) 0%, rgba(241, 245, 249, 0.6) 100%);
+    border: 1px solid rgba(226, 232, 240, 0.9);
+    border-radius: 0.75rem;
+    font-size: 0.75rem;
+}
+
+.dark .hex-sidebar-footer-card {
+    background: linear-gradient(135deg, rgba(24, 24, 27, 0.8) 0%, rgba(18, 18, 21, 0.9) 100%);
+    border-color: rgba(39, 39, 42, 0.9);
+}
+
+/* ==========================================================================
+   2. STATS CARDS & METRIC WIDGETS (Elevated SaaS Appearance)
+   ========================================================================== */
+
+.fi-wi-stats-overview-stat {
+    border-radius: 0.875rem !important;
+    border: 1px solid rgba(226, 232, 240, 0.85) !important;
+    background: #ffffff !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.03), 0 1px 2px -1px rgba(0, 0, 0, 0.03) !important;
+    padding: 1.25rem !important;
+    position: relative !important;
+    overflow: hidden !important;
+    transition: all 0.2s ease-in-out !important;
+}
+
+.dark .fi-wi-stats-overview-stat {
+    border: 1px solid rgba(39, 39, 42, 0.85) !important;
+    background: #121316 !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3) !important;
+}
+
+.fi-wi-stats-overview-stat:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.05), 0 4px 6px -4px rgba(0, 0, 0, 0.03) !important;
+    border-color: rgba(203, 213, 225, 0.9) !important;
+}
+
+.dark .fi-wi-stats-overview-stat:hover {
+    box-shadow: 0 10px 20px -3px rgba(0, 0, 0, 0.5) !important;
+    border-color: rgba(63, 63, 70, 0.9) !important;
+}
+
+/* Stat Card Accent Highlights */
+.fi-wi-stats-overview-stat::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: #e2e8f0;
+    transition: height 0.2s ease;
+}
+
+.fi-wi-stats-overview-stat:hover::before {
+    height: 4px;
+}
+
+/* Stat Metric Typography */
+.fi-wi-stats-overview-stat-value {
+    font-size: 1.85rem !important;
+    font-weight: 800 !important;
+    line-height: 1.2 !important;
+    letter-spacing: -0.025em !important;
+    color: #0f172a !important;
+    margin-top: 0.35rem !important;
+    margin-bottom: 0.35rem !important;
+}
+
+.dark .fi-wi-stats-overview-stat-value {
+    color: #f8fafc !important;
+}
+
+.fi-wi-stats-overview-stat-label {
+    font-size: 0.8rem !important;
+    font-weight: 600 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    color: #64748b !important;
+}
+
+.dark .fi-wi-stats-overview-stat-label {
+    color: #94a3b8 !important;
+}
+
+.fi-wi-stats-overview-stat-description {
+    font-size: 0.78rem !important;
+    font-weight: 500 !important;
+}
+
+/* ==========================================================================
+   3. TABLE & DATA ROWS LUXURY POLISH
+   ========================================================================== */
+
+/* Table Container */
+.fi-ta-ctn {
+    border-radius: 0.875rem !important;
+    border: 1px solid rgba(226, 232, 240, 0.85) !important;
+    background: #ffffff !important;
+    box-shadow: 0 1px 3px 0 rgba(0, 0, 0, 0.02) !important;
+    overflow: hidden !important;
+}
+
+.dark .fi-ta-ctn {
+    border: 1px solid rgba(39, 39, 42, 0.85) !important;
+    background: #111215 !important;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.2) !important;
+}
+
+/* Table Header */
+.fi-ta-header-cell {
+    font-size: 0.72rem !important;
+    font-weight: 700 !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.06em !important;
+    color: #475569 !important;
+    background-color: #f8fafc !important;
+    padding: 0.75rem 1rem !important;
+    border-bottom: 1px solid #e2e8f0 !important;
+}
+
+.dark .fi-ta-header-cell {
+    color: #94a3b8 !important;
+    background-color: #16181d !important;
+    border-bottom: 1px solid #27272a !important;
+}
+
+/* Table Rows */
+.fi-ta-row {
+    transition: background-color 0.15s ease-in-out !important;
+}
+
+.fi-ta-row:hover {
+    background-color: rgba(248, 250, 252, 0.8) !important;
+}
+
+.dark .fi-ta-row:hover {
+    background-color: rgba(24, 24, 27, 0.5) !important;
+}
+
+.fi-ta-cell {
+    padding: 0.75rem 1rem !important;
+    font-size: 0.84rem !important;
+}
+
+/* Pipeline Status Badges */
+.hex-status-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.2rem 0.6rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+}
+
+.hex-status-new {
+    background-color: rgba(244, 63, 94, 0.1);
+    color: #e11d48;
+    border: 1px solid rgba(244, 63, 94, 0.25);
+}
+
+.hex-status-contacted {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: #d97706;
+    border: 1px solid rgba(245, 158, 11, 0.25);
+}
+
+.hex-status-boq_sent {
+    background-color: rgba(14, 165, 233, 0.1);
+    color: #0284c7;
+    border: 1px solid rgba(14, 165, 233, 0.25);
+}
+
+.hex-status-closed {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #059669;
+    border: 1px solid rgba(16, 185, 129, 0.25);
+}
+
+.hex-status-cancelled {
+    background-color: rgba(148, 163, 184, 0.1);
+    color: #64748b;
+    border: 1px solid rgba(148, 163, 184, 0.25);
+}
+
+/* WhatsApp Direct Button */
+.hex-whatsapp-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    padding: 0.25rem 0.6rem;
+    border-radius: 0.45rem;
+    font-size: 0.75rem;
+    font-weight: 600;
+    background-color: rgba(37, 211, 102, 0.1);
+    color: #128c7e;
+    border: 1px solid rgba(37, 211, 102, 0.3);
+    transition: all 0.15s ease-in-out;
+}
+
+.hex-whatsapp-btn:hover {
+    background-color: #25d366;
+    color: #ffffff;
+    box-shadow: 0 2px 6px rgba(37, 211, 102, 0.3);
+    transform: translateY(-1px);
+}
+
+/* ==========================================================================
+   4. TOPBAR & BREADCRUMBS
+   ========================================================================== */
+
+header.fi-topbar {
+    background-color: rgba(255, 255, 255, 0.95) !important;
+    backdrop-filter: blur(8px) !important;
+    border-bottom: 1px solid rgba(226, 232, 240, 0.8) !important;
+}
+
+.dark header.fi-topbar {
+    background-color: rgba(13, 15, 18, 0.95) !important;
+    border-bottom: 1px solid rgba(39, 39, 42, 0.9) !important;
+}
+
+/* Main Content Container Breathing Room */
+main.fi-main {
+    max-width: 100% !important;
+    padding: 1.5rem 1.75rem !important;
+}
+
+/* Page Titles */
+.fi-header-heading {
+    font-size: 1.45rem !important;
+    font-weight: 800 !important;
+    letter-spacing: -0.025em !important;
+    color: #0f172a !important;
+}
+
+.dark .fi-header-heading {
+    color: #f8fafc !important;
+}
+
+/* Tabs Styling */
+.fi-tabs {
+    border-bottom: 1px solid #e2e8f0 !important;
+    gap: 0.5rem !important;
+}
+
+.dark .fi-tabs {
+    border-bottom: 1px solid #27272a !important;
+}
+
+.fi-tabs-item-btn {
+    font-size: 0.82rem !important;
+    font-weight: 600 !important;
+    border-radius: 0.5rem 0.5rem 0 0 !important;
+    padding: 0.5rem 0.9rem !important;
+}
+
+/* Primary Action Buttons */
+.fi-btn-primary {
+    background-color: #e51924 !important;
+    box-shadow: 0 1px 2px 0 rgba(229, 25, 36, 0.25) !important;
+    font-weight: 600 !important;
+    letter-spacing: -0.01em !important;
+    border-radius: 0.5rem !important;
+    transition: all 0.15s ease-in-out !important;
+}
+
+.fi-btn-primary:hover {
+    background-color: #cc141e !important;
+    box-shadow: 0 4px 10px 0 rgba(229, 25, 36, 0.35) !important;
+    transform: translateY(-1px) !important;
+}
