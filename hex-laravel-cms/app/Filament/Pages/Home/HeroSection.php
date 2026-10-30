@@ -99,7 +99,7 @@ class HeroSection extends Page implements HasForms
             // Hero Background Visual & Video Options
             'hero_bg_mode' => $meta['bg_mode'] ?? 'video',
             'hero_video_url' => $meta['video_url'] ?? '/assets/videos/hex-facility-modern.mp4',
-            'hero_poster_url' => $meta['poster_url'] ?? '/assets/hex-facility-reference.png',
+            'hero_poster_url' => ($meta['poster_url'] && !str_contains($meta['poster_url'], 'hex-facility-reference')) ? $meta['poster_url'] : '',
             'hero_video_autoplay' => $meta['autoplay'] ?? true,
             'hero_video_loop' => $meta['loop'] ?? true,
             'hero_video_muted' => $meta['muted'] ?? true,
@@ -208,9 +208,9 @@ class HeroSection extends Page implements HasForms
                                                         ->directory('sections/videos')
                                                         ->disk('public')
                                                         ->visibility('public')
-                                                        ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/ogg'])
-                                                        ->maxSize(51200)
-                                                        ->helperText($isAr ? 'ارفع فيديو خفيف ومضغوط للمرور السلس في الخلفية.' : 'Upload an optimized lightweight video for background playback.'),
+                                                        ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime', 'video/x-m4v'])
+                                                        ->maxSize(102400)
+                                                        ->helperText($isAr ? 'ارفع فيديو خفيف ومضغوط للمرور السلس في الخلفية (يدعم حتى 100 ميجابايت).' : 'Upload an optimized lightweight video for background playback (up to 100MB).'),
                                                     TextInput::make('hero_video_url')
                                                         ->label($isAr ? 'أو مسار/رابط الفيديو' : 'Or Video URL / Path')
                                                         ->default('/assets/videos/hex-hero-loop.mp4')
@@ -337,7 +337,9 @@ class HeroSection extends Page implements HasForms
             ? '/storage/' . $state['hero_poster_upload']
             : (!empty($state['image_upload'])
                 ? '/storage/' . $state['image_upload']
-                : ($state['hero_poster_url'] ?? $state['media_url'] ?? '/assets/hex-facility-reference.png'));
+                : (!empty($state['hero_poster_url']) && !str_contains($state['hero_poster_url'], 'hex-facility-reference')
+                    ? $state['hero_poster_url']
+                    : null));
 
         // Keep media_url synced with the active background visual
         $section->media_url = $state['hero_bg_mode'] === 'static' ? $heroPoster : $heroVideo;

@@ -19,8 +19,10 @@ class Product extends Model
         'image',
         'gallery',
         'intro',
+        'description',
         'features',
         'specs',
+        'models',
         'verified',
         'source_url',
         'sort_order',
@@ -31,11 +33,12 @@ class Product extends Model
         'downloadable_resources',
     ];
 
-    public array $translatable = ['name', 'intro', 'features', 'video_title'];
+    public array $translatable = ['name', 'intro', 'description', 'video_title'];
 
     protected $casts = [
         'features' => 'array',
         'specs' => 'array',
+        'models' => 'array',
         'verified' => 'boolean',
         'sort_order' => 'integer',
         'gallery' => 'array',
@@ -49,5 +52,35 @@ class Product extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(Category::class);
+    }
+
+    /**
+     * Helper to get Arabic features list.
+     */
+    public function getFeaturesArAttribute(): array
+    {
+        $features = $this->features;
+        if (is_array($features)) {
+            if (isset($features['ar']) && is_array($features['ar'])) {
+                return $features['ar'];
+            }
+            return $features;
+        }
+        return [];
+    }
+
+    /**
+     * Helper to get English features list.
+     */
+    public function getFeaturesEnAttribute(): array
+    {
+        $features = $this->features;
+        if (is_array($features)) {
+            if (isset($features['en']) && is_array($features['en'])) {
+                return $features['en'];
+            }
+            return $features;
+        }
+        return [];
     }
 }

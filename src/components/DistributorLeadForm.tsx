@@ -5,10 +5,12 @@ import { useLanguage } from '@/context/LanguageContext';
 import { Loader2 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { submitDistributorLead } from '@/redux/pages/distributor';
+import { useSiteContact } from '@/hooks/useSiteContact';
 
 export default function DistributorLeadForm() {
   const { isArabic } = useLanguage();
   const dispatch = useAppDispatch();
+  const contact = useSiteContact();
   const reduxSections = useAppSelector((state) => state.distributor?.sections);
   const formConfig = reduxSections?.['distributor_form_config'];
 
@@ -214,7 +216,7 @@ export default function DistributorLeadForm() {
       ? `السلام عليكم، تم تقديم طلب موزع معتمد لدى HEX برقم مرجعي: ${applicationId} باسم منشأة: ${formData.companyName}. تم إرفاق الوثائق الرسمية (السجل التجاري، الشهادة الضريبية، العنوان الوطني). أود متابعة دراسة الملف مع مدير التوزيع التجاري.`
       : `Hello, I submitted an authorized dealer application to HEX with Ref ID: ${applicationId} for Company: ${formData.companyName}. Official documents (CR, Tax, National Address) were uploaded. I would like to fast-track file review with the commercial director.`
   );
-  const whatsappUrl = `https://wa.me/966555555555?text=${whatsappMsg}`;
+  const whatsappUrl = `https://wa.me/${contact.whatsappDigits || '966555555555'}?text=${whatsappMsg}`;
 
   return (
     <div

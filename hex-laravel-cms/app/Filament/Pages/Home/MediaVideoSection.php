@@ -199,9 +199,9 @@ class MediaVideoSection extends Page implements HasForms
                                                 ->directory('sections/videos')
                                                 ->disk('public')
                                                 ->visibility('public')
-                                                ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/ogg'])
+                                                ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/ogg', 'video/quicktime', 'video/x-m4v'])
                                                 ->maxSize(102400) // 100MB
-                                                ->helperText($isAr ? 'يدعم ملفات MP4 و WebM عالية الدقة.' : 'Supports high-res MP4 & WebM videos.'),
+                                                ->helperText($isAr ? 'يدعم ملفات MP4 و WebM (حتى 100 ميجابايت).' : 'Supports MP4 & WebM videos (up to 100MB).'),
                                             TextInput::make('video_url')
                                                 ->label($isAr ? 'أو مسار/رابط الفيديو المباشر' : 'Or Direct Video URL')
                                                 ->default('/assets/videos/hex-engineering-showcase.mp4')

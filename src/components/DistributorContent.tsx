@@ -5,6 +5,7 @@ import Image from 'next/image';
 import DistributorLeadForm from '@/components/DistributorLeadForm';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { useSiteContact } from '@/hooks/useSiteContact';
 import {
   fetchDistributorSections,
   fetchDistributorHero,
@@ -19,6 +20,7 @@ import {
 export default function DistributorContent({ initialSections }: { initialSections?: Record<string, any> }) {
   const { isArabic } = useLanguage();
   const dispatch = useAppDispatch();
+  const contact = useSiteContact();
 
   // Redux bulk sections
   const reduxSections = useAppSelector((state) => state.distributor.sections);
@@ -494,7 +496,7 @@ export default function DistributorContent({ initialSections }: { initialSection
 
                 <div className="space-y-3 pt-2">
                   <a
-                    href={`tel:${contactSec?.meta?.hotline?.replace(/\s+/g, '') || '+966138000000'}`}
+                    href={`tel:${contact.phoneRaw || contactSec?.meta?.hotline?.replace(/\s+/g, '') || '+966138000000'}`}
                     className="flex items-center gap-3 p-3 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors group"
                   >
                     <span className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
@@ -507,13 +509,13 @@ export default function DistributorContent({ initialSections }: { initialSection
                           : contactSec?.meta?.hotline_label_en || 'Commercial Hotline'}
                       </span>
                       <span dir="ltr" className="font-bold text-sm text-on-surface">
-                        {contactSec?.meta?.hotline || '+966 13 800 0000'}
+                        {contact.phone || contactSec?.meta?.hotline || '+966 13 800 0000'}
                       </span>
                     </div>
                   </a>
 
                   <a
-                    href={`https://wa.me/${contactSec?.meta?.whatsapp || '966555555555'}?text=${encodeURIComponent(
+                    href={`https://wa.me/${contact.whatsappDigits || contactSec?.meta?.whatsapp || '966555555555'}?text=${encodeURIComponent(
                       isArabic
                         ? 'السلام عليكم، أود الاستفسار عن شروط اعتماد موزع HEX'
                         : 'Hello, I would like to inquire about HEX distributor partnership terms'
@@ -538,7 +540,7 @@ export default function DistributorContent({ initialSections }: { initialSection
                   </a>
 
                   <a
-                    href={`mailto:${contactSec?.meta?.email || 'dealers@hex-sa.com'}`}
+                    href={`mailto:${contact.salesEmail || contact.email || contactSec?.meta?.email || 'dealers@hex-sa.com'}`}
                     className="flex items-center gap-3 p-3 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors group"
                   >
                     <span className="w-10 h-10 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center shrink-0 group-hover:bg-secondary group-hover:text-white transition-colors">
@@ -551,7 +553,7 @@ export default function DistributorContent({ initialSections }: { initialSection
                           : contactSec?.meta?.email_label_en || 'Commercial Relations Email'}
                       </span>
                       <span dir="ltr" className="font-bold text-sm text-on-surface">
-                        {contactSec?.meta?.email || 'dealers@hex-sa.com'}
+                        {contact.salesEmail || contact.email || contactSec?.meta?.email || 'dealers@hex-sa.com'}
                       </span>
                     </div>
                   </a>

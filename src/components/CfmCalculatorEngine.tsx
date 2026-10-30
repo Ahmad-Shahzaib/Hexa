@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import Link from 'next/link';
 import LazyImage from '@/components/LazyImage';
 import { useLanguage } from '@/context/LanguageContext';
@@ -179,6 +180,7 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
   }, [displayCFM]);
 
   // Quotation Request Modal State & Form Fields
+  const [mounted, setMounted] = useState(false);
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
   const [quoteName, setQuoteName] = useState('');
   const [quotePhone, setQuotePhone] = useState('');
@@ -189,6 +191,25 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
   const [isSubmittingQuote, setIsSubmittingQuote] = useState(false);
   const [quoteSubmissionSuccess, setQuoteSubmissionSuccess] = useState<{ id?: number; message?: string } | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
+
+  useEffect(() => {
+    setMounted(true);
+  }, []);
+
+  // Lock body scroll and handle Escape key when modal is open
+  useEffect(() => {
+    if (!isQuoteModalOpen) return;
+    const originalOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setIsQuoteModalOpen(false);
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => {
+      document.body.style.overflow = originalOverflow;
+      window.removeEventListener('keydown', handleKeyDown);
+    };
+  }, [isQuoteModalOpen]);
 
   const defaultUsageOptions = [
     {
@@ -979,129 +1000,148 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
       </div>
 
       {/* ========================================================================= */}
-      {/* INTERACTIVE QUOTATION REQUEST MODAL (TRIGGERS FORMAL RFQ PIPELINE)        */}
+      {/* INTERACTIVE QUOTATION REQUEST MODAL (PORTALED TO DOCUMENT.BODY)          */}
       {/* ========================================================================= */}
-      {isQuoteModalOpen && (
+      {mounted && isQuoteModalOpen && createPortal(
         <div
           role="dialog"
           aria-modal="true"
-          className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in"
+          onClick={(e) => {
+            if (e.target === e.currentTarget) setIsQuoteModalOpen(false);
+          }}
+          className="fixed inset-0 z-[99999] flex items-center justify-center p-3 sm:p-5 bg-black/80 backdrop-blur-sm animate-fade-in"
           dir={isArabic ? 'rtl' : 'ltr'}
         >
-          <div className="relative w-full max-w-lg bg-surface-container-low border border-surface-container-high rounded-2xl shadow-2xl p-5 sm:p-7 max-h-[90vh] overflow-y-auto space-y-5">
+          <div className="relative w-full max-w-xl md:max-w-2xl lg:max-w-3xl bg-surface-container-low border border-surface-container-high rounded-2xl md:rounded-3xl shadow-[0_20px_60px_-15px_rgba(0,0,0,0.85)] p-4 sm:p-6 max-h-[92vh] overflow-y-auto">
             {/* Modal Close Button */}
             <button
               type="button"
               onClick={() => setIsQuoteModalOpen(false)}
-              className="absolute top-4 end-4 w-8 h-8 rounded-full bg-surface-container flex items-center justify-center text-tertiary hover:text-on-surface transition-all cursor-pointer"
+              className="absolute top-3.5 end-3.5 w-8 h-8 rounded-full bg-surface-container hover:bg-surface-container-high border border-surface-container-high/60 flex items-center justify-center text-tertiary hover:text-on-surface transition-all cursor-pointer z-10"
+              aria-label="Close modal"
             >
-              <span className="material-symbols-outlined text-lg">close</span>
+              <span className="material-symbols-outlined text-base">close</span>
             </button>
 
             {/* Modal Header */}
-            <div className="space-y-1.5 border-b border-surface-container-high/70 pb-3 pe-8">
-              <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/15 text-primary text-[11px] font-bold">
-                <span className="material-symbols-outlined text-sm">request_quote</span>
-                <span>{isArabic ? 'طلب عرض سعر رسمي معتمد' : 'Official Quotation Request'}</span>
+            <div className="pe-8 pb-3 border-b border-surface-container-high/70 space-y-1">
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-primary/15 text-primary text-[11px] font-bold">
+                  <span className="material-symbols-outlined text-sm">request_quote</span>
+                  <span>{isArabic ? 'طلب عرض سعر رسمي معتمد' : 'Official Quotation Request'}</span>
+                </span>
+                <span className="text-xs font-semibold text-tertiary">
+                  {isArabic ? `الموديل المرشح:` : `Selected Model:`} <span className="text-secondary font-bold">{primaryModel.name}</span>
+                </span>
               </div>
-              <h3 className="font-headline-lg text-lg sm:text-xl font-bold text-on-surface">
+              <h3 className="font-headline-lg text-base sm:text-lg font-bold text-on-surface">
                 {isArabic
-                  ? `عرض سعر لموديل ${primaryModel.name}`
-                  : `Quotation for ${primaryModel.name}`}
+                  ? `عرض سعر هندسي مخصص لمشروعك (${primaryModel.name})`
+                  : `Certified Engineering Quotation (${primaryModel.name})`}
               </h3>
-              <p className="font-body-sm text-xs text-tertiary">
+              <p className="font-body-sm text-[11px] sm:text-xs text-tertiary leading-relaxed">
                 {isArabic
-                  ? 'سيتواصل معك مهندسو HEX لتقديم التسعيرة المعتمدة والمواصفات الفنية المعتمدة للمشروع.'
-                  : 'HEX MEP engineers will prepare your certified quotation and technical submittals.'}
+                  ? 'سيتواصل معك مهندسو HEX لتقديم التسعيرة المعتمدة للمشروع ومطابقة المواصفات الفنية لـ SBC.'
+                  : 'HEX MEP engineers will prepare your certified quotation and submittals according to SBC.'}
               </p>
             </div>
 
-            {/* Calculation Parameters Summary Card */}
-            <div className="p-3.5 rounded-xl bg-surface-container border border-surface-container-high space-y-2 text-xs">
-              <div className="flex items-center justify-between font-bold text-on-surface">
-                <span>{isArabic ? 'الموديل المرشح:' : 'Selected Model:'}</span>
-                <span className="text-secondary">{primaryModel.name}</span>
+            {/* Calculation Parameters Quick Bar */}
+            <div className="my-3 px-3 py-2 rounded-xl bg-surface-container/70 border border-surface-container-high/60 flex flex-wrap items-center justify-between gap-2 text-xs">
+              <div className="flex items-center gap-1.5 text-tertiary text-[11px]">
+                <span className="material-symbols-outlined text-sm text-secondary">tune</span>
+                <span>{isArabic ? 'بيانات الحساب:' : 'Calculation Specs:'}</span>
               </div>
-              <div className="grid grid-cols-3 gap-2 text-center pt-1 border-t border-surface-container-high/60 font-label-metric">
-                <div className="p-1 rounded bg-surface-container-low">
-                  <span className="text-[10px] text-tertiary block">{isArabic ? 'سعة السحب' : 'Airflow'}</span>
-                  <strong className="text-primary">{displayCFM} CFM</strong>
-                </div>
-                <div className="p-1 rounded bg-surface-container-low">
-                  <span className="text-[10px] text-tertiary block">{isArabic ? 'حجم الغرفة' : 'Volume'}</span>
+              <div className="flex flex-wrap items-center gap-2 sm:gap-4 font-label-metric text-[11px] sm:text-xs">
+                <span className="inline-flex items-center gap-1">
+                  <span className="text-tertiary">{isArabic ? 'السحب:' : 'Airflow:'}</span>
+                  <strong className="text-primary font-bold">{displayCFM} CFM</strong>
+                </span>
+                <span className="text-surface-container-high">•</span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="text-tertiary">{isArabic ? 'الحجم:' : 'Volume:'}</span>
                   <strong className="text-on-surface">{volumeM3.toFixed(1)} m³</strong>
-                </div>
-                <div className="p-1 rounded bg-surface-container-low">
-                  <span className="text-[10px] text-tertiary block">{isArabic ? 'معدل التجديد' : 'ACH'}</span>
+                </span>
+                <span className="text-surface-container-high">•</span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="text-tertiary">{isArabic ? 'التجديد:' : 'ACH:'}</span>
                   <strong className="text-secondary">{airChanges} ACH</strong>
-                </div>
+                </span>
+                {multipleUnitsCount > 1 && (
+                  <>
+                    <span className="text-surface-container-high">•</span>
+                    <span className="inline-flex items-center gap-1 text-amber-500 font-bold">
+                      <span>{isArabic ? `${multipleUnitsCount} وحدات` : `${multipleUnitsCount} Units`}</span>
+                    </span>
+                  </>
+                )}
               </div>
             </div>
 
             {/* Success Feedback Screen */}
             {quoteSubmissionSuccess ? (
-              <div className="py-6 text-center space-y-4">
-                <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center mx-auto border border-emerald-500/30">
-                  <span className="material-symbols-outlined text-3xl">check_circle</span>
+              <div className="py-4 text-center space-y-3">
+                <div className="w-12 h-12 rounded-full bg-emerald-500/20 text-emerald-500 flex items-center justify-center mx-auto border border-emerald-500/30">
+                  <span className="material-symbols-outlined text-2xl">check_circle</span>
                 </div>
                 <div className="space-y-1">
-                  <h4 className="font-headline-sm text-lg font-bold text-on-surface">
+                  <h4 className="font-headline-sm text-base sm:text-lg font-bold text-on-surface">
                     {isArabic ? 'تم استلام طلبك بنجاح!' : 'Quotation Request Received!'}
                   </h4>
                   <p className="font-body-sm text-xs text-tertiary max-w-sm mx-auto">
                     {quoteSubmissionSuccess.message}
                   </p>
-                  <div className="pt-2 font-label-technical text-xs text-primary font-bold">
+                  <div className="pt-1 font-label-technical text-xs text-primary font-bold">
                     {isArabic ? 'رقم المرجع: ' : 'Reference ID: '}#{quoteSubmissionSuccess.id}
                   </div>
                 </div>
 
-                <div className="pt-3 flex flex-col sm:flex-row items-center justify-center gap-2.5">
+                <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-2">
                   <button
                     type="button"
                     onClick={handleExportPdf}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-secondary/15 hover:bg-secondary/25 text-secondary text-xs font-bold border border-secondary/35 cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-secondary/15 hover:bg-secondary/25 text-secondary text-xs font-bold border border-secondary/35 cursor-pointer"
                   >
-                    <span className="material-symbols-outlined text-base">picture_as_pdf</span>
+                    <span className="material-symbols-outlined text-sm">picture_as_pdf</span>
                     <span>{isArabic ? 'تصدير تقرير PDF للحساب' : 'Export Calculation PDF'}</span>
                   </button>
                   <button
                     type="button"
                     onClick={() => setIsQuoteModalOpen(false)}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold border border-surface-container-high cursor-pointer"
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-5 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-bold border border-surface-container-high cursor-pointer"
                   >
                     <span>{isArabic ? 'إغلاق' : 'Close'}</span>
                   </button>
                 </div>
               </div>
             ) : (
-              /* Quotation Input Form */
-              <form onSubmit={handleSubmitQuote} className="space-y-3.5">
+              /* Quotation Input Form - 2 Columns Grid */
+              <form onSubmit={handleSubmitQuote} className="space-y-3">
                 {quoteError && (
-                  <div className="p-3 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs font-bold">
+                  <div className="p-2.5 rounded-xl bg-red-500/10 border border-red-500/30 text-red-500 text-xs font-bold">
                     {quoteError}
                   </div>
                 )}
 
-                {/* Name */}
-                <div className="space-y-1">
-                  <label className="font-body-sm text-xs text-on-surface font-semibold block">
-                    {isArabic ? 'الاسم الكامل أو اسم الجهة / الشركة *' : 'Client or Company Name *'}
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={quoteName}
-                    onChange={(e) => setQuoteName(e.target.value)}
-                    placeholder={isArabic ? 'مثال: م. فهد الشمري / شركة الإعمار' : 'e.g., Eng. Fahad / Al-Emaar Co.'}
-                    className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container text-on-surface font-body-sm text-xs sm:text-sm border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
-                  />
-                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3.5 gap-y-2.5">
+                  {/* Field 1: Name */}
+                  <div>
+                    <label className="block text-[11px] font-semibold text-on-surface mb-1">
+                      {isArabic ? 'الاسم الكامل أو اسم الجهة / الشركة *' : 'Client or Company Name *'}
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={quoteName}
+                      onChange={(e) => setQuoteName(e.target.value)}
+                      placeholder={isArabic ? 'مثال: م. فهد الشمري / شركة الإعمار' : 'e.g., Eng. Fahad / Al-Emaar Co.'}
+                      className="w-full h-9 sm:h-10 px-3 rounded-xl bg-surface-container text-on-surface text-xs border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
+                    />
+                  </div>
 
-                {/* Phone & Email (50% / 50%) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="font-body-sm text-xs text-on-surface font-semibold block">
+                  {/* Field 2: Phone */}
+                  <div>
+                    <label className="block text-[11px] font-semibold text-on-surface mb-1">
                       {isArabic ? 'رقم الجوال أو الواتساب *' : 'Phone or WhatsApp *'}
                     </label>
                     <input
@@ -1110,13 +1150,14 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                       value={quotePhone}
                       onChange={(e) => setQuotePhone(e.target.value)}
                       placeholder={isArabic ? '05XXXXXXXX' : '+966 5X XXX XXXX'}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container text-on-surface font-body-sm text-xs sm:text-sm border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary text-start"
+                      className="w-full h-9 sm:h-10 px-3 rounded-xl bg-surface-container text-on-surface text-xs border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all text-start"
                       dir="ltr"
                     />
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="font-body-sm text-xs text-on-surface font-semibold block">
+                  {/* Field 3: Email */}
+                  <div>
+                    <label className="block text-[11px] font-semibold text-on-surface mb-1">
                       {isArabic ? 'البريد الإلكتروني (اختياري)' : 'Email (Optional)'}
                     </label>
                     <input
@@ -1124,22 +1165,20 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                       value={quoteEmail}
                       onChange={(e) => setQuoteEmail(e.target.value)}
                       placeholder="name@example.com"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container text-on-surface font-body-sm text-xs sm:text-sm border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary text-start"
+                      className="w-full h-9 sm:h-10 px-3 rounded-xl bg-surface-container text-on-surface text-xs border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all text-start"
                       dir="ltr"
                     />
                   </div>
-                </div>
 
-                {/* City & Project Type (50% / 50%) */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="space-y-1">
-                    <label className="font-body-sm text-xs text-on-surface font-semibold block">
+                  {/* Field 4: City */}
+                  <div>
+                    <label className="block text-[11px] font-semibold text-on-surface mb-1">
                       {isArabic ? 'المدينة' : 'City'}
                     </label>
                     <select
                       value={quoteCity}
                       onChange={(e) => setQuoteCity(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container text-on-surface font-body-sm text-xs sm:text-sm border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
+                      className="w-full h-9 sm:h-10 px-3 rounded-xl bg-surface-container text-on-surface text-xs border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
                     >
                       <option value="الرياض">الرياض (Riyadh)</option>
                       <option value="جدة">جدة (Jeddah)</option>
@@ -1153,14 +1192,15 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                     </select>
                   </div>
 
-                  <div className="space-y-1">
-                    <label className="font-body-sm text-xs text-on-surface font-semibold block">
+                  {/* Field 5: Project Sector */}
+                  <div>
+                    <label className="block text-[11px] font-semibold text-on-surface mb-1">
                       {isArabic ? 'نوع المشروع' : 'Project Sector'}
                     </label>
                     <select
                       value={quoteProjectType}
                       onChange={(e) => setQuoteProjectType(e.target.value)}
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-surface-container text-on-surface font-body-sm text-xs sm:text-sm border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary"
+                      className="w-full h-9 sm:h-10 px-3 rounded-xl bg-surface-container text-on-surface text-xs border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
                     >
                       <option value="villa">{isArabic ? 'فلل وسكن خاص (Residential)' : 'Residential Villa'}</option>
                       <option value="commercial">{isArabic ? 'تجاري ومكاتب (Commercial)' : 'Commercial & Office'}</option>
@@ -1168,50 +1208,58 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                       <option value="industrial">{isArabic ? 'صناعي ومستودعات (Industrial)' : 'Industrial & Warehouse'}</option>
                     </select>
                   </div>
+
+                  {/* Field 6: Notes / Quantities */}
+                  <div>
+                    <label className="block text-[11px] font-semibold text-on-surface mb-1">
+                      {isArabic ? 'ملاحظات أو الكميات المطلوبة (اختياري)' : 'Notes or Quantities (Optional)'}
+                    </label>
+                    <input
+                      type="text"
+                      value={quoteNotes}
+                      onChange={(e) => setQuoteNotes(e.target.value)}
+                      placeholder={
+                        isArabic
+                          ? 'مثال: مطلوب 10 وحدات لمشروع فيلا خاصة'
+                          : 'e.g., 10 units for private project'
+                      }
+                      className="w-full h-9 sm:h-10 px-3 rounded-xl bg-surface-container text-on-surface text-xs border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
+                    />
+                  </div>
                 </div>
 
-                {/* Additional Notes / Quantities */}
-                <div className="space-y-1">
-                  <label className="font-body-sm text-xs text-on-surface font-semibold block">
-                    {isArabic ? 'ملاحظات إضافية أو الكميات المطلوبة (اختياري)' : 'Additional Notes or Quantities'}
-                  </label>
-                  <textarea
-                    rows={2}
-                    value={quoteNotes}
-                    onChange={(e) => setQuoteNotes(e.target.value)}
-                    placeholder={
-                      isArabic
-                        ? 'أدخل أي مواصفات إضافية، عدد الوحدات، أو تفاصيل جدول الكميات BOQ...'
-                        : 'Specify quantities or specific BOQ requirements...'
-                    }
-                    className="w-full px-3.5 py-2 rounded-xl bg-surface-container text-on-surface font-body-sm text-xs border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary resize-none"
-                  />
-                </div>
-
-                {/* Submit Action */}
-                <div className="pt-2">
+                {/* Submit Action Row */}
+                <div className="pt-2 flex flex-col sm:flex-row items-center gap-2">
                   <button
                     type="submit"
                     disabled={isSubmittingQuote}
-                    className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white font-body-sm text-sm font-bold shadow-[0_4px_18px_rgba(229,25,36,0.35)] transition-all cursor-pointer disabled:opacity-50"
+                    className="w-full sm:flex-1 h-10 sm:h-11 inline-flex items-center justify-center gap-2 px-5 rounded-xl bg-primary hover:bg-primary-dark text-white font-body-sm text-xs sm:text-sm font-bold shadow-[0_4px_18px_rgba(229,25,36,0.35)] transition-all cursor-pointer disabled:opacity-50 active:scale-[0.99]"
                   >
                     {isSubmittingQuote ? (
                       <>
-                        <Loader2 className="w-5 h-5 animate-spin text-white" />
+                        <Loader2 className="w-4 h-4 animate-spin text-white" />
                         <span>{isArabic ? 'جاري إرسال الطلب...' : 'Submitting Request...'}</span>
                       </>
                     ) : (
                       <>
-                        <span className="material-symbols-outlined text-lg">send</span>
+                        <span className="material-symbols-outlined text-base sm:text-lg">send</span>
                         <span>{isArabic ? 'إرسال طلب التسعيرة الآن' : 'Submit Quotation Request'}</span>
                       </>
                     )}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setIsQuoteModalOpen(false)}
+                    className="w-full sm:w-auto h-10 sm:h-11 px-4 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface text-xs font-semibold border border-surface-container-high cursor-pointer transition-colors"
+                  >
+                    {isArabic ? 'إلغاء' : 'Cancel'}
                   </button>
                 </div>
               </form>
             )}
           </div>
-        </div>
+        </div>,
+        document.body
       )}
     </>
   );

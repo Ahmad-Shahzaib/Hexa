@@ -183,6 +183,10 @@ class NavbarHeader extends Page implements HasForms
             ]
         );
 
+        if (!empty($state['phone_number'])) {
+            Setting::set('site_contact_hotline', $state['phone_number'], 'contact');
+        }
+
         Notification::make()
             ->title($isAr ? 'تم حفظ إعدادات شريط التنقل بنجاح!' : 'Navbar settings saved successfully!')
             ->success()

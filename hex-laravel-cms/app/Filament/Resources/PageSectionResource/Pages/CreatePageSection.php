@@ -215,6 +215,41 @@ class CreatePageSection extends CreateRecord
             }, $data['contact_info_cards_list']);
         }
 
+        // Save Projects fields
+        if (isset($data['projects_hero_tag'])) {
+            $meta['tag'] = $data['projects_hero_tag'];
+        }
+        if (isset($data['projects_hero_breadcrumb_ar']) || isset($data['projects_hero_breadcrumb_en'])) {
+            $meta['breadcrumb_label_ar'] = $data['projects_hero_breadcrumb_ar'] ?? '';
+            $meta['breadcrumb_label_en'] = $data['projects_hero_breadcrumb_en'] ?? '';
+        }
+        if (isset($data['projects_sectors_list'])) {
+            $meta['sectors'] = $data['projects_sectors_list'];
+        }
+        if (isset($data['projects_landmarks_list'])) {
+            $meta['landmarks'] = $data['projects_landmarks_list'];
+        }
+        if (isset($data['projects_trust_metrics_list'])) {
+            $meta['metrics'] = $data['projects_trust_metrics_list'];
+        }
+        if (isset($data['projects_cta_badge'])) {
+            $meta['badge'] = $data['projects_cta_badge'];
+        }
+        if (isset($data['projects_cta_primary_label_ar']) || isset($data['projects_cta_primary_label_en'])) {
+            $meta['cta_primary'] = [
+                'label_ar' => $data['projects_cta_primary_label_ar'] ?? '',
+                'label_en' => $data['projects_cta_primary_label_en'] ?? '',
+                'url' => $data['projects_cta_primary_url'] ?? '/contact',
+            ];
+        }
+        if (isset($data['projects_cta_secondary_label_ar']) || isset($data['projects_cta_secondary_label_en'])) {
+            $meta['cta_secondary'] = [
+                'label_ar' => $data['projects_cta_secondary_label_ar'] ?? '',
+                'label_en' => $data['projects_cta_secondary_label_en'] ?? '',
+                'url' => $data['projects_cta_secondary_url'] ?? '/cfm-calculator',
+            ];
+        }
+
         $data['meta'] = $meta;
 
         return $data;

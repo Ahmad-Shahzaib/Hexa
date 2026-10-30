@@ -8,15 +8,18 @@ use Filament\Resources\Pages\ListRecords;
 
 class ListProjects extends ListRecords
 {
-    use ListRecords\Concerns\Translatable;
-
     protected static string $resource = ProjectResource::class;
+
+    public function getTitle(): string
+    {
+        return app()->getLocale() === 'ar' ? 'المشاريع المنفذة' : 'Projects';
+    }
 
     protected function getHeaderActions(): array
     {
         return [
-            Actions\LocaleSwitcher::make(),
-            Actions\CreateAction::make(),
+            Actions\CreateAction::make()
+                ->label(fn () => app()->getLocale() === 'ar' ? 'إضافة مشروع جديد' : 'New Project'),
         ];
     }
 }

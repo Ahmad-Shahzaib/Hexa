@@ -101,21 +101,24 @@ export default async function ProductDetailPage({ params }: Props) {
           name: cmsProduct.name_en || cmsProduct.name || slug,
           nameAr: cmsProduct.name_ar || cmsProduct.name || slug,
           mainCategory: (cmsProduct.category_slug as any) || 'indoor-ventilation',
-          mainCategoryNameAr: cmsProduct.category_name || 'الأنظمة الهندسية',
-          mainCategoryNameEn: cmsProduct.category_name || 'Engineering Systems',
+          mainCategoryNameAr: cmsProduct.category_name_ar || cmsProduct.category_name || 'الأنظمة الهندسية',
+          mainCategoryNameEn: cmsProduct.category_name_en || cmsProduct.category_name || 'Engineering Systems',
           subcategory: cmsProduct.category_slug || 'ventilation',
-          subcategoryNameAr: cmsProduct.category_name || 'الأنظمة',
-          subcategoryNameEn: cmsProduct.category_name || 'Systems',
+          subcategoryNameAr: cmsProduct.category_name_ar || cmsProduct.category_name || 'الأنظمة',
+          subcategoryNameEn: cmsProduct.category_name_en || cmsProduct.category_name || 'Systems',
           tag: cmsProduct.tag || 'HEX-CERTIFIED',
           image: cmsProduct.image || '/assets/hero.webp',
+          gallery: Array.isArray(cmsProduct.gallery) && cmsProduct.gallery.length > 0 ? cmsProduct.gallery : [],
           intro: cmsProduct.intro_en || cmsProduct.intro || '',
           introAr: cmsProduct.intro_ar || cmsProduct.intro || '',
-          features: Array.isArray(cmsProduct.features)
-            ? cmsProduct.features.map((f: any) => (typeof f === 'string' ? f : f?.item || String(f)))
-            : (Array.isArray(cmsProduct.features_en) ? cmsProduct.features_en : []),
-          featuresAr: Array.isArray(cmsProduct.features_ar)
-            ? cmsProduct.features_ar.map((f: any) => (typeof f === 'string' ? f : f?.item || String(f)))
-            : [],
+          description: cmsProduct.description_en || (typeof cmsProduct.description === 'string' ? cmsProduct.description : '') || cmsProduct.intro_en || cmsProduct.intro || '',
+          descriptionAr: cmsProduct.description_ar || (typeof cmsProduct.description === 'string' ? cmsProduct.description : '') || cmsProduct.intro_ar || cmsProduct.intro || '',
+          features: Array.isArray(cmsProduct.features_en) && cmsProduct.features_en.length > 0
+            ? cmsProduct.features_en
+            : (Array.isArray(cmsProduct.features) ? cmsProduct.features.map((f: any) => (typeof f === 'string' ? f : f?.item || String(f))) : []),
+          featuresAr: Array.isArray(cmsProduct.features_ar) && cmsProduct.features_ar.length > 0
+            ? cmsProduct.features_ar
+            : (Array.isArray(cmsProduct.features) ? cmsProduct.features.map((f: any) => (typeof f === 'string' ? f : f?.item || String(f))) : []),
           verified: cmsProduct.verified ?? true,
           specs: Array.isArray(cmsProduct.specs)
             ? cmsProduct.specs
@@ -123,11 +126,11 @@ export default async function ProductDetailPage({ params }: Props) {
                 ? Object.entries(cmsProduct.specs).map(([label, value]) => ({ label, value: String(value) }))
                 : []),
           videoUrl: cmsProduct.video_url,
-          videoTitle: cmsProduct.video_title_en,
-          videoTitleAr: cmsProduct.video_title_ar,
+          videoTitle: cmsProduct.video_title_en || cmsProduct.video_title,
+          videoTitleAr: cmsProduct.video_title_ar || cmsProduct.video_title,
           videos: cmsProduct.videos || [],
           downloadableResources: cmsProduct.downloadable_resources || [],
-          models: [],
+          models: Array.isArray(cmsProduct.models) && cmsProduct.models.length > 0 ? cmsProduct.models : [],
         };
       } else {
         p = {
@@ -136,7 +139,24 @@ export default async function ProductDetailPage({ params }: Props) {
           nameAr: cmsProduct.name_ar || p.nameAr,
           intro: cmsProduct.intro_en || p.intro,
           introAr: cmsProduct.intro_ar || p.introAr,
+          description: cmsProduct.description_en || (typeof cmsProduct.description === 'string' ? cmsProduct.description : p.description),
+          descriptionAr: cmsProduct.description_ar || (typeof cmsProduct.description === 'string' ? cmsProduct.description : p.descriptionAr),
           image: cmsProduct.image || p.image,
+          gallery: (cmsProduct.gallery && cmsProduct.gallery.length > 0) ? cmsProduct.gallery : p.gallery,
+          features: Array.isArray(cmsProduct.features_en) && cmsProduct.features_en.length > 0
+            ? cmsProduct.features_en
+            : (Array.isArray(cmsProduct.features) ? cmsProduct.features.map((f: any) => (typeof f === 'string' ? f : f?.item || String(f))) : p.features),
+          featuresAr: Array.isArray(cmsProduct.features_ar) && cmsProduct.features_ar.length > 0
+            ? cmsProduct.features_ar
+            : (Array.isArray(cmsProduct.features) ? cmsProduct.features.map((f: any) => (typeof f === 'string' ? f : f?.item || String(f))) : p.featuresAr),
+          specs: cmsProduct.specs
+            ? (Array.isArray(cmsProduct.specs)
+                ? cmsProduct.specs
+                : (typeof cmsProduct.specs === 'object'
+                    ? Object.entries(cmsProduct.specs).map(([label, value]) => ({ label, value: String(value) }))
+                    : p.specs))
+            : p.specs,
+          models: (cmsProduct.models && cmsProduct.models.length > 0) ? cmsProduct.models : p.models,
           videoUrl: cmsProduct.video_url || p.videoUrl,
           videoTitle: cmsProduct.video_title_en || cmsProduct.video_title || p.videoTitle,
           videoTitleAr: cmsProduct.video_title_ar || p.videoTitleAr,
@@ -146,6 +166,8 @@ export default async function ProductDetailPage({ params }: Props) {
                 titleAr: v.title_ar || v.title,
                 url: v.url,
                 duration: v.duration,
+                description: v.description_en || v.description,
+                descriptionAr: v.description_ar || v.description,
               }))
             : p.videos,
           downloadableResources: (cmsProduct.downloadable_resources && cmsProduct.downloadable_resources.length > 0)
@@ -157,6 +179,8 @@ export default async function ProductDetailPage({ params }: Props) {
                 fileType: r.file_type || 'PDF',
                 fileSize: r.file_size || '2.8 MB',
                 category: r.category || 'datasheet',
+                badge: r.badge_en || r.badge || 'SBC 501 Compliant',
+                badgeAr: r.badge_ar || r.badge || 'مطابق لكود SBC 501',
               }))
             : p.downloadableResources,
         };

@@ -1,10 +1,11 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useMemo } from 'react';
 import Image from 'next/image';
 import ContactForm from '@/components/ContactForm';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { useSiteContact } from '@/hooks/useSiteContact';
 import {
   fetchContactSections,
   fetchContactHero,
@@ -16,6 +17,7 @@ import {
 export default function ContactContent({ initialSections }: { initialSections?: Record<string, any> }) {
   const { isArabic } = useLanguage();
   const dispatch = useAppDispatch();
+  const contact = useSiteContact();
 
   // Redux bulk sections
   const reduxSections = useAppSelector((state) => state.contact.sections);
@@ -35,31 +37,35 @@ export default function ContactContent({ initialSections }: { initialSections?: 
     dispatch(fetchContactInfoCards());
   }, [dispatch, initialSections]);
 
-  const defaultCards = [
+  const defaultCards = useMemo(() => [
     {
       key: 'hotline',
       title_ar: 'الرقم الموحد المباشر',
       title_en: 'Toll-Free Phone',
-      value: '+966 13 800 0000',
+      value: contact.phone,
+      value_ar: contact.phone,
+      value_en: contact.phone,
       icon: 'call',
-      link: 'tel:+966138000000',
+      link: `tel:${contact.phoneRaw}`,
       color: 'bg-primary-container/15 text-primary-container',
     },
     {
       key: 'email',
       title_ar: 'البريد الإلكتروني الهندسي',
       title_en: 'Engineering Email',
-      value: 'engineering@hex-sa.com',
+      value: contact.email,
+      value_ar: contact.email,
+      value_en: contact.email,
       icon: 'mail',
-      link: 'mailto:engineering@hex-sa.com',
+      link: `mailto:${contact.email}`,
       color: 'bg-secondary/15 text-secondary',
     },
     {
       key: 'headquarters',
       title_ar: 'المقر الرئيسي والمستودعات',
       title_en: 'Headquarters & Logistics',
-      value_ar: 'الدمام، المملكة العربية السعودية - طريق الملك فهد، المدينة الصناعية الثانية',
-      value_en: 'King Fahd Road, 2nd Industrial City, Dammam, Kingdom of Saudi Arabia',
+      value_ar: contact.addressAr,
+      value_en: contact.addressEn,
       icon: 'location_on',
       color: 'bg-surface-container text-on-surface',
     },
@@ -67,14 +73,60 @@ export default function ContactContent({ initialSections }: { initialSections?: 
       key: 'working_hours',
       title_ar: 'ساعات العمل والدعم الفني',
       title_en: 'Working Hours',
-      value_ar: 'الأحد - الخميس: 8:00 ص - 6:00 م',
-      value_en: 'Sunday - Thursday: 8:00 AM - 6:00 PM',
+      value_ar: contact.workingHoursAr,
+      value_en: contact.workingHoursEn,
       icon: 'schedule',
       color: 'bg-secondary/15 text-secondary',
     },
-  ];
+  ], [contact]);
 
-  const cardsList = (infoCardsSec?.meta?.cards as any[]) || defaultCards;
+  const rawCards = (infoCardsSec?.meta?.cards as any[]) || defaultCards;
+  const cardsList = useMemo(() => {
+    return rawCards.map((c: any) => {
+      if (c.key === 'hotline' || c.icon === 'call') {
+        const phoneVal =
+          contact.isLoaded && contact.phone
+            ? contact.phone
+            : (c.value_ar || c.value_en || c.value || contact.phone || '+966 13 800 0000');
+        const phoneRaw = String(phoneVal).replace(/\s+/g, '');
+        return {
+          ...c,
+          value: phoneVal,
+          value_ar: phoneVal,
+          value_en: phoneVal,
+          link: `tel:${phoneRaw}`,
+        };
+      }
+      if (c.key === 'email' || c.icon === 'mail') {
+        const emailVal =
+          contact.isLoaded && contact.email
+            ? contact.email
+            : (c.value_ar || c.value_en || c.value || contact.email || 'engineering@hex-sa.com');
+        return {
+          ...c,
+          value: emailVal,
+          value_ar: emailVal,
+          value_en: emailVal,
+          link: `mailto:${emailVal.trim()}`,
+        };
+      }
+      if (c.key === 'headquarters' || c.icon === 'location_on') {
+        return {
+          ...c,
+          value_ar: (contact.isLoaded && contact.addressAr) ? contact.addressAr : (c.value_ar || contact.addressAr),
+          value_en: (contact.isLoaded && contact.addressEn) ? contact.addressEn : (c.value_en || contact.addressEn),
+        };
+      }
+      if (c.key === 'working_hours' || c.icon === 'schedule') {
+        return {
+          ...c,
+          value_ar: (contact.isLoaded && contact.workingHoursAr) ? contact.workingHoursAr : (c.value_ar || contact.workingHoursAr),
+          value_en: (contact.isLoaded && contact.workingHoursEn) ? contact.workingHoursEn : (c.value_en || contact.workingHoursEn),
+        };
+      }
+      return c;
+    });
+  }, [rawCards, contact]);
 
   return (
     <div

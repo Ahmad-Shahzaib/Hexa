@@ -33,6 +33,7 @@ class AdminPanelProvider extends PanelProvider
             ->id('admin')
             ->path('admin')
             ->login()
+            ->profile(\App\Filament\Pages\Auth\EditProfile::class)
             ->brandName(fn () => app()->getLocale() === 'ar' ? 'مصنع هيكسا الصناعي' : 'HEX Industrial KSA')
             ->brandLogo(fn () => asset('assets/hex-logo.png'))
             ->brandLogoHeight('2.5rem')
@@ -92,13 +93,6 @@ class AdminPanelProvider extends PanelProvider
                     ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'catalogue'], panel: 'admin'))
                     ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'catalogue')
                     ->sort(3),
-                NavigationItem::make('projects_sections')
-                    ->label(fn () => app()->getLocale() === 'ar' ? 'أقسام صفحة المشاريع' : 'Projects Page Sections')
-                    ->icon('heroicon-o-view-columns')
-                    ->group(fn () => app()->getLocale() === 'ar' ? 'المشاريع والاعتمادات' : 'Projects & Accreditations')
-                    ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'projects'], panel: 'admin'))
-                    ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'projects')
-                    ->sort(2),
                 NavigationItem::make('distributor_sections')
                     ->label(fn () => app()->getLocale() === 'ar' ? 'أقسام برنامج الموزعين' : 'Distributor Sections')
                     ->icon('heroicon-o-truck')

@@ -1052,6 +1052,235 @@ class PageSectionResource extends Resource
                                     ->columnSpanFull(),
                             ]),
 
+                        // =========================================================================
+                        // 7. PROJECTS PAGE SECTIONS (Bilingual Arabic & English Options)
+                        // =========================================================================
+
+                        // (A) Projects Hero
+                        Forms\Components\Section::make('ترويسة صفحة المشاريع والاعتمادات (Projects Hero & Badge)')
+                            ->description('إدارة وسم الشارة والمسار والترويسة باللغتين')
+                            ->visible(fn ($get, $record) => ($get('section_key') ?? $record?->section_key) === 'projects_hero')
+                            ->schema([
+                                Forms\Components\TextInput::make('projects_hero_tag')
+                                    ->label('وسم الترويسة والشارة الهندسية (Header Tag)')
+                                    ->placeholder('PROJECTS & ACCREDITATIONS // KSA VISION 2030'),
+                                Forms\Components\Grid::make(2)->schema([
+                                    Forms\Components\TextInput::make('projects_hero_breadcrumb_ar')
+                                        ->label('مسار التنقل بالعربية (Breadcrumb AR)')
+                                        ->placeholder('المشاريع والاعتمادات'),
+                                    Forms\Components\TextInput::make('projects_hero_breadcrumb_en')
+                                        ->label('Breadcrumb in English')
+                                        ->placeholder('Projects & Accreditations'),
+                                ]),
+                            ]),
+
+                        // (B) Projects Sectors Grid
+                        Forms\Components\Section::make('شبكة القطاعات الهندسية المتخصصة (Specialized Sectors Grid)')
+                            ->description('إدارة القطاعات (سكني، تجاري، صناعي، فندقي) والأنظمة المعتمدة باللغتين')
+                            ->visible(fn ($get, $record) => ($get('section_key') ?? $record?->section_key) === 'projects_sectors_grid')
+                            ->schema([
+                                Forms\Components\Repeater::make('projects_sectors_list')
+                                    ->label('قائمة القطاعات الهندسية (Sectors List)')
+                                    ->schema([
+                                        Forms\Components\Grid::make(3)->schema([
+                                            Forms\Components\TextInput::make('id')
+                                                ->label('معرف القطاع (ID)')
+                                                ->placeholder('residential, commercial, industrial, hospitality')
+                                                ->required(),
+                                            Forms\Components\TextInput::make('tag')
+                                                ->label('وسم القطاع (Tag)')
+                                                ->placeholder('RESIDENTIAL, COMMERCIAL')
+                                                ->required(),
+                                            Forms\Components\TextInput::make('metric')
+                                                ->label('المعيار القياسي البارز (Metric Highlight)')
+                                                ->placeholder('WHISPER QUIET < 22 dB, UP TO 1,200 CFM')
+                                                ->required(),
+                                        ]),
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\TextInput::make('title_ar')
+                                                ->label('عنوان القطاع بالعربية')
+                                                ->required(),
+                                            Forms\Components\TextInput::make('title_en')
+                                                ->label('Sector Title in English')
+                                                ->required(),
+                                        ]),
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\Textarea::make('desc_ar')
+                                                ->label('الوصف الهندسي بالعربية')
+                                                ->rows(3)
+                                                ->required(),
+                                            Forms\Components\Textarea::make('desc_en')
+                                                ->label('Engineering Description in English')
+                                                ->rows(3)
+                                                ->required(),
+                                        ]),
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\TextInput::make('stats_ar')
+                                                ->label('إحصائية القطاع بالعربية')
+                                                ->placeholder('أكثر من 750 فيلا ومجمع سكني')
+                                                ->required(),
+                                            Forms\Components\TextInput::make('stats_en')
+                                                ->label('Sector Stats in English')
+                                                ->placeholder('750+ Luxury Villas & Compounds')
+                                                ->required(),
+                                        ]),
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\TextInput::make('image')
+                                                ->label('مسار الصورة (Image Asset URL)')
+                                                ->placeholder('/assets/ventilation.webp')
+                                                ->required(),
+                                            Forms\Components\TextInput::make('icon')
+                                                ->label('رمز الأيقونة (Material Icon)')
+                                                ->placeholder('villa, storefront, factory, apartment')
+                                                ->default('apartment')
+                                                ->required(),
+                                        ]),
+                                        Forms\Components\Repeater::make('systems')
+                                            ->label('الأنظمة المعتمدة في هذا القطاع (Approved Systems)')
+                                            ->schema([
+                                                Forms\Components\Grid::make(2)->schema([
+                                                    Forms\Components\TextInput::make('ar')
+                                                        ->label('اسم النظام بالعربية')
+                                                        ->placeholder('مراوح مجاري HEX INLINE PRO')
+                                                        ->required(),
+                                                    Forms\Components\TextInput::make('en')
+                                                        ->label('System in English')
+                                                        ->placeholder('HEX Inline Pro Ducted Fans')
+                                                        ->required(),
+                                                ]),
+                                            ])
+                                            ->collapsible()
+                                            ->columns(1)
+                                            ->columnSpanFull(),
+                                    ])
+                                    ->collapsible()
+                                    ->itemLabel(fn (array $state): ?string => ($state['title_ar'] ?? $state['title_en'] ?? $state['tag'] ?? 'Sector'))
+                                    ->columns(1)
+                                    ->columnSpanFull(),
+                            ]),
+
+                        // (C) Projects Landmarks
+                        Forms\Components\Section::make('المعالم والمشاريع الكبرى المعتمدة (Iconic Landmarks & Mega Projects)')
+                            ->description('إدارة المشاريع الاستراتيجية ومشاريع رؤية 2030 (نيوم، البحر الأحمر، قطار الرياض، روشن) باللغتين')
+                            ->visible(fn ($get, $record) => ($get('section_key') ?? $record?->section_key) === 'projects_landmarks')
+                            ->schema([
+                                Forms\Components\Repeater::make('projects_landmarks_list')
+                                    ->label('قائمة المشاريع والمعالم الكبرى (Landmarks List)')
+                                    ->schema([
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\TextInput::make('name_ar')
+                                                ->label('اسم المشروع أو المعلم بالعربية')
+                                                ->placeholder('مجمعات نيوم السكنية المستقبلية')
+                                                ->required(),
+                                            Forms\Components\TextInput::make('name_en')
+                                                ->label('Landmark Name in English')
+                                                ->placeholder('NEOM Future Living Residential Complexes')
+                                                ->required(),
+                                        ]),
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\TextInput::make('location_ar')
+                                                ->label('الموقع بالعربية')
+                                                ->placeholder('نيوم، المملكة العربية السعودية')
+                                                ->required(),
+                                            Forms\Components\TextInput::make('location_en')
+                                                ->label('Location in English')
+                                                ->placeholder('NEOM, Kingdom of Saudi Arabia')
+                                                ->required(),
+                                        ]),
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\TextInput::make('badge')
+                                                ->label('وسم المشروع (Badge)')
+                                                ->placeholder('GIGA PROJECT, INFRASTRUCTURE, LUXURY HOSPITALITY')
+                                                ->default('PROJECT'),
+                                            Forms\Components\TextInput::make('icon')
+                                                ->label('رمز الأيقونة (Material Icon)')
+                                                ->placeholder('domain, subway, hotel, location_city')
+                                                ->default('domain'),
+                                        ]),
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\TextInput::make('systems_ar')
+                                                ->label('الأنظمة المنفذة بالعربية')
+                                                ->placeholder('أنظمة تهوية مجاري مخفية صامتة ومضخات رفع ذكية')
+                                                ->required(),
+                                            Forms\Components\TextInput::make('systems_en')
+                                                ->label('Deployed Systems in English')
+                                                ->placeholder('Ultra-silent inline ventilation & smart inverter water pumps')
+                                                ->required(),
+                                        ]),
+                                    ])
+                                    ->collapsible()
+                                    ->itemLabel(fn (array $state): ?string => ($state['name_ar'] ?? $state['name_en'] ?? 'Landmark') . ' (' . ($state['badge'] ?? '') . ')')
+                                    ->columns(1)
+                                    ->columnSpanFull(),
+                            ]),
+
+                        // (D) Projects Trust Metrics
+                        Forms\Components\Section::make('إحصائيات ومعايير الثقة الهندسية (Engineering Trust Benchmarks)')
+                            ->description('إدارة أرقام الإنجاز والضمان واعتماد كود البناء السعودي باللغتين')
+                            ->visible(fn ($get, $record) => ($get('section_key') ?? $record?->section_key) === 'projects_trust_metrics')
+                            ->schema([
+                                Forms\Components\Repeater::make('projects_trust_metrics_list')
+                                    ->label('أرقام وإحصائيات الاعتماد (Trust Metrics)')
+                                    ->schema([
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\TextInput::make('value')
+                                                ->label('قيمة الإحصائية (Metric Value)')
+                                                ->placeholder('+1,500, SBC 501, 5 YEARS, 24 HOURS')
+                                                ->required(),
+                                            Forms\Components\TextInput::make('icon')
+                                                ->label('رمز الأيقونة (Material Icon)')
+                                                ->placeholder('verified, fact_check, workspace_premium, bolt')
+                                                ->default('verified'),
+                                        ]),
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\TextInput::make('label_ar')
+                                                ->label('التسمية بالعربية')
+                                                ->placeholder('مشروع هندسي معتمد')
+                                                ->required(),
+                                            Forms\Components\TextInput::make('label_en')
+                                                ->label('Label in English')
+                                                ->placeholder('Accredited Projects in KSA')
+                                                ->required(),
+                                        ]),
+                                    ])
+                                    ->collapsible()
+                                    ->itemLabel(fn (array $state): ?string => ($state['value'] ?? '') . ' - ' . ($state['label_ar'] ?? $state['label_en'] ?? 'Metric'))
+                                    ->columns(1)
+                                    ->columnSpanFull(),
+                            ]),
+
+                        // (E) Projects CTA Banner
+                        Forms\Components\Section::make('بانر طلب الاعتماد والدراسة الهندسية (Projects Specification CTA Banner)')
+                            ->description('إدارة نصوص وروابط أزرار الاستشارة وحاسبة CFM باللغتين')
+                            ->visible(fn ($get, $record) => ($get('section_key') ?? $record?->section_key) === 'projects_cta')
+                            ->schema([
+                                Forms\Components\TextInput::make('projects_cta_badge')
+                                    ->label('وسم البانر (Badge Tag)')
+                                    ->placeholder('ENGINEERING SUBMITTALS // CAD & BIM'),
+                                Forms\Components\Grid::make(3)->schema([
+                                    Forms\Components\TextInput::make('projects_cta_primary_label_ar')
+                                        ->label('نص الزر الرئيسي بالعربية')
+                                        ->placeholder('احجز استشارة مشروع مجانية'),
+                                    Forms\Components\TextInput::make('projects_cta_primary_label_en')
+                                        ->label('Primary CTA Label in English')
+                                        ->placeholder('Book Free Project Consultation'),
+                                    Forms\Components\TextInput::make('projects_cta_primary_url')
+                                        ->label('رابط الزر الرئيسي')
+                                        ->default('/contact'),
+                                ]),
+                                Forms\Components\Grid::make(3)->schema([
+                                    Forms\Components\TextInput::make('projects_cta_secondary_label_ar')
+                                        ->label('نص الزر الثانوي بالعربية')
+                                        ->placeholder('حساب CFM للمشروع'),
+                                    Forms\Components\TextInput::make('projects_cta_secondary_label_en')
+                                        ->label('Secondary CTA Label in English')
+                                        ->placeholder('Calculate Project CFM'),
+                                    Forms\Components\TextInput::make('projects_cta_secondary_url')
+                                        ->label('رابط الزر الثانوي')
+                                        ->default('/cfm-calculator'),
+                                ]),
+                            ]),
+
                         // (G) General Key-Value Meta Fallback for non-about sections or custom keys
                         Forms\Components\Section::make(__('Section Metadata & Custom Attributes (JSON)'))
                             ->description(__('Additional custom parameters and key-value mapping'))

@@ -17,7 +17,7 @@ import {
   fetchProjectsList,
 } from '@/redux/pages/projects';
 
-export default function ProjectsContent() {
+export default function ProjectsContent({ initialProjects = [] }: { initialProjects?: any[] }) {
   const { isArabic } = useLanguage();
   const dispatch = useAppDispatch();
 
@@ -30,6 +30,7 @@ export default function ProjectsContent() {
   const landmarksSec = useAppSelector((state) => state.projectsLandmarks.data) || reduxSections['projects_landmarks'];
   const metricsSec = useAppSelector((state) => state.projectsTrustMetrics.data) || reduxSections['projects_trust_metrics'];
   const ctaSec = useAppSelector((state) => state.projectsCta.data) || reduxSections['projects_cta'];
+  const reduxProjectsList = useAppSelector((state) => state.projectsList.items);
 
   useEffect(() => {
     dispatch(fetchProjectsSections());
@@ -125,8 +126,28 @@ export default function ProjectsContent() {
     },
   ];
 
+  const rawProjects = reduxProjectsList && reduxProjectsList.length > 0 ? reduxProjectsList : initialProjects;
+
   const projectSectors =
-    sectorsSec?.meta?.sectors && Array.isArray(sectorsSec.meta.sectors) && sectorsSec.meta.sectors.length > 0
+    rawProjects && Array.isArray(rawProjects) && rawProjects.length > 0
+      ? rawProjects.map((p: any, idx: number) => {
+          const fallback = defaultProjectSectors[idx] || defaultProjectSectors[0];
+          return {
+            id: p.slug || fallback.id,
+            titleAr: p.title_ar || p.title || fallback.titleAr,
+            titleEn: p.title_en || p.title || fallback.titleEn,
+            tag: p.sector_tag || fallback.tag,
+            metric: fallback.metric,
+            descAr: p.description_ar || p.description || fallback.descAr,
+            descEn: p.description_en || p.description || fallback.descEn,
+            image: p.image || fallback.image,
+            icon: fallback.icon,
+            statsAr: p.client_name ? `الاعتماد: ${p.client_name}` : fallback.statsAr,
+            statsEn: p.client_name ? `Approved: ${p.client_name}` : fallback.statsEn,
+            systems: fallback.systems,
+          };
+        })
+      : sectorsSec?.meta?.sectors && Array.isArray(sectorsSec.meta.sectors) && sectorsSec.meta.sectors.length > 0
       ? sectorsSec.meta.sectors.map((s: any) => ({
           id: s.id || s.key?.toLowerCase() || 'residential',
           titleAr: s.title_ar || s.titleAr || '',
@@ -234,15 +255,21 @@ export default function ProjectsContent() {
     },
   ];
 
-  const trustMetrics =
-    metricsSec?.meta?.metrics && Array.isArray(metricsSec.meta.metrics) && metricsSec.meta.metrics.length > 0
-      ? metricsSec.meta.metrics.map((m: any) => ({
-          value: m.value,
-          labelAr: m.label_ar || m.labelAr || '',
-          labelEn: m.label_en || m.labelEn || '',
-          icon: m.icon || 'verified',
-        }))
-      : defaultTrustMetrics;
+  const rawMetrics =
+    heroSec?.meta?.metrics && Array.isArray(heroSec.meta.metrics) && heroSec.meta.metrics.length > 0
+      ? heroSec.meta.metrics
+      : metricsSec?.meta?.metrics && Array.isArray(metricsSec.meta.metrics) && metricsSec.meta.metrics.length > 0
+      ? metricsSec.meta.metrics
+      : null;
+
+  const trustMetrics = rawMetrics
+    ? rawMetrics.map((m: any) => ({
+        value: m.value,
+        labelAr: m.label_ar || m.labelAr || '',
+        labelEn: m.label_en || m.labelEn || '',
+        icon: m.icon || 'verified',
+      }))
+    : defaultTrustMetrics;
 
   return (
     <div className="w-full">

@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import ProjectsContent from '@/components/ProjectsContent';
+import { getProjects } from '@/lib/api';
+
+export const dynamic = 'force-dynamic';
 
 export const metadata: Metadata = {
   title: 'المشاريع والاعتمادات الهندسية | Projects & Accreditations',
@@ -13,6 +16,12 @@ export const metadata: Metadata = {
   },
 };
 
-export default function ProjectsPage() {
-  return <ProjectsContent />;
+export default async function ProjectsPage() {
+  let initialProjects = [];
+  try {
+    const res: any = await getProjects();
+    initialProjects = res?.data ? JSON.parse(JSON.stringify(res.data)) : [];
+  } catch {}
+
+  return <ProjectsContent initialProjects={initialProjects} />;
 }

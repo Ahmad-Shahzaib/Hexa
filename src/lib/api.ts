@@ -1,4 +1,7 @@
-export const LIVE_API_BASE_URL = 'https://api.xpvalue.com/api/v1';
+export const LIVE_API_BASE_URL =
+  process.env.NODE_ENV === 'production' && !process.env.NEXT_PUBLIC_API_URL?.includes('127.0.0.1')
+    ? 'https://api.xpvalue.com/api/v1'
+    : 'http://127.0.0.1:8000/api/v1';
 
 export function getApiBaseUrl(): string {
   // Primary source of truth: .env / .env.local
@@ -118,6 +121,7 @@ export interface NavigationFooterData {
   contact_info: {
     phone: string;
     email: string;
+    whatsapp?: string;
     address_ar: string;
     address_en: string;
     working_hours_ar: string;
@@ -238,6 +242,30 @@ export async function getNavigationFooter(): Promise<NavigationFooterData | null
   } catch (err) {
     console.warn('[API] Failed to fetch navigation footer:', err);
     return null;
+  }
+}
+
+/**
+ * Fetch unified site contact info & settings.
+ */
+export async function getSiteSettings(): Promise<Record<string, any>> {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return {};
+  try {
+    const res = await fetch(`${baseUrl}/settings?t=${Date.now()}`, {
+      next: { revalidate: 0 },
+      cache: 'no-store',
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        Pragma: 'no-cache',
+      },
+    });
+    if (!res.ok) throw new Error(`HTTP error ${res.status}`);
+    const json = await res.json();
+    return json.data || {};
+  } catch (err) {
+    console.warn('[API] Failed to fetch site settings:', err);
+    return {};
   }
 }
 

@@ -28,6 +28,7 @@ export default function HeroBackgroundVideo({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [mode, setMode] = useState<'video' | 'static'>(bgMode || initialMode);
   const [isPlaying, setIsPlaying] = useState<boolean>(autoplay);
+  const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
   const [isReducedMotion, setIsReducedMotion] = useState<boolean>(false);
 
   // Synchronize mode when CMS configuration changes
@@ -74,39 +75,42 @@ export default function HeroBackgroundVideo({
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, [mode]);
 
-  // Resolve media URLs with full CMS uploads and local asset support
-  const resolvedVideo = resolveMediaUrl(videoSrc) || '/assets/videos/hex-facility-modern.mp4';
-  const resolvedPoster = resolveMediaUrl(posterSrc) || '/assets/hex-facility-reference.png';
+  // Clean and resolve media URLs (never fallback to static screenshot)
+  const cleanPoster = posterSrc && !posterSrc.includes('hex-facility-reference') ? posterSrc : undefined;
+  const resolvedPoster = cleanPoster ? resolveMediaUrl(cleanPoster) : '';
+  const resolvedVideo = videoSrc ? resolveMediaUrl(videoSrc) : '';
+
+  const isVideoMode = mode === 'video' && Boolean(resolvedVideo);
 
   return (
-    <div className="absolute inset-0 z-0 overflow-hidden select-none pointer-events-none">
-      {/* 1. Static Image Presentation: Full 100% opacity, crisp, and high-res */}
-      <Image
-        src={resolvedPoster}
-        alt="HEX Industrial Facility and Ventilation Systems"
-        fill
-        priority
-        sizes="100vw"
-        className={`object-cover object-center scale-105 transition-opacity duration-700 ${
-          mode === 'static' || !isPlaying || isReducedMotion
-            ? 'opacity-100 dark:opacity-85'
-            : 'opacity-30 dark:opacity-20'
-        }`}
-      />
+    <div className="absolute inset-0 z-0 overflow-hidden select-none pointer-events-none bg-surface-container-lowest">
+      {/* 1. Static Image Presentation: ONLY rendered when in 'static' mode AND a real image is uploaded/provided */}
+      {!isVideoMode && resolvedPoster && (
+        <Image
+          src={resolvedPoster}
+          alt="HEX Industrial Facility"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center scale-105 opacity-100 dark:opacity-85 transition-opacity duration-700"
+        />
+      )}
 
-      {/* 2. Modern Daylight Factory Video: Only active when mode is 'video' */}
-      {mode === 'video' && (
+      {/* 2. Background Video: Only active when mode is 'video' */}
+      {isVideoMode && (
         <video
           ref={videoRef}
           src={resolvedVideo}
-          poster={resolvedPoster}
+          poster={resolvedPoster || undefined}
           autoPlay={!isReducedMotion && autoplay}
           muted={muted}
           loop={loop}
           playsInline
-          className={`absolute inset-0 w-full h-full object-cover object-center scale-105 transition-opacity duration-700 ${
-            isPlaying && !isReducedMotion
-              ? 'opacity-90 sm:opacity-95 dark:opacity-70'
+          onLoadedData={() => setIsVideoLoaded(true)}
+          onPlaying={() => setIsPlaying(true)}
+          className={`absolute inset-0 w-full h-full object-cover object-center scale-105 transition-opacity duration-500 ${
+            isVideoLoaded || isPlaying
+              ? 'opacity-90 sm:opacity-95 dark:opacity-75'
               : 'opacity-0'
           }`}
         />

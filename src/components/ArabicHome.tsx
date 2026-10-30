@@ -11,6 +11,7 @@ import CfmCalculatorEngine from '@/components/CfmCalculatorEngine';
 import HeroBackgroundVideo from '@/components/HeroBackgroundVideo';
 import HomeVideoSection from '@/components/HomeVideoSection';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { useSiteContact } from '@/hooks/useSiteContact';
 import {
   fetchHomeSections,
   setHomeSections,
@@ -29,6 +30,7 @@ import {
 
 export default function ArabicHome({ initialSections }: { initialSections?: Record<string, PageSectionItem> } = {}) {
   const dispatch = useAppDispatch();
+  const contact = useSiteContact();
   const reduxSections = useAppSelector((state) => state.home.sections);
 
   // Redux dedicated section selectors with fallback to bulk sections and server initialSections
@@ -110,8 +112,8 @@ export default function ArabicHome({ initialSections }: { initialSections?: Reco
         <HeroBackgroundVideo
           isArabic={true}
           bgMode={hero?.meta?.bg_mode || 'video'}
-          videoSrc={hero?.meta?.video_url || hero?.media_url || '/assets/videos/hex-facility-modern.mp4'}
-          posterSrc={hero?.meta?.poster_url || hero?.media_url || '/assets/hex-facility-reference.png'}
+          videoSrc={hero?.meta?.video_url || (hero?.media_url?.match(/\.(mp4|webm|ogg|mov)$/i) ? hero.media_url : '/assets/videos/hex-facility-modern.mp4')}
+          posterSrc={hero?.meta?.poster_url || (hero?.media_url && !hero.media_url.match(/\.(mp4|webm|ogg|mov)$/i) ? hero.media_url : undefined)}
           initialMode="video"
           autoplay={hero?.meta?.autoplay ?? true}
           loop={hero?.meta?.loop ?? true}
@@ -1193,7 +1195,7 @@ export default function ArabicHome({ initialSections }: { initialSections?: Reco
 
             <div className="shrink-0">
               <a
-                href={`tel:${warranty?.meta?.hotline_number || '+966138000000'}`}
+                href={`tel:${contact.phoneRaw || warranty?.meta?.hotline_number || '+966138000000'}`}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-secondary text-on-secondary font-body-md text-body-md font-bold shadow-lg hover:bg-secondary-fixed-dim transition-all"
               >
                 <span className="material-symbols-outlined">support_agent</span>
@@ -1219,7 +1221,7 @@ export default function ArabicHome({ initialSections }: { initialSections?: Reco
                   <div className="flex flex-col">
                     <span className="font-body-sm text-body-sm text-tertiary">الرقم الموحد المباشر</span>
                     <span className="font-label-technical text-label-technical text-on-surface font-bold" dir="ltr">
-                      {warranty?.meta?.hotline_number || '+966 13 800 0000'}
+                      {contact.phone || warranty?.meta?.hotline_number || '+966 13 800 0000'}
                     </span>
                   </div>
                 </div>
@@ -1231,7 +1233,7 @@ export default function ArabicHome({ initialSections }: { initialSections?: Reco
                   <div className="flex flex-col">
                     <span className="font-body-sm text-body-sm text-tertiary">ساعات دعم المشاريع</span>
                     <span className="font-body-sm text-body-sm text-on-surface font-bold">
-                      الأحد - الخميس: 8:00 ص - 6:00 م
+                      {contact.workingHoursAr || 'الأحد - الخميس: 8:00 ص - 6:00 م'}
                     </span>
                   </div>
                 </div>
