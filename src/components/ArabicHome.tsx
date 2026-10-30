@@ -8,7 +8,10 @@ import { Loader2 } from 'lucide-react';
 import { PageSectionItem } from '@/lib/api';
 import { products } from '@/data/products';
 import CfmCalculatorEngine from '@/components/CfmCalculatorEngine';
+import HeroBackgroundVideo from '@/components/HeroBackgroundVideo';
+import HomeVideoSection from '@/components/HomeVideoSection';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { useSiteContact } from '@/hooks/useSiteContact';
 import {
   fetchHomeSections,
   setHomeSections,
@@ -27,6 +30,7 @@ import {
 
 export default function ArabicHome({ initialSections }: { initialSections?: Record<string, PageSectionItem> } = {}) {
   const dispatch = useAppDispatch();
+  const contact = useSiteContact();
   const reduxSections = useAppSelector((state) => state.home.sections);
 
   // Redux dedicated section selectors with fallback to bulk sections and server initialSections
@@ -40,6 +44,7 @@ export default function ArabicHome({ initialSections }: { initialSections?: Reco
   const cfm = useAppSelector((state) => state.homeCfmTeaser.data) || reduxSections['home_cfm_calculator_teaser'] || initialSections?.['home_cfm_calculator_teaser'];
   const warranty = useAppSelector((state) => state.homeWarrantySeal.data) || reduxSections['home_warranty_seal'] || initialSections?.['home_warranty_seal'];
   const consult = useAppSelector((state) => state.homeConsultation.data) || reduxSections['home_consultation_form'] || initialSections?.['home_consultation_form'];
+  const mediaVideo = reduxSections['home_media_video'] || initialSections?.['home_media_video'];
 
   useEffect(() => {
     if (initialSections && Object.keys(initialSections).length > 0) {
@@ -102,188 +107,154 @@ export default function ArabicHome({ initialSections }: { initialSections?: Reco
   return (
     <div className="ar-home w-full">
       {/* ================= SECTION 0: HERO ================= */} 
-      <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-6 pb-16 sm:py-12 md:py-space-xl border-b border-surface-container-high/70">
-        {/* Background Banner Image & Overlays */}
-        <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
-          <Image
-            src="/assets/about-quality.webp"
-            alt="HEX Industrial Engineering Solutions"
-            fill
-            priority
-            sizes="100vw"
-            className="object-cover object-center scale-105 opacity-15 dark:opacity-25"
-          />
-          <div className="absolute inset-0 bg-gradient-to-r from-surface-container-lowest via-surface-container-lowest/90 to-surface-container-lowest/60 rtl:bg-gradient-to-l" />
-          <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface-container-lowest to-transparent" />
-          <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:32px_32px]" />
-          <div className="absolute -top-32 right-1/4 w-[320px] h-[320px] sm:w-[580px] sm:h-[580px] bg-primary/10 rounded-full blur-[140px]" />
-          <div className="absolute top-1/2 left-10 w-[260px] h-[260px] sm:w-[420px] sm:h-[420px] bg-secondary/10 rounded-full blur-[120px]" />
-        </div>
+      <section id="hero-top" className="relative w-full overflow-hidden bg-surface-container-lowest pt-6 pb-16 sm:py-12 md:py-space-xl border-b border-surface-container-high/70">
+        {/* Dynamic Background: Moving Video / Static Poster with Client Toggle HUD */}
+        <HeroBackgroundVideo
+          isArabic={true}
+          bgMode={hero?.meta?.bg_mode || 'video'}
+          videoSrc={hero?.meta?.video_url || (hero?.media_url?.match(/\.(mp4|webm|ogg|mov)$/i) ? hero.media_url : '/assets/videos/hex-facility-modern.mp4')}
+          posterSrc={hero?.meta?.poster_url || (hero?.media_url && !hero.media_url.match(/\.(mp4|webm|ogg|mov)$/i) ? hero.media_url : undefined)}
+          initialMode="video"
+          autoplay={hero?.meta?.autoplay ?? true}
+          loop={hero?.meta?.loop ?? true}
+          muted={hero?.meta?.muted ?? true}
+        />
 
-        <div className="max-w-[1440px] mx-auto px-margin relative z-10">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-space-xl items-center">
-            
-            <div className="lg:col-span-7 flex flex-col items-start gap-3 sm:gap-4 md:gap-space-md">
-              {/* Top Eyebrow Technical Pill Badge */}
-              <div className="inline-flex items-center gap-2 px-3 py-1 sm:px-3.5 sm:py-1.5 rounded-full bg-secondary/10 border border-secondary/25 text-secondary shadow-[0_2px_12px_rgba(245,166,35,0.12)]">
-                <span className="relative flex h-2 w-2 shrink-0">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-secondary opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
-                </span>
-                <span className="font-label-technical text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-secondary">
-                  {hero?.subtitle_ar || 'هندسة متناغمة // دقة متناهية وموثوقية لا تساوم'}
-                </span>
-              </div>
-
-              {/* Main H1 Title */}
-              <h1 className="font-display-hero text-[26px] sm:text-[34px] md:text-[44px] lg:text-[52px] font-extrabold text-on-surface leading-[1.22] sm:leading-[1.18] tracking-tight text-balance">
-                {hero?.title_ar || 'علامة تجارية سعودية رائدة في المواد الإنشائية والتشطيبات'}
-              </h1>
-
-              {/* Supporting Lead Paragraph */}
-              <p className="font-body-md text-xs sm:text-sm md:text-base text-tertiary leading-relaxed max-w-2xl">
-                {hero?.content_ar || 'نبتكر حلولاً هندسية متكاملة في أنظمة التهوية الميكانيكية وتدفق المياه وفق أعلى المعايير السعودية والدولية المعتمدة، للمشاريع السكنية والتجارية الكبرى.'}
-              </p>
-
-              {/* Action Buttons: Primary first, Secondary second */}
-              <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3.5 pt-1 sm:pt-2 w-full sm:w-auto">
-                <Link
-                  href={hero?.meta?.cta_primary?.url || '/products'}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-sm sm:text-base font-bold shadow-[0_4px_20px_rgba(229,25,36,0.35)] hover:bg-inverse-primary active:scale-[0.98] transition-all group"
-                >
-                  <span>{hero?.meta?.cta_primary?.label_ar || 'اكتشف المنتجات'}</span>
-                  <span className="material-symbols-outlined text-lg group-hover:-translate-x-1 transition-transform">
-                    arrow_back
-                  </span>
-                </Link>
-                <Link
-                  href={hero?.meta?.cta_secondary?.url || '/cfm-calculator'}
-                  className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-6 py-3 sm:py-3.5 rounded-full bg-surface-container border border-surface-container-high/80 text-on-surface font-body-sm text-sm sm:text-base font-semibold hover:bg-surface-container-high active:scale-[0.98] transition-all shadow-sm"
-                >
-                  <span className="material-symbols-outlined text-secondary text-lg">calculate</span>
-                  <span>{hero?.meta?.cta_secondary?.label_ar || 'حساب قدرة التهوية CFM'}</span>
-                </Link>
-              </div>
-
-              {/* Quick trust anchors in modern micro-cards */}
-              <div className="grid grid-cols-3 gap-2 sm:gap-3 pt-2 sm:pt-3 w-full max-w-xl">
-                <div className="p-2 sm:p-2.5 rounded-xl bg-surface-container/60 border border-surface-container-high/70 flex flex-col justify-center">
-                  <span className="font-label-metric text-[9px] sm:text-[10px] text-secondary font-bold uppercase tracking-wider truncate">
-                    {hero?.meta?.trust_anchors?.[0]?.code || 'SBC CODE'}
-                  </span>
-                  <span className="font-body-sm text-[11px] sm:text-xs text-on-surface font-semibold leading-tight mt-0.5 line-clamp-2">
-                    {hero?.meta?.trust_anchors?.[0]?.label_ar || 'مطابق لكود البناء'}
-                  </span>
-                </div>
-                <div className="p-2 sm:p-2.5 rounded-xl bg-surface-container/60 border border-surface-container-high/70 flex flex-col justify-center">
-                  <span className="font-label-metric text-[9px] sm:text-[10px] text-primary-container font-bold uppercase tracking-wider truncate">
-                    {hero?.meta?.trust_anchors?.[1]?.code || 'SASO CERT'}
-                  </span>
-                  <span className="font-body-sm text-[11px] sm:text-xs text-on-surface font-semibold leading-tight mt-0.5 line-clamp-2">
-                    {hero?.meta?.trust_anchors?.[1]?.label_ar || 'شهادة ساسو SASO'}
-                  </span>
-                </div>
-                <div className="p-2 sm:p-2.5 rounded-xl bg-surface-container/60 border border-surface-container-high/70 flex flex-col justify-center">
-                  <span className="font-label-metric text-[9px] sm:text-[10px] text-secondary font-bold uppercase tracking-wider truncate">
-                    {hero?.meta?.trust_anchors?.[2]?.code || '5Y WARRANTY'}
-                  </span>
-                  <span className="font-body-sm text-[11px] sm:text-xs text-on-surface font-semibold leading-tight mt-0.5 line-clamp-2">
-                    {hero?.meta?.trust_anchors?.[2]?.label_ar || 'ضمان استبدال 5 سنوات'}
-                  </span>
-                </div>
-              </div>
+        <div className="max-w-[1440px] mx-auto px-margin relative z-10 pt-4 sm:pt-8 md:pt-12">
+          {/* Main Hero Content: Text on Right (RTL) + Open Facility Background */}
+          <div className="max-w-2xl lg:max-w-3xl flex flex-col items-start gap-4 sm:gap-5 md:gap-6">
+            {/* Top Eyebrow Technical Pill Badge */}
+            <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary/15 border border-secondary/30 text-secondary shadow-[0_2px_12px_rgba(245,166,35,0.12)]">
+              <span className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
+              <span className="font-label-technical text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-secondary">
+                {hero?.subtitle_ar || 'هندسة متناغمة // دقة متناهية وموثوقية لا تساوم'}
+              </span>
             </div>
 
-            {/* Column: Visual Centerpiece 3D Mockup Frame (5 Cols) */}
-            <div className="lg:col-span-5 relative pt-4 lg:pt-0">
-              <div className="relative w-full rounded-2xl sm:rounded-3xl bg-surface-container-low shadow-[0_20px_50px_rgba(15,23,42,0.12)] p-2.5 sm:p-3.5 border border-surface-container-high/80 flex flex-col gap-2.5 sm:gap-3">
-                {/* 3D Hardware Visual Frame */}
-                <div className="relative w-full aspect-[4/3] sm:aspect-[4/3.2] rounded-xl sm:rounded-2xl overflow-hidden bg-surface-container-lowest border border-surface-container-high/50 group">
-                  <Image
-                    src={hero?.media_url || '/assets/hero.webp'}
-                    alt="تصميم هندسي عالي الكفاءة لمراوح وأنظمة التهوية الميكانيكية"
-                    fill
-                    className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
-                    priority
-                  />
-                  <div className="absolute inset-0 bg-gradient-to-t from-surface-container-lowest/80 via-transparent to-surface-container-lowest/40 pointer-events-none" />
+            {/* Main H1 Title with Brand Gold Highlight matching Reference */}
+            <h1 className="font-display-hero text-[28px] sm:text-[38px] md:text-[48px] lg:text-[56px] font-extrabold text-on-surface leading-[1.2] sm:leading-[1.18] tracking-tight text-balance">
+              {hero?.title_ar ? (
+                (() => {
+                  const title = hero.title_ar;
+                  const highlightPart = 'المواد الإنشائية والتشطيبات';
+                  if (title.includes(highlightPart)) {
+                    const [before, after] = title.split(highlightPart);
+                    return (
+                      <>
+                        <span>{before}</span>{' '}
+                        <span className="text-[#ea580c] dark:text-[#f59e0b] block sm:inline">
+                          {highlightPart}
+                        </span>
+                        {after && <span>{after}</span>}
+                      </>
+                    );
+                  }
+                  return <span>{title}</span>;
+                })()
+              ) : (
+                <>
+                  <span>علامة تجارية سعودية رائدة في</span>{' '}
+                  <span className="text-[#ea580c] dark:text-[#f59e0b] block sm:inline">
+                    المواد الإنشائية والتشطيبات
+                  </span>
+                </>
+              )}
+            </h1>
 
-                  {/* Top Telemetry Overlay Pills */}
-                  <div className="absolute top-2.5 sm:top-3 inset-x-2.5 sm:inset-x-3 flex items-center justify-between z-10 pointer-events-none">
-                    <span className="font-label-technical text-[10px] sm:text-xs px-2.5 py-1 rounded-full bg-surface-container-lowest/90 text-secondary border border-secondary/25 backdrop-blur-md font-semibold tracking-wider shadow-sm flex items-center gap-1.5">
-                      <span className="w-1.5 h-1.5 rounded-full bg-secondary animate-pulse" />
-                      SYS.REV // 2026.1
-                    </span>
-                    <span className="font-label-metric text-[10px] sm:text-xs px-2.5 py-1 rounded-full bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 backdrop-blur-md font-bold flex items-center gap-1.5 shadow-sm">
-                      <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
-                      ONLINE ACTIVE
+            {/* Supporting Lead Paragraph */}
+            <p className="font-body-md text-xs sm:text-sm md:text-base text-tertiary leading-relaxed max-w-2xl font-medium">
+              {hero?.content_ar || 'نبتكر حلولاً هندسية متكاملة في أنظمة التهوية الميكانيكية وتدفق المياه وفق أعلى المعايير السعودية والدولية المعتمدة للمشاريع السكنية والتجارية الكبرى.'}
+            </p>
+
+            {/* Action Buttons */}
+            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4 pt-1 sm:pt-2 w-full sm:w-auto">
+              <Link
+                href={hero?.meta?.cta_primary?.url || '/products'}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2.5 px-7 py-3.5 sm:py-4 rounded-full bg-primary-container text-on-primary-container font-body-sm text-sm sm:text-base font-bold shadow-[0_4px_20px_rgba(229,25,36,0.35)] hover:bg-inverse-primary hover:scale-[1.02] active:scale-[0.98] transition-all group"
+              >
+                <span className="material-symbols-outlined text-lg">smart_display</span>
+                <span>{hero?.meta?.cta_primary?.label_ar || 'اكتشف المنتجات'}</span>
+                <span className="material-symbols-outlined text-lg group-hover:-translate-x-1 transition-transform">
+                  arrow_back
+                </span>
+              </Link>
+              <Link
+                href={hero?.meta?.cta_secondary?.url || '/cfm-calculator'}
+                className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-7 py-3.5 sm:py-4 rounded-full bg-white/90 dark:bg-surface-container-high/90 border border-gray-200/80 dark:border-white/10 text-on-surface font-body-sm text-sm sm:text-base font-bold hover:bg-white active:scale-[0.98] transition-all shadow-sm backdrop-blur-sm"
+              >
+                <span className="material-symbols-outlined text-secondary text-lg">calculate</span>
+                <span>{hero?.meta?.cta_secondary?.label_ar || 'حساب قدرة التهوية CFM'}</span>
+              </Link>
+            </div>
+          </div>
+
+          {/* Unified Horizontal Metrics Dock across Bottom */}
+          <div className="mt-12 sm:mt-16 w-full p-4 sm:p-5 rounded-2xl sm:rounded-3xl bg-white/95 dark:bg-[#0f172a]/90 border border-gray-200/80 dark:border-white/10 shadow-[0_12px_36px_rgba(15,23,42,0.06)] backdrop-blur-md">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5 items-center">
+              
+              {/* Metric 1: Airflow Efficiency */}
+              <div className="flex flex-col gap-1.5 lg:pl-4">
+                <div className="flex items-center justify-between">
+                  <div className="flex items-center gap-2">
+                    <span className="material-symbols-outlined text-secondary text-lg">speed</span>
+                    <span className="font-body-sm text-xs sm:text-sm font-bold text-on-surface">
+                      كفاءة تدفق الهواء المتزامنة
                     </span>
                   </div>
+                  <span className="font-label-technical text-xs sm:text-sm font-extrabold text-secondary">
+                    {hero?.meta?.hud_metrics?.efficiency || '98.4%'}
+                  </span>
                 </div>
-
-                {/* Telemetry HUD Panel - Docked directly below image (Zero overlap) */}
-                <div className="bg-surface-container-high/90 backdrop-blur-md p-3 sm:p-3.5 rounded-xl border border-surface-container-highest/60 shadow-lg space-y-2">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-2">
-                      <span className="material-symbols-outlined text-secondary text-base sm:text-lg">speed</span>
-                      <span className="font-body-sm text-xs sm:text-sm text-on-surface font-bold">
-                        كفاءة تدفق الهواء المتزامنة
-                      </span>
-                    </div>
-                    <span className="font-label-technical text-xs sm:text-sm font-extrabold text-secondary tracking-tight">
-                      {hero?.meta?.hud_metrics?.efficiency || '98.4%'}
-                    </span>
-                  </div>
-
-                  {/* Precision Progress Bar */}
-                  <div className="w-full h-1.5 sm:h-2 rounded-full bg-surface-container-lowest overflow-hidden flex p-0.5 border border-surface-container-highest/40">
-                    <div className="h-full bg-primary-container rounded-full w-[72%] shadow-[0_0_8px_rgba(229,25,36,0.4)]"></div>
-                    <div className="h-full bg-secondary rounded-full w-[20%] mr-1"></div>
-                  </div>
-
-                  {/* 3 Metric Pills */}
-                  <div className="grid grid-cols-3 gap-1.5 pt-0.5 text-center">
-                    <div className="bg-surface-container-lowest/70 rounded-lg py-1 px-1.5 border border-surface-container-highest/40">
-                      <span className="block font-label-metric text-[8.5px] sm:text-[9.5px] text-tertiary uppercase tracking-wider">القدرة القصوى</span>
-                      <span className="block font-label-metric text-[10px] sm:text-xs font-bold text-on-surface truncate">
-                        {hero?.meta?.hud_metrics?.max_cfm || '1,300 CFM'}
-                      </span>
-                    </div>
-                    <div className="bg-surface-container-lowest/70 rounded-lg py-1 px-1.5 border border-surface-container-highest/40">
-                      <span className="block font-label-metric text-[8.5px] sm:text-[9.5px] text-tertiary uppercase tracking-wider">مستوى الضجيج</span>
-                      <span className="block font-label-metric text-[10px] sm:text-xs font-bold text-emerald-400 truncate">
-                        {hero?.meta?.hud_metrics?.noise || '< 28 dB'}
-                      </span>
-                    </div>
-                    <div className="bg-surface-container-lowest/70 rounded-lg py-1 px-1.5 border border-surface-container-highest/40">
-                      <span className="block font-label-metric text-[8.5px] sm:text-[9.5px] text-tertiary uppercase tracking-wider">المطابقة</span>
-                      <span className="block font-label-metric text-[10px] sm:text-xs font-bold text-secondary truncate">
-                        {hero?.meta?.hud_metrics?.cert || 'SASO SA-889'}
-                      </span>
-                    </div>
-                  </div>
+                <div className="w-full h-1.5 sm:h-2 rounded-full bg-gray-100 dark:bg-gray-800 overflow-hidden flex">
+                  <div className="h-full bg-gradient-to-l from-primary-container via-secondary to-amber-300 rounded-full w-[88%]" />
                 </div>
+              </div>
 
-                {/* Major Projects Accreditation Dock */}
-                <div className="bg-gradient-to-l from-surface-container-highest/50 via-surface-container-high/50 to-surface-container-highest/50 p-2.5 rounded-xl border border-surface-container-highest/50 flex items-center justify-between gap-2 shadow-sm">
-                  <div className="flex items-center gap-2.5 min-w-0">
-                    <div className="w-8 h-8 rounded-lg bg-primary-container/15 border border-primary-container/25 flex items-center justify-center text-primary-container shrink-0">
-                      <span className="material-symbols-outlined text-lg sm:text-xl">verified</span>
-                    </div>
-                    <div className="flex flex-col min-w-0">
-                      <span className="font-body-sm text-xs sm:text-sm text-on-surface font-bold truncate">
-                        معتمد للمشاريع الكبرى
-                      </span>
-                      <span className="font-label-metric text-[9px] sm:text-[10px] text-tertiary tracking-wider truncate">
-                        نيوم • قطار الرياض • البحر الأحمر
-                      </span>
-                    </div>
-                  </div>
-                  <span className="px-2 py-0.5 rounded text-[9px] sm:text-[10px] font-bold bg-secondary/15 text-secondary border border-secondary/30 shrink-0 uppercase tracking-wider">
-                    معتمد
+              {/* Metric 2: SBC CODE */}
+              <div className="flex items-center gap-3 lg:border-r lg:border-gray-200/80 dark:lg:border-gray-700/80 lg:pr-4">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-secondary shrink-0">
+                  <span className="material-symbols-outlined text-xl">description</span>
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-label-metric text-[9.5px] font-bold text-secondary uppercase tracking-wider">
+                    {hero?.meta?.trust_anchors?.[0]?.code || 'SBC CODE'}
+                  </span>
+                  <span className="font-body-sm text-xs sm:text-sm font-bold text-on-surface truncate">
+                    {hero?.meta?.trust_anchors?.[0]?.label_ar || 'مطابق لكود البناء SBC 501'}
                   </span>
                 </div>
               </div>
+
+              {/* Metric 3: 5Y WARRANTY */}
+              <div className="flex items-center gap-3 lg:border-r lg:border-gray-200/80 dark:lg:border-gray-700/80 lg:pr-4">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-secondary shrink-0">
+                  <span className="material-symbols-outlined text-xl">verified_user</span>
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-label-metric text-[9.5px] font-bold text-secondary uppercase tracking-wider">
+                    {hero?.meta?.trust_anchors?.[1]?.code || '5Y WARRANTY'}
+                  </span>
+                  <span className="font-body-sm text-xs sm:text-sm font-bold text-on-surface truncate">
+                    {hero?.meta?.trust_anchors?.[1]?.label_ar || 'شهادة ساسو SASO Certified'}
+                  </span>
+                </div>
+              </div>
+
+              {/* Metric 4: EFFICIENCY */}
+              <div className="flex items-center gap-3 lg:border-r lg:border-gray-200/80 dark:lg:border-gray-700/80 lg:pr-4">
+                <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 border border-amber-500/25 flex items-center justify-center text-secondary shrink-0">
+                  <span className="material-symbols-outlined text-xl">military_tech</span>
+                </div>
+                <div className="flex flex-col min-w-0">
+                  <span className="font-label-metric text-[9.5px] font-bold text-secondary uppercase tracking-wider">
+                    {hero?.meta?.trust_anchors?.[2]?.code || 'EFFICIENCY'}
+                  </span>
+                  <span className="font-body-sm text-xs sm:text-sm font-bold text-on-surface truncate">
+                    {hero?.meta?.trust_anchors?.[2]?.label_ar || 'ضمان استبدال مباشر 5 سنوات'}
+                  </span>
+                </div>
+              </div>
+
             </div>
           </div>
         </div>
@@ -382,6 +353,16 @@ export default function ArabicHome({ initialSections }: { initialSections?: Reco
           </div>
         </div>
       </section>
+      )}
+
+      {/* ================= DEDICATED MEDIA / VIDEO SECTION (CMS INTEGRATED) ================= */}
+      {(!mediaVideo || mediaVideo.is_active !== false) && (
+        <HomeVideoSection
+          isArabic={true}
+          section={mediaVideo}
+          videoSrc={mediaVideo?.meta?.video_url || mediaVideo?.media_url || '/assets/videos/hex-engineering-showcase.mp4'}
+          posterSrc={mediaVideo?.meta?.poster_url || '/assets/about-factory.webp'}
+        />
       )}
 
       {/* ================= SECTION 2: LATEST PRODUCTS & SYSTEMS ================= */}
@@ -1214,7 +1195,7 @@ export default function ArabicHome({ initialSections }: { initialSections?: Reco
 
             <div className="shrink-0">
               <a
-                href={`tel:${warranty?.meta?.hotline_number || '+966138000000'}`}
+                href={`tel:${contact.phoneRaw || warranty?.meta?.hotline_number || '+966138000000'}`}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-secondary text-on-secondary font-body-md text-body-md font-bold shadow-lg hover:bg-secondary-fixed-dim transition-all"
               >
                 <span className="material-symbols-outlined">support_agent</span>
@@ -1240,7 +1221,7 @@ export default function ArabicHome({ initialSections }: { initialSections?: Reco
                   <div className="flex flex-col">
                     <span className="font-body-sm text-body-sm text-tertiary">الرقم الموحد المباشر</span>
                     <span className="font-label-technical text-label-technical text-on-surface font-bold" dir="ltr">
-                      {warranty?.meta?.hotline_number || '+966 13 800 0000'}
+                      {contact.phone || warranty?.meta?.hotline_number || '+966 13 800 0000'}
                     </span>
                   </div>
                 </div>
@@ -1252,7 +1233,7 @@ export default function ArabicHome({ initialSections }: { initialSections?: Reco
                   <div className="flex flex-col">
                     <span className="font-body-sm text-body-sm text-tertiary">ساعات دعم المشاريع</span>
                     <span className="font-body-sm text-body-sm text-on-surface font-bold">
-                      الأحد - الخميس: 8:00 ص - 6:00 م
+                      {contact.workingHoursAr || 'الأحد - الخميس: 8:00 ص - 6:00 م'}
                     </span>
                   </div>
                 </div>

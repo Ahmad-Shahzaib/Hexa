@@ -190,17 +190,20 @@ export default function ProductCard({
             </div>
           ) : featuresList && featuresList.length > 0 ? (
             <div className="flex flex-wrap gap-1.5 pt-1">
-              {featuresList.slice(0, 2).map((feat, idx) => (
-                <span
-                  key={idx}
-                  className="font-label-metric text-[10px] sm:text-[11px] px-2 py-0.5 rounded bg-surface-container text-on-surface-variant flex items-center gap-1 border border-surface-container-highest/60 max-w-full"
-                >
-                  <span className="material-symbols-outlined text-[13px] text-secondary shrink-0">
-                    check_circle
+              {featuresList.slice(0, 2).map((feat: any, idx) => {
+                const featText = typeof feat === 'string' ? feat : (feat?.item || feat?.text || feat?.name || String(feat));
+                return (
+                  <span
+                    key={idx}
+                    className="font-label-metric text-[10px] sm:text-[11px] px-2 py-0.5 rounded bg-surface-container text-on-surface-variant flex items-center gap-1 border border-surface-container-highest/60 max-w-full"
+                  >
+                    <span className="material-symbols-outlined text-[13px] text-secondary shrink-0">
+                      check_circle
+                    </span>
+                    <span className="truncate">{featText}</span>
                   </span>
-                  <span className="truncate">{feat}</span>
-                </span>
-              ))}
+                );
+              })}
             </div>
           ) : null}
         </div>

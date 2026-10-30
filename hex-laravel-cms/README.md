@@ -11,8 +11,8 @@ This backend is built on **Laravel 11** and **Filament PHP v3** with native Arab
 
 - **Admin Panel URL**: `http://localhost:8000/admin`
 - **Default Super Admin**:
-  - **Email**: `admin@hex-sa.com`
-  - **Password**: `hexAdmin2026!`
+  - **Email**: `admin@gmail.com`
+  - **Password**: `12345678`
 - **Brand Theme Colors**:
   - Signature HEX Red: `#e51924`
   - Warm Gold Accent: `#ffb955`

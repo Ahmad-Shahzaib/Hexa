@@ -49,80 +49,168 @@ class ProductResource extends Resource
             ->schema([
                 Forms\Components\Group::make()
                     ->schema([
-                        Forms\Components\Section::make($isAr ? 'المعلومات الأساسية' : 'Core Information')
+                        // Product Details Section Heading (Clear, user-friendly container)
+                        Forms\Components\Section::make($isAr ? 'تفاصيل ومعلومات المنتج (Product Details)' : 'Product Details & Description')
+                            ->description($isAr
+                                ? 'أدخل هنا تفاصيل المنتج الأساسية: الاسم، النبذة الهندسية، الوصف الكامل، والمميزات باللغتين العربية والإنجليزية'
+                                : 'Enter core product details: name, engineering overview, full description, and key features in both Arabic and English')
+                            ->icon('heroicon-o-document-text')
                             ->schema([
-                                Forms\Components\Select::make('category_id')
-                                    ->label($isAr ? 'القسم / التصنيف' : 'Category')
-                                    ->relationship('category', 'name')
-                                    ->required()
-                                    ->searchable()
-                                    ->preload(),
+                                Forms\Components\Tabs::make('ProductBilingualDetails')
+                                    ->tabs([
+                                        Forms\Components\Tabs\Tab::make($isAr ? 'المحتوى والوصف بالعربية (Arabic Details)' : 'Arabic Details (العربية)')
+                                            ->icon('heroicon-m-language')
+                                            ->schema([
+                                                Forms\Components\TextInput::make('name_ar')
+                                                    ->label($isAr ? 'اسم المنتج بالعربية' : 'Product Name (Arabic)')
+                                                    ->required()
+                                                    ->maxLength(255),
 
-                                Forms\Components\TextInput::make('name')
-                                    ->label($isAr ? 'اسم المنتج' : 'Product Name')
-                                    ->required()
-                                    ->maxLength(255),
+                                                Forms\Components\Textarea::make('intro_ar')
+                                                    ->label($isAr ? 'نبذة هندسية عن المنتج (عربي)' : 'Engineering Overview (Arabic)')
+                                                    ->rows(3)
+                                                    ->required(),
 
-                                Forms\Components\TextInput::make('slug')
-                                    ->label($isAr ? 'المعرّف اللطيف (Slug)' : 'Slug')
-                                    ->required()
-                                    ->unique(ignoreRecord: true)
-                                    ->maxLength(255),
+                                                Forms\Components\Textarea::make('description_ar')
+                                                    ->label($isAr ? 'الوصف التفصيلي والاعتمادات (عربي)' : 'Detailed Description (Arabic)')
+                                                    ->rows(4)
+                                                    ->helperText($isAr ? 'وصف موسع للمشروع والمواصفات الفنية والاعتمادات الرسمية' : 'Comprehensive description of engineering specs and consultant approvals'),
 
-                                Forms\Components\TextInput::make('tag')
-                                    ->label($isAr ? 'رمز الموديل / السلسلة' : 'Model / Series Tag')
-                                    ->required()
-                                    ->placeholder($isAr ? 'مثال: HEX FAN PRO 200' : 'e.g. HEX FAN PRO 200')
-                                    ->maxLength(100),
+                                                Forms\Components\Repeater::make('features_ar')
+                                                    ->label($isAr ? 'المميزات والاعتمادات الهندسية بالعربية' : 'Certified Features & Benefits (Arabic)')
+                                                    ->schema([
+                                                        Forms\Components\TextInput::make('item')
+                                                            ->label($isAr ? 'نقطة الميزة' : 'Feature Point')
+                                                            ->required(),
+                                                    ])
+                                                    ->collapsible()
+                                                    ->defaultItems(2),
 
-                                Forms\Components\Textarea::make('intro')
-                                    ->label($isAr ? 'نبذة هندسية عن المنتج' : 'Engineering Overview / Intro')
-                                    ->rows(3)
-                                    ->required(),
-                            ])->columns(2),
+                                                Forms\Components\TextInput::make('video_title_ar')
+                                                    ->label($isAr ? 'عنوان الفيديو التوضيحي بالعربية' : 'Demo Video Title (Arabic)')
+                                                    ->placeholder($isAr ? 'مثال: اختبار الأداء وتدفق الهواء والعزل الصوتي' : 'e.g. Acoustic Noise & Airflow Test'),
+                                            ]),
 
-                        Forms\Components\Section::make($isAr ? 'المواصفات الفنية والمميزات' : 'Engineering Specifications & Features')
-                            ->schema([
-                                Forms\Components\KeyValue::make('specs')
-                                    ->label($isAr ? 'المواصفات التقنية' : 'Technical Specifications')
-                                    ->keyLabel($isAr ? 'المعيار (مثال: تدفق الهواء، الضجيج)' : 'Spec Parameter (e.g. Airflow CFM, Noise dB)')
-                                    ->valueLabel($isAr ? 'القيمة (مثال: 600 CFM، < 26 dB)' : 'Value (e.g. 600 CFM, < 26 dB)')
-                                    ->reorderable(),
+                                        Forms\Components\Tabs\Tab::make($isAr ? 'المحتوى والوصف بالإنجليزية (English Details)' : 'English Details (English)')
+                                            ->icon('heroicon-m-globe-alt')
+                                            ->schema([
+                                                Forms\Components\TextInput::make('name_en')
+                                                    ->label($isAr ? 'اسم المنتج بالإنجليزية' : 'Product Name (English)')
+                                                    ->required()
+                                                    ->maxLength(255),
 
-                                Forms\Components\Repeater::make('features')
-                                    ->label($isAr ? 'المميزات والاعتمادات' : 'Certified Features & Benefits')
-                                    ->schema([
-                                        Forms\Components\TextInput::make('item')
-                                            ->label($isAr ? 'نقطة الميزة' : 'Feature Bullet')
-                                            ->required(),
+                                                Forms\Components\Textarea::make('intro_en')
+                                                    ->label($isAr ? 'نبذة هندسية عن المنتج (إنجليزي)' : 'Engineering Overview (English)')
+                                                    ->rows(3)
+                                                    ->required(),
+
+                                                Forms\Components\Textarea::make('description_en')
+                                                    ->label($isAr ? 'الوصف التفصيلي والاعتمادات (إنجليزي)' : 'Detailed Description (English)')
+                                                    ->rows(4)
+                                                    ->helperText($isAr ? 'وصف موسع باللغة الإنجليزية' : 'Comprehensive description in English'),
+
+                                                Forms\Components\Repeater::make('features_en')
+                                                    ->label($isAr ? 'المميزات والاعتمادات الهندسية بالإنجليزية' : 'Certified Features & Benefits (English)')
+                                                    ->schema([
+                                                        Forms\Components\TextInput::make('item')
+                                                            ->label($isAr ? 'نقطة الميزة' : 'Feature Point')
+                                                            ->required(),
+                                                    ])
+                                                    ->collapsible()
+                                                    ->defaultItems(2),
+
+                                                Forms\Components\TextInput::make('video_title_en')
+                                                    ->label($isAr ? 'عنوان الفيديو التوضيحي بالإنجليزية' : 'Demo Video Title (English)')
+                                                    ->placeholder('e.g. Acoustic Noise & Airflow Test'),
+                                            ]),
                                     ])
-                                    ->collapsible()
-                                    ->defaultItems(2),
+                                    ->columnSpanFull(),
                             ]),
 
+                        // Technical Specifications
+                        Forms\Components\Section::make($isAr ? 'المواصفات الفنية المعتمدة (Technical Specifications)' : 'Technical Specifications')
+                            ->description($isAr ? 'جدول المقاييس الفنية والقدرات التشغيلية (تدفق الهواء CFM، مستوى الصوت dB، الأبعاد، كفاءة الطاقة)' : 'Technical parameters table (CFM airflow, sound dB, dimensions, energy rating)')
+                            ->icon('heroicon-o-table-cells')
+                            ->schema([
+                                Forms\Components\KeyValue::make('specs')
+                                    ->label($isAr ? 'المواصفات التقنية' : 'Technical Specifications Table')
+                                    ->keyLabel($isAr ? 'المعيار (مثل: Airflow Capacity, Noise Level)' : 'Parameter (e.g. Airflow Capacity, Noise Level)')
+                                    ->valueLabel($isAr ? 'القيمة (مثل: 600 CFM, < 26 dB)' : 'Value (e.g. 600 CFM, < 26 dB)')
+                                    ->reorderable(),
+                            ]),
+
+                        // Product Models & Variants
+                        Forms\Components\Section::make($isAr ? 'الموديلات والفئات المتوفرة (Available Models & Variants)' : 'Product Models & Variants')
+                            ->description($isAr ? 'إضافة موديلات وأقطار وقدرات مختلفة لنفس المنتج (مثل AHS 90, AHS 120) تتيح للمستخدم التبديل بينها في صفحة المنتج' : 'Define sub-models, capacities (CFM), and ideal applications available for this product')
+                            ->icon('heroicon-o-cube')
+                            ->schema([
+                                Forms\Components\Repeater::make('models')
+                                    ->label($isAr ? 'قائمة الموديلات والفئات' : 'Models List')
+                                    ->schema([
+                                        Forms\Components\Grid::make(3)
+                                            ->schema([
+                                                Forms\Components\TextInput::make('model_code')
+                                                    ->label($isAr ? 'رمز الموديل' : 'Model Code')
+                                                    ->placeholder('AHS90')
+                                                    ->required(),
+
+                                                Forms\Components\TextInput::make('name_ar')
+                                                    ->label($isAr ? 'اسم الموديل (عربي)' : 'Model Name (Arabic)')
+                                                    ->placeholder('مروحة HEX موديل AHS90 (فائقة الهدوء)')
+                                                    ->required(),
+
+                                                Forms\Components\TextInput::make('name_en')
+                                                    ->label($isAr ? 'اسم الموديل (إنجليزي)' : 'Model Name (English)')
+                                                    ->placeholder('HEX FAN AHS 90 (ABS Ultra Quiet)')
+                                                    ->required(),
+                                            ]),
+
+                                        Forms\Components\Grid::make(3)
+                                            ->schema([
+                                                Forms\Components\TextInput::make('capacity')
+                                                    ->label($isAr ? 'سعة وتدفق الهواء (Capacity / CFM)' : 'Airflow Capacity (CFM / m³/h)')
+                                                    ->placeholder('92 CFM (156 m³/h)'),
+
+                                                Forms\Components\TextInput::make('ideal_for_ar')
+                                                    ->label($isAr ? 'الاستخدام والتطبيق المثالي (عربي)' : 'Ideal Application (Arabic)')
+                                                    ->placeholder('صالحة لدورة مياه بمقاس 1.5 × 2 متر'),
+
+                                                Forms\Components\TextInput::make('ideal_for_en')
+                                                    ->label($isAr ? 'الاستخدام والتطبيق المثالي (إنجليزي)' : 'Ideal Application (English)')
+                                                    ->placeholder('Compact unit tailored for small powder rooms (1.5 × 2m)'),
+                                            ]),
+
+                                        Forms\Components\KeyValue::make('specs')
+                                            ->label($isAr ? 'المواصفات الفنية الخاصة بهذا الموديل (Airflow, Duct Outlet, Cutout...)' : 'Model Specific Specs')
+                                            ->keyLabel($isAr ? 'المعيار' : 'Spec')
+                                            ->valueLabel($isAr ? 'القيمة' : 'Value'),
+                                    ])
+                                    ->collapsible()
+                                    ->defaultItems(0)
+                                    ->itemLabel(fn (array $state): ?string => ($state['model_code'] ?? '') . ' - ' . ($state['name_ar'] ?? $state['name_en'] ?? 'Model Variant')),
+                            ]),
+
+                        // Videos & Demos
                         Forms\Components\Section::make($isAr ? 'الفيديوهات المضمنة وشروحات الاختبار' : 'Embedded Videos & Engineering Demos')
+                            ->description($isAr ? 'رفع ملفات فيديو أو إضافة روابط لشروحات واختبارات الأداء الميداني' : 'Upload product test videos or link YouTube/Vimeo demonstrations')
+                            ->icon('heroicon-o-video-camera')
                             ->schema([
                                 Forms\Components\FileUpload::make('video_file')
-                                    ->label($isAr ? 'رفع ملف فيديو مباشر من جهازك (MP4, MOV, WebM)' : 'Upload Video File From Device (MP4, MOV, WebM)')
+                                    ->label($isAr ? 'رفع ملف فيديو مباشر من جهازك (MP4, MOV, WebM)' : 'Upload Video File (MP4, MOV, WebM)')
                                     ->disk('public')
                                     ->directory('products/videos')
                                     ->visibility('public')
                                     ->maxSize(102400)
                                     ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/quicktime'])
-                                    ->helperText($isAr ? 'ارفع ملف فيديو مباشرة بصيغة MP4 أو WebM (الحد الأقصى 100 ميغابايت)' : 'Upload MP4 or WebM video file (max 100MB)'),
+                                    ->helperText($isAr ? 'ارفع ملف فيديو مباشرة (الحد الأقصى 100 ميغابايت)' : 'Upload MP4 or WebM video file (max 100MB)'),
 
                                 Forms\Components\TextInput::make('video_url')
                                     ->label($isAr ? 'أو رابط فيديو خارجي (YouTube / Vimeo / MP4 URL)' : 'Or External Video Link (YouTube / Vimeo / MP4 URL)')
                                     ->placeholder('https://www.youtube.com/watch?v=...')
-                                    ->url()
-                                    ->helperText($isAr ? 'يدعم روابط YouTube و Vimeo أو روابط البث المباشرة' : 'Supports YouTube, Vimeo or external video links'),
-
-                                Forms\Components\TextInput::make('video_title')
-                                    ->label($isAr ? 'عنوان الفيديو التوضيحي' : 'Video Title / Demo Label')
-                                    ->placeholder($isAr ? 'مثال: اختبار الأداء وتدفق الهواء والعزل الصوتي' : 'e.g. Acoustic Noise & Airflow Smoke Test'),
+                                    ->url(),
 
                                 Forms\Components\Repeater::make('videos')
-                                    ->label($isAr ? 'قائمة الفيديوهات الهندسية الإضافية (رفع أو روابط)' : 'Additional Engineering Videos (Upload or Link)')
+                                    ->label($isAr ? 'قائمة الفيديوهات الهندسية الإضافية' : 'Additional Engineering Videos')
                                     ->schema([
                                         Forms\Components\TextInput::make('title_ar')
                                             ->label($isAr ? 'عنوان الفيديو (عربي)' : 'Title (Arabic)')
@@ -130,8 +218,14 @@ class ProductResource extends Resource
                                         Forms\Components\TextInput::make('title_en')
                                             ->label($isAr ? 'عنوان الفيديو (إنجليزي)' : 'Title (English)')
                                             ->required(),
+                                        Forms\Components\TextInput::make('description_ar')
+                                            ->label($isAr ? 'نبذة عن الفيديو (عربي)' : 'Video Description (Arabic)')
+                                            ->placeholder('اختبار وتوثيق الأداء وجودة التشغيل المعتمدة'),
+                                        Forms\Components\TextInput::make('description_en')
+                                            ->label($isAr ? 'نبذة عن الفيديو (إنجليزي)' : 'Video Description (English)')
+                                            ->placeholder('Engineering performance verification demonstration'),
                                         Forms\Components\FileUpload::make('file')
-                                            ->label($isAr ? 'رفع ملف فيديو (MP4 / WebM)' : 'Upload Video File (MP4 / WebM)')
+                                            ->label($isAr ? 'رفع ملف فيديو' : 'Upload Video File')
                                             ->disk('public')
                                             ->directory('products/videos')
                                             ->visibility('public')
@@ -141,14 +235,18 @@ class ProductResource extends Resource
                                             ->label($isAr ? 'أو رابط الفيديو' : 'Or Video URL')
                                             ->url(),
                                         Forms\Components\TextInput::make('duration')
-                                            ->label($isAr ? 'المدة الزمنية (مثال: 3:45)' : 'Duration (e.g. 3:45)'),
+                                            ->label($isAr ? 'المدة الزمنية (مثال: 2:45)' : 'Duration (e.g. 2:45)')
+                                            ->default('2:45'),
                                     ])
                                     ->columns(2)
                                     ->collapsible()
                                     ->defaultItems(0),
                             ]),
 
+                        // Downloadable Resources & Technical Certs
                         Forms\Components\Section::make($isAr ? 'الملفات القابلة للتحميل وشهادات الاعتماد' : 'Downloadable Resources & Technical Certificates')
+                            ->description($isAr ? 'إرفاق ملفات PDF، شهادات الجودة SASO، ومخططات CAD القابلة للتحميل' : 'Attach technical datasheets, SASO compliance certificates, and CAD drawings')
+                            ->icon('heroicon-o-arrow-down-tray')
                             ->schema([
                                 Forms\Components\Repeater::make('downloadable_resources')
                                     ->label($isAr ? 'قائمة الملفات والشهادات القابلة للتنزيل' : 'Downloadable Technical Documents & Certs')
@@ -180,13 +278,11 @@ class ProductResource extends Resource
                                                 'application/octet-stream',
                                                 'image/vnd.dwg',
                                                 'application/acad',
-                                            ])
-                                            ->helperText($isAr ? 'ارفع ملف PDF أو Word أو Excel أو AutoCAD مباشرة' : 'Upload PDF, DOCX, XLSX, or CAD files directly from computer'),
+                                            ]),
 
                                         Forms\Components\TextInput::make('file_url')
                                             ->label($isAr ? 'أو رابط ملف خارجي / مسار مباشر' : 'Or External File URL / Path')
-                                            ->placeholder('/downloads/datasheet.pdf أو رابط خارجي')
-                                            ->helperText($isAr ? 'اتركه فارغاً إذا قمت برفع ملف أعلاه' : 'Leave empty if you uploaded a file above'),
+                                            ->placeholder('/downloads/datasheet.pdf'),
 
                                         Forms\Components\Select::make('file_type')
                                             ->label($isAr ? 'صيغة الملف' : 'File Format')
@@ -215,6 +311,16 @@ class ProductResource extends Resource
                                             ])
                                             ->default('datasheet')
                                             ->required(),
+
+                                        Forms\Components\TextInput::make('badge_ar')
+                                            ->label($isAr ? 'شارة الاعتماد (عربي)' : 'Badge Label (Arabic)')
+                                            ->placeholder('مطابق لكود SBC 501')
+                                            ->default('مطابق لكود SBC 501'),
+
+                                        Forms\Components\TextInput::make('badge_en')
+                                            ->label($isAr ? 'شارة الاعتماد (إنجليزي)' : 'Badge Label (English)')
+                                            ->placeholder('SBC 501 Compliant')
+                                            ->default('SBC 501 Compliant'),
                                     ])
                                     ->columns(2)
                                     ->collapsible()
@@ -222,35 +328,30 @@ class ProductResource extends Resource
                             ]),
                     ])->columnSpan(['lg' => 2]),
 
+                // Sidebar Group: Categorization, Identifiers, Images
                 Forms\Components\Group::make()
                     ->schema([
-                        Forms\Components\Section::make($isAr ? 'الوسائط والشارات' : 'Media & Badges')
+                        Forms\Components\Section::make($isAr ? 'التصنيف والمعرفات' : 'Category & Identifiers')
+                            ->icon('heroicon-o-tag')
                             ->schema([
-                                Forms\Components\FileUpload::make('image')
-                                    ->label($isAr ? 'رفع صورة المنتج الرئيسية (PNG, JPEG, WebP)' : 'Upload Primary Product Image (PNG, JPEG, WebP)')
-                                    ->image()
-                                    ->disk('public')
-                                    ->directory('products/images')
-                                    ->visibility('public')
-                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
-                                    ->maxSize(10240)
-                                    ->helperText($isAr ? 'الصورة الرئيسية للمنتج (الحد الأقصى 10 ميغابايت)' : 'Primary product photo (max 10MB)'),
+                                Forms\Components\Select::make('category_id')
+                                    ->label($isAr ? 'القسم / التصنيف' : 'Category')
+                                    ->relationship('category', 'name')
+                                    ->required()
+                                    ->searchable()
+                                    ->preload(),
 
-                                Forms\Components\FileUpload::make('gallery')
-                                    ->label($isAr ? 'معرض صور إضافية للمنتج (رفع صور متعددة)' : 'Product Image Gallery (Upload Multiple Images)')
-                                    ->image()
-                                    ->multiple()
-                                    ->reorderable()
-                                    ->disk('public')
-                                    ->directory('products/gallery')
-                                    ->visibility('public')
-                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
-                                    ->maxSize(10240)
-                                    ->helperText($isAr ? 'ارفع عدة صور تظهر كمصغرات بجانب الفيديو في المعرض' : 'Upload multiple photos displayed as thumbnails alongside the video'),
+                                Forms\Components\TextInput::make('slug')
+                                    ->label($isAr ? 'المعرّف اللطيف (Slug)' : 'Slug')
+                                    ->required()
+                                    ->unique(ignoreRecord: true)
+                                    ->maxLength(255),
 
-                                Forms\Components\TextInput::make('source_url')
-                                    ->label($isAr ? 'رابط الكتالوج أو ملف المواصفات' : 'External Source / Spec Sheet Link')
-                                    ->url(),
+                                Forms\Components\TextInput::make('tag')
+                                    ->label($isAr ? 'رمز الموديل / السلسلة' : 'Model / Series Tag')
+                                    ->required()
+                                    ->placeholder($isAr ? 'مثال: FAN-PRO-200' : 'e.g. FAN-PRO-200')
+                                    ->maxLength(100),
 
                                 Forms\Components\Toggle::make('verified')
                                     ->label($isAr ? 'معتمد وفق SASO / SBC 501' : 'SASO / SBC 501 Verified')
@@ -260,6 +361,39 @@ class ProductResource extends Resource
                                     ->label($isAr ? 'ترتيب الظهور' : 'Sort Order')
                                     ->numeric()
                                     ->default(0),
+
+                                Forms\Components\TextInput::make('source_url')
+                                    ->label($isAr ? 'رابط الكتالوج أو المواصفات' : 'Spec Sheet Link')
+                                    ->url(),
+                            ]),
+
+                        Forms\Components\Section::make($isAr ? 'الوسائط والصور' : 'Media & Photos')
+                            ->icon('heroicon-o-photo')
+                            ->schema([
+                                Forms\Components\FileUpload::make('image_upload')
+                                    ->label($isAr ? 'رفع صورة المنتج الرئيسية' : 'Upload Primary Photo')
+                                    ->image()
+                                    ->disk('public')
+                                    ->directory('products/images')
+                                    ->visibility('public')
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
+                                    ->maxSize(10240)
+                                    ->helperText($isAr ? 'الصورة الرئيسية للمنتج (الحد الأقصى 10 ميغابايت)' : 'Primary product photo (max 10MB)'),
+
+                                Forms\Components\TextInput::make('image')
+                                    ->label($isAr ? 'أو مسار الصورة الافتراضية' : 'Or Image Path')
+                                    ->placeholder('/assets/ventilation.webp'),
+
+                                Forms\Components\FileUpload::make('gallery')
+                                    ->label($isAr ? 'معرض صور إضافية للمنتج' : 'Product Image Gallery')
+                                    ->image()
+                                    ->multiple()
+                                    ->reorderable()
+                                    ->disk('public')
+                                    ->directory('products/gallery')
+                                    ->visibility('public')
+                                    ->acceptedFileTypes(['image/jpeg', 'image/png', 'image/webp', 'image/svg+xml'])
+                                    ->maxSize(10240),
                             ]),
                     ])->columnSpan(['lg' => 1]),
             ])->columns(3);
@@ -277,9 +411,17 @@ class ProductResource extends Resource
 
                 Tables\Columns\TextColumn::make('name')
                     ->label($isAr ? 'اسم المنتج' : 'Product Name')
+                    ->formatStateUsing(fn ($record) => $record->getTranslation('name', app()->getLocale(), false) ?: ($record->name_en ?? $record->name_ar ?? ''))
                     ->searchable()
                     ->sortable()
                     ->weight('bold'),
+
+                Tables\Columns\TextColumn::make('slug')
+                    ->label($isAr ? 'المعرّف ورابط الصفحة' : 'Slug / Page URL')
+                    ->description(fn ($record) => '/products/' . $record->slug)
+                    ->color('secondary')
+                    ->searchable()
+                    ->sortable(),
 
                 Tables\Columns\TextColumn::make('category.name')
                     ->label($isAr ? 'القسم' : 'Category')
@@ -315,7 +457,18 @@ class ProductResource extends Resource
                     ->label($isAr ? 'المنتجات المعتمدة' : 'Verified Products'),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\Action::make('view_live')
+                    ->label($isAr ? 'معاينة في الموقع' : 'View Live')
+                    ->icon('heroicon-o-arrow-top-right-on-square')
+                    ->color('success')
+                    ->tooltip(fn ($record) => 'http://localhost:3000/products/' . $record->slug)
+                    ->url(fn ($record) => 'http://localhost:3000/products/' . $record->slug)
+                    ->openUrlInNewTab(),
+
+                Tables\Actions\EditAction::make()
+                    ->label($isAr ? 'تفاصيل المنتج' : 'Product Details')
+                    ->icon('heroicon-o-pencil-square'),
+
                 Tables\Actions\DeleteAction::make(),
             ])
             ->bulkActions([

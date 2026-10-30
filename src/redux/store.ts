@@ -5,9 +5,10 @@ import rootReducer from './rootReducer';
  * Creates a new Redux store per request (SSR-safe according to official Next.js guidelines:
  * https://redux.js.org/usage/nextjs).
  */
-export const makeStore = () => {
+export const makeStore = (preloadedState?: any) => {
   return configureStore({
     reducer: rootReducer,
+    preloadedState,
     devTools: process.env.NODE_ENV !== 'production',
     middleware: (getDefaultMiddleware) =>
       getDefaultMiddleware({

@@ -7,6 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { NavigationFooterData } from '@/lib/api';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { fetchNavigationFooter } from '@/redux/pages/navigation';
+import { useSiteContact } from '@/hooks/useSiteContact';
 
 export default function Footer() {
   const { isArabic, setLanguage } = useLanguage();
@@ -14,6 +15,7 @@ export default function Footer() {
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
   const footerData = useAppSelector((state) => state.navigation.footer);
+  const contact = useSiteContact();
 
   useEffect(() => {
     dispatch(fetchNavigationFooter());
@@ -142,21 +144,23 @@ export default function Footer() {
                   <span className="material-symbols-outlined text-[18px] text-primary mt-0.5">location_on</span>
                   <span>
                     {isArabic
-                      ? (footerData?.contact_info?.address_ar || 'الدمام، المملكة العربية السعودية - طريق الملك فهد، المدينة الصناعية الثانية')
-                      : (footerData?.contact_info?.address_en || 'King Fahd Road, 2nd Industrial City, Dammam, Kingdom of Saudi Arabia')}
+                      ? (contact.addressAr || footerData?.contact_info?.address_ar || 'الدمام، المملكة العربية السعودية - طريق الملك فهد، المدينة الصناعية الثانية')
+                      : (contact.addressEn || footerData?.contact_info?.address_en || 'King Fahd Road, 2nd Industrial City, Dammam, Kingdom of Saudi Arabia')}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 font-body-sm text-body-sm text-tertiary">
                   <span className="material-symbols-outlined text-[18px] text-primary">mail</span>
-                  <span dir="ltr">{footerData?.contact_info?.email || 'engineering@hex-sa.com'}</span>
+                  <a href={`mailto:${contact.email || footerData?.contact_info?.email || 'engineering@hex-sa.com'}`} className="hover:text-primary transition-colors">
+                    <span dir="ltr">{contact.email || footerData?.contact_info?.email || 'engineering@hex-sa.com'}</span>
+                  </a>
                 </div>
                 <a
-                  href={`tel:${(footerData?.contact_info?.phone || '+966 13 800 0000').replace(/\s+/g, '')}`}
+                  href={`tel:${(contact.phoneRaw || footerData?.contact_info?.phone || '+966 13 800 0000').replace(/\s+/g, '')}`}
                   className="inline-flex items-center gap-2 font-body-sm text-body-sm text-tertiary hover:text-primary transition-colors group pt-0.5"
                 >
                   <span className="material-symbols-outlined text-[18px] text-primary group-hover:scale-110 transition-transform">call</span>
                   <span dir="ltr" className="font-semibold text-on-surface hover:text-primary">
-                    {footerData?.contact_info?.phone || '+966 13 800 0000'}
+                    {contact.phone || footerData?.contact_info?.phone || '+966 13 800 0000'}
                   </span>
                 </a>
               </div>
@@ -310,7 +314,7 @@ export default function Footer() {
         }`}
       >
         <a
-          href={`https://wa.me/${(footerData?.contact_info?.phone || '966138000000').replace(/\D/g, '')}`}
+          href={`https://wa.me/${contact.whatsappDigits || (footerData?.contact_info?.phone || '966138000000').replace(/\D/g, '')}`}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="WhatsApp"

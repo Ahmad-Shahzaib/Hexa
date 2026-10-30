@@ -94,8 +94,8 @@ export default function CfmCalculatorContent({ initialSections }: { initialSecti
       icon: 'cyclone',
       title_ar: '3. حساب قدرة السحب (CFM)',
       title_en: '3. Required Airflow (CFM)',
-      desc_ar: 'تُحسب بالصيغة: CFM = (الحجم بالقدم المكعب × عدد الدورات بالساعة) ÷ 60 دقيقة. ويُراعى فواقد الضغط الاستاتيكي في مجاري الهواء.',
-      desc_en: 'Formula: CFM = (Volume in cu ft × ACH) ÷ 60 minutes. Static pressure resistance in ducts is accounted for when selecting models.',
+      desc_ar: 'تُحسب بالصيغة الهندسية المعتمدة: CFM = L × W × H × (ACH/60) × 35.3147. وتحدد قدرة السحب المطلوبة وترشح الموديل الهندسي المطابق فورياً.',
+      desc_en: 'Calculated using standard formula: CFM = L × W × H × (ACH/60) × 35.3147, determining required airflow and instant equipment matching.',
     },
   ];
 

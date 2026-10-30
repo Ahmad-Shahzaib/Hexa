@@ -29,7 +29,7 @@ class CfmCalculationService
             'model_slug' => $modelData['slug'],
             'image' => $modelData['image'],
             'store_url' => $modelData['store_url'] ?? null,
-            'formula' => 'CFM = (Volume m³ × 35.315 × ACH) ÷ 60',
+            'formula' => 'CFM = L × W × H × (ACH/60) × 35.3147',
             'code_compliance' => 'SBC 501 APPROVED // ASHRAE 62.2',
         ];
     }

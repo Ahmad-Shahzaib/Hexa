@@ -51,6 +51,9 @@ class ProductResource extends JsonResource
                     'title' => $v['title_' . $locale] ?? $v['title_en'] ?? $v['title_ar'] ?? ($v['title'] ?? ''),
                     'title_ar' => $v['title_ar'] ?? ($v['title'] ?? ''),
                     'title_en' => $v['title_en'] ?? ($v['title'] ?? ''),
+                    'description' => $v['description_' . $locale] ?? $v['description_en'] ?? $v['description_ar'] ?? ($v['description'] ?? ''),
+                    'description_ar' => $v['description_ar'] ?? ($v['description'] ?? ''),
+                    'description_en' => $v['description_en'] ?? ($v['description'] ?? ''),
                     'url' => $vUrl,
                     'duration' => $v['duration'] ?? '2:45',
                 ];
@@ -86,6 +89,52 @@ class ProductResource extends JsonResource
                     'file_type' => $fileType,
                     'file_size' => $r['file_size'] ?? '2.5 MB',
                     'category' => $r['category'] ?? 'datasheet',
+                    'badge' => $r['badge_' . $locale] ?? $r['badge_en'] ?? $r['badge_ar'] ?? ($r['badge'] ?? 'مطابق لكود SBC 501'),
+                    'badge_ar' => $r['badge_ar'] ?? ($r['badge'] ?? 'مطابق لكود SBC 501'),
+                    'badge_en' => $r['badge_en'] ?? ($r['badge'] ?? 'SBC 501 Compliant'),
+                ];
+            }
+        }
+
+        // Resolve Features in both languages
+        $featuresAr = [];
+        $featuresEn = [];
+        if (is_array($this->features)) {
+            if (isset($this->features['ar']) && is_array($this->features['ar'])) {
+                $featuresAr = $this->features['ar'];
+            }
+            if (isset($this->features['en']) && is_array($this->features['en'])) {
+                $featuresEn = $this->features['en'];
+            }
+            if (empty($featuresAr) && empty($featuresEn)) {
+                $featuresAr = $this->features;
+                $featuresEn = $this->features;
+            }
+        }
+
+        // Resolve Models
+        $resolvedModels = [];
+        if (is_array($this->models)) {
+            foreach ($this->models as $m) {
+                $mSpecs = [];
+                if (!empty($m['specs']) && is_array($m['specs'])) {
+                    foreach ($m['specs'] as $k => $v) {
+                        $mSpecs[] = [
+                            'label' => (string) $k,
+                            'value' => (string) $v,
+                        ];
+                    }
+                }
+                $resolvedModels[] = [
+                    'id' => $m['id'] ?? strtolower($m['model_code'] ?? ($m['modelCode'] ?? uniqid())),
+                    'modelCode' => $m['model_code'] ?? ($m['modelCode'] ?? ''),
+                    'name' => $m['name_' . $locale] ?? $m['name_en'] ?? $m['name_ar'] ?? ($m['name'] ?? ''),
+                    'nameAr' => $m['name_ar'] ?? ($m['name'] ?? ''),
+                    'nameEn' => $m['name_en'] ?? ($m['name'] ?? ''),
+                    'capacity' => $m['capacity'] ?? '',
+                    'idealForAr' => $m['ideal_for_ar'] ?? ($m['idealForAr'] ?? ''),
+                    'idealForEn' => $m['ideal_for_en'] ?? ($m['idealForEn'] ?? ''),
+                    'specs' => $mSpecs,
                 ];
             }
         }
@@ -97,6 +146,8 @@ class ProductResource extends JsonResource
             'category_id' => $this->category_id,
             'category_slug' => $this->category?->slug,
             'category_name' => $this->category?->getTranslation('name', $locale, false),
+            'category_name_ar' => $this->category?->getTranslation('name', 'ar', false),
+            'category_name_en' => $this->category?->getTranslation('name', 'en', false),
             'name' => $this->getTranslation('name', $locale, false) ?: $this->getTranslations('name'),
             'name_ar' => $this->getTranslation('name', 'ar', false),
             'name_en' => $this->getTranslation('name', 'en', false),
@@ -105,10 +156,14 @@ class ProductResource extends JsonResource
             'intro' => $this->getTranslation('intro', $locale, false) ?: $this->getTranslations('intro'),
             'intro_ar' => $this->getTranslation('intro', 'ar', false),
             'intro_en' => $this->getTranslation('intro', 'en', false),
-            'features' => $this->getTranslation('features', $locale, false) ?: $this->getTranslations('features'),
-            'features_ar' => $this->getTranslation('features', 'ar', false),
-            'features_en' => $this->getTranslation('features', 'en', false),
+            'description' => $this->getTranslation('description', $locale, false) ?: $this->getTranslations('description'),
+            'description_ar' => $this->getTranslation('description', 'ar', false),
+            'description_en' => $this->getTranslation('description', 'en', false),
+            'features' => $locale === 'ar' ? $featuresAr : $featuresEn,
+            'features_ar' => $featuresAr,
+            'features_en' => $featuresEn,
             'specs' => $this->specs ?? [],
+            'models' => $resolvedModels,
             'verified' => (bool) $this->verified,
             'source_url' => $this->source_url,
             'sort_order' => $this->sort_order,

@@ -5,6 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import type { Product, ProductModel, ProductVideo, DownloadableResource } from '@/data/products';
 import { useLanguage } from '@/context/LanguageContext';
+import { useSiteContact } from '@/hooks/useSiteContact';
 import LazyImage from '@/components/LazyImage';
 import ProductCard from '@/components/ProductCard';
 
@@ -13,22 +14,30 @@ interface ProductDetailViewProps {
   relatedProducts: Product[];
 }
 
-function getEmbedDetails(url?: string): { type: 'youtube' | 'vimeo' | 'mp4' | 'other'; src: string } {
+function getEmbedDetails(url?: string): {
+  type: 'youtube' | 'vimeo' | 'mp4' | 'other';
+  src: string;
+  thumbnail?: string;
+} {
   if (!url) return { type: 'other', src: '' };
 
-  // YouTube match
-  const ytRegex = /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|watch\?.+&v=))([\w-]{11})/;
-  const ytMatch = url.match(ytRegex);
+  const trimmed = url.trim();
+
+  // YouTube match: youtu.be/ID, youtube.com/watch?v=ID, youtube.com/embed/ID, youtube.com/shorts/ID
+  const ytRegex = /(?:youtu\.be\/|youtube\.com\/(?:embed\/|v\/|watch\?v=|shorts\/|live\/|watch\?.+&v=))([\w-]{11})/;
+  const ytMatch = trimmed.match(ytRegex);
   if (ytMatch && ytMatch[1]) {
+    const videoId = ytMatch[1];
     return {
       type: 'youtube',
-      src: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?autoplay=1&rel=0&modestbranding=1`,
+      src: `https://www.youtube-nocookie.com/embed/${videoId}?autoplay=1&rel=0&modestbranding=1`,
+      thumbnail: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg`,
     };
   }
 
   // Vimeo match
   const vimeoRegex = /vimeo\.com\/(?:channels\/(?:\w+\/)?|groups\/(?:[^\/]*)\/videos\/|album\/(?:\d+)\/video\/|)(\d+)/;
-  const vimeoMatch = url.match(vimeoRegex);
+  const vimeoMatch = trimmed.match(vimeoRegex);
   if (vimeoMatch && vimeoMatch[1]) {
     return {
       type: 'vimeo',
@@ -36,16 +45,22 @@ function getEmbedDetails(url?: string): { type: 'youtube' | 'vimeo' | 'mp4' | 'o
     };
   }
 
-  // Direct MP4 / WebM video
-  if (url.endsWith('.mp4') || url.endsWith('.webm')) {
-    return { type: 'mp4', src: url };
+  // Direct MP4 / WebM video or storage video
+  if (
+    trimmed.endsWith('.mp4') ||
+    trimmed.endsWith('.webm') ||
+    trimmed.includes('/storage/products/videos/') ||
+    trimmed.includes('/storage/')
+  ) {
+    return { type: 'mp4', src: trimmed };
   }
 
-  return { type: 'youtube', src: url };
+  return { type: 'youtube', src: trimmed };
 }
 
 export default function ProductDetailView({ product, relatedProducts }: ProductDetailViewProps) {
   const { isArabic } = useLanguage();
+  const contact = useSiteContact();
 
   // All available gallery images: main image + gallery items (deduplicated)
   const allImages = Array.from(new Set([product.image, ...(product.gallery || [])])).filter(Boolean);
@@ -71,10 +86,49 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
       : product.features
     : product.features;
 
-  // Specs: combine product specs or model specs
-  const activeSpecs = activeModel?.specs && activeModel.specs.length > 0
-    ? activeModel.specs
-    : product.specs || [];
+  // Specs: combine product specs or model specs with graceful normalization
+  const normalizedProductSpecs = useMemo(() => {
+    if (!product.specs) return [];
+    if (Array.isArray(product.specs)) {
+      return product.specs.map((sp: any) => ({
+        label: sp.label || sp.key || sp.labelEn || '',
+        labelAr: sp.labelAr || sp.label_ar || sp.label || sp.key || '',
+        value: sp.value || sp.valueEn || '',
+        valueAr: sp.valueAr || sp.value_ar || sp.value || '',
+      }));
+    }
+    if (typeof product.specs === 'object') {
+      return Object.entries(product.specs).map(([k, v]) => ({
+        label: k,
+        labelAr: k,
+        value: String(v),
+        valueAr: String(v),
+      }));
+    }
+    return [];
+  }, [product.specs]);
+
+  const activeSpecs = useMemo(() => {
+    if (activeModel?.specs && activeModel.specs.length > 0) {
+      if (Array.isArray(activeModel.specs)) {
+        return activeModel.specs.map((sp: any) => ({
+          label: sp.label || sp.key || '',
+          labelAr: sp.labelAr || sp.label || sp.key || '',
+          value: sp.value || '',
+          valueAr: sp.valueAr || sp.value || '',
+        }));
+      }
+      if (typeof activeModel.specs === 'object') {
+        return Object.entries(activeModel.specs).map(([k, v]) => ({
+          label: k,
+          labelAr: k,
+          value: String(v),
+          valueAr: String(v),
+        }));
+      }
+    }
+    return normalizedProductSpecs;
+  }, [activeModel, normalizedProductSpecs]);
 
   // Videos list: only if videoUrl or videos exist
   const videoList: ProductVideo[] = (product.videos && product.videos.length > 0)
@@ -94,7 +148,16 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
   // Unified Interactive Media Gallery items: Images + Videos
   type MediaItem =
     | { type: 'image'; id: string; url: string; label: string }
-    | { type: 'video'; id: string; url: string; title: string; titleAr?: string; duration?: string; poster?: string };
+    | {
+        type: 'video';
+        id: string;
+        url: string;
+        title: string;
+        titleAr?: string;
+        duration?: string;
+        poster?: string;
+        videoNumber: number;
+      };
 
   const mediaItems: MediaItem[] = useMemo(() => {
     const items: MediaItem[] = allImages.map((imgUrl, idx) => ({
@@ -105,14 +168,16 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
     }));
 
     videoList.forEach((vid, vIdx) => {
+      const embed = getEmbedDetails(vid.url);
       items.push({
         type: 'video',
-        id: `vid-${vid.id || vIdx}`,
+        id: `vid-${vIdx}-${vid.id || vid.url || ''}`,
         url: vid.url,
         title: vid.title,
         titleAr: vid.titleAr,
         duration: vid.duration || '2:30',
-        poster: allImages[0] || product.image,
+        poster: embed.thumbnail || allImages[0] || product.image,
+        videoNumber: vIdx + 1,
       });
     });
 
@@ -185,7 +250,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
           activeModel ? ` (Model ${activeModel.modelCode})` : ''
         }`
   );
-  const whatsappUrl = `https://wa.me/966555555555?text=${whatsappText}`;
+  const whatsappUrl = `https://wa.me/${contact.whatsappDigits || '966555555555'}?text=${whatsappText}`;
 
   return (
     <div className="w-full">
@@ -311,12 +376,16 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
               <div className="relative w-full aspect-[4/3] rounded-2xl bg-surface-container-low border border-surface-container-high overflow-hidden shadow-lg p-2">
                 <div className="relative w-full h-full rounded-xl overflow-hidden bg-surface-container-high">
                   {activeMedia?.type === 'video' ? (
-                    <div className="relative w-full h-full bg-black flex items-center justify-center">
+                    <div
+                      key={`video-container-${activeMediaIndex}-${activeMedia.url}`}
+                      className="relative w-full h-full bg-black flex items-center justify-center"
+                    >
                       {(() => {
                         const embed = getEmbedDetails(activeMedia.url);
                         if (embed.type === 'mp4') {
                           return (
                             <video
+                              key={`video-player-${activeMediaIndex}-${embed.src}`}
                               src={embed.src}
                               controls
                               autoPlay
@@ -327,6 +396,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                         }
                         return (
                           <iframe
+                            key={`iframe-player-${activeMediaIndex}-${embed.src}`}
                             src={embed.src}
                             title={isArabic ? activeMedia.titleAr || activeMedia.title : activeMedia.title}
                             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
@@ -339,7 +409,11 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                       {/* Top Floating Badge */}
                       <div className="absolute top-3 start-3 font-label-technical text-xs px-3 py-1 rounded bg-black/70 text-white backdrop-blur-md border border-white/20 font-semibold uppercase tracking-wider flex items-center gap-1.5 z-10 pointer-events-none">
                         <span className="w-2 h-2 rounded-full bg-primary animate-pulse" />
-                        <span>{isArabic ? 'فيديو توثيق واختبار' : 'Product Video'}</span>
+                        <span>
+                          {isArabic
+                            ? `فيديو ${activeMedia.videoNumber || 1}: ${activeMedia.titleAr || activeMedia.title || 'توثيق واختبار'}`
+                            : `Video ${activeMedia.videoNumber || 1}: ${activeMedia.title || 'Product Video'}`}
+                        </span>
                       </div>
 
                       {/* Switch back to Photos button */}
@@ -424,7 +498,8 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                         key={item.id}
                         type="button"
                         onClick={() => setActiveMediaIndex(idx)}
-                        aria-label={`Play video: ${item.title}`}
+                        aria-label={`Play video ${item.videoNumber}: ${item.title}`}
+                        title={isArabic ? item.titleAr || item.title : item.title}
                         className={`relative w-20 h-20 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-surface-container-high group ${
                           isCurrent
                             ? 'border-primary ring-2 ring-primary/40 scale-105 shadow-md'
@@ -441,6 +516,13 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                         />
                         <div className="absolute inset-0 bg-black/40 group-hover:bg-black/25 transition-colors" />
 
+                        {/* Video Index Badge */}
+                        <div className="absolute top-1 start-1 z-10">
+                          <span className="font-label-technical text-[9px] font-bold px-1.5 py-0.2 rounded bg-black/75 text-primary border border-primary/30">
+                            #{item.videoNumber}
+                          </span>
+                        </div>
+
                         {/* Center Play Icon */}
                         <div className="absolute inset-0 flex items-center justify-center">
                           <div className="w-8 h-8 rounded-full bg-primary-container text-white flex items-center justify-center shadow-md group-hover:scale-110 transition-transform">
@@ -453,7 +535,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                         {/* Bottom Video Badge */}
                         <div className="absolute bottom-1 inset-x-1 flex justify-center">
                           <span className="font-label-technical text-[9px] font-bold px-1.5 py-0.5 rounded bg-black/80 text-white uppercase tracking-wider backdrop-blur-xs">
-                            {isArabic ? 'فيديو' : 'Video'}
+                            {isArabic ? `فيديو ${item.videoNumber}` : `Video ${item.videoNumber}`}
                           </span>
                         </div>
                       </button>
@@ -614,14 +696,17 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                     </h3>
                   </div>
                   <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2.5 font-body-sm text-xs sm:text-sm text-tertiary">
-                    {featuresList.map((feat, i) => (
-                      <li key={i} className="flex items-start gap-2">
-                        <span className="material-symbols-outlined text-secondary text-[16px] shrink-0 mt-0.5">
-                          check_circle
-                        </span>
-                        <span className="text-on-surface-variant">{feat}</span>
-                      </li>
-                    ))}
+                    {featuresList.map((feat: any, i: number) => {
+                      const featText = typeof feat === 'string' ? feat : (feat?.item || feat?.text || feat?.name || String(feat));
+                      return (
+                        <li key={i} className="flex items-start gap-2">
+                          <span className="material-symbols-outlined text-secondary text-[16px] shrink-0 mt-0.5">
+                            check_circle
+                          </span>
+                          <span className="text-on-surface-variant">{featText}</span>
+                        </li>
+                      );
+                    })}
                   </ul>
                 </div>
               )}
@@ -776,7 +861,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                       {/* Document Title */}
                       <div className="space-y-1">
                         <h3 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface line-clamp-2 leading-snug group-hover:text-primary transition-colors">
-                          {isArabic ? res.titleAr : res.title}
+                          {isArabic ? (res.titleAr || res.title) : (res.title || res.titleAr)}
                         </h3>
                         <p className="font-body-sm text-[11.5px] text-tertiary">
                           {res.badgeAr && isArabic

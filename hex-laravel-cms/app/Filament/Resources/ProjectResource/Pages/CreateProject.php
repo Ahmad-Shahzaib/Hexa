@@ -3,19 +3,33 @@
 namespace App\Filament\Resources\ProjectResource\Pages;
 
 use App\Filament\Resources\ProjectResource;
-use Filament\Actions;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateProject extends CreateRecord
 {
-    use CreateRecord\Concerns\Translatable;
-
     protected static string $resource = ProjectResource::class;
 
-    protected function getHeaderActions(): array
+    public function getTitle(): string
     {
-        return [
-            Actions\LocaleSwitcher::make(),
+        return app()->getLocale() === 'ar' ? 'إضافة مشروع جديد' : 'New Project';
+    }
+
+    protected function mutateFormDataBeforeCreate(array $data): array
+    {
+        $data['title'] = [
+            'ar' => $data['title_ar'] ?? '',
+            'en' => $data['title_en'] ?? '',
         ];
+
+        $data['description'] = [
+            'ar' => $data['description_ar'] ?? '',
+            'en' => $data['description_en'] ?? '',
+        ];
+
+        if (!empty($data['image_upload'])) {
+            $data['image'] = '/storage/' . $data['image_upload'];
+        }
+
+        return $data;
     }
 }

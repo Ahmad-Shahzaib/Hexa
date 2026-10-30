@@ -1,0 +1,136 @@
+'use client';
+
+import React, { useState, useEffect, useRef } from 'react';
+import Image from 'next/image';
+import { resolveMediaUrl } from '@/lib/api';
+
+interface HeroBackgroundVideoProps {
+  videoSrc?: string;
+  posterSrc?: string;
+  isArabic?: boolean;
+  initialMode?: 'video' | 'static';
+  bgMode?: 'video' | 'static';
+  autoplay?: boolean;
+  loop?: boolean;
+  muted?: boolean;
+}
+
+export default function HeroBackgroundVideo({
+  videoSrc,
+  posterSrc,
+  isArabic = true,
+  initialMode = 'video',
+  bgMode = 'video',
+  autoplay = true,
+  loop = true,
+  muted = true,
+}: HeroBackgroundVideoProps) {
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [mode, setMode] = useState<'video' | 'static'>(bgMode || initialMode);
+  const [isPlaying, setIsPlaying] = useState<boolean>(autoplay);
+  const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
+  const [isReducedMotion, setIsReducedMotion] = useState<boolean>(false);
+
+  // Synchronize mode when CMS configuration changes
+  useEffect(() => {
+    if (bgMode) {
+      setMode(bgMode);
+      if (bgMode === 'static') {
+        setIsPlaying(false);
+        if (videoRef.current) videoRef.current.pause();
+      } else if (!isReducedMotion) {
+        setIsPlaying(true);
+        if (videoRef.current) {
+          videoRef.current.play().catch(() => {});
+        }
+      }
+    }
+  }, [bgMode, isReducedMotion]);
+
+  // Handle system prefers-reduced-motion accessibility
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const mediaQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setIsReducedMotion(mediaQuery.matches);
+    if (mediaQuery.matches) {
+      setIsPlaying(false);
+      if (videoRef.current) videoRef.current.pause();
+    }
+
+    const handleChange = (e: MediaQueryListEvent) => {
+      setIsReducedMotion(e.matches);
+      if (e.matches) {
+        setIsPlaying(false);
+        if (videoRef.current) videoRef.current.pause();
+      } else if (mode === 'video') {
+        setIsPlaying(true);
+        if (videoRef.current) {
+          videoRef.current.play().catch(() => {});
+        }
+      }
+    };
+
+    mediaQuery.addEventListener('change', handleChange);
+    return () => mediaQuery.removeEventListener('change', handleChange);
+  }, [mode]);
+
+  // Clean and resolve media URLs (never fallback to static screenshot)
+  const cleanPoster = posterSrc && !posterSrc.includes('hex-facility-reference') ? posterSrc : undefined;
+  const resolvedPoster = cleanPoster ? resolveMediaUrl(cleanPoster) : '';
+  const resolvedVideo = videoSrc ? resolveMediaUrl(videoSrc) : '';
+
+  const isVideoMode = mode === 'video' && Boolean(resolvedVideo);
+
+  return (
+    <div className="absolute inset-0 z-0 overflow-hidden select-none pointer-events-none bg-surface-container-lowest">
+      {/* 1. Static Image Presentation: ONLY rendered when in 'static' mode AND a real image is uploaded/provided */}
+      {!isVideoMode && resolvedPoster && (
+        <Image
+          src={resolvedPoster}
+          alt="HEX Industrial Facility"
+          fill
+          priority
+          sizes="100vw"
+          className="object-cover object-center scale-105 opacity-100 dark:opacity-85 transition-opacity duration-700"
+        />
+      )}
+
+      {/* 2. Background Video: Only active when mode is 'video' */}
+      {isVideoMode && (
+        <video
+          ref={videoRef}
+          src={resolvedVideo}
+          poster={resolvedPoster || undefined}
+          autoPlay={!isReducedMotion && autoplay}
+          muted={muted}
+          loop={loop}
+          playsInline
+          onLoadedData={() => setIsVideoLoaded(true)}
+          onPlaying={() => setIsPlaying(true)}
+          className={`absolute inset-0 w-full h-full object-cover object-center scale-105 transition-opacity duration-500 ${
+            isVideoLoaded || isPlaying
+              ? 'opacity-90 sm:opacity-95 dark:opacity-75'
+              : 'opacity-0'
+          }`}
+        />
+      )}
+
+      {/* 3. Soft Contrast Scrim (Smooth gradient behind text, fully open on facility side) */}
+      <div
+        className={`absolute inset-0 ${
+          isArabic
+            ? 'bg-gradient-to-l from-white/85 via-white/45 to-transparent dark:from-[#090d16]/90 dark:via-[#090d16]/60 dark:to-[#090d16]/20'
+            : 'bg-gradient-to-r from-white/85 via-white/45 to-transparent dark:from-[#090d16]/90 dark:via-[#090d16]/60 dark:to-[#090d16]/20'
+        }`}
+      />
+
+      {/* Soft Bottom Edge Blend */}
+      <div className="absolute inset-x-0 bottom-0 h-24 bg-gradient-to-t from-surface-container-lowest via-surface-container-lowest/30 to-transparent" />
+
+      {/* Subtle Warm Brand Glows */}
+      <div className="absolute -top-32 right-1/4 w-[360px] h-[360px] sm:w-[500px] sm:h-[500px] bg-primary/8 rounded-full blur-[140px] pointer-events-none" />
+      <div className="absolute top-1/2 left-10 w-[260px] h-[260px] sm:w-[400px] sm:h-[400px] bg-secondary/10 rounded-full blur-[120px] pointer-events-none" />
+    </div>
+  );
+}

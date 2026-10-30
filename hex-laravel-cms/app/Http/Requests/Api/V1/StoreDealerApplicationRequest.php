@@ -59,18 +59,29 @@ class StoreDealerApplicationRequest extends FormRequest
             'has_existing_showroom' => ['nullable', 'string', 'max:50'],
             'notes' => ['nullable', 'string', 'max:5000'],
 
-            // (1) Commercial Registration Certificate (File, Image, or Document)
-            'cr_certificate' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:15360'],
+            // (1) Commercial Registration Certificate (Single or Multiple Files)
+            'cr_certificate' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:25600'],
+            'cr_certificates' => ['nullable'],
+            'cr_certificates.*' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:25600'],
 
-            // (2) Tax Registration Certificate (File, Image, or Document)
-            'tax_certificate' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:15360'],
+            // (2) Tax Registration Certificate (Single or Multiple Files)
+            'tax_certificate' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:25600'],
+            'tax_certificates' => ['nullable'],
+            'tax_certificates.*' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:25600'],
 
-            // (3) National Address Certificate (File, Image, or Document)
-            'national_address_certificate' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:15360'],
+            // (3) National Address Certificate (Single or Multiple Files)
+            'national_address_certificate' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:25600'],
+            'national_address_certificates' => ['nullable'],
+            'national_address_certificates.*' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp', 'max:25600'],
 
-            // (4) Additional Supporting Documents or Showroom Photos (File, Image, or Document)
+            // (4) Additional Supporting Documents or Showroom Photos (Single or Multiple Files)
             'additional_document' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp,xls,xlsx,zip', 'max:25600'],
-            'additional_documents' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp,xls,xlsx,zip', 'max:25600'],
+            'additional_documents' => ['nullable'],
+            'additional_documents.*' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp,xls,xlsx,zip', 'max:25600'],
+
+            // (5) Generic Attachments Array
+            'attachments' => ['nullable'],
+            'attachments.*' => ['nullable', 'file', 'mimes:pdf,doc,docx,jpg,jpeg,png,webp,xls,xlsx,zip', 'max:25600'],
         ];
     }
 
@@ -80,9 +91,13 @@ class StoreDealerApplicationRequest extends FormRequest
             'company_name.required' => 'اسم المعرض أو المنشأة التجارية مطلوب / Company name is required',
             'contact_person.required' => 'اسم المسؤول المعني مطلوب / Contact person name is required',
             'phone.required' => 'رقم الجوال أو واتساب مطلوب / Phone number is required',
-            'cr_certificate.max' => 'حجم ملف شهادة السجل التجاري يجب ألا يتجاوز 10 ميجابايت',
-            'tax_certificate.max' => 'حجم ملف شهادة التسجيل الضريبي يجب ألا يتجاوز 10 ميجابايت',
-            'national_address_certificate.max' => 'حجم ملف شهادة العنوان الوطني يجب ألا يتجاوز 10 ميجابايت',
+            'cr_certificate.max' => 'حجم ملف السجل التجاري يجب ألا يتجاوز 25 ميجابايت',
+            'cr_certificates.*.max' => 'حجم ملف السجل التجاري يجب ألا يتجاوز 25 ميجابايت',
+            'tax_certificate.max' => 'حجم ملف التسجيل الضريبي يجب ألا يتجاوز 25 ميجابايت',
+            'tax_certificates.*.max' => 'حجم ملف التسجيل الضريبي يجب ألا يتجاوز 25 ميجابايت',
+            'national_address_certificate.max' => 'حجم ملف العنوان الوطني يجب ألا يتجاوز 25 ميجابايت',
+            'national_address_certificates.*.max' => 'حجم ملف العنوان الوطني يجب ألا يتجاوز 25 ميجابايت',
+            'additional_documents.*.max' => 'حجم ملف المرفقات الإضافية يجب ألا يتجاوز 25 ميجابايت',
         ];
     }
 }

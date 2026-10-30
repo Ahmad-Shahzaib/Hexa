@@ -47,44 +47,108 @@ class DealerApplicationController extends Controller
     {
         $validated = $request->validated();
 
-        // 1. Commercial Registration Certificate
-        $crPath = null;
-        $crName = null;
-        if ($request->hasFile('cr_certificate')) {
-            $crFile = $request->file('cr_certificate');
-            $crName = $crFile->getClientOriginalName();
-            $crPath = $crFile->store('dealers/cr', 'public');
+        $allAttachments = [];
+
+        // Helper to normalize files from single or array input
+        $extractFiles = function ($key) use ($request) {
+            $files = [];
+            if ($request->hasFile($key)) {
+                $fileOrFiles = $request->file($key);
+                if (is_array($fileOrFiles)) {
+                    $files = array_merge($files, $fileOrFiles);
+                } else {
+                    $files[] = $fileOrFiles;
+                }
+            }
+            return $files;
+        };
+
+        // 1. Commercial Registration Certificates (CR)
+        $crFiles = array_merge($extractFiles('cr_certificate'), $extractFiles('cr_certificates'));
+        $crList = [];
+        $crPaths = [];
+        foreach ($crFiles as $file) {
+            if ($file && $file->isValid()) {
+                $name = $file->getClientOriginalName();
+                $path = $file->store('dealers/cr', 'public');
+                $crPaths[] = $path;
+                $item = [
+                    'type' => 'cr',
+                    'path' => $path,
+                    'name' => $name,
+                    'size' => $file->getSize(),
+                    'mime' => $file->getMimeType(),
+                ];
+                $crList[] = $item;
+                $allAttachments[] = $item;
+            }
         }
 
-        // 2. Tax Registration Certificate (VAT / ZATCA)
-        $taxPath = null;
-        $taxName = null;
-        if ($request->hasFile('tax_certificate')) {
-            $taxFile = $request->file('tax_certificate');
-            $taxName = $taxFile->getClientOriginalName();
-            $taxPath = $taxFile->store('dealers/tax', 'public');
+        // 2. Tax Registration Certificates (VAT / ZATCA)
+        $taxFiles = array_merge($extractFiles('tax_certificate'), $extractFiles('tax_certificates'));
+        $taxList = [];
+        $taxPaths = [];
+        foreach ($taxFiles as $file) {
+            if ($file && $file->isValid()) {
+                $name = $file->getClientOriginalName();
+                $path = $file->store('dealers/tax', 'public');
+                $taxPaths[] = $path;
+                $item = [
+                    'type' => 'tax',
+                    'path' => $path,
+                    'name' => $name,
+                    'size' => $file->getSize(),
+                    'mime' => $file->getMimeType(),
+                ];
+                $taxList[] = $item;
+                $allAttachments[] = $item;
+            }
         }
 
-        // 3. National Address Certificate (Saudi Post / SPL)
-        $naPath = null;
-        $naName = null;
-        if ($request->hasFile('national_address_certificate')) {
-            $naFile = $request->file('national_address_certificate');
-            $naName = $naFile->getClientOriginalName();
-            $naPath = $naFile->store('dealers/national_address', 'public');
+        // 3. National Address Certificates (SPL)
+        $naFiles = array_merge($extractFiles('national_address_certificate'), $extractFiles('national_address_certificates'));
+        $naList = [];
+        $naPaths = [];
+        foreach ($naFiles as $file) {
+            if ($file && $file->isValid()) {
+                $name = $file->getClientOriginalName();
+                $path = $file->store('dealers/national_address', 'public');
+                $naPaths[] = $path;
+                $item = [
+                    'type' => 'national_address',
+                    'path' => $path,
+                    'name' => $name,
+                    'size' => $file->getSize(),
+                    'mime' => $file->getMimeType(),
+                ];
+                $naList[] = $item;
+                $allAttachments[] = $item;
+            }
         }
 
-        // 4. Additional Supporting Documents or Showroom Images
-        $additionalPath = null;
-        $additionalName = null;
-        if ($request->hasFile('additional_document')) {
-            $addFile = $request->file('additional_document');
-            $additionalName = $addFile->getClientOriginalName();
-            $additionalPath = $addFile->store('dealers/additional', 'public');
-        } elseif ($request->hasFile('additional_documents')) {
-            $addFile = $request->file('additional_documents');
-            $additionalName = $addFile->getClientOriginalName();
-            $additionalPath = $addFile->store('dealers/additional', 'public');
+        // 4. Additional Supporting Documents or Showroom Photos
+        $extraFiles = array_merge(
+            $extractFiles('additional_document'),
+            $extractFiles('additional_documents'),
+            $extractFiles('attachments')
+        );
+        $additionalList = [];
+        $additionalPaths = [];
+        foreach ($extraFiles as $file) {
+            if ($file && $file->isValid()) {
+                $name = $file->getClientOriginalName();
+                $path = $file->store('dealers/additional', 'public');
+                $additionalPaths[] = $path;
+                $item = [
+                    'type' => 'additional',
+                    'path' => $path,
+                    'name' => $name,
+                    'size' => $file->getSize(),
+                    'mime' => $file->getMimeType(),
+                ];
+                $additionalList[] = $item;
+                $allAttachments[] = $item;
+            }
         }
 
         $application = DealerApplication::create([
@@ -103,15 +167,22 @@ class DealerApplicationController extends Controller
             'has_existing_showroom' => $validated['has_existing_showroom'] ?? 'yes',
             'notes' => $validated['notes'] ?? null,
 
-            // Official supporting documents in database
-            'cr_certificate_path' => $crPath,
-            'cr_certificate_name' => $crName,
-            'tax_certificate_path' => $taxPath,
-            'tax_certificate_name' => $taxName,
-            'national_address_certificate_path' => $naPath,
-            'national_address_certificate_name' => $naName,
-            'additional_document_path' => $additionalPath,
-            'additional_document_name' => $additionalName,
+            // Legacy single file fields for backward compatibility
+            'cr_certificate_path' => $crPaths[0] ?? null,
+            'cr_certificate_name' => $crList[0]['name'] ?? null,
+            'tax_certificate_path' => $taxPaths[0] ?? null,
+            'tax_certificate_name' => $taxList[0]['name'] ?? null,
+            'national_address_certificate_path' => $naPaths[0] ?? null,
+            'national_address_certificate_name' => $naList[0]['name'] ?? null,
+            'additional_document_path' => $additionalPaths[0] ?? null,
+            'additional_document_name' => $additionalList[0]['name'] ?? null,
+
+            // Multi-attachments arrays (Filament native multiple fileupload compatible)
+            'cr_certificates' => $crPaths,
+            'tax_certificates' => $taxPaths,
+            'national_address_certificates' => $naPaths,
+            'additional_documents' => $additionalPaths,
+            'attachments' => $allAttachments,
 
             'status' => 'new',
         ]);
@@ -134,6 +205,11 @@ class DealerApplicationController extends Controller
                     'tax_certificate' => $application->tax_certificate_url,
                     'national_address_certificate' => $application->national_address_certificate_url,
                     'additional_document' => $application->additional_document_url,
+                    'cr_certificates' => $application->cr_certificates_urls,
+                    'tax_certificates' => $application->tax_certificates_urls,
+                    'national_address_certificates' => $application->national_address_certificates_urls,
+                    'additional_documents' => $application->additional_documents_urls,
+                    'attachments' => $application->attachments_urls,
                 ],
                 'created_at' => $application->created_at->toIso8601String(),
             ],

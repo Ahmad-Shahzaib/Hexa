@@ -23,12 +23,12 @@ class ConsultationQuoteResource extends Resource
 
     public static function getNavigationGroup(): ?string
     {
-        return app()->getLocale() === 'ar' ? 'إدارة العملاء والتواصل' : 'CRM & Contact';
+        return app()->getLocale() === 'ar' ? 'إدارة العملاء (CRM)' : 'CRM';
     }
 
     public static function getNavigationLabel(): string
     {
-        return app()->getLocale() === 'ar' ? 'طلبات التسعير والاستشارات' : 'Quote Inquiries';
+        return app()->getLocale() === 'ar' ? 'طلبات التسعير والاستشارات' : 'Leads & Inquiries';
     }
 
     public static function getNavigationBadge(): ?string
@@ -43,12 +43,12 @@ class ConsultationQuoteResource extends Resource
 
     public static function getModelLabel(): string
     {
-        return app()->getLocale() === 'ar' ? 'طلب استشارة' : 'Consultation Quote';
+        return app()->getLocale() === 'ar' ? 'طلب استشارة' : 'Lead / Inquiry';
     }
 
     public static function getPluralModelLabel(): string
     {
-        return app()->getLocale() === 'ar' ? 'طلبات التسعير والاستشارات' : 'Consultation Quotes & BOQ Leads';
+        return app()->getLocale() === 'ar' ? 'طلبات التسعير والاستشارات' : 'Leads & Inquiries';
     }
 
     public static function form(Form $form): Form
@@ -196,22 +196,36 @@ class ConsultationQuoteResource extends Resource
                     ->searchable(),
 
                 Tables\Columns\TextColumn::make('source')
-                    ->label(__('Source'))
+                    ->label(app()->getLocale() === 'ar' ? 'مصدر الطلب' : 'Lead Source')
                     ->badge()
-                    ->color('secondary')
-                    ->toggleable(isToggledHiddenByDefault: true),
-
-                Tables\Columns\TextColumn::make('status')
-                    ->label(__('Status'))
-                    ->badge()
-                    ->color(fn (string $state): string => match ($state) {
-                        'new' => 'danger',
-                        'contacted' => 'warning',
-                        'boq_sent' => 'primary',
-                        'closed' => 'success',
-                        'cancelled' => 'gray',
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                        'home_consultation' => app()->getLocale() === 'ar' ? 'حجز استشارة (الرئيسية)' : 'Book Consultation',
+                        'contact_page' => app()->getLocale() === 'ar' ? 'تواصل معنا' : 'Contact Us',
+                        'cfm_calculator' => app()->getLocale() === 'ar' ? 'حاسبة CFM' : 'CFM Calculator',
+                        'product_page' => app()->getLocale() === 'ar' ? 'طلب تسعير منتج' : 'Product RFQ',
+                        'project_page' => app()->getLocale() === 'ar' ? 'طلب مشروع' : 'Project RFQ',
+                        default => $state ? ucfirst(str_replace('_', ' ', $state)) : 'Direct Lead',
+                    })
+                    ->color(fn (?string $state): string => match ($state) {
+                        'product_page' => 'primary',
+                        'cfm_calculator' => 'info',
+                        'contact_page' => 'success',
+                        'home_consultation' => 'warning',
                         default => 'gray',
                     })
+                    ->sortable(),
+
+                Tables\Columns\SelectColumn::make('status')
+                    ->label(__('Status'))
+                    ->options([
+                        'new' => 'New Lead (جديد)',
+                        'contacted' => 'Contacted (تم التواصل)',
+                        'boq_sent' => 'BOQ Sent (أرسل التسعير)',
+                        'closed' => 'Closed Won (معتمد / منجز)',
+                        'cancelled' => 'Cancelled (ملغي)',
+                    ])
+                    ->selectablePlaceholder(false)
+                    ->rules(['required', 'in:new,contacted,boq_sent,closed,cancelled'])
                     ->sortable(),
             ])
             ->filters([
@@ -233,14 +247,23 @@ class ConsultationQuoteResource extends Resource
                     ]),
 
                 Tables\Filters\SelectFilter::make('source')
+                    ->label(app()->getLocale() === 'ar' ? 'مصدر الطلب' : 'Lead Source')
                     ->options([
-                        'home_consultation' => 'Home Quick Form',
-                        'contact_page' => 'Contact Page',
-                        'cfm_calculator' => 'CFM Calculator',
-                        'product_page' => 'Product RFQ',
+                        'contact_page' => 'Contact Us (تواصل معنا)',
+                        'home_consultation' => 'Book Consultation (حجز استشارة)',
+                        'cfm_calculator' => 'CFM Calculator (حاسبة تدفق الهواء)',
+                        'product_page' => 'Product RFQ (طلب تسعير منتج)',
+                        'project_page' => 'Project RFQ (طلب مشروع)',
                     ]),
             ])
             ->actions([
+                Tables\Actions\Action::make('whatsapp')
+                    ->label('WhatsApp')
+                    ->icon('heroicon-m-chat-bubble-left-ellipsis')
+                    ->color('success')
+                    ->button()
+                    ->size('xs')
+                    ->url(fn (ConsultationQuote $record): string => 'https://wa.me/' . preg_replace('/[^0-9]/', '', $record->phone), shouldOpenInNewTab: true),
                 Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),

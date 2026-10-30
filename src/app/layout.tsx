@@ -7,6 +7,7 @@ import Footer from '@/components/Footer';
 import PageTransitionLoader from '@/components/PageTransitionLoader';
 import { LanguageProvider } from '@/context/LanguageContext';
 import StoreProvider from '@/redux/StoreProvider';
+import { getSiteSettings } from '@/lib/api';
 
 const arabicUiDisplay = localFont({
   src: [
@@ -41,11 +42,13 @@ export const metadata: Metadata = {
   },
 };
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const initialSettings = await getSiteSettings();
+
   return (
     <html lang="ar" dir="rtl" data-locale="ar" className={arabicUiDisplay.variable} suppressHydrationWarning>
       <head>
@@ -72,7 +75,7 @@ export default function RootLayout({
         data-enable-grammarly="false"
         className="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen"
       >
-        <StoreProvider>
+        <StoreProvider initialSettings={initialSettings}>
           <LanguageProvider>
             <Suspense fallback={null}>
               <PageTransitionLoader />

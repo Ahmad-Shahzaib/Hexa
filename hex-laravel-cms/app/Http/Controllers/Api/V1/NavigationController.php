@@ -46,6 +46,12 @@ class NavigationController extends Controller
 
         $headerData = Setting::get('global_navbar', $defaultHeader);
 
+        // Keep synced with centralized hotline setting
+        $hotline = Setting::get('site_contact_hotline');
+        if ($hotline && isset($headerData['action_buttons']['phone_pill'])) {
+            $headerData['action_buttons']['phone_pill']['number'] = $hotline;
+        }
+
         return response()->json([
             'success' => true,
             'data' => $headerData,
@@ -82,6 +88,16 @@ class NavigationController extends Controller
         ];
 
         $footerData = Setting::get('global_footer', $defaultFooter);
+
+        // Keep synced with centralized contact settings
+        $hotline = Setting::get('site_contact_hotline');
+        $email = Setting::get('site_contact_email');
+        $whatsapp = Setting::get('site_contact_whatsapp');
+        if (isset($footerData['contact_info']) && is_array($footerData['contact_info'])) {
+            if ($hotline) $footerData['contact_info']['phone'] = $hotline;
+            if ($email) $footerData['contact_info']['email'] = $email;
+            if ($whatsapp) $footerData['contact_info']['whatsapp'] = $whatsapp;
+        }
 
         return response()->json([
             'success' => true,

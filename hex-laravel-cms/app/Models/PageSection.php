@@ -30,6 +30,66 @@ class PageSection extends Model
         'sort_order' => 'integer',
     ];
 
+    public function getTitleArAttribute(): ?string
+    {
+        return $this->getTranslation('title', 'ar', false) ?: '';
+    }
+
+    public function setTitleArAttribute($value): void
+    {
+        $this->setTranslation('title', 'ar', $value);
+    }
+
+    public function getTitleEnAttribute(): ?string
+    {
+        return $this->getTranslation('title', 'en', false) ?: '';
+    }
+
+    public function setTitleEnAttribute($value): void
+    {
+        $this->setTranslation('title', 'en', $value);
+    }
+
+    public function getSubtitleArAttribute(): ?string
+    {
+        return $this->getTranslation('subtitle', 'ar', false) ?: '';
+    }
+
+    public function setSubtitleArAttribute($value): void
+    {
+        $this->setTranslation('subtitle', 'ar', $value);
+    }
+
+    public function getSubtitleEnAttribute(): ?string
+    {
+        return $this->getTranslation('subtitle', 'en', false) ?: '';
+    }
+
+    public function setSubtitleEnAttribute($value): void
+    {
+        $this->setTranslation('subtitle', 'en', $value);
+    }
+
+    public function getContentArAttribute(): ?string
+    {
+        return $this->getTranslation('content', 'ar', false) ?: '';
+    }
+
+    public function setContentArAttribute($value): void
+    {
+        $this->setTranslation('content', 'ar', $value);
+    }
+
+    public function getContentEnAttribute(): ?string
+    {
+        return $this->getTranslation('content', 'en', false) ?: '';
+    }
+
+    public function setContentEnAttribute($value): void
+    {
+        $this->setTranslation('content', 'en', $value);
+    }
+
     /**
      * Scope for active sections ordered by sort_order.
      */

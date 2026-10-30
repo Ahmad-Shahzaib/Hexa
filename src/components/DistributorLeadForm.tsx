@@ -3,12 +3,17 @@
 import React, { useState, useRef } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
 import { Loader2 } from 'lucide-react';
-import { useAppDispatch } from '@/redux/hooks';
+import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { submitDistributorLead } from '@/redux/pages/distributor';
+import { useSiteContact } from '@/hooks/useSiteContact';
 
 export default function DistributorLeadForm() {
   const { isArabic } = useLanguage();
   const dispatch = useAppDispatch();
+  const contact = useSiteContact();
+  const reduxSections = useAppSelector((state) => state.distributor?.sections);
+  const formConfig = reduxSections?.['distributor_form_config'];
+
   const [step, setStep] = useState<number>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
@@ -32,11 +37,11 @@ export default function DistributorLeadForm() {
     notes: '',
   });
 
-  // Official Supporting Documents States (Requirement 1, 2, 3 + Extra Files/Images)
-  const [crFile, setCrFile] = useState<File | null>(null);
-  const [taxFile, setTaxFile] = useState<File | null>(null);
-  const [nationalAddressFile, setNationalAddressFile] = useState<File | null>(null);
-  const [additionalFile, setAdditionalFile] = useState<File | null>(null);
+  // Official Supporting Documents States (Multi-File Attachments)
+  const [crFiles, setCrFiles] = useState<File[]>([]);
+  const [taxFiles, setTaxFiles] = useState<File[]>([]);
+  const [nationalAddressFiles, setNationalAddressFiles] = useState<File[]>([]);
+  const [additionalFiles, setAdditionalFiles] = useState<File[]>([]);
 
   // File Input Refs for direct click-to-upload
   const crInputRef = useRef<HTMLInputElement>(null);
@@ -44,10 +49,69 @@ export default function DistributorLeadForm() {
   const naInputRef = useRef<HTMLInputElement>(null);
   const additionalInputRef = useRef<HTMLInputElement>(null);
 
+  const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25 MB max per file
+  const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp', 'xls', 'xlsx', 'zip'];
+
   const formatFileSize = (bytes: number) => {
     if (bytes < 1024) return `${bytes} B`;
     if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
     return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  };
+
+  // Multi-attachment validation & addition handler
+  const handleFileSelect = (
+    e: React.ChangeEvent<HTMLInputElement>,
+    existingFiles: File[],
+    setFiles: React.Dispatch<React.SetStateAction<File[]>>
+  ) => {
+    const selected = e.target.files;
+    if (!selected || selected.length === 0) return;
+
+    const valid: File[] = [];
+    const errors: string[] = [];
+
+    Array.from(selected).forEach((file) => {
+      const ext = file.name.split('.').pop()?.toLowerCase() || '';
+      if (!ALLOWED_EXTENSIONS.includes(ext)) {
+        errors.push(
+          isArabic
+            ? `الملف (${file.name}) بصيغة غير مدعومة. الصيغ المسموحة: PDF, DOCX, PNG, JPG, WebP, XLSX.`
+            : `File (${file.name}) format is not supported. Allowed: PDF, DOCX, PNG, JPG, WebP, XLSX.`
+        );
+        return;
+      }
+      if (file.size > MAX_FILE_SIZE) {
+        errors.push(
+          isArabic
+            ? `الملف (${file.name}) يتجاوز الحد الأقصى (25 ميجابايت).`
+            : `File (${file.name}) exceeds maximum size limit of 25 MB.`
+        );
+        return;
+      }
+      // Avoid duplicate file entries
+      if (existingFiles.some((f) => f.name === file.name && f.size === file.size)) {
+        return;
+      }
+      valid.push(file);
+    });
+
+    if (errors.length > 0) {
+      alert(errors.join('\n'));
+    }
+
+    if (valid.length > 0) {
+      setFiles((prev) => [...prev, ...valid]);
+    }
+
+    // Reset input value so re-selecting triggers change
+    e.target.value = '';
+  };
+
+  const removeFileAtIndex = (
+    index: number,
+    setFiles: React.Dispatch<React.SetStateAction<File[]>>
+  ) => {
+    setFiles((prev) => prev.filter((_, i) => i !== index));
   };
 
   const toggleCategory = (cat: string) => {
@@ -98,24 +162,36 @@ export default function DistributorLeadForm() {
     submissionData.append('has_existing_showroom', formData.hasExistingShowroom);
     submissionData.append('notes', formData.notes);
 
-    // Append (1) Commercial Registration Certificate
-    if (crFile) {
-      submissionData.append('cr_certificate', crFile);
+    // Append (1) Commercial Registration Certificates (Multi-attachment)
+    crFiles.forEach((file) => {
+      submissionData.append('cr_certificates[]', file);
+    });
+    if (crFiles.length > 0) {
+      submissionData.append('cr_certificate', crFiles[0]); // legacy single fallback
     }
 
-    // Append (2) Tax Registration Certificate (VAT / ZATCA)
-    if (taxFile) {
-      submissionData.append('tax_certificate', taxFile);
+    // Append (2) Tax Registration Certificates (VAT / ZATCA) (Multi-attachment)
+    taxFiles.forEach((file) => {
+      submissionData.append('tax_certificates[]', file);
+    });
+    if (taxFiles.length > 0) {
+      submissionData.append('tax_certificate', taxFiles[0]); // legacy single fallback
     }
 
-    // Append (3) National Address Certificate (SPL)
-    if (nationalAddressFile) {
-      submissionData.append('national_address_certificate', nationalAddressFile);
+    // Append (3) National Address Certificates (SPL) (Multi-attachment)
+    nationalAddressFiles.forEach((file) => {
+      submissionData.append('national_address_certificates[]', file);
+    });
+    if (nationalAddressFiles.length > 0) {
+      submissionData.append('national_address_certificate', nationalAddressFiles[0]); // legacy single fallback
     }
 
-    // Append (4) Additional Supporting Documents or Showroom Images
-    if (additionalFile) {
-      submissionData.append('additional_document', additionalFile);
+    // Append (4) Additional Supporting Documents or Showroom Images (Multi-attachment)
+    additionalFiles.forEach((file) => {
+      submissionData.append('additional_documents[]', file);
+    });
+    if (additionalFiles.length > 0) {
+      submissionData.append('additional_document', additionalFiles[0]); // legacy single fallback
     }
 
     try {
@@ -140,7 +216,7 @@ export default function DistributorLeadForm() {
       ? `السلام عليكم، تم تقديم طلب موزع معتمد لدى HEX برقم مرجعي: ${applicationId} باسم منشأة: ${formData.companyName}. تم إرفاق الوثائق الرسمية (السجل التجاري، الشهادة الضريبية، العنوان الوطني). أود متابعة دراسة الملف مع مدير التوزيع التجاري.`
       : `Hello, I submitted an authorized dealer application to HEX with Ref ID: ${applicationId} for Company: ${formData.companyName}. Official documents (CR, Tax, National Address) were uploaded. I would like to fast-track file review with the commercial director.`
   );
-  const whatsappUrl = `https://wa.me/966555555555?text=${whatsappMsg}`;
+  const whatsappUrl = `https://wa.me/${contact.whatsappDigits || '966555555555'}?text=${whatsappMsg}`;
 
   return (
     <div
@@ -205,47 +281,65 @@ export default function DistributorLeadForm() {
             <div className="flex items-center justify-between text-xs font-label-technical">
               <span className="flex items-center gap-1.5 text-on-surface">
                 <span className="material-symbols-outlined text-emerald-500 text-sm">
-                  {crFile ? 'check_circle' : 'pending'}
+                  {crFiles.length > 0 ? 'check_circle' : 'pending'}
                 </span>
                 <span>{isArabic ? '(1) شهادة السجل التجاري' : '(1) Commercial Registration (CR)'}</span>
               </span>
               <span className="text-[11px] text-tertiary font-mono truncate max-w-[140px]">
-                {crFile ? crFile.name : (isArabic ? 'تم التأكيد' : 'Verified')}
+                {crFiles.length > 0
+                  ? isArabic
+                    ? `${crFiles.length} ملفات مرفقة`
+                    : `${crFiles.length} files attached`
+                  : isArabic
+                  ? 'تم التأكيد'
+                  : 'Verified'}
               </span>
             </div>
 
             <div className="flex items-center justify-between text-xs font-label-technical">
               <span className="flex items-center gap-1.5 text-on-surface">
                 <span className="material-symbols-outlined text-emerald-500 text-sm">
-                  {taxFile ? 'check_circle' : 'pending'}
+                  {taxFiles.length > 0 ? 'check_circle' : 'pending'}
                 </span>
                 <span>{isArabic ? '(2) شهادة التسجيل الضريبي' : '(2) Tax Registration (VAT)'}</span>
               </span>
               <span className="text-[11px] text-tertiary font-mono truncate max-w-[140px]">
-                {taxFile ? taxFile.name : (isArabic ? 'تم التأكيد' : 'Verified')}
+                {taxFiles.length > 0
+                  ? isArabic
+                    ? `${taxFiles.length} ملفات مرفقة`
+                    : `${taxFiles.length} files attached`
+                  : isArabic
+                  ? 'تم التأكيد'
+                  : 'Verified'}
               </span>
             </div>
 
             <div className="flex items-center justify-between text-xs font-label-technical">
               <span className="flex items-center gap-1.5 text-on-surface">
                 <span className="material-symbols-outlined text-emerald-500 text-sm">
-                  {nationalAddressFile ? 'check_circle' : 'pending'}
+                  {nationalAddressFiles.length > 0 ? 'check_circle' : 'pending'}
                 </span>
                 <span>{isArabic ? '(3) شهادة العنوان الوطني' : '(3) National Address (SPL)'}</span>
               </span>
               <span className="text-[11px] text-tertiary font-mono truncate max-w-[140px]">
-                {nationalAddressFile ? nationalAddressFile.name : (isArabic ? 'تم التأكيد' : 'Verified')}
+                {nationalAddressFiles.length > 0
+                  ? isArabic
+                    ? `${nationalAddressFiles.length} ملفات مرفقة`
+                    : `${nationalAddressFiles.length} files attached`
+                  : isArabic
+                  ? 'تم التأكيد'
+                  : 'Verified'}
               </span>
             </div>
 
-            {additionalFile && (
+            {additionalFiles.length > 0 && (
               <div className="flex items-center justify-between text-xs font-label-technical">
                 <span className="flex items-center gap-1.5 text-on-surface">
                   <span className="material-symbols-outlined text-emerald-500 text-sm">check_circle</span>
                   <span>{isArabic ? '(4) وثائق / صور إضافية' : '(4) Extra Docs / Photos'}</span>
                 </span>
                 <span className="text-[11px] text-tertiary font-mono truncate max-w-[140px]">
-                  {additionalFile.name}
+                  {isArabic ? `${additionalFiles.length} ملفات مرفقة` : `${additionalFiles.length} files attached`}
                 </span>
               </div>
             )}
@@ -269,10 +363,10 @@ export default function DistributorLeadForm() {
             onClick={() => {
               setSubmitted(false);
               setStep(1);
-              setCrFile(null);
-              setTaxFile(null);
-              setNationalAddressFile(null);
-              setAdditionalFile(null);
+              setCrFiles([]);
+              setTaxFiles([]);
+              setNationalAddressFiles([]);
+              setAdditionalFiles([]);
               if (crInputRef.current) crInputRef.current.value = '';
               if (taxInputRef.current) taxInputRef.current.value = '';
               if (naInputRef.current) naInputRef.current.value = '';
@@ -775,13 +869,13 @@ export default function DistributorLeadForm() {
               <div className="flex items-center gap-2 text-primary">
                 <span className="material-symbols-outlined text-xl">folder_shared</span>
                 <h4 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface">
-                  {isArabic ? 'إرفاق الوثائق الرسمية المعتمدة للمنشأة' : 'Upload Official Verified Certificates'}
+                  {isArabic ? 'إرفاق الوثائق الرسمية المعتمدة للمنشأة (ملفات متعددة)' : 'Upload Official Verified Certificates (Multi-Attachment)'}
                 </h4>
               </div>
               <p className="font-body-sm text-xs sm:text-sm text-tertiary leading-relaxed">
                 {isArabic
-                  ? 'يرجى إرفاق الوثائق الرسمية السارية للمنشأة بصيغة رقمية (PDF، صور، أو مستندات حتى 10MB لكل ملف) لتسريع الفحص المالي والاعتماد التجاري:'
-                  : 'Please upload digital copies of your official corporate certificates (PDF, Images, or Documents up to 10MB each) for accelerated accreditation:'}
+                  ? 'يمكنك اختيار وإرفاق ملفات متعددة لكل قسم بصيغة رقمية (PDF، صور JPG/PNG/WebP، أو مستندات Word/Excel حتى 25MB لكل ملف) لتسريع الفحص المالي والاعتماد التجاري:'
+                  : 'You can select and attach multiple files for each category (PDF, Images, Word, Excel up to 25MB each) for accelerated commercial verification:'}
               </p>
             </div>
 
@@ -796,7 +890,8 @@ export default function DistributorLeadForm() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <h5 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface">
-                          {isArabic ? '(1) شهادة السجل التجاري' : '(1) Commercial Registration Certificate'}
+                          {(isArabic ? formConfig?.meta?.cr_label_ar : formConfig?.meta?.cr_label_en) ||
+                            (isArabic ? '(1) شهادة السجل التجاري' : '(1) Commercial Registration Certificate')}
                         </h5>
                         <span className="font-label-technical text-[10px] px-2 py-0.5 rounded-full bg-primary/15 text-primary font-bold">
                           {isArabic ? 'مطلوب للتوثيق' : 'Required'}
@@ -804,75 +899,91 @@ export default function DistributorLeadForm() {
                       </div>
                       <p className="font-body-sm text-xs text-tertiary mt-0.5">
                         {isArabic
-                          ? 'شهادة سارية صادرة من وزارة التجارة برقم السجل التجاري المسجل'
-                          : 'Valid certificate issued by the Ministry of Commerce matching your registered CR number'}
+                          ? 'شهادة سارية صادرة من وزارة التجارة برقم السجل التجاري المسجل (يمكن رفع عدة ملفات)'
+                          : 'Valid certificate issued by the Ministry of Commerce (Multiple files allowed)'}
                       </p>
                     </div>
                   </div>
 
                   <span
                     className={`font-label-technical text-xs font-bold px-2.5 py-1 rounded-full shrink-0 flex items-center gap-1 ${
-                      crFile
+                      crFiles.length > 0
                         ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
                         : 'bg-surface-container-high text-tertiary'
                     }`}
                   >
                     <span className="material-symbols-outlined text-sm">
-                      {crFile ? 'check_circle' : 'upload_file'}
+                      {crFiles.length > 0 ? 'check_circle' : 'upload_file'}
                     </span>
-                    <span>{crFile ? (isArabic ? 'تم الإرفاق' : 'Attached') : (isArabic ? 'بانتظار الرفع' : 'Pending')}</span>
+                    <span>
+                      {crFiles.length > 0
+                        ? isArabic
+                          ? `تم إرفاق (${crFiles.length})`
+                          : `Attached (${crFiles.length})`
+                        : isArabic
+                        ? 'بانتظار الرفع'
+                        : 'Pending'}
+                    </span>
                   </span>
                 </div>
 
-                {/* Upload Trigger / Selected File Box (Always kept mounted to avoid removeChild) */}
                 <input
                   ref={crInputRef}
                   type="file"
-                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0] || null;
-                    setCrFile(file);
-                  }}
+                  multiple
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.xls,.xlsx,.zip"
+                  onChange={(e) => handleFileSelect(e, crFiles, setCrFiles)}
                   className="hidden"
                 />
 
-                <div className={crFile ? 'block' : 'hidden'}>
-                  <div className="p-3 rounded-xl bg-surface-container-low border border-emerald-500/30 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="material-symbols-outlined text-emerald-500 text-xl shrink-0">description</span>
-                      <div className="min-w-0">
-                        <span className="font-label-technical text-xs font-bold text-on-surface block truncate">
-                          {crFile?.name || ''}
-                        </span>
-                        <span className="font-label-metric text-[10px] text-tertiary">
-                          {crFile ? formatFileSize(crFile.size) : ''}
-                        </span>
+                {/* Selected Files List */}
+                {crFiles.length > 0 && (
+                  <div className="space-y-2">
+                    {crFiles.map((file, idx) => (
+                      <div
+                        key={`${file.name}-${idx}`}
+                        className="p-2.5 sm:p-3 rounded-xl bg-surface-container-low border border-emerald-500/30 flex items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="material-symbols-outlined text-emerald-500 text-xl shrink-0">
+                            {file.name.toLowerCase().endsWith('.pdf')
+                              ? 'picture_as_pdf'
+                              : file.type.startsWith('image/')
+                              ? 'image'
+                              : 'description'}
+                          </span>
+                          <div className="min-w-0">
+                            <span className="font-label-technical text-xs font-bold text-on-surface block truncate">
+                              {file.name}
+                            </span>
+                            <span className="font-label-metric text-[10px] text-tertiary">
+                              {formatFileSize(file.size)}
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeFileAtIndex(idx, setCrFiles)}
+                          className="text-tertiary hover:text-red-500 p-1 rounded-lg transition-colors cursor-pointer shrink-0"
+                          title={isArabic ? 'إزالة هذا الملف' : 'Remove this file'}
+                        >
+                          <span className="material-symbols-outlined text-base">close</span>
+                        </button>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => crInputRef.current?.click()}
-                        className="text-xs font-label-technical text-primary hover:underline cursor-pointer"
-                      >
-                        {isArabic ? 'تغيير الملف' : 'Change'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setCrFile(null);
-                          if (crInputRef.current) crInputRef.current.value = '';
-                        }}
-                        className="text-tertiary hover:text-red-500 p-1 rounded-lg transition-colors cursor-pointer"
-                        title={isArabic ? 'إزالة' : 'Remove'}
-                      >
-                        <span className="material-symbols-outlined text-base">close</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                    ))}
 
-                <div className={!crFile ? 'block' : 'hidden'}>
+                    <button
+                      type="button"
+                      onClick={() => crInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline pt-1 cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-base">add_circle</span>
+                      <span>{isArabic ? 'إضافة ملفات أخرى للسجل التجاري' : 'Add more CR documents'}</span>
+                    </button>
+                  </div>
+                )}
+
+                {crFiles.length === 0 && (
                   <button
                     type="button"
                     onClick={() => crInputRef.current?.click()}
@@ -882,13 +993,13 @@ export default function DistributorLeadForm() {
                       cloud_upload
                     </span>
                     <span className="font-body-sm text-xs font-bold text-on-surface">
-                      {isArabic ? 'انقر لاختيار ملف شهادة السجل التجاري' : 'Click to select Commercial Registration Certificate'}
+                      {isArabic ? 'انقر لاختيار ملفات السجل التجاري (يمكنك تحديد عدة ملفات معاً)' : 'Click to select Commercial Registration files (Multiple files allowed)'}
                     </span>
                     <span className="font-label-technical text-[10.5px] text-tertiary">
-                      PDF, DOCX, PNG, JPG (Max 10 MB)
+                      PDF, DOCX, PNG, JPG, WebP (Max 25 MB each)
                     </span>
                   </button>
-                </div>
+                )}
               </div>
 
               {/* (2) Tax Registration Certificate (VAT / ZATCA) Card */}
@@ -901,7 +1012,8 @@ export default function DistributorLeadForm() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <h5 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface">
-                          {isArabic ? '(2) شهادة التسجيل الضريبي' : '(2) Tax Registration Certificate (VAT / ZATCA)'}
+                          {(isArabic ? formConfig?.meta?.tax_label_ar : formConfig?.meta?.tax_label_en) ||
+                            (isArabic ? '(2) شهادة التسجيل الضريبي' : '(2) Tax Registration Certificate (VAT / ZATCA)')}
                         </h5>
                         <span className="font-label-technical text-[10px] px-2 py-0.5 rounded-full bg-secondary/15 text-secondary font-bold">
                           {isArabic ? 'هيئة الزكاة والضريبة' : 'ZATCA'}
@@ -909,74 +1021,91 @@ export default function DistributorLeadForm() {
                       </div>
                       <p className="font-body-sm text-xs text-tertiary mt-0.5">
                         {isArabic
-                          ? 'شهادة التسجيل في ضريبة القيمة المضافة من هيئة الزكاة والضريبة والجمارك'
-                          : 'VAT registration certificate issued by ZATCA (Zakat, Tax and Customs Authority)'}
+                          ? 'شهادة التسجيل في ضريبة القيمة المضافة من هيئة الزكاة والضريبة والجمارك (يمكن رفع عدة ملفات)'
+                          : 'VAT registration certificate issued by ZATCA (Multiple files allowed)'}
                       </p>
                     </div>
                   </div>
 
                   <span
                     className={`font-label-technical text-xs font-bold px-2.5 py-1 rounded-full shrink-0 flex items-center gap-1 ${
-                      taxFile
+                      taxFiles.length > 0
                         ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
                         : 'bg-surface-container-high text-tertiary'
                     }`}
                   >
                     <span className="material-symbols-outlined text-sm">
-                      {taxFile ? 'check_circle' : 'upload_file'}
+                      {taxFiles.length > 0 ? 'check_circle' : 'upload_file'}
                     </span>
-                    <span>{taxFile ? (isArabic ? 'تم الإرفاق' : 'Attached') : (isArabic ? 'بانتظار الرفع' : 'Pending')}</span>
+                    <span>
+                      {taxFiles.length > 0
+                        ? isArabic
+                          ? `تم إرفاق (${taxFiles.length})`
+                          : `Attached (${taxFiles.length})`
+                        : isArabic
+                        ? 'بانتظار الرفع'
+                        : 'Pending'}
+                    </span>
                   </span>
                 </div>
 
                 <input
                   ref={taxInputRef}
                   type="file"
-                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0] || null;
-                    setTaxFile(file);
-                  }}
+                  multiple
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.xls,.xlsx,.zip"
+                  onChange={(e) => handleFileSelect(e, taxFiles, setTaxFiles)}
                   className="hidden"
                 />
 
-                <div className={taxFile ? 'block' : 'hidden'}>
-                  <div className="p-3 rounded-xl bg-surface-container-low border border-emerald-500/30 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="material-symbols-outlined text-emerald-500 text-xl shrink-0">description</span>
-                      <div className="min-w-0">
-                        <span className="font-label-technical text-xs font-bold text-on-surface block truncate">
-                          {taxFile?.name || ''}
-                        </span>
-                        <span className="font-label-metric text-[10px] text-tertiary">
-                          {taxFile ? formatFileSize(taxFile.size) : ''}
-                        </span>
+                {/* Selected Tax Files List */}
+                {taxFiles.length > 0 && (
+                  <div className="space-y-2">
+                    {taxFiles.map((file, idx) => (
+                      <div
+                        key={`${file.name}-${idx}`}
+                        className="p-2.5 sm:p-3 rounded-xl bg-surface-container-low border border-emerald-500/30 flex items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="material-symbols-outlined text-emerald-500 text-xl shrink-0">
+                            {file.name.toLowerCase().endsWith('.pdf')
+                              ? 'picture_as_pdf'
+                              : file.type.startsWith('image/')
+                              ? 'image'
+                              : 'description'}
+                          </span>
+                          <div className="min-w-0">
+                            <span className="font-label-technical text-xs font-bold text-on-surface block truncate">
+                              {file.name}
+                            </span>
+                            <span className="font-label-metric text-[10px] text-tertiary">
+                              {formatFileSize(file.size)}
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeFileAtIndex(idx, setTaxFiles)}
+                          className="text-tertiary hover:text-red-500 p-1 rounded-lg transition-colors cursor-pointer shrink-0"
+                          title={isArabic ? 'إزالة هذا الملف' : 'Remove this file'}
+                        >
+                          <span className="material-symbols-outlined text-base">close</span>
+                        </button>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => taxInputRef.current?.click()}
-                        className="text-xs font-label-technical text-primary hover:underline cursor-pointer"
-                      >
-                        {isArabic ? 'تغيير الملف' : 'Change'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setTaxFile(null);
-                          if (taxInputRef.current) taxInputRef.current.value = '';
-                        }}
-                        className="text-tertiary hover:text-red-500 p-1 rounded-lg transition-colors cursor-pointer"
-                        title={isArabic ? 'إزالة' : 'Remove'}
-                      >
-                        <span className="material-symbols-outlined text-base">close</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                    ))}
 
-                <div className={!taxFile ? 'block' : 'hidden'}>
+                    <button
+                      type="button"
+                      onClick={() => taxInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:underline pt-1 cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-base">add_circle</span>
+                      <span>{isArabic ? 'إضافة ملفات ضريبية أخرى' : 'Add more Tax documents'}</span>
+                    </button>
+                  </div>
+                )}
+
+                {taxFiles.length === 0 && (
                   <button
                     type="button"
                     onClick={() => taxInputRef.current?.click()}
@@ -986,13 +1115,13 @@ export default function DistributorLeadForm() {
                       cloud_upload
                     </span>
                     <span className="font-body-sm text-xs font-bold text-on-surface">
-                      {isArabic ? 'انقر لاختيار ملف شهادة التسجيل الضريبي (VAT)' : 'Click to select Tax Registration Certificate'}
+                      {isArabic ? 'انقر لاختيار ملفات التسجيل الضريبي (يمكنك تحديد عدة ملفات)' : 'Click to select Tax Registration files (Multiple files allowed)'}
                     </span>
                     <span className="font-label-technical text-[10.5px] text-tertiary">
-                      PDF, DOCX, PNG, JPG (Max 10 MB)
+                      PDF, DOCX, PNG, JPG, WebP (Max 25 MB each)
                     </span>
                   </button>
-                </div>
+                )}
               </div>
 
               {/* (3) National Address Certificate Card */}
@@ -1005,7 +1134,8 @@ export default function DistributorLeadForm() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <h5 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface">
-                          {isArabic ? '(3) شهادة العنوان الوطني' : '(3) National Address Certificate (SPL)'}
+                          {(isArabic ? formConfig?.meta?.na_label_ar : formConfig?.meta?.na_label_en) ||
+                            (isArabic ? '(3) شهادة العنوان الوطني' : '(3) National Address Certificate (SPL)')}
                         </h5>
                         <span className="font-label-technical text-[10px] px-2 py-0.5 rounded-full bg-primary/15 text-primary font-bold">
                           {isArabic ? 'البريد السعودي سبل' : 'Saudi Post SPL'}
@@ -1013,74 +1143,91 @@ export default function DistributorLeadForm() {
                       </div>
                       <p className="font-body-sm text-xs text-tertiary mt-0.5">
                         {isArabic
-                          ? 'وثيقة إثبات العنوان الوطني المعتمد للمنشأة من سبل (البريد السعودي)'
-                          : 'Official National Address registration document issued by SPL (Saudi Post)'}
+                          ? 'وثيقة إثبات العنوان الوطني المعتمد للمنشأة من سبل (البريد السعودي) (يمكن رفع عدة ملفات)'
+                          : 'Official National Address registration document issued by SPL (Multiple files allowed)'}
                       </p>
                     </div>
                   </div>
 
                   <span
                     className={`font-label-technical text-xs font-bold px-2.5 py-1 rounded-full shrink-0 flex items-center gap-1 ${
-                      nationalAddressFile
+                      nationalAddressFiles.length > 0
                         ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
                         : 'bg-surface-container-high text-tertiary'
                     }`}
                   >
                     <span className="material-symbols-outlined text-sm">
-                      {nationalAddressFile ? 'check_circle' : 'upload_file'}
+                      {nationalAddressFiles.length > 0 ? 'check_circle' : 'upload_file'}
                     </span>
-                    <span>{nationalAddressFile ? (isArabic ? 'تم الإرفاق' : 'Attached') : (isArabic ? 'بانتظار الرفع' : 'Pending')}</span>
+                    <span>
+                      {nationalAddressFiles.length > 0
+                        ? isArabic
+                          ? `تم إرفاق (${nationalAddressFiles.length})`
+                          : `Attached (${nationalAddressFiles.length})`
+                        : isArabic
+                        ? 'بانتظار الرفع'
+                        : 'Pending'}
+                    </span>
                   </span>
                 </div>
 
                 <input
                   ref={naInputRef}
                   type="file"
-                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0] || null;
-                    setNationalAddressFile(file);
-                  }}
+                  multiple
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.xls,.xlsx,.zip"
+                  onChange={(e) => handleFileSelect(e, nationalAddressFiles, setNationalAddressFiles)}
                   className="hidden"
                 />
 
-                <div className={nationalAddressFile ? 'block' : 'hidden'}>
-                  <div className="p-3 rounded-xl bg-surface-container-low border border-emerald-500/30 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="material-symbols-outlined text-emerald-500 text-xl shrink-0">description</span>
-                      <div className="min-w-0">
-                        <span className="font-label-technical text-xs font-bold text-on-surface block truncate">
-                          {nationalAddressFile?.name || ''}
-                        </span>
-                        <span className="font-label-metric text-[10px] text-tertiary">
-                          {nationalAddressFile ? formatFileSize(nationalAddressFile.size) : ''}
-                        </span>
+                {/* Selected National Address Files List */}
+                {nationalAddressFiles.length > 0 && (
+                  <div className="space-y-2">
+                    {nationalAddressFiles.map((file, idx) => (
+                      <div
+                        key={`${file.name}-${idx}`}
+                        className="p-2.5 sm:p-3 rounded-xl bg-surface-container-low border border-emerald-500/30 flex items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="material-symbols-outlined text-emerald-500 text-xl shrink-0">
+                            {file.name.toLowerCase().endsWith('.pdf')
+                              ? 'picture_as_pdf'
+                              : file.type.startsWith('image/')
+                              ? 'image'
+                              : 'description'}
+                          </span>
+                          <div className="min-w-0">
+                            <span className="font-label-technical text-xs font-bold text-on-surface block truncate">
+                              {file.name}
+                            </span>
+                            <span className="font-label-metric text-[10px] text-tertiary">
+                              {formatFileSize(file.size)}
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeFileAtIndex(idx, setNationalAddressFiles)}
+                          className="text-tertiary hover:text-red-500 p-1 rounded-lg transition-colors cursor-pointer shrink-0"
+                          title={isArabic ? 'إزالة هذا الملف' : 'Remove this file'}
+                        >
+                          <span className="material-symbols-outlined text-base">close</span>
+                        </button>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => naInputRef.current?.click()}
-                        className="text-xs font-label-technical text-primary hover:underline cursor-pointer"
-                      >
-                        {isArabic ? 'تغيير الملف' : 'Change'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setNationalAddressFile(null);
-                          if (naInputRef.current) naInputRef.current.value = '';
-                        }}
-                        className="text-tertiary hover:text-red-500 p-1 rounded-lg transition-colors cursor-pointer"
-                        title={isArabic ? 'إزالة' : 'Remove'}
-                      >
-                        <span className="material-symbols-outlined text-base">close</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                    ))}
 
-                <div className={!nationalAddressFile ? 'block' : 'hidden'}>
+                    <button
+                      type="button"
+                      onClick={() => naInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-primary hover:underline pt-1 cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-base">add_circle</span>
+                      <span>{isArabic ? 'إضافة ملفات أخرى للعنوان الوطني' : 'Add more National Address documents'}</span>
+                    </button>
+                  </div>
+                )}
+
+                {nationalAddressFiles.length === 0 && (
                   <button
                     type="button"
                     onClick={() => naInputRef.current?.click()}
@@ -1090,13 +1237,13 @@ export default function DistributorLeadForm() {
                       cloud_upload
                     </span>
                     <span className="font-body-sm text-xs font-bold text-on-surface">
-                      {isArabic ? 'انقر لاختيار ملف شهادة العنوان الوطني' : 'Click to select National Address Certificate'}
+                      {isArabic ? 'انقر لاختيار ملفات العنوان الوطني (يمكنك تحديد عدة ملفات)' : 'Click to select National Address files (Multiple files allowed)'}
                     </span>
                     <span className="font-label-technical text-[10.5px] text-tertiary">
-                      PDF, DOCX, PNG, JPG (Max 10 MB)
+                      PDF, DOCX, PNG, JPG, WebP (Max 25 MB each)
                     </span>
                   </button>
-                </div>
+                )}
               </div>
 
               {/* (4) Additional Supporting Documents or Showroom Photos (Optional) */}
@@ -1109,7 +1256,8 @@ export default function DistributorLeadForm() {
                     <div className="min-w-0">
                       <div className="flex items-center gap-2">
                         <h5 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface">
-                          {isArabic ? '(4) وثائق إضافية أو صور المعرض وصالة العرض' : '(4) Extra Documents or Showroom Photos'}
+                          {(isArabic ? formConfig?.meta?.extra_label_ar : formConfig?.meta?.extra_label_en) ||
+                            (isArabic ? '(4) وثائق إضافية أو صور المعرض وصالة العرض' : '(4) Extra Documents or Showroom Photos')}
                         </h5>
                         <span className="font-label-technical text-[10px] px-2 py-0.5 rounded-full bg-surface-container-high text-tertiary font-bold">
                           {isArabic ? 'اختياري' : 'Optional'}
@@ -1117,76 +1265,91 @@ export default function DistributorLeadForm() {
                       </div>
                       <p className="font-body-sm text-xs text-tertiary mt-0.5">
                         {isArabic
-                          ? 'ملف، رخصة بلدية، صور لمعرضك، أو كشف حساب بنكي لتعزيز سرعة الاعتماد'
-                          : 'Additional file, municipality license, showroom photos, or company profile'}
+                          ? 'ملفات متعددة، رخص بلدية، صور لمعرضك، أو كشف حساب بنكي لتعزيز سرعة الاعتماد'
+                          : 'Multiple files, municipality licenses, showroom photos, or company profile'}
                       </p>
                     </div>
                   </div>
 
                   <span
                     className={`font-label-technical text-xs font-bold px-2.5 py-1 rounded-full shrink-0 flex items-center gap-1 ${
-                      additionalFile
+                      additionalFiles.length > 0
                         ? 'bg-emerald-500/15 text-emerald-500 border border-emerald-500/30'
                         : 'bg-surface-container-high text-tertiary'
                     }`}
                   >
                     <span className="material-symbols-outlined text-sm">
-                      {additionalFile ? 'check_circle' : 'upload_file'}
+                      {additionalFiles.length > 0 ? 'check_circle' : 'upload_file'}
                     </span>
-                    <span>{additionalFile ? (isArabic ? 'تم الإرفاق' : 'Attached') : (isArabic ? 'اختياري' : 'Optional')}</span>
+                    <span>
+                      {additionalFiles.length > 0
+                        ? isArabic
+                          ? `تم إرفاق (${additionalFiles.length})`
+                          : `Attached (${additionalFiles.length})`
+                        : isArabic
+                        ? 'اختياري'
+                        : 'Optional'}
+                    </span>
                   </span>
                 </div>
 
                 <input
                   ref={additionalInputRef}
                   type="file"
-                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.xls,.xlsx"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0] || null;
-                    setAdditionalFile(file);
-                  }}
+                  multiple
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.xls,.xlsx,.zip"
+                  onChange={(e) => handleFileSelect(e, additionalFiles, setAdditionalFiles)}
                   className="hidden"
                 />
 
-                <div className={additionalFile ? 'block' : 'hidden'}>
-                  <div className="p-3 rounded-xl bg-surface-container-low border border-emerald-500/30 flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <span className="material-symbols-outlined text-emerald-500 text-xl shrink-0">
-                        {additionalFile?.type.startsWith('image/') ? 'image' : 'description'}
-                      </span>
-                      <div className="min-w-0">
-                        <span className="font-label-technical text-xs font-bold text-on-surface block truncate">
-                          {additionalFile?.name || ''}
-                        </span>
-                        <span className="font-label-metric text-[10px] text-tertiary">
-                          {additionalFile ? formatFileSize(additionalFile.size) : ''}
-                        </span>
+                {/* Selected Additional Files List */}
+                {additionalFiles.length > 0 && (
+                  <div className="space-y-2">
+                    {additionalFiles.map((file, idx) => (
+                      <div
+                        key={`${file.name}-${idx}`}
+                        className="p-2.5 sm:p-3 rounded-xl bg-surface-container-low border border-emerald-500/30 flex items-center justify-between gap-3"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <span className="material-symbols-outlined text-emerald-500 text-xl shrink-0">
+                            {file.name.toLowerCase().endsWith('.pdf')
+                              ? 'picture_as_pdf'
+                              : file.type.startsWith('image/')
+                              ? 'image'
+                              : 'description'}
+                          </span>
+                          <div className="min-w-0">
+                            <span className="font-label-technical text-xs font-bold text-on-surface block truncate">
+                              {file.name}
+                            </span>
+                            <span className="font-label-metric text-[10px] text-tertiary">
+                              {formatFileSize(file.size)}
+                            </span>
+                          </div>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => removeFileAtIndex(idx, setAdditionalFiles)}
+                          className="text-tertiary hover:text-red-500 p-1 rounded-lg transition-colors cursor-pointer shrink-0"
+                          title={isArabic ? 'إزالة هذا الملف' : 'Remove this file'}
+                        >
+                          <span className="material-symbols-outlined text-base">close</span>
+                        </button>
                       </div>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <button
-                        type="button"
-                        onClick={() => additionalInputRef.current?.click()}
-                        className="text-xs font-label-technical text-primary hover:underline cursor-pointer"
-                      >
-                        {isArabic ? 'تغيير الملف' : 'Change'}
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setAdditionalFile(null);
-                          if (additionalInputRef.current) additionalInputRef.current.value = '';
-                        }}
-                        className="text-tertiary hover:text-red-500 p-1 rounded-lg transition-colors cursor-pointer"
-                        title={isArabic ? 'إزالة' : 'Remove'}
-                      >
-                        <span className="material-symbols-outlined text-base">close</span>
-                      </button>
-                    </div>
-                  </div>
-                </div>
+                    ))}
 
-                <div className={!additionalFile ? 'block' : 'hidden'}>
+                    <button
+                      type="button"
+                      onClick={() => additionalInputRef.current?.click()}
+                      className="inline-flex items-center gap-1.5 text-xs font-bold text-secondary hover:underline pt-1 cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-base">add_circle</span>
+                      <span>{isArabic ? 'إضافة ملفات أو صور أخرى' : 'Add more files or photos'}</span>
+                    </button>
+                  </div>
+                )}
+
+                {additionalFiles.length === 0 && (
                   <button
                     type="button"
                     onClick={() => additionalInputRef.current?.click()}
@@ -1196,13 +1359,13 @@ export default function DistributorLeadForm() {
                       add_photo_alternate
                     </span>
                     <span className="font-body-sm text-xs font-bold text-on-surface">
-                      {isArabic ? 'انقر لإرفاق ملف إضافي، صورة، أو مستند' : 'Click to select extra file, image, or document'}
+                      {isArabic ? 'انقر لإرفاق ملفات أو صور إضافية (يمكنك تحديد عدة ملفات)' : 'Click to select extra files or photos (Multiple files allowed)'}
                     </span>
                     <span className="font-label-technical text-[10.5px] text-tertiary">
-                      PDF, Images (JPG, PNG, WebP), Word, Excel (Max 25 MB)
+                      PDF, Images (JPG, PNG, WebP), Word, Excel, ZIP (Max 25 MB each)
                     </span>
                   </button>
-                </div>
+                )}
               </div>
             </div>
 

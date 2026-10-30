@@ -151,6 +151,13 @@ class FooterLegalSection extends Page implements HasForms
             ]
         );
 
+        if (!empty($state['phone'])) {
+            Setting::set('site_contact_hotline', $state['phone'], 'contact');
+        }
+        if (!empty($state['email'])) {
+            Setting::set('site_contact_email', $state['email'], 'contact');
+        }
+
         Notification::make()
             ->title($isAr ? 'تم حفظ إعدادات الفوتر وحقوق النشر بنجاح!' : 'Footer and legal settings saved successfully!')
             ->success()
