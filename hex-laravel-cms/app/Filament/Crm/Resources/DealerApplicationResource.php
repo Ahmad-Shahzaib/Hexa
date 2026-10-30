@@ -81,6 +81,70 @@ class DealerApplicationResource extends Resource
                             ->label('City'),
                     ])->columns(2),
 
+                Forms\Components\Section::make('Official Supporting Documents (Multi-Files)')
+                    ->description('Applicant corporate documents and showroom photos (multiple files supported)')
+                    ->schema([
+                        Forms\Components\FileUpload::make('cr_certificates')
+                            ->label('(1) Commercial Registration Certificates (CR)')
+                            ->disk('public')
+                            ->directory('dealers/cr')
+                            ->multiple()
+                            ->reorderable()
+                            ->openable()
+                            ->downloadable()
+                            ->previewable()
+                            ->afterStateHydrated(function ($component, $state, $record) {
+                                if (empty($state) && $record && !empty($record->cr_certificate_path)) {
+                                    $component->state([$record->cr_certificate_path]);
+                                }
+                            }),
+
+                        Forms\Components\FileUpload::make('tax_certificates')
+                            ->label('(2) Tax Registration Certificates (VAT / ZATCA)')
+                            ->disk('public')
+                            ->directory('dealers/tax')
+                            ->multiple()
+                            ->reorderable()
+                            ->openable()
+                            ->downloadable()
+                            ->previewable()
+                            ->afterStateHydrated(function ($component, $state, $record) {
+                                if (empty($state) && $record && !empty($record->tax_certificate_path)) {
+                                    $component->state([$record->tax_certificate_path]);
+                                }
+                            }),
+
+                        Forms\Components\FileUpload::make('national_address_certificates')
+                            ->label('(3) National Address Certificates (SPL)')
+                            ->disk('public')
+                            ->directory('dealers/national_address')
+                            ->multiple()
+                            ->reorderable()
+                            ->openable()
+                            ->downloadable()
+                            ->previewable()
+                            ->afterStateHydrated(function ($component, $state, $record) {
+                                if (empty($state) && $record && !empty($record->national_address_certificate_path)) {
+                                    $component->state([$record->national_address_certificate_path]);
+                                }
+                            }),
+
+                        Forms\Components\FileUpload::make('additional_documents')
+                            ->label('(4) Additional Documents & Showroom Photos')
+                            ->disk('public')
+                            ->directory('dealers/additional')
+                            ->multiple()
+                            ->reorderable()
+                            ->openable()
+                            ->downloadable()
+                            ->previewable()
+                            ->afterStateHydrated(function ($component, $state, $record) {
+                                if (empty($state) && $record && !empty($record->additional_document_path)) {
+                                    $component->state([$record->additional_document_path]);
+                                }
+                            }),
+                    ])->columns(2),
+
                 Forms\Components\Section::make('Review & Partnership Stage')
                     ->schema([
                         Forms\Components\Select::make('status')

@@ -14,11 +14,11 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         // 1. Create Default Super Admin User for Filament
-        User::firstOrCreate(
-            ['email' => 'admin@hex-sa.com'],
+        User::updateOrCreate(
+            ['email' => 'admin@gmail.com'],
             [
                 'name' => 'HEX Chief Engineer',
-                'password' => Hash::make('hexAdmin2026!'),
+                'password' => Hash::make('12345678'),
                 'email_verified_at' => now(),
             ]
         );

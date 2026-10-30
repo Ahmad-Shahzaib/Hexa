@@ -156,51 +156,83 @@ class DealerApplicationResource extends Resource
                     ])->columns(2),
 
                 Forms\Components\Section::make(__('الوثائق والتراخيص الرسمية المعتمدة | Official Supporting Documents'))
-                    ->description(__('الوثائق الرقمية المعتمدة للمنشأة للتأكد من مطابقة شروط التوزيع التجاري'))
+                    ->description(__('الوثائق الرقمية المعتمدة للمنشأة للتأكد من مطابقة شروط التوزيع التجاري (يدعم رفع وتصفح ملفات متعددة)'))
                     ->schema([
-                        // (1) Commercial Registration Certificate
-                        Forms\Components\FileUpload::make('cr_certificate_path')
-                            ->label(__('(1) شهادة السجل التجاري (Commercial Registration Certificate)'))
+                        // (1) Commercial Registration Certificate (Multi-files)
+                        Forms\Components\FileUpload::make('cr_certificates')
+                            ->label(__('(1) شهادة السجل التجاري (Commercial Registration Certificates - Multi)'))
                             ->disk('public')
                             ->directory('dealers/cr')
-                            ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png'])
-                            ->maxSize(10240)
+                            ->multiple()
+                            ->reorderable()
                             ->openable()
                             ->downloadable()
-                            ->helperText(__('شهادة سارية من وزارة التجارة بصيغة PDF أو صورة واضحة (بحد أقصى 10MB)')),
+                            ->previewable()
+                            ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(25600)
+                            ->afterStateHydrated(function ($component, $state, $record) {
+                                if (empty($state) && $record && !empty($record->cr_certificate_path)) {
+                                    $component->state([$record->cr_certificate_path]);
+                                }
+                            })
+                            ->helperText(__('شهادة سارية من وزارة التجارة بصيغة PDF أو صورة واضحة (يمكن اختيار عدة ملفات بحد أقصى 25MB لكل ملف)')),
 
-                        // (2) Tax Registration Certificate
-                        Forms\Components\FileUpload::make('tax_certificate_path')
-                            ->label(__('(2) شهادة التسجيل الضريبي (Tax Registration Certificate / VAT / ZATCA)'))
+                        // (2) Tax Registration Certificate (Multi-files)
+                        Forms\Components\FileUpload::make('tax_certificates')
+                            ->label(__('(2) شهادة التسجيل الضريبي (Tax Registration Certificates / VAT - Multi)'))
                             ->disk('public')
                             ->directory('dealers/tax')
-                            ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png'])
-                            ->maxSize(10240)
+                            ->multiple()
+                            ->reorderable()
                             ->openable()
                             ->downloadable()
-                            ->helperText(__('شهادة التسجيل في ضريبة القيمة المضافة من هيئة الزكاة والضريبة والجمارك ZATCA')),
+                            ->previewable()
+                            ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(25600)
+                            ->afterStateHydrated(function ($component, $state, $record) {
+                                if (empty($state) && $record && !empty($record->tax_certificate_path)) {
+                                    $component->state([$record->tax_certificate_path]);
+                                }
+                            })
+                            ->helperText(__('شهادة التسجيل في ضريبة القيمة المضافة من هيئة الزكاة والضريبة والجمارك ZATCA (يدعم عدة ملفات)')),
 
-                        // (3) National Address Certificate
-                        Forms\Components\FileUpload::make('national_address_certificate_path')
-                            ->label(__('(3) شهادة العنوان الوطني (National Address Certificate / SPL)'))
+                        // (3) National Address Certificate (Multi-files)
+                        Forms\Components\FileUpload::make('national_address_certificates')
+                            ->label(__('(3) شهادة العنوان الوطني (National Address Certificates / SPL - Multi)'))
                             ->disk('public')
                             ->directory('dealers/national_address')
-                            ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png', 'image/webp'])
-                            ->maxSize(15360)
+                            ->multiple()
+                            ->reorderable()
                             ->openable()
                             ->downloadable()
-                            ->helperText(__('شهادة إثبات العنوان الوطني المعتمد للمنشأة من البريد السعودي سبل')),
+                            ->previewable()
+                            ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png', 'image/webp'])
+                            ->maxSize(25600)
+                            ->afterStateHydrated(function ($component, $state, $record) {
+                                if (empty($state) && $record && !empty($record->national_address_certificate_path)) {
+                                    $component->state([$record->national_address_certificate_path]);
+                                }
+                            })
+                            ->helperText(__('شهادة إثبات العنوان الوطني المعتمد للمنشأة من البريد السعودي سبل (يدعم عدة ملفات)')),
 
-                        // (4) Additional Supporting Documents or Showroom Photos
-                        Forms\Components\FileUpload::make('additional_document_path')
-                            ->label(__('(4) وثائق ومرفقات إضافية أو صور المعرض (Additional Documents / Showroom Photos)'))
+                        // (4) Additional Supporting Documents or Showroom Photos (Multi-files)
+                        Forms\Components\FileUpload::make('additional_documents')
+                            ->label(__('(4) وثائق ومرفقات إضافية أو صور المعرض (Additional Documents & Showroom Photos - Multi)'))
                             ->disk('public')
                             ->directory('dealers/additional')
-                            ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'])
-                            ->maxSize(25600)
+                            ->multiple()
+                            ->reorderable()
                             ->openable()
                             ->downloadable()
-                            ->helperText(__('ملف، مستند، أو صور للمعرض وصالة العرض، أو رخص تجارية إضافية (بحد أقصى 25MB)')),
+                            ->previewable()
+                            ->acceptedFileTypes(['application/pdf', 'application/msword', 'application/vnd.openxmlformats-officedocument.wordprocessingml.document', 'image/jpeg', 'image/png', 'image/webp', 'application/vnd.ms-excel', 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet', 'application/zip'])
+                            ->maxSize(25600)
+                            ->afterStateHydrated(function ($component, $state, $record) {
+                                if (empty($state) && $record && !empty($record->additional_document_path)) {
+                                    $component->state([$record->additional_document_path]);
+                                }
+                            })
+                            ->helperText(__('ملفات ومستندات وصور متعددة للمعرض وصالة العرض، أو رخص تجارية إضافية (بحد أقصى 25MB)')),
                     ])->columns(1),
 
                 Forms\Components\Section::make(__('المراجعة الإدارية والاعتماد التجاري | Administrative Review'))
@@ -260,6 +292,20 @@ class DealerApplicationResource extends Resource
                 Tables\Columns\TextColumn::make('cr_number')
                     ->label(__('CR Number'))
                     ->default('—'),
+
+                // Official Documents Multi-Attachments Summary
+                Tables\Columns\TextColumn::make('attachments_count')
+                    ->label(__('المرفقات والوثائق'))
+                    ->state(function (DealerApplication $record): string {
+                        $count = 0;
+                        if (!empty($record->cr_certificates)) $count += count($record->cr_certificates); elseif ($record->cr_certificate_path) $count++;
+                        if (!empty($record->tax_certificates)) $count += count($record->tax_certificates); elseif ($record->tax_certificate_path) $count++;
+                        if (!empty($record->national_address_certificates)) $count += count($record->national_address_certificates); elseif ($record->national_address_certificate_path) $count++;
+                        if (!empty($record->additional_documents)) $count += count($record->additional_documents); elseif ($record->additional_document_path) $count++;
+                        return $count . ' ' . __('مرفقات');
+                    })
+                    ->badge()
+                    ->color(fn (string $state): string => str_starts_with($state, '0') ? 'gray' : 'success'),
 
                 // Official Documents Icons
                 Tables\Columns\IconColumn::make('cr_certificate_path')

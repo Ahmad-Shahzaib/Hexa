@@ -36,7 +36,7 @@ class AdminPanelProvider extends PanelProvider
             ->brandName(fn () => app()->getLocale() === 'ar' ? 'مصنع هيكسا الصناعي' : 'HEX Industrial KSA')
             ->brandLogo(fn () => asset('assets/hex-logo.png'))
             ->brandLogoHeight('2.5rem')
-            ->favicon(fn () => asset('favicon.ico'))
+            ->favicon(fn () => asset('assets/hex-logo.png'))
             ->colors([
                 'primary' => Color::hex('#e51924'),
                 'secondary' => Color::hex('#ffb955'),

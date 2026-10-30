@@ -5,6 +5,7 @@ namespace App\Filament\Pages\Home;
 use App\Models\PageSection;
 use Filament\Forms\Components\FileUpload;
 use Filament\Forms\Components\Grid;
+use Filament\Forms\Components\Radio;
 use Filament\Forms\Components\Section;
 use Filament\Forms\Components\Tabs;
 use Filament\Forms\Components\Tabs\Tab;
@@ -95,6 +96,16 @@ class HeroSection extends Page implements HasForms
             'hud_noise' => $meta['hud_metrics']['noise'] ?? '< 28 dB SILENT',
             'hud_cert' => $meta['hud_metrics']['cert'] ?? 'SASO REG. SA-889',
 
+            // Hero Background Visual & Video Options
+            'hero_bg_mode' => $meta['bg_mode'] ?? 'video',
+            'hero_video_url' => $meta['video_url'] ?? '/assets/videos/hex-facility-modern.mp4',
+            'hero_poster_url' => $meta['poster_url'] ?? '/assets/hex-facility-reference.png',
+            'hero_video_autoplay' => $meta['autoplay'] ?? true,
+            'hero_video_loop' => $meta['loop'] ?? true,
+            'hero_video_muted' => $meta['muted'] ?? true,
+            'hero_allow_client_toggle' => $meta['allow_client_toggle'] ?? true,
+            'hero_reduced_motion_fallback' => $meta['reduced_motion_fallback'] ?? true,
+
             // Trust Anchors
             'anchor_1_desc_ar' => $meta['trust_anchors'][0]['label_ar'] ?? 'مطابق لكود البناء',
             'anchor_1_desc_en' => $meta['trust_anchors'][0]['label_en'] ?? 'SBC 501 Compliant',
@@ -149,7 +160,7 @@ class HeroSection extends Page implements HasForms
                                 ]),
                             ]),
 
-                        Tab::make($isAr ? 'الصورة والوسائط' : 'Visuals & Media')
+                        Tab::make($isAr ? 'الصورة والمجسم' : '3D Equipment Visual')
                             ->icon('heroicon-o-photo')
                             ->schema([
                                 Section::make($isAr ? 'صورة المجسم ثلاثي الأبعاد' : 'Hero 3D Visual Mockup')
@@ -167,6 +178,79 @@ class HeroSection extends Page implements HasForms
                                             ->label($isAr ? 'أو مسار الصورة المباشر' : 'Or Direct Image Path')
                                             ->default('/assets/hero.webp')
                                             ->helperText($isAr ? 'إذا قمت برفع صورة أعلاه فسيتم اعتمادها تلقائياً.' : 'Automatic override when a file is uploaded above.'),
+                                    ]),
+                            ]),
+
+                        Tab::make($isAr ? 'خلفية الترويسة (فيديو / صورة)' : 'Hero Background (Video / Static)')
+                            ->icon('heroicon-o-video-camera')
+                            ->schema([
+                                Section::make($isAr ? 'خيارات العرض المرئي في خلفية الترويسة' : 'Hero Background Presentation Mode')
+                                    ->description($isAr ? 'اختر بين عرض فيديو متحرك صامت في الخلفية أو صورة ثابتة، مع تحديد مسارات الوسائط وخيارات التشغيل للعميل.' : 'Deliver both options so the client can choose between a moving background video or static poster visual.')
+                                    ->schema([
+                                        Radio::make('hero_bg_mode')
+                                            ->label($isAr ? 'وضع العرض الافتراضي للترويسة' : 'Default Hero Background Mode')
+                                            ->options([
+                                                'video' => $isAr ? 'خلفية فيديو متحركة (Moving Hero Video Background)' : 'Moving Hero Video Background',
+                                                'static' => $isAr ? 'خلفية صورة ثابتة (Static Poster Image)' : 'Static Poster Image',
+                                            ])
+                                            ->descriptions([
+                                                'video' => $isAr ? 'تشغيل فيديو متحرك صامت مع صورة بوستر كبديل وخاصية إيقاف مؤقت وتقليل حركة.' : 'Muted autoplay loop with poster fallback, play/pause controls, and reduced-motion fallback.',
+                                                'static' => $isAr ? 'عرض صورة البانر الهندسية الثابتة ذات الدقة العالية.' : 'Clean static architectural engineering visual.',
+                                            ])
+                                            ->default('video')
+                                            ->required(),
+
+                                        Grid::make(2)->schema([
+                                            Section::make($isAr ? 'ملف ورابط الفيديو' : 'Hero Video Source')
+                                                ->schema([
+                                                    FileUpload::make('hero_video_upload')
+                                                        ->label($isAr ? 'رفع ملف فيديو (MP4/WebM)' : 'Upload Video File (MP4/WebM)')
+                                                        ->directory('sections/videos')
+                                                        ->disk('public')
+                                                        ->visibility('public')
+                                                        ->acceptedFileTypes(['video/mp4', 'video/webm', 'video/ogg'])
+                                                        ->maxSize(51200)
+                                                        ->helperText($isAr ? 'ارفع فيديو خفيف ومضغوط للمرور السلس في الخلفية.' : 'Upload an optimized lightweight video for background playback.'),
+                                                    TextInput::make('hero_video_url')
+                                                        ->label($isAr ? 'أو مسار/رابط الفيديو' : 'Or Video URL / Path')
+                                                        ->default('/assets/videos/hex-hero-loop.mp4')
+                                                        ->helperText($isAr ? 'الافتراضي: /assets/videos/hex-hero-loop.mp4' : 'Default: /assets/videos/hex-hero-loop.mp4'),
+                                                ]),
+
+                                            Section::make($isAr ? 'صورة البوستر البديلة' : 'Poster Image Fallback')
+                                                ->schema([
+                                                    FileUpload::make('hero_poster_upload')
+                                                        ->label($isAr ? 'رفع صورة بوستر جديدة' : 'Upload Poster Image')
+                                                        ->image()
+                                                        ->directory('sections/posters')
+                                                        ->disk('public')
+                                                        ->visibility('public')
+                                                        ->imageEditor(),
+                                                    TextInput::make('hero_poster_url')
+                                                        ->label($isAr ? 'أو مسار صورة البوستر' : 'Or Poster Image Path')
+                                                        ->default('/assets/about-quality.webp')
+                                                        ->helperText($isAr ? 'الافتراضي: /assets/about-quality.webp' : 'Default: /assets/about-quality.webp'),
+                                                ]),
+                                        ]),
+
+                                        Grid::make(3)->schema([
+                                            Toggle::make('hero_video_autoplay')
+                                                ->label($isAr ? 'تشغيل تلقائي (Autoplay)' : 'Autoplay')
+                                                ->default(true),
+                                            Toggle::make('hero_video_muted')
+                                                ->label($isAr ? 'صامت (Muted)' : 'Muted')
+                                                ->default(true),
+                                            Toggle::make('hero_video_loop')
+                                                ->label($isAr ? 'تكرار مستمر (Loop)' : 'Loop')
+                                                ->default(true),
+                                        ]),
+
+                                        Grid::make(1)->schema([
+                                            Toggle::make('hero_reduced_motion_fallback')
+                                                ->label($isAr ? 'دعم تقليل الحركة تلقائياً (Reduced Motion)' : 'Auto Reduced-Motion Fallback')
+                                                ->helperText($isAr ? 'إيقاف الفيديو والاعتماد على البوستر إذا كانت إعدادات جهاز العميل تفضل تقليل الحركة.' : 'Automatically pauses video and displays poster if visitor prefers reduced motion.')
+                                                ->default(true),
+                                        ]),
                                     ]),
                             ]),
 
@@ -244,7 +328,29 @@ class HeroSection extends Page implements HasForms
             $section->media_url = $state['media_url'];
         }
 
+        // Handle hero background video & poster upload vs direct url
+        $heroVideo = !empty($state['hero_video_upload'])
+            ? '/storage/' . $state['hero_video_upload']
+            : ($state['hero_video_url'] ?? '/assets/videos/hex-facility-modern.mp4');
+
+        $heroPoster = !empty($state['hero_poster_upload'])
+            ? '/storage/' . $state['hero_poster_upload']
+            : (!empty($state['image_upload'])
+                ? '/storage/' . $state['image_upload']
+                : ($state['hero_poster_url'] ?? $state['media_url'] ?? '/assets/hex-facility-reference.png'));
+
+        // Keep media_url synced with the active background visual
+        $section->media_url = $state['hero_bg_mode'] === 'static' ? $heroPoster : $heroVideo;
+
         $section->meta = [
+            'bg_mode' => $state['hero_bg_mode'] ?? 'video',
+            'video_url' => $heroVideo,
+            'poster_url' => $heroPoster,
+            'autoplay' => $state['hero_video_autoplay'] ?? true,
+            'loop' => $state['hero_video_loop'] ?? true,
+            'muted' => $state['hero_video_muted'] ?? true,
+            'allow_client_toggle' => $state['hero_allow_client_toggle'] ?? true,
+            'reduced_motion_fallback' => $state['hero_reduced_motion_fallback'] ?? true,
             'cta_primary' => [
                 'label_ar' => $state['cta_primary_label_ar'],
                 'label_en' => $state['cta_primary_label_en'],

@@ -11,14 +11,11 @@ use Illuminate\Database\Eloquent\Builder;
 
 class ListPageSections extends ListRecords
 {
-    use ListRecords\Concerns\Translatable;
-
     protected static string $resource = PageSectionResource::class;
 
     protected function getHeaderActions(): array
     {
         return [
-            Actions\LocaleSwitcher::make(),
             Actions\CreateAction::make(),
         ];
     }
@@ -31,14 +28,14 @@ class ListPageSections extends ListRecords
             'all' => Tab::make($isAr ? 'جميع الأقسام' : 'All Sections')
                 ->badge(PageSection::count())
                 ->badgeColor('gray'),
+            'about' => Tab::make($isAr ? 'من نحن (About)' : 'About Us')
+                ->modifyQueryUsing(fn (Builder $query) => $query->where('page', 'about'))
+                ->badge(PageSection::where('page', 'about')->count())
+                ->badgeColor('secondary'),
             'home' => Tab::make($isAr ? 'الرئيسية' : 'Home')
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('page', 'home'))
                 ->badge(PageSection::where('page', 'home')->count())
                 ->badgeColor('primary'),
-            'about' => Tab::make($isAr ? 'من نحن' : 'About')
-                ->modifyQueryUsing(fn (Builder $query) => $query->where('page', 'about'))
-                ->badge(PageSection::where('page', 'about')->count())
-                ->badgeColor('secondary'),
             'projects' => Tab::make($isAr ? 'المشاريع' : 'Projects')
                 ->modifyQueryUsing(fn (Builder $query) => $query->where('page', 'projects'))
                 ->badge(PageSection::where('page', 'projects')->count())

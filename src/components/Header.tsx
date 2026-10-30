@@ -522,31 +522,48 @@ export default function Header() {
             })}
 
             {/* Bottom Quick Action Row */}
-            <div className="flex items-center justify-between gap-3 pt-3 mt-1.5 border-t border-surface-container-high/80">
+            <div className="flex items-center justify-between gap-2 pt-3 mt-1.5 border-t border-surface-container-high/80">
               <a
                 href={`tel:${phoneNumber.replace(/\s+/g, '')}`}
-                className="flex items-center gap-2 text-on-surface font-label-technical text-xs font-semibold hover:text-primary transition-colors py-1.5"
+                className="flex items-center gap-2 text-on-surface font-label-technical text-xs font-semibold hover:text-primary transition-colors py-1.5 min-w-0 truncate"
               >
-                <div className="w-7 h-7 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg bg-secondary/15 text-secondary flex items-center justify-center shrink-0">
                   <span className="material-symbols-outlined text-[16px]">call</span>
                 </div>
-                <span dir="ltr">{phoneNumber}</span>
+                <span dir="ltr" className="truncate">{phoneNumber}</span>
               </a>
-              <div className="flex items-center p-0.5 rounded-full bg-surface-container border border-surface-container-high text-xs font-semibold">
+
+              <div className="flex items-center gap-1.5 shrink-0">
+                {/* Mobile Drawer Theme Toggle */}
                 <button
                   type="button"
-                  onClick={() => { setLanguage('ar'); setMobileOpen(false); }}
-                  className={`px-3 py-1 rounded-full transition-all cursor-pointer font-bold text-xs ${isArabic ? 'bg-primary text-white shadow-sm' : 'text-tertiary hover:text-on-surface'}`}
+                  onClick={toggleTheme}
+                  aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+                  className="w-7 h-7 rounded-full bg-surface-container border border-surface-container-high flex items-center justify-center text-on-surface hover:text-primary transition-colors cursor-pointer"
+                  title={isDark ? (isArabic ? 'الوضع النهاري' : 'Light Mode') : (isArabic ? 'الوضع الليلي' : 'Dark Mode')}
                 >
-                  AR
+                  <span className="material-symbols-outlined text-[15px]">
+                    {isDark ? 'light_mode' : 'dark_mode'}
+                  </span>
                 </button>
-                <button
-                  type="button"
-                  onClick={() => { setLanguage('en'); setMobileOpen(false); }}
-                  className={`px-3 py-1 rounded-full transition-all cursor-pointer font-bold text-xs ${!isArabic ? 'bg-primary text-white shadow-sm' : 'text-tertiary hover:text-on-surface'}`}
-                >
-                  EN
-                </button>
+
+                {/* Language Switcher */}
+                <div className="flex items-center p-0.5 rounded-full bg-surface-container border border-surface-container-high text-xs font-semibold">
+                  <button
+                    type="button"
+                    onClick={() => { setLanguage('ar'); setMobileOpen(false); }}
+                    className={`px-2.5 py-1 rounded-full transition-all cursor-pointer font-bold text-xs ${isArabic ? 'bg-primary text-white shadow-sm' : 'text-tertiary hover:text-on-surface'}`}
+                  >
+                    AR
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => { setLanguage('en'); setMobileOpen(false); }}
+                    className={`px-2.5 py-1 rounded-full transition-all cursor-pointer font-bold text-xs ${!isArabic ? 'bg-primary text-white shadow-sm' : 'text-tertiary hover:text-on-surface'}`}
+                  >
+                    EN
+                  </button>
+                </div>
               </div>
             </div>
           </div>
