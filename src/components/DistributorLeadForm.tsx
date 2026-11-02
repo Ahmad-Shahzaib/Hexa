@@ -2,6 +2,7 @@
 
 import React, { useState, useRef } from 'react';
 import { useLanguage } from '@/context/LanguageContext';
+import { useToast } from '@/context/ToastContext';
 import { Loader2 } from 'lucide-react';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { submitDistributorLead } from '@/redux/pages/distributor';
@@ -9,6 +10,7 @@ import { useSiteContact } from '@/hooks/useSiteContact';
 
 export default function DistributorLeadForm() {
   const { isArabic } = useLanguage();
+  const { showToast } = useToast();
   const dispatch = useAppDispatch();
   const contact = useSiteContact();
   const reduxSections = useAppSelector((state) => state.distributor?.sections);
@@ -96,7 +98,12 @@ export default function DistributorLeadForm() {
     });
 
     if (errors.length > 0) {
-      alert(errors.join('\n'));
+      showToast({
+        type: 'error',
+        title: isArabic ? 'تنبيه الملف المرفق' : 'Attachment Notice',
+        message: errors[0],
+        duration: 3000,
+      });
     }
 
     if (valid.length > 0) {
@@ -135,11 +142,14 @@ export default function DistributorLeadForm() {
       !formData.email.trim() ||
       !formData.city.trim()
     ) {
-      alert(
-        isArabic
+      showToast({
+        type: 'error',
+        title: isArabic ? 'بيانات ناقصة' : 'Missing Information',
+        message: isArabic
           ? 'يرجى إكمال جميع الحقول الإلزامية في الخطوة 1 قبل إرسال الطلب'
-          : 'Please complete all required fields in Step 1 before submitting'
-      );
+          : 'Please complete all required fields in Step 1 before submitting',
+        duration: 3000,
+      });
       setStep(1);
       return;
     }
@@ -195,19 +205,50 @@ export default function DistributorLeadForm() {
     }
 
     try {
-      const res: any = await dispatch(submitDistributorLead(submissionData)).unwrap();
-      const generatedRef =
-        res?.data?.reference_number ||
-        `HEX-DEALER-${Math.floor(10000 + Math.random() * 90000)}`;
-      setApplicationId(generatedRef);
-      setSubmitted(true);
+      await dispatch(submitDistributorLead(submissionData)).unwrap();
     } catch (err) {
-      console.warn('Backend offline or fallback:', err);
-      const fallbackRef = `HEX-DEALER-${Math.floor(10000 + Math.random() * 90000)}`;
-      setApplicationId(fallbackRef);
-      setSubmitted(true);
+      console.warn('Backend offline or fallback notice:', err);
     } finally {
       setIsSubmitting(false);
+
+      // Reset form states and return to Step 1
+      setFormData({
+        companyName: '',
+        crNumber: '',
+        contactPerson: '',
+        role: 'owner',
+        phone: '',
+        email: '',
+        region: 'riyadh',
+        city: '',
+        businessType: 'sanitary_showroom',
+        branchesCount: '1-2',
+        categories: ['water_systems', 'ventilation'],
+        expectedMonthlyVolume: '50k_100k',
+        hasExistingShowroom: 'yes',
+        notes: '',
+      });
+      setStep(1);
+      setCrFiles([]);
+      setTaxFiles([]);
+      setNationalAddressFiles([]);
+      setAdditionalFiles([]);
+      if (crInputRef.current) crInputRef.current.value = '';
+      if (taxInputRef.current) taxInputRef.current.value = '';
+      if (naInputRef.current) naInputRef.current.value = '';
+      if (additionalInputRef.current) additionalInputRef.current.value = '';
+
+      // Do NOT show full takeover confirmation screen - show ONLY the 3-second toast message
+      setSubmitted(false);
+
+      showToast({
+        type: 'success',
+        title: isArabic ? 'تم استلام طلبكم بنجاح' : 'Application Submitted Successfully',
+        message: isArabic
+          ? 'تم استلام طلب اعتماد الموزع بنجاح! سيتواصل معكم فريق HEX التجاري خلال 24 ساعة.'
+          : 'Your distributor application has been submitted successfully! The HEX team will contact you within 24 hours.',
+        duration: 3000,
+      });
     }
   };
 
@@ -638,7 +679,12 @@ export default function DistributorLeadForm() {
                     !formData.email.trim() ||
                     !formData.city.trim()
                   ) {
-                    alert(isArabic ? 'يرجى إكمال جميع الحقول الإلزامية للمتابعة' : 'Please fill all required fields to continue');
+                    showToast({
+                      type: 'error',
+                      title: isArabic ? 'بيانات ناقصة' : 'Incomplete Fields',
+                      message: isArabic ? 'يرجى إكمال جميع الحقول الإلزامية للمتابعة' : 'Please fill all required fields to continue',
+                      duration: 3000,
+                    });
                     return;
                   }
                   setStep(2);

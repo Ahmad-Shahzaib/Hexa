@@ -485,3 +485,14 @@ html[dir="ltr"] .whatsapp-floating-widget {
   opacity: 1;
   filter: blur(0);
 }
+
+/* Toast Progress Countdown */
+@keyframes toastProgress {
+  0% {
+    width: 100%;
+  }
+  100% {
+    width: 0%;
+  }
+}
+

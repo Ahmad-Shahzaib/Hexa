@@ -792,19 +792,6 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                 </div>
               </div>
             </div>
-
-            {/* Formula Footer & Exact Equation */}
-            <div className="p-3 rounded-xl bg-surface-container/70 border border-surface-container-high/60 text-xs font-label-technical text-tertiary space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-on-surface truncate">
-                  {isArabic ? 'صيغة الحساب:' : 'Formula:'} L × W × H × (ACH/60) × 35.3147
-                </span>
-                <span className="text-secondary font-bold shrink-0 ms-2">SBC 501</span>
-              </div>
-              <div className="text-[11px] text-tertiary font-mono truncate" dir="ltr">
-                = {length}m × {width}m × {height}m × ({airChanges}/60) × 35.3147 = {displayCFM} CFM
-              </div>
-            </div>
           </div>
 
           {/* ========================================================================= */}

@@ -125,6 +125,19 @@ class EditProduct extends EditRecord
             $data['image'] = '/storage/' . $data['image_upload'];
         }
 
+        unset(
+            $data['name_ar'],
+            $data['name_en'],
+            $data['intro_ar'],
+            $data['intro_en'],
+            $data['description_ar'],
+            $data['description_en'],
+            $data['video_title_ar'],
+            $data['video_title_en'],
+            $data['features_ar'],
+            $data['features_en'],
+        );
+
         return $data;
     }
 }

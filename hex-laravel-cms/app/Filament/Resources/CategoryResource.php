@@ -6,15 +6,12 @@ use App\Filament\Resources\CategoryResource\Pages;
 use App\Models\Category;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Resources\Concerns\Translatable;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
 class CategoryResource extends Resource
 {
-    use Translatable;
-
     protected static ?string $model = Category::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-rectangle-stack';
@@ -48,11 +45,30 @@ class CategoryResource extends Resource
         return $form
             ->schema([
                 Forms\Components\Section::make($isAr ? 'تفاصيل القسم' : 'Category Details')
+                    ->description($isAr
+                        ? 'أدخل اسم القسم بالعربية والإنجليزية من خلال علامتي التبويب. المعرّف والأيقونة والترتيب مشتركة بين اللغتين.'
+                        : 'Enter the category name in Arabic and English using the tabs. Slug, icon, and order are shared.')
                     ->schema([
-                        Forms\Components\TextInput::make('name')
-                            ->label($isAr ? 'اسم القسم' : 'Category Name')
-                            ->required()
-                            ->maxLength(255),
+                        Forms\Components\Tabs::make('category-name-languages')
+                            ->tabs([
+                                Forms\Components\Tabs\Tab::make('العربية')
+                                    ->icon('heroicon-o-language')
+                                    ->schema([
+                                        Forms\Components\TextInput::make('name_ar')
+                                            ->label('اسم القسم بالعربية')
+                                            ->required()
+                                            ->maxLength(255),
+                                    ]),
+                                Forms\Components\Tabs\Tab::make('English')
+                                    ->icon('heroicon-o-globe-alt')
+                                    ->schema([
+                                        Forms\Components\TextInput::make('name_en')
+                                            ->label('Category name in English')
+                                            ->required()
+                                            ->maxLength(255),
+                                    ]),
+                            ])
+                            ->columnSpanFull(),
 
                         Forms\Components\TextInput::make('slug')
                             ->label($isAr ? 'المعرّف اللطيف (Slug)' : 'Slug')

@@ -1285,6 +1285,8 @@ class PageSectionResource extends Resource
                         Forms\Components\Section::make(__('Section Metadata & Custom Attributes (JSON)'))
                             ->description(__('Additional custom parameters and key-value mapping'))
                             ->collapsed()
+                            ->visible(fn (Forms\Get $get): bool => collect($get('meta') ?? [])
+                                ->every(fn ($value): bool => is_scalar($value) || is_null($value)))
                             ->schema([
                                 Forms\Components\KeyValue::make('meta')
                                     ->label(__('Key-Value Attributes'))

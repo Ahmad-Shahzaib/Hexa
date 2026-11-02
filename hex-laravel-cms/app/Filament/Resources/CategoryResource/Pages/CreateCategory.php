@@ -3,19 +3,21 @@
 namespace App\Filament\Resources\CategoryResource\Pages;
 
 use App\Filament\Resources\CategoryResource;
-use Filament\Actions;
 use Filament\Resources\Pages\CreateRecord;
 
 class CreateCategory extends CreateRecord
 {
-    use CreateRecord\Concerns\Translatable;
-
     protected static string $resource = CategoryResource::class;
 
-    protected function getHeaderActions(): array
+    protected function mutateFormDataBeforeCreate(array $data): array
     {
-        return [
-            Actions\LocaleSwitcher::make(),
+        $data['name'] = [
+            'ar' => $data['name_ar'],
+            'en' => $data['name_en'],
         ];
+
+        unset($data['name_ar'], $data['name_en']);
+
+        return $data;
     }
 }

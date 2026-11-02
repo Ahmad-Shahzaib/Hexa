@@ -48,7 +48,8 @@ class ProjectResource extends Resource
                         // Bilingual Arabic and English Tabs
                         Forms\Components\Tabs::make('ProjectDetails')
                             ->tabs([
-                                Forms\Components\Tabs\Tab::make(fn () => app()->getLocale() === 'ar' ? 'المحتوى بالعربية (Arabic)' : 'Arabic Content')
+                                Forms\Components\Tabs\Tab::make('arabic_content')
+                                    ->label(fn () => app()->getLocale() === 'ar' ? 'المحتوى بالعربية (Arabic)' : 'Arabic Content')
                                     ->icon('heroicon-m-language')
                                     ->schema([
                                         Forms\Components\TextInput::make('title_ar')
@@ -64,7 +65,8 @@ class ProjectResource extends Resource
                                             ->required(),
                                     ]),
 
-                                Forms\Components\Tabs\Tab::make(fn () => app()->getLocale() === 'ar' ? 'المحتوى بالإنجليزية (English)' : 'English Content')
+                                Forms\Components\Tabs\Tab::make('english_content')
+                                    ->label(fn () => app()->getLocale() === 'ar' ? 'المحتوى بالإنجليزية (English)' : 'English Content')
                                     ->icon('heroicon-m-globe-alt')
                                     ->schema([
                                         Forms\Components\TextInput::make('title_en')

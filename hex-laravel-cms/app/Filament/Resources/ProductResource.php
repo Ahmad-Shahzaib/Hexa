@@ -6,15 +6,12 @@ use App\Filament\Resources\ProductResource\Pages;
 use App\Models\Product;
 use Filament\Forms;
 use Filament\Forms\Form;
-use Filament\Resources\Concerns\Translatable;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 
 class ProductResource extends Resource
 {
-    use Translatable;
-
     protected static ?string $model = Product::class;
 
     protected static ?string $navigationIcon = 'heroicon-o-bolt';
@@ -58,7 +55,7 @@ class ProductResource extends Resource
                             ->schema([
                                 Forms\Components\Tabs::make('ProductBilingualDetails')
                                     ->tabs([
-                                        Forms\Components\Tabs\Tab::make($isAr ? 'المحتوى والوصف بالعربية (Arabic Details)' : 'Arabic Details (العربية)')
+                                        Forms\Components\Tabs\Tab::make('العربية')
                                             ->icon('heroicon-m-language')
                                             ->schema([
                                                 Forms\Components\TextInput::make('name_ar')
@@ -91,7 +88,7 @@ class ProductResource extends Resource
                                                     ->placeholder($isAr ? 'مثال: اختبار الأداء وتدفق الهواء والعزل الصوتي' : 'e.g. Acoustic Noise & Airflow Test'),
                                             ]),
 
-                                        Forms\Components\Tabs\Tab::make($isAr ? 'المحتوى والوصف بالإنجليزية (English Details)' : 'English Details (English)')
+                                        Forms\Components\Tabs\Tab::make('English')
                                             ->icon('heroicon-m-globe-alt')
                                             ->schema([
                                                 Forms\Components\TextInput::make('name_en')
