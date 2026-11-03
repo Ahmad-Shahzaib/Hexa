@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\ConsultationQuote;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -29,8 +30,14 @@ class QuoteClientConfirmationMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        $senderAddress = config('mail.from.address', 'sales@hex.sa');
+        $senderName = config('mail.from.name', 'HEX Industrial KSA');
+
         return new Envelope(
-            subject: "HEX Industrial KSA - Request Received (#{$this->referenceNumber}) | تأكيد استلام طلبك",
+            subject: "شكراً لتواصلك مع HEX Industrial KSA - تم استلام رسالتك (#{$this->referenceNumber}) | Thank You for Contacting Us",
+            replyTo: [
+                new Address($senderAddress, "{$senderName} - Customer Care & Engineering"),
+            ],
         );
     }
 

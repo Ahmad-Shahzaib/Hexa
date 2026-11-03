@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\DealerApplication;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -26,8 +27,14 @@ class DealerClientConfirmationMail extends Mailable
      */
     public function envelope(): Envelope
     {
+        $senderAddress = config('mail.from.address', 'sales@hex.sa');
+        $senderName = config('mail.from.name', 'HEX Industrial KSA');
+
         return new Envelope(
             subject: "HEX Industrial KSA - Dealer Application Received (#{$this->referenceNumber}) | تأكيد استلام طلب الاعتماد",
+            replyTo: [
+                new Address($senderAddress, "{$senderName} - Commercial Partnerships"),
+            ],
         );
     }
 

@@ -94,8 +94,12 @@
                     </tr>
                     @if(!empty($quote->message))
                     <tr>
-                        <td class="label">Project Notes:</td>
-                        <td class="value" style="white-space: pre-line; line-height: 1.5;">{{ $quote->message }}</td>
+                        <td class="label">Message / Notes:</td>
+                        <td class="value">
+                            <div style="background-color: #f1f5f9; border-left: 3px solid #e51924; padding: 10px 14px; border-radius: 4px; white-space: pre-line; line-height: 1.6; font-size: 13.5px; color: #0f172a;">
+                                {{ $quote->message }}
+                            </div>
+                        </td>
                     </tr>
                     @endif
                     @if(!empty($quote->document_name))

@@ -53,8 +53,8 @@ class QuoteController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'تم استلام طلب الاستشارة الهندسية بنجاح. سيتواصل معك مهندسو HEX خلال 24 ساعة.',
-            'message_en' => 'Your MEP consultation request has been received. A HEX engineer will reach out within 24 hours.',
+            'message' => 'شكراً لتواصلكم معنا. تم استلام رسالتكم واستفساركم بنجاح، وسيتواصل معكم مهندس مختص من HEX خلال 24 ساعة عمل.',
+            'message_en' => 'Thank you for contacting us. Your message has been received successfully. A HEX project engineer will contact you within 24 business hours.',
             'data' => [
                 'id' => $quote->id,
                 'status' => $quote->status,
