@@ -5,6 +5,7 @@ namespace App\Mail;
 use App\Models\ConsultationQuote;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
+use Illuminate\Mail\Mailables\Address;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Queue\SerializesModels;
@@ -29,11 +30,18 @@ class NewQuoteAdminMail extends Mailable
      */
     public function envelope(): Envelope
     {
-        $sector = ucfirst($this->quote->project_type ?? 'Inquiry');
-        $clientName = $this->quote->name ?? 'Valued Client';
+        $sector = ucfirst($this->quote->project_type ?? 'General');
+        $clientName = trim((string) ($this->quote->name ?? 'Valued Client'));
+        $clientEmail = trim((string) ($this->quote->email ?? ''));
+
+        $replyTo = [];
+        if (!empty($clientEmail) && filter_var($clientEmail, FILTER_VALIDATE_EMAIL)) {
+            $replyTo[] = new Address($clientEmail, $clientName);
+        }
 
         return new Envelope(
-            subject: "[New Lead #{$this->referenceNumber}] {$clientName} - {$sector}",
+            subject: "[Contact Us Inquiry #{$this->referenceNumber}] {$clientName} - {$sector}",
+            replyTo: $replyTo,
         );
     }
 
