@@ -29,8 +29,14 @@ export function useSiteContact(): SiteContactData {
   const footerData = useAppSelector((state) => state.navigation?.footer);
 
   useEffect(() => {
-    dispatch(fetchSiteSettings());
-  }, [dispatch]);
+    // Only dispatch if settings have never been loaded and are not currently loading
+    if (
+      settingsState.status === 'idle' &&
+      (!settings || Object.keys(settings).length === 0)
+    ) {
+      dispatch(fetchSiteSettings());
+    }
+  }, [dispatch, settingsState.status, settings]);
 
   return useMemo(() => {
     const isLoaded = Boolean(
@@ -49,7 +55,7 @@ export function useSiteContact(): SiteContactData {
       settings.email ||
       settings.site_contact_email ||
       footerData?.contact_info?.email ||
-      'engineering@hex-sa.com';
+      'info@hex.sa';
 
     const rawWhatsapp =
       settings.whatsapp ||
@@ -60,19 +66,19 @@ export function useSiteContact(): SiteContactData {
     const rawSalesEmail =
       settings.sales_email ||
       settings.site_contact_sales_email ||
-      'sales@hex-sa.com';
+      'info@hex.sa';
 
     const rawAddressAr =
       settings.address_ar ||
       settings.site_contact_address_ar ||
       footerData?.contact_info?.address_ar ||
-      'الدمام، طريق الملك فهد، المدينة الصناعية الثانية، المملكة العربية السعودية';
+      'شارع سلمة بن كحيل، حي الشعلة، الدمام، المملكة العربية السعودية';
 
     const rawAddressEn =
       settings.address_en ||
       settings.site_contact_address_en ||
       footerData?.contact_info?.address_en ||
-      'King Fahd Road, 2nd Industrial City, Dammam, Saudi Arabia';
+      'Salma bin Kuhail St, Al-Shu’lah District, Dammam, Kingdom of Saudi Arabia';
 
     const rawHoursAr =
       settings.working_hours_ar ||

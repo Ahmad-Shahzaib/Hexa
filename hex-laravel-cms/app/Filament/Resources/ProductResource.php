@@ -132,7 +132,7 @@ class ProductResource extends Resource
                                 Forms\Components\KeyValue::make('specs')
                                     ->label($isAr ? 'المواصفات التقنية' : 'Technical Specifications Table')
                                     ->keyLabel($isAr ? 'المعيار (مثل: Airflow Capacity, Noise Level)' : 'Parameter (e.g. Airflow Capacity, Noise Level)')
-                                    ->valueLabel($isAr ? 'القيمة (مثل: 600 CFM, < 26 dB)' : 'Value (e.g. 600 CFM, < 26 dB)')
+                                    ->valueLabel($isAr ? 'القيمة (مثل: 600 CFM)' : 'Value (e.g. 600 CFM)')
                                     ->reorderable(),
                             ]),
 

@@ -123,6 +123,9 @@ class EditPageSection extends EditRecord
         if (isset($meta['compliance_label'])) {
             $data['calculator_compliance_label'] = $meta['compliance_label'];
         }
+        if (!empty($meta['products'])) {
+            $data['calculator_products'] = $meta['products'];
+        }
         if (!empty($meta['presets'])) {
             $data['calculator_presets'] = $meta['presets'];
         }
@@ -332,6 +335,9 @@ class EditPageSection extends EditRecord
         }
         if (isset($data['calculator_compliance_label'])) {
             $meta['compliance_label'] = $data['calculator_compliance_label'];
+        }
+        if (isset($data['calculator_products'])) {
+            $meta['products'] = $data['calculator_products'];
         }
         if (isset($data['calculator_presets'])) {
             $meta['presets'] = $data['calculator_presets'];

@@ -8,6 +8,20 @@
         font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif !important;
     }
 
+    /* Global Dark Mode Page Canvas & Body Background */
+    html.dark,
+    html.dark body,
+    html.dark body.fi-body,
+    .dark body.fi-body {
+        background-color: #090a0f !important;
+        background: radial-gradient(ellipse at 94% 5%, rgba(229, 25, 36, 0.08), transparent 34rem), linear-gradient(135deg, #090a0e 0%, #0d0f14 48%, #0a0b0f 100%) !important;
+        color: #f8fafc !important;
+    }
+    html.dark .fi-header-heading,
+    .dark .fi-header-heading {
+        color: #ffffff !important;
+    }
+
     /* Compact CMS Sidebar Item Spacing when Dropdowns are Closed */
     .fi-sidebar-nav {
         padding-top: 0.75rem !important;

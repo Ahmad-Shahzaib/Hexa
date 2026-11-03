@@ -76,15 +76,17 @@ php artisan serve
 
 ## 📐 CFM Calculation Engine (`CfmCalculationService`)
 
-Implements the official **SBC 501 / ASHRAE 62.2** formula:
+Implements the official **Saudi Building Code SBC 501 Mechanical** formula:
 
 $$\text{CFM} = \frac{\text{Volume}_{m^3} \times 35.3147 \times \text{ACH}}{60}$$
 
-### Equipment Recommendation Tiers:
-- **$\le$ 250 CFM**: `HEX SILENT AIR 150` (< 22 dB whisper quiet)
-- **251 – 550 CFM**: `HEX FAN PRO 200` (600 CFM max, < 26 dB acoustic damping)
-- **551 – 950 CFM**: `HEX HOOD KH9035L / RAPTOR 900` (1,200 CFM turbine suction)
-- **> 950 CFM**: `HEX RAPTOR 1300` (1,850 CFM heavy industrial centrifugal)
+### Equipment Recommendation Tiers (CMS Managed):
+- **0 – 100 CFM**: `AHS90` (Ultra-quiet inline ceiling fan)
+- **101 – 140 CFM**: `AHS120` (Best seller for standard/master bathrooms)
+- **141 – 200 CFM**: `AHS160` (High volume for large baths & laundry)
+- **201 – 300 CFM**: `AHS242` (Dual speed heavy-duty for kitchens & long ducts)
+- **301 – 700 CFM**: `AHS360` (Ultra high-airflow ceiling unit)
+- **701 – 1500 CFM**: `HEX TORNADO 1300` (Rooftop heavy-duty exhaust fan)
 
 ---
 

@@ -52,7 +52,7 @@ class ProductSeeder extends Seeder
                 'specs' => [
                     'Airflow Capacity' => '600 CFM (1,020 m³/h)',
                     'Static Pressure' => '380 Pa',
-                    'Acoustic Noise Level' => '< 26 dB',
+                    'Acoustic Attenuation' => 'Engineered Sound Damping',
                     'Electrical Input' => '220-240V / 60Hz',
                     'Motor Technology' => 'Brushless EC Motor',
                     'Duct Connection' => '200 mm (8 inch)',

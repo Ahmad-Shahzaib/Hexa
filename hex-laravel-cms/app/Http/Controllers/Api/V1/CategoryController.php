@@ -7,6 +7,7 @@ use App\Http\Resources\Api\V1\CategoryResource;
 use App\Models\Category;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 
 class CategoryController extends Controller
 {
@@ -15,17 +16,21 @@ class CategoryController extends Controller
      */
     public function index(Request $request): JsonResponse
     {
-        $categories = Category::where('is_active', true)
-            ->withCount(['products' => function ($query) {
-                $query->where('verified', true);
-            }])
-            ->orderBy('sort_order', 'asc')
-            ->get();
+        $data = Cache::remember('api_categories_active', 3600, function () {
+            $categories = Category::where('is_active', true)
+                ->withCount(['products' => function ($query) {
+                    $query->where('verified', true);
+                }])
+                ->orderBy('sort_order', 'asc')
+                ->get();
 
-        return response()->json([
-            'success' => true,
-            'data' => CategoryResource::collection($categories),
-        ]);
+            return [
+                'success' => true,
+                'data' => CategoryResource::collection($categories)->resolve(),
+            ];
+        });
+
+        return response()->json($data);
     }
 
     /**

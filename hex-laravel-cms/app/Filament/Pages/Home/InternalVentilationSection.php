@@ -59,7 +59,7 @@ class InternalVentilationSection extends Page implements HasForms
                 ],
                 'content' => [
                     'ar' => 'تؤمن أنظمة التهوية وتجديد الهواء حماية معززة لصحة وراحة الإنسان داخل المباني التي تحتاج بطبيعتها إلى هواء نقي ومتجدد وفق كود البناء السعودي SBC 501.',
-                    'en' => 'HEX inline ducted ventilation systems deliver ultra-quiet acoustic insulation (<24 dB) and continuous fresh air changes compliant with SBC 501 building code.',
+                    'en' => 'HEX inline ducted ventilation systems deliver ultra-quiet acoustic insulation and continuous fresh air changes compliant with SBC 501 building code.',
                 ],
                 'media_url' => '/assets/ventilation.webp',
                 'sort_order' => 5,

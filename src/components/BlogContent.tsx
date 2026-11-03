@@ -7,21 +7,36 @@ import { articles as localArticles } from '@/data/blog';
 import T from '@/components/T';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import { fetchBlogSections, fetchArticlesList } from '@/redux/pages/blog';
+import { fetchBlogSections, setBlogSections, fetchArticlesList } from '@/redux/pages/blog';
 
-export default function BlogContent() {
+export default function BlogContent({
+  initialSections,
+  initialArticles = [],
+}: {
+  initialSections?: Record<string, any>;
+  initialArticles?: any[];
+} = {}) {
   const { isArabic } = useLanguage();
   const dispatch = useAppDispatch();
-  const sections = useAppSelector((state) => state.blog.sections);
+  const reduxSections = useAppSelector((state) => state.blog.sections);
+  const sections = (reduxSections && Object.keys(reduxSections).length > 0) ? reduxSections : (initialSections || {});
   const apiArticles = useAppSelector((state) => state.blog.articles);
   const heroSec = sections['blog_hero'];
 
   useEffect(() => {
-    dispatch(fetchBlogSections());
-    dispatch(fetchArticlesList());
-  }, [dispatch]);
+    if (initialSections && Object.keys(initialSections).length > 0) {
+      dispatch(setBlogSections(initialSections));
+    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
+      dispatch(fetchBlogSections());
+    }
 
-  const articlesToRender = apiArticles && apiArticles.length > 0 ? apiArticles : localArticles;
+    if (!initialArticles || initialArticles.length === 0) {
+      dispatch(fetchArticlesList());
+    }
+  }, [dispatch, initialSections, initialArticles]);
+
+  const rawArticles = (apiArticles && apiArticles.length > 0) ? apiArticles : (initialArticles.length > 0 ? initialArticles : localArticles);
+  const articlesToRender = rawArticles;
 
   return (
     <div className="w-full">

@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreDealerApplicationRequest;
 use App\Models\DealerApplication;
+use App\Services\LeadNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
@@ -190,6 +191,9 @@ class DealerApplicationController extends Controller
         $referenceNumber = 'HEX-DEALER-' . str_pad((string) $application->id, 5, '0', STR_PAD_LEFT);
 
         Log::info("New HEX Dealer Application #{$application->id} ({$referenceNumber}) submitted by {$application->company_name} - Contact: {$application->contact_person} ({$application->phone})");
+
+        // Dispatch email notifications to Admin and Dealer Applicant
+        LeadNotificationService::sendDealerEmails($application);
 
         return response()->json([
             'success' => true,

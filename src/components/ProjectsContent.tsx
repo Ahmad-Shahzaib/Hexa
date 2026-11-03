@@ -9,6 +9,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import {
   fetchProjectsSections,
+  setProjectsSections,
   fetchProjectsHero,
   fetchProjectsSectors,
   fetchProjectsLandmarks,
@@ -17,30 +18,38 @@ import {
   fetchProjectsList,
 } from '@/redux/pages/projects';
 
-export default function ProjectsContent({ initialProjects = [] }: { initialProjects?: any[] }) {
+export default function ProjectsContent({
+  initialProjects = [],
+  initialSections,
+}: {
+  initialProjects?: any[];
+  initialSections?: Record<string, any>;
+}) {
   const { isArabic } = useLanguage();
   const dispatch = useAppDispatch();
 
   // Redux bulk sections
   const reduxSections = useAppSelector((state) => state.projects.sections);
 
-  // Redux dedicated section selectors with fallback to bulk sections
-  const heroSec = useAppSelector((state) => state.projectsHero.data) || reduxSections['projects_hero'];
-  const sectorsSec = useAppSelector((state) => state.projectsSectors.data) || reduxSections['projects_sectors_grid'];
-  const landmarksSec = useAppSelector((state) => state.projectsLandmarks.data) || reduxSections['projects_landmarks'];
-  const metricsSec = useAppSelector((state) => state.projectsTrustMetrics.data) || reduxSections['projects_trust_metrics'];
-  const ctaSec = useAppSelector((state) => state.projectsCta.data) || reduxSections['projects_cta'];
+  // Redux dedicated section selectors with fallback to bulk sections and server initialSections
+  const heroSec = useAppSelector((state) => state.projectsHero.data) || reduxSections['projects_hero'] || initialSections?.['projects_hero'];
+  const sectorsSec = useAppSelector((state) => state.projectsSectors.data) || reduxSections['projects_sectors_grid'] || initialSections?.['projects_sectors_grid'];
+  const landmarksSec = useAppSelector((state) => state.projectsLandmarks.data) || reduxSections['projects_landmarks'] || initialSections?.['projects_landmarks'];
+  const metricsSec = useAppSelector((state) => state.projectsTrustMetrics.data) || reduxSections['projects_trust_metrics'] || initialSections?.['projects_trust_metrics'];
+  const ctaSec = useAppSelector((state) => state.projectsCta.data) || reduxSections['projects_cta'] || initialSections?.['projects_cta'];
   const reduxProjectsList = useAppSelector((state) => state.projectsList.items);
 
   useEffect(() => {
-    dispatch(fetchProjectsSections());
-    dispatch(fetchProjectsHero());
-    dispatch(fetchProjectsSectors());
-    dispatch(fetchProjectsLandmarks());
-    dispatch(fetchProjectsTrustMetrics());
-    dispatch(fetchProjectsCta());
-    dispatch(fetchProjectsList());
-  }, [dispatch]);
+    if (initialSections && Object.keys(initialSections).length > 0) {
+      dispatch(setProjectsSections(initialSections));
+    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
+      dispatch(fetchProjectsSections());
+    }
+
+    if (!initialProjects || initialProjects.length === 0) {
+      dispatch(fetchProjectsList());
+    }
+  }, [dispatch, initialSections, initialProjects]);
 
   // Fallback Project Sectors
   const defaultProjectSectors = [

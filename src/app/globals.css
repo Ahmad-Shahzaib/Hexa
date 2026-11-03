@@ -414,14 +414,23 @@ html, body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Floating WhatsApp widget position: Right in English (LTR), Left in Arabic (RTL) */
+/* Floating WhatsApp widget position: Right in English (LTR), Left in Arabic (RTL) with safe bottom clearance */
+.whatsapp-floating-widget {
+  bottom: calc(2rem + env(safe-area-inset-bottom, 0px)) !important;
+}
+@media (min-width: 640px) {
+  .whatsapp-floating-widget {
+    bottom: 2.5rem !important;
+  }
+}
+
 html[dir="rtl"] .whatsapp-floating-widget {
   left: 1.25rem !important;
   right: auto !important;
 }
 @media (min-width: 640px) {
   html[dir="rtl"] .whatsapp-floating-widget {
-    left: 1.5rem !important;
+    left: 1.75rem !important;
     right: auto !important;
   }
 }
@@ -432,9 +441,14 @@ html[dir="ltr"] .whatsapp-floating-widget {
 }
 @media (min-width: 640px) {
   html[dir="ltr"] .whatsapp-floating-widget {
-    right: 1.5rem !important;
+    right: 1.75rem !important;
     left: auto !important;
   }
+}
+
+.whatsapp-floating-widget a {
+  border-radius: 9999px !important;
+  overflow: hidden !important;
 }
 
 /* ========================================================

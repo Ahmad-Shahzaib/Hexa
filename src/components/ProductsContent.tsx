@@ -11,6 +11,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import {
   fetchProductsSections,
+  setProductsSections,
   fetchProductsHeader,
   fetchProductsCta,
   fetchCategories,
@@ -22,11 +23,13 @@ export default function ProductsContent({
   initialProducts = [],
   initialCategorySlug,
   categoryData,
+  initialSections,
 }: {
   initialCategories?: any[];
   initialProducts?: any[];
   initialCategorySlug?: string;
   categoryData?: any;
+  initialSections?: Record<string, any>;
 }) {
   const { isArabic } = useLanguage();
   const dispatch = useAppDispatch();
@@ -34,17 +37,24 @@ export default function ProductsContent({
   // Redux bulk sections
   const reduxSections = useAppSelector((state) => state.products.sections);
 
-  // Redux dedicated section selectors with fallback to bulk sections
-  const catHeader = useAppSelector((state) => state.productsHeader.data) || reduxSections['catalogue_header'];
-  const catCta = useAppSelector((state) => state.productsCta.data) || reduxSections['catalogue_cta'];
+  // Redux dedicated section selectors with fallback to bulk sections and server initialSections
+  const catHeader = useAppSelector((state) => state.productsHeader.data) || reduxSections['catalogue_header'] || initialSections?.['catalogue_header'];
+  const catCta = useAppSelector((state) => state.productsCta.data) || reduxSections['catalogue_cta'] || initialSections?.['catalogue_cta'];
 
   useEffect(() => {
-    dispatch(fetchProductsSections());
-    dispatch(fetchProductsHeader());
-    dispatch(fetchProductsCta());
-    dispatch(fetchCategories());
-    dispatch(fetchProductsList());
-  }, [dispatch]);
+    if (initialSections && Object.keys(initialSections).length > 0) {
+      dispatch(setProductsSections(initialSections));
+    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
+      dispatch(fetchProductsSections());
+    }
+
+    if (!initialCategories || initialCategories.length === 0) {
+      dispatch(fetchCategories());
+    }
+    if (!initialProducts || initialProducts.length === 0) {
+      dispatch(fetchProductsList());
+    }
+  }, [dispatch, initialSections, initialCategories, initialProducts]);
 
   // Default Trust Badges fallback
   const defaultTrustBadges = [

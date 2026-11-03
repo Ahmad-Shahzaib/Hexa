@@ -47,7 +47,7 @@ Route::prefix('v1')->group(function () {
     Route::get('/articles', [ArticleController::class, 'index']);
     Route::get('/articles/{slug}', [ArticleController::class, 'show']);
 
-    // CFM Airflow Calculation Engine (SBC 501 / ASHRAE 62.2)
+    // CFM Airflow Calculation Engine (Saudi Building Code SBC 501)
     Route::post('/calculator/cfm', [CfmCalculatorController::class, 'calculate']);
 
     // Engineering Consultation Quotes & BOQ Leads

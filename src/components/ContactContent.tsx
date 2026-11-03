@@ -30,11 +30,9 @@ export default function ContactContent({ initialSections }: { initialSections?: 
   useEffect(() => {
     if (initialSections && Object.keys(initialSections).length > 0) {
       dispatch(setContactSections(initialSections));
+    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
+      dispatch(fetchContactSections());
     }
-    dispatch(fetchContactSections());
-    dispatch(fetchContactHero());
-    dispatch(fetchContactFormConfig());
-    dispatch(fetchContactInfoCards());
   }, [dispatch, initialSections]);
 
   const defaultCards = useMemo(() => [
@@ -101,7 +99,7 @@ export default function ContactContent({ initialSections }: { initialSections?: 
         const emailVal =
           contact.isLoaded && contact.email
             ? contact.email
-            : (c.value_ar || c.value_en || c.value || contact.email || 'engineering@hex-sa.com');
+            : (c.value_ar || c.value_en || c.value || contact.email || 'info@hex.sa');
         return {
           ...c,
           value: emailVal,

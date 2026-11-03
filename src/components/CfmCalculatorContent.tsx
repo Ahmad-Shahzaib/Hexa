@@ -33,20 +33,16 @@ export default function CfmCalculatorContent({ initialSections }: { initialSecti
   useEffect(() => {
     if (initialSections && Object.keys(initialSections).length > 0) {
       dispatch(setCfmSections(initialSections));
+    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
+      dispatch(fetchCfmSections());
     }
-    dispatch(fetchCfmSections());
-    dispatch(fetchCfmHero());
-    dispatch(fetchCfmEngine());
-    dispatch(fetchCfmSteps());
-    dispatch(fetchCfmFaq());
-    dispatch(fetchCfmCta());
   }, [dispatch, initialSections]);
 
   // Fallback defaults
   const defaultHeroMetrics = [
     {
       title: 'CFM Accuracy',
-      sub: 'ASHRAE 62.1/62.2',
+      sub: 'Certified Calculation',
       icon: 'speed',
       color: 'text-secondary',
     },
@@ -58,7 +54,7 @@ export default function CfmCalculatorContent({ initialSections }: { initialSecti
     },
     {
       title: 'Acoustic Sizing',
-      sub: '< 26 dB Silence Option',
+      sub: 'Acoustic Attenuation',
       icon: 'volume_down',
       color: 'text-secondary',
     },
@@ -111,14 +107,14 @@ export default function CfmCalculatorContent({ initialSections }: { initialSecti
     {
       q_ar: 'ما الفرق بين تدفق الهواء والضغط الاستاتيكي (Pa)؟',
       q_en: 'What is the difference between CFM and Static Pressure (Pa)?',
-      a_ar: 'الضغط الاستاتيكي يقيس قدرة المروحة على دفع الهواء عبر مجاري ومواسير طويلة دون فقدان سعة السحب. مراوح مجاري HEX مصممة لمقاومة ضغط حتى 350 باسكال.',
-      a_en: 'Static pressure measures a fan\'s resistance overcoming friction in long ductworks without capacity drop. HEX blowers withstand up to 350 Pa.',
+      a_ar: 'الضغط الاستاتيكي يقيس قدرة المروحة على دفع الهواء والتغلب على مقاومة الاحتكاك في مجاري الهواء الطويلة دون انخفاض في تدفق الهواء.',
+      a_en: 'Static pressure measures a fan\'s ability to overcome frictional resistance in ductwork layouts without losing airflow capacity.',
     },
     {
       q_ar: 'كيف أختار بين شفاط سقف عادي ومروحة مجاري مخفية؟',
       q_en: 'How to choose between ceiling fan and inline ducted fan?',
       a_ar: 'مراوح المجاري المخفية (Inline Duct) توفر هدوءاً فائقاً لأن المحرك يكون معزولاً داخل الجبس أو السقف المستعار بعيداً عن منطقة الاستخدام.',
-      a_en: 'Inline ducted fans place the motor remotely above false ceilings, dramatically cutting perceived acoustic noise down to whisper levels (<24 dB).',
+      a_en: 'Inline ducted fans place the motor remotely above false ceilings, dramatically cutting perceived acoustic noise in the occupied space.',
     },
   ];
 
@@ -164,7 +160,7 @@ export default function CfmCalculatorContent({ initialSections }: { initialSecti
                 <span className="relative inline-flex rounded-full h-2 w-2 bg-secondary"></span>
               </span>
               <span className="font-label-technical text-[10.5px] sm:text-xs font-bold uppercase tracking-wider text-secondary">
-                {heroSec?.meta?.tag || 'SBC 501 & ASHRAE STANDARDS'}
+                {heroSec?.meta?.tag || 'SAUDI BUILDING CODE SBC 501'}
               </span>
             </div>
           </div>

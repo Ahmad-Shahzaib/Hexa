@@ -10,5 +10,10 @@ class CmsDashboardHeroWidget extends Widget
 
     protected int | string | array $columnSpan = 'full';
 
+    public function getColumnSpan(): int | string | array
+    {
+        return 'full';
+    }
+
     protected static string $view = 'filament.widgets.cms-dashboard-hero';
 }

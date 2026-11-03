@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { usePathname } from 'next/navigation';
@@ -23,10 +23,50 @@ export default function Header() {
   const [isDark, setIsDark] = useState(false);
   const [logoError, setLogoError] = useState(false);
 
+  const mobileNavRef = useRef<HTMLElement>(null);
+  const hamburgerRef = useRef<HTMLButtonElement>(null);
+
+  // Close mobile drawer when clicking or tapping outside of it
   useEffect(() => {
-    dispatch(fetchHomeNav());
-    dispatch(fetchCategories());
-  }, [dispatch]);
+    if (!mobileOpen) return;
+
+    const handleOutsideInteraction = (event: MouseEvent | TouchEvent | PointerEvent) => {
+      const target = event.target as Node | null;
+      if (!target) return;
+
+      // Do nothing if interaction happened inside the mobile navigation menu
+      if (mobileNavRef.current && mobileNavRef.current.contains(target)) {
+        return;
+      }
+
+      // Do nothing if interaction happened on the hamburger button (let its own toggle handler run)
+      if (hamburgerRef.current && hamburgerRef.current.contains(target)) {
+        return;
+      }
+
+      setMobileOpen(false);
+    };
+
+    // Use pointerdown (covers mouse and touch) and touchstart for instant response on mobile
+    document.addEventListener('pointerdown', handleOutsideInteraction);
+    document.addEventListener('touchstart', handleOutsideInteraction, { passive: true });
+    document.addEventListener('mousedown', handleOutsideInteraction);
+
+    return () => {
+      document.removeEventListener('pointerdown', handleOutsideInteraction);
+      document.removeEventListener('touchstart', handleOutsideInteraction);
+      document.removeEventListener('mousedown', handleOutsideInteraction);
+    };
+  }, [mobileOpen]);
+
+  useEffect(() => {
+    if (!navData) {
+      dispatch(fetchHomeNav());
+    }
+    if (!apiCategories || apiCategories.length === 0) {
+      dispatch(fetchCategories());
+    }
+  }, [dispatch, navData, apiCategories]);
 
   // Automatically close mobile menu on route changes
   useEffect(() => {
@@ -345,9 +385,24 @@ export default function Header() {
           {/* Request a Quote: full pill on tablet/desktop, compact icon button on mobile to prevent header overflow */}
           <Link
             href={quoteUrl}
-            className="hidden sm:inline-flex items-center justify-center px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs sm:text-body-sm font-bold tracking-normal hover:bg-inverse-primary hover:text-white shadow-[0_0_16px_rgba(229,25,36,0.35)] transition-all shrink-0 whitespace-nowrap"
+            className="hidden sm:inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs sm:text-body-sm font-bold tracking-normal hover:bg-inverse-primary hover:text-white shadow-[0_0_16px_rgba(229,25,36,0.35)] transition-all shrink-0 whitespace-nowrap group"
           >
-            {quoteTitle}
+            <svg
+              className="w-4 h-4 shrink-0 transition-transform group-hover:scale-105"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="8" height="4" x="8" y="2" rx="1.5" />
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+              <line x1="9" y1="12" x2="15" y2="12" />
+              <line x1="9" y1="16" x2="15" y2="16" />
+            </svg>
+            <span>{quoteTitle}</span>
           </Link>
           <Link
             href={quoteUrl}
@@ -355,7 +410,21 @@ export default function Header() {
             title={quoteTitle}
             className="sm:hidden w-8 h-8 rounded-lg bg-primary-container text-on-primary-container flex items-center justify-center shrink-0 hover:bg-inverse-primary hover:text-white transition-colors shadow-sm"
           >
-            <span className="material-symbols-outlined text-[19px]">request_quote</span>
+            <svg
+              className="w-[18px] h-[18px] shrink-0"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <rect width="8" height="4" x="8" y="2" rx="1.5" />
+              <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+              <line x1="9" y1="12" x2="15" y2="12" />
+              <line x1="9" y1="16" x2="15" y2="16" />
+            </svg>
           </Link>
 
           {/* Dark Mode Toggle */}
@@ -372,6 +441,7 @@ export default function Header() {
 
           {/* Mobile Menu Hamburger */}
           <button
+            ref={hamburgerRef}
             type="button"
             onClick={() => setMobileOpen(!mobileOpen)}
             aria-label={isArabic ? 'القائمة' : 'Menu'}
@@ -387,15 +457,27 @@ export default function Header() {
       {/* Mobile Drawer Backdrop */}
       {mobileOpen && (
         <div
-          className="fixed inset-0 top-16 sm:top-20 bg-black/40 backdrop-blur-sm z-40 transition-opacity duration-300 xl:hidden"
+          role="button"
+          tabIndex={0}
+          aria-label={isArabic ? 'إغلاق القائمة' : 'Close navigation menu'}
+          className="fixed inset-0 top-16 sm:top-20 bg-black/60 backdrop-blur-sm z-40 transition-opacity duration-300 xl:hidden cursor-pointer touch-manipulation"
           onClick={() => setMobileOpen(false)}
-          aria-hidden="true"
+          onTouchEnd={(e) => {
+            e.preventDefault();
+            setMobileOpen(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+              setMobileOpen(false);
+            }
+          }}
         />
       )}
 
       {/* Mobile Drawer Panel */}
       {mobileOpen && (
         <nav
+          ref={mobileNavRef}
           aria-label="Mobile Navigation"
           className="fixed top-16 sm:top-20 inset-x-0 z-50 xl:hidden border-b border-surface-container-high bg-white dark:bg-surface-container-lowest shadow-2xl rounded-b-3xl max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain animate-in slide-in-from-top-2 duration-200"
         >
@@ -407,7 +489,21 @@ export default function Header() {
                 onClick={() => setMobileOpen(false)}
                 className="w-full flex items-center justify-center gap-2.5 py-3.5 px-4 rounded-2xl bg-gradient-to-r from-primary to-primary-container text-white font-bold text-sm shadow-[0_4px_20px_rgba(229,25,36,0.35)] hover:bg-inverse-primary active:scale-[0.98] transition-all"
               >
-                <span className="material-symbols-outlined text-[20px]">request_quote</span>
+                <svg
+                  className="w-5 h-5 shrink-0"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2.2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  aria-hidden="true"
+                >
+                  <rect width="8" height="4" x="8" y="2" rx="1.5" />
+                  <path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2" />
+                  <line x1="9" y1="12" x2="15" y2="12" />
+                  <line x1="9" y1="16" x2="15" y2="16" />
+                </svg>
                 <span>{quoteTitle}</span>
               </Link>
             </div>
