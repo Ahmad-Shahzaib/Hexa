@@ -36,14 +36,9 @@ export default function DistributorContent({ initialSections }: { initialSection
   useEffect(() => {
     if (initialSections && Object.keys(initialSections).length > 0) {
       dispatch(setDistributorSections(initialSections));
+    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
+      dispatch(fetchDistributorSections());
     }
-    dispatch(fetchDistributorSections());
-    dispatch(fetchDistributorHero());
-    dispatch(fetchDistributorShowcase());
-    dispatch(fetchDistributorBenefits());
-    dispatch(fetchDistributorRoadmap());
-    dispatch(fetchDistributorContact());
-    dispatch(fetchDistributorFaq());
   }, [dispatch, initialSections]);
 
   // Fallback defaults

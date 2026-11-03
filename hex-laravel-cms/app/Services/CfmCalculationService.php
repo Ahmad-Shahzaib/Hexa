@@ -5,7 +5,7 @@ namespace App\Services;
 class CfmCalculationService
 {
     /**
-     * Calculate CFM airflow requirement and match corresponding HEX equipment according to SBC 501 / ASHRAE 62.2.
+     * Calculate CFM airflow requirement and match corresponding HEX equipment according to SBC 501.
      *
      * Formula: CFM = (Volume_m3 * 35.3147 * ACH) / 60
      */
@@ -30,7 +30,7 @@ class CfmCalculationService
             'image' => $modelData['image'],
             'store_url' => $modelData['store_url'] ?? null,
             'formula' => 'CFM = L × W × H × (ACH/60) × 35.3147',
-            'code_compliance' => 'SBC 501 APPROVED // ASHRAE 62.2',
+            'code_compliance' => 'SBC 501 APPROVED',
         ];
     }
 

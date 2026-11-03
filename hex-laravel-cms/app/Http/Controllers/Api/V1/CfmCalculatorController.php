@@ -25,7 +25,7 @@ class CfmCalculatorController extends Controller
 
         return response()->json([
             'success' => true,
-            'message' => 'CFM calculated successfully according to SBC 501 / ASHRAE 62.2',
+            'message' => 'CFM calculated successfully according to SBC 501',
             'data' => $result,
         ]);
     }

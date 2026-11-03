@@ -32,7 +32,7 @@ class AdminPanelProvider extends PanelProvider
             ->default()
             ->id('admin')
             ->path('admin')
-            ->login()
+            ->login(\App\Filament\Pages\Auth\Login::class)
             ->profile(\App\Filament\Pages\Auth\EditProfile::class)
             ->brandName(fn () => app()->getLocale() === 'ar' ? 'مصنع هيكسا الصناعي' : 'HEX Industrial KSA')
             ->brandLogo(fn () => asset('assets/hex-logo.png'))
@@ -130,10 +130,6 @@ class AdminPanelProvider extends PanelProvider
                 PanelsRenderHook::USER_MENU_BEFORE,
                 fn () => view('filament.language-switch')
             )
-            ->renderHook(
-                PanelsRenderHook::AUTH_LOGIN_FORM_BEFORE,
-                fn () => view('filament.language-switch')
-            )
             ->discoverResources(in: app_path('Filament/Resources'), for: 'App\\Filament\\Resources')
             ->discoverPages(in: app_path('Filament/Pages'), for: 'App\\Filament\\Pages')
             ->pages([
@@ -141,6 +137,7 @@ class AdminPanelProvider extends PanelProvider
             ])
             ->discoverWidgets(in: app_path('Filament/Widgets'), for: 'App\\Filament\\Widgets')
             ->widgets([
+                \App\Filament\Widgets\CmsDashboardHeroWidget::class,
                 \App\Filament\Widgets\CmsDashboardStatsWidget::class,
                 \App\Filament\Widgets\RecentQuotesTableWidget::class,
             ])

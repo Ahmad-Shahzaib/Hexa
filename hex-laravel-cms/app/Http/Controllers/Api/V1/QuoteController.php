@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api\V1;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Api\V1\StoreQuoteRequest;
 use App\Models\ConsultationQuote;
+use App\Services\LeadNotificationService;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\Log;
 
@@ -46,6 +47,9 @@ class QuoteController extends Controller
 
         // Log notification for engineering/sales dispatch
         Log::info("New HEX Consultation Lead #{$quote->id} received from {$quote->name} ({$quote->phone}) - Sector: {$quote->project_type}");
+
+        // Dispatch email notifications to Admin and Client
+        LeadNotificationService::sendQuoteEmails($quote);
 
         return response()->json([
             'success' => true,

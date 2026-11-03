@@ -49,19 +49,10 @@ export default function EnglishHome({ initialSections }: { initialSections?: Rec
   useEffect(() => {
     if (initialSections && Object.keys(initialSections).length > 0) {
       dispatch(setHomeSections(initialSections));
+    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
+      dispatch(fetchHomeSections());
     }
-    dispatch(fetchHomeSections());
-    dispatch(fetchHeroSection());
-    dispatch(fetchFeaturedProductsSection());
-    dispatch(fetchPillarsSection());
-    dispatch(fetchWaterSystemsSection());
-    dispatch(fetchInternalVentilationSection());
-    dispatch(fetchKitchenHoodsSection());
-    dispatch(fetchRoofFansSection());
-    dispatch(fetchCfmTeaserSection());
-    dispatch(fetchWarrantySealSection());
-    dispatch(fetchConsultationSection());
-  }, [dispatch]);
+  }, [dispatch, initialSections]);
 
   // CFM calculation from Redux for consultation quote submission
   const calculatedCFM = useAppSelector((state) => {
@@ -99,6 +90,7 @@ export default function EnglishHome({ initialSections }: { initialSections?: Rec
   // Form input fields
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
+  const [email, setEmail] = useState('');
   const [projectCity, setProjectCity] = useState('');
   const [projectType, setProjectType] = useState('Private Residential Villa');
   const [notes, setNotes] = useState('');
@@ -1160,7 +1152,21 @@ export default function EnglishHome({ initialSections }: { initialSections?: Rec
       <section className="w-full bg-surface-container-lowest py-14 sm:py-20 md:py-space-xl border-b border-surface-container-high/70 relative" id="cfm-calculator">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-primary/5 rounded-full blur-[160px] pointer-events-none" />
 
-        <div className="max-w-[1440px] mx-auto px-margin relative z-10">
+        <div className="max-w-[1440px] mx-auto px-margin relative z-10 space-y-8 sm:space-y-10">
+          {/* Section Header */}
+          <div className="text-center max-w-3xl mx-auto space-y-3">
+            <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-secondary/15 border border-secondary/30 text-secondary font-label-technical text-xs font-bold uppercase tracking-wider">
+              <span className="material-symbols-outlined text-sm">tune</span>
+              <span>{cfm?.subtitle_en || cfm?.subtitle || 'INTERACTIVE ENGINEERING SIMULATOR // SBC 501'}</span>
+            </div>
+            <h2 className="font-headline-lg text-2xl sm:text-3xl md:text-4xl font-extrabold text-on-surface tracking-tight">
+              {cfm?.title_en || cfm?.title || 'Instant Airflow CFM Sizing & Equipment Simulation'}
+            </h2>
+            <p className="font-body-md text-sm sm:text-base text-tertiary leading-relaxed">
+              {cfm?.content_en || cfm?.content || 'Calculate net room volume (m³) and air changes per hour (ACH) to determine exact CFM and matched HEX certified models.'}
+            </p>
+          </div>
+
           <CfmCalculatorEngine isHome={true} />
         </div>
       </section>
@@ -1251,7 +1257,7 @@ export default function EnglishHome({ initialSections }: { initialSections?: Rec
                       submitHomeConsultation({
                         full_name: fullName,
                         phone: phone,
-                        email: `${phone.replace(/[^0-9]/g, '') || 'client'}@hex-client.com`,
+                        email: email.trim() || undefined,
                         project_city: projectCity,
                         project_type: projectType,
                         notes: notes,
@@ -1264,6 +1270,7 @@ export default function EnglishHome({ initialSections }: { initialSections?: Rec
                   } finally {
                     setFullName('');
                     setPhone('');
+                    setEmail('');
                     setProjectCity('');
                     setProjectType('Private Luxury Villa');
                     setNotes('');
@@ -1334,6 +1341,16 @@ export default function EnglishHome({ initialSections }: { initialSections?: Rec
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-space-sm">
                   <div className="flex flex-col gap-1">
+                    <label className="font-body-sm text-body-sm text-tertiary"><span>Email Address (Optional / To receive quotation copy)</span></label>
+                    <input
+                      type="email"
+                      value={email}
+                      onChange={(e) => setEmail(e.target.value)}
+                      placeholder="name@company.com"
+                      className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
+                    />
+                  </div>
+                  <div className="flex flex-col gap-1">
                     <label className="font-body-sm text-body-sm text-tertiary"><span>Project Location / City</span></label>
                     <input
                       required
@@ -1344,19 +1361,20 @@ export default function EnglishHome({ initialSections }: { initialSections?: Rec
                       className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
                     />
                   </div>
-                  <div className="flex flex-col gap-1">
-                    <label className="font-body-sm text-body-sm text-tertiary"><span>Project Type</span></label>
-                    <select
-                      value={projectType}
-                      onChange={(e) => setProjectType(e.target.value)}
-                      className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
-                    >
-                      <option value="Private Luxury Villa">Private Luxury Villa</option>
-                      <option value="Commercial Complex / Restaurant">Commercial Complex / Restaurant</option>
-                      <option value="Hospitality / Mega Residential">Hospitality / Mega Residential</option>
-                      <option value="Industrial Warehouse / Facility">Industrial Warehouse / Facility</option>
-                    </select>
-                  </div>
+                </div>
+
+                <div className="flex flex-col gap-1">
+                  <label className="font-body-sm text-body-sm text-tertiary"><span>Project Type</span></label>
+                  <select
+                    value={projectType}
+                    onChange={(e) => setProjectType(e.target.value)}
+                    className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
+                  >
+                    <option value="Private Luxury Villa">Private Luxury Villa</option>
+                    <option value="Commercial Complex / Restaurant">Commercial Complex / Restaurant</option>
+                    <option value="Hospitality / Mega Residential">Hospitality / Mega Residential</option>
+                    <option value="Industrial Warehouse / Facility">Industrial Warehouse / Facility</option>
+                  </select>
                 </div>
 
                 <div className="flex flex-col gap-1">

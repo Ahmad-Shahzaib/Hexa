@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import ProjectsContent from '@/components/ProjectsContent';
-import { getProjects } from '@/lib/api';
+import { getProjects, getPageSections } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -17,11 +17,19 @@ export const metadata: Metadata = {
 };
 
 export default async function ProjectsPage() {
-  let initialProjects = [];
-  try {
-    const res: any = await getProjects();
-    initialProjects = res?.data ? JSON.parse(JSON.stringify(res.data)) : [];
-  } catch {}
+  const [projectsRes, sections] = await Promise.all([
+    getProjects().catch(() => null),
+    getPageSections('projects').catch(() => ({})),
+  ]);
 
-  return <ProjectsContent initialProjects={initialProjects} />;
+  const initialProjects = (projectsRes as any)?.data
+    ? JSON.parse(JSON.stringify((projectsRes as any).data))
+    : [];
+
+  return (
+    <ProjectsContent
+      initialProjects={initialProjects}
+      initialSections={sections || {}}
+    />
+  );
 }

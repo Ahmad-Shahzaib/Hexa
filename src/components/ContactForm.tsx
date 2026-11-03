@@ -3,12 +3,14 @@
 import React, { useState, useRef, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
+import { useToast } from '@/context/ToastContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { submitContactInquiry } from '@/redux/pages/contact';
 import { Loader2 } from 'lucide-react';
 
 function ContactFormInner() {
   const { isArabic } = useLanguage();
+  const { showToast } = useToast();
   const dispatch = useAppDispatch();
   const searchParams = useSearchParams();
 
@@ -208,15 +210,27 @@ function ContactFormInner() {
         }
       } catch {}
 
-      // Trigger success confirmation banner
-      setSubmitted(true);
+      // Trigger 3-second toast notification
+      showToast({
+        type: 'success',
+        title: isArabic ? 'تم استلام طلبكم بنجاح' : 'Request Submitted Successfully',
+        message: isArabic
+          ? 'تم استلام بيانات طلبكم وسيتواصل معكم مهندس مختص من HEX خلال 24 ساعة.'
+          : 'Your consultation inquiry has been received. A HEX engineer will contact you within 24 hours.',
+        duration: 3000,
+      });
     } catch (err: any) {
       console.warn('Quote submission notice:', err);
-      setSubmitError(
-        isArabic
-          ? 'حدث خطأ أثناء إرسال الطلب. يرجى التحقق من الاتصال والمحاولة مجدداً.'
-          : 'An error occurred while submitting your request. Please try again.'
-      );
+      const errMsg = isArabic
+        ? 'حدث خطأ أثناء إرسال الطلب. يرجى التحقق من الاتصال والمحاولة مجدداً.'
+        : 'An error occurred while submitting your request. Please try again.';
+      setSubmitError(errMsg);
+      showToast({
+        type: 'error',
+        title: isArabic ? 'تعذر إرسال الطلب' : 'Submission Error',
+        message: errMsg,
+        duration: 3000,
+      });
     } finally {
       setIsSubmitting(false);
     }
@@ -233,37 +247,6 @@ function ContactFormInner() {
       autoComplete="off"
       className="space-y-4 notranslate"
     >
-      {/* Success Notification Banner */}
-      {submitted && (
-        <div className="p-4 sm:p-5 rounded-2xl bg-emerald-500/10 dark:bg-emerald-950/30 border border-emerald-500/30 flex items-start justify-between gap-3 animate-in fade-in slide-in-from-top-2 duration-300">
-          <div className="flex items-start gap-3 min-w-0">
-            <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-600 dark:text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
-              <span className="material-symbols-outlined text-2xl">check_circle</span>
-            </div>
-            <div className="space-y-1">
-              <h4 className="font-headline-sm text-sm sm:text-base font-bold text-emerald-800 dark:text-emerald-200">
-                <span>{isArabic ? 'تم استلام طلبكم بنجاح!' : 'Your Request Has Been Submitted Successfully!'}</span>
-              </h4>
-              <p className="font-body-sm text-xs sm:text-sm text-emerald-700/90 dark:text-emerald-300/80 leading-relaxed">
-                <span>
-                  {isArabic
-                    ? 'تم إرسال البيانات وتفريغ النموذج. سيتواصل معكم مهندس مختص من HEX خلال 24 ساعة لتقديم عروض الأسعار والدراسة الهندسية المعتمدة.'
-                    : 'The form has been cleared. A specialized HEX MEP engineer will contact you within 24 hours with certified project calculations and official quotation.'}
-                </span>
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={() => setSubmitted(false)}
-            className="p-1 rounded-lg text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/15 transition-colors shrink-0 cursor-pointer"
-            aria-label="Dismiss"
-          >
-            <span className="material-symbols-outlined text-lg">close</span>
-          </button>
-        </div>
-      )}
-
       {/* Target Project / Product Reference Badge */}
       {activeReference && (
         <div className="p-3 sm:p-3.5 rounded-xl bg-primary/10 border border-primary/25 flex items-center justify-between gap-3 text-sm animate-in fade-in duration-200">

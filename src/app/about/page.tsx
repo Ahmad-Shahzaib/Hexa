@@ -1,5 +1,8 @@
 import type { Metadata } from 'next';
 import AboutContent from '@/components/AboutContent';
+import { getPageSections } from '@/lib/api';
+
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: 'حول HEX للصناعات الدولية | About HEX Industrial KSA',
@@ -13,6 +16,7 @@ export const metadata: Metadata = {
   },
 };
 
-export default function AboutPage() {
-  return <AboutContent />;
+export default async function AboutPage() {
+  const sections = await getPageSections('about');
+  return <AboutContent initialSections={sections} />;
 }

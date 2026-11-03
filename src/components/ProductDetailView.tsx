@@ -464,7 +464,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
 
               {/* Gallery Thumbnails (Images + Videos if given) */}
               {mediaItems.length > 1 && (
-                <div className="flex items-center gap-3 overflow-x-auto no-scrollbar py-1">
+                <div className="flex items-center gap-3 overflow-x-auto no-scrollbar px-3.5 py-2.5" suppressHydrationWarning>
                   {mediaItems.map((item, idx) => {
                     const isCurrent = activeMediaIndex === idx;
 
@@ -477,7 +477,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                           aria-label={`View photo ${idx + 1}`}
                           className={`relative w-20 h-20 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-surface-container-high ${
                             isCurrent
-                              ? 'border-primary ring-2 ring-primary/40 scale-105 shadow-md'
+                              ? 'border-primary ring-2 ring-primary/40 scale-105 shadow-md z-10'
                               : 'border-surface-container-high hover:border-tertiary opacity-70 hover:opacity-100'
                           }`}
                         >
@@ -486,7 +486,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                             alt={`${title} thumbnail ${idx + 1}`}
                             fill
                             sizes="80px"
-                            className="object-cover"
+                            className="object-cover rounded-[10px]"
                           />
                         </button>
                       );
@@ -502,7 +502,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                         title={isArabic ? item.titleAr || item.title : item.title}
                         className={`relative w-20 h-20 shrink-0 rounded-xl overflow-hidden border-2 transition-all cursor-pointer bg-surface-container-high group ${
                           isCurrent
-                            ? 'border-primary ring-2 ring-primary/40 scale-105 shadow-md'
+                            ? 'border-primary ring-2 ring-primary/40 scale-105 shadow-md z-10'
                             : 'border-surface-container-high hover:border-primary/60 opacity-85 hover:opacity-100'
                         }`}
                       >
@@ -512,7 +512,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                           alt={item.title}
                           fill
                           sizes="80px"
-                          className="object-cover opacity-60 group-hover:scale-105 transition-transform duration-300"
+                          className="object-cover rounded-[10px] opacity-60 group-hover:scale-105 transition-transform duration-300"
                         />
                         <div className="absolute inset-0 bg-black/40 group-hover:bg-black/25 transition-colors" />
 

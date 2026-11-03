@@ -67,9 +67,9 @@ class SettingSeeder extends Seeder
                     ],
                     'contact_info' => [
                         'phone' => '+966 13 800 0000',
-                        'email' => 'engineering@hex-sa.com',
-                        'address_ar' => 'الدمام، طريق الملك فهد، المدينة الصناعية الثانية، المملكة العربية السعودية',
-                        'address_en' => 'King Fahd Road, 2nd Industrial City, Dammam, Saudi Arabia',
+                        'email' => 'info@hex.sa',
+                        'address_ar' => 'شارع سلمة بن كحيل، حي الشعلة، الدمام، المملكة العربية السعودية',
+                        'address_en' => 'Salma bin Kuhail St, Al-Shu’lah District, Dammam, Kingdom of Saudi Arabia',
                         'working_hours_ar' => 'الأحد - الخميس: 8:00 ص - 6:00 م',
                         'working_hours_en' => 'Sun - Thu: 8:00 AM - 6:00 PM',
                     ],
@@ -87,7 +87,7 @@ class SettingSeeder extends Seeder
             [
                 'key' => 'site_contact_email',
                 'group' => 'contact',
-                'value' => 'engineering@hex-sa.com',
+                'value' => 'info@hex.sa',
             ],
             [
                 'key' => 'warranty_policy',

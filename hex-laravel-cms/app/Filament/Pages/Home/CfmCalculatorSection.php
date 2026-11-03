@@ -56,7 +56,7 @@ class CfmCalculatorSection extends Page implements HasForms
                     'en' => 'INTERACTIVE ENGINEERING SIMULATOR',
                 ],
                 'content' => [
-                    'ar' => 'احسب حجم المساحة (م³)، واختر نوع المنشأة للحصول على سعة السحب المطلوبة والموديل المطابق فورياً وفق معايير ASHRAE وكود البناء السعودي.',
+                    'ar' => 'احسب حجم المساحة (م³)، واختر نوع المنشأة للحصول على سعة السحب المطلوبة والموديل المطابق فورياً وفق كود البناء السعودي SBC 501.',
                     'en' => 'Calculate net room volume and air changes per hour (ACH) to determine exact CFM and matched HEX equipment.',
                 ],
                 'media_url' => '/assets/calculator-preview.webp',

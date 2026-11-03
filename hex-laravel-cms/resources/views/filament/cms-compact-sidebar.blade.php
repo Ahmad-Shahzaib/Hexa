@@ -1,10 +1,25 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="{{ asset('css/filament-custom.css') }}?v={{ file_exists(public_path('css/filament-custom.css')) ? filemtime(public_path('css/filament-custom.css')) : time() }}">
 
 <style>
     body, html {
         font-family: 'Plus Jakarta Sans', 'IBM Plex Sans Arabic', -apple-system, BlinkMacSystemFont, sans-serif !important;
+    }
+
+    /* Global Dark Mode Page Canvas & Body Background */
+    html.dark,
+    html.dark body,
+    html.dark body.fi-body,
+    .dark body.fi-body {
+        background-color: #090a0f !important;
+        background: radial-gradient(ellipse at 94% 5%, rgba(229, 25, 36, 0.08), transparent 34rem), linear-gradient(135deg, #090a0e 0%, #0d0f14 48%, #0a0b0f 100%) !important;
+        color: #f8fafc !important;
+    }
+    html.dark .fi-header-heading,
+    .dark .fi-header-heading {
+        color: #ffffff !important;
     }
 
     /* Compact CMS Sidebar Item Spacing when Dropdowns are Closed */

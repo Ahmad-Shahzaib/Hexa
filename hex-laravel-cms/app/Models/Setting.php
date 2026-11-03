@@ -38,4 +38,16 @@ class Setting extends Model
             ['value' => $value, 'group' => $group]
         );
     }
+
+    protected static function booted(): void
+    {
+        $flushCache = function () {
+            \Illuminate\Support\Facades\Cache::forget('api_site_settings');
+            \Illuminate\Support\Facades\Cache::forget('api_nav_header');
+            \Illuminate\Support\Facades\Cache::forget('api_nav_footer');
+        };
+
+        static::saved($flushCache);
+        static::deleted($flushCache);
+    }
 }

@@ -51,7 +51,7 @@ class GlobalContactPage extends Page implements HasForms
             ?: ($navbar['action_buttons']['phone_pill']['number'] ?? $footer['contact_info']['phone'] ?? '+966 13 800 0000');
 
         $email = Setting::get('site_contact_email')
-            ?: ($footer['contact_info']['email'] ?? 'engineering@hex-sa.com');
+            ?: ($footer['contact_info']['email'] ?? 'info@hex.sa');
 
         $whatsapp = Setting::get('site_contact_whatsapp')
             ?: ($footer['contact_info']['whatsapp'] ?? '+966 55 555 5555');
@@ -61,10 +61,10 @@ class GlobalContactPage extends Page implements HasForms
         $labelEn = Setting::get('site_contact_label_en', 'Call Support');
 
         $addressAr = Setting::get('site_contact_address_ar')
-            ?: ($footer['contact_info']['address_ar'] ?? 'الدمام، طريق الملك فهد، المدينة الصناعية الثانية، المملكة العربية السعودية');
+            ?: ($footer['contact_info']['address_ar'] ?? 'شارع سلمة بن كحيل، حي الشعلة، الدمام، المملكة العربية السعودية');
 
         $addressEn = Setting::get('site_contact_address_en')
-            ?: ($footer['contact_info']['address_en'] ?? 'King Fahd Road, 2nd Industrial City, Dammam, Saudi Arabia');
+            ?: ($footer['contact_info']['address_en'] ?? 'Salma bin Kuhail St, Al-Shu’lah District, Dammam, Kingdom of Saudi Arabia');
 
         $hoursAr = Setting::get('site_contact_hours_ar')
             ?: ($footer['contact_info']['working_hours_ar'] ?? 'الأحد - الخميس: 8:00 ص - 6:00 م');
@@ -136,7 +136,7 @@ class GlobalContactPage extends Page implements HasForms
                                 TextInput::make('email')
                                     ->label($isAr ? 'البريد الإلكتروني الرئيسي الموحد (Official Email)' : 'Primary Official Email')
                                     ->email()
-                                    ->placeholder('engineering@hex-sa.com')
+                                    ->placeholder('info@hex.sa')
                                     ->required(),
 
                                 TextInput::make('sales_email')
@@ -277,5 +277,7 @@ class GlobalContactPage extends Page implements HasForms
                 : 'Site-wide contact information updated successfully across the entire site!')
             ->success()
             ->send();
+
+        $this->dispatch('section-saved');
     }
 }

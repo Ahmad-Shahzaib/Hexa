@@ -684,7 +684,7 @@ class PageSectionResource extends Resource
                             ->schema([
                                 Forms\Components\TextInput::make('calculator_hero_tag')
                                     ->label('وسم المعيار القياسي (Standards Tag)')
-                                    ->placeholder('SBC 501 & ASHRAE STANDARDS'),
+                                    ->placeholder('SAUDI BUILDING CODE SBC 501'),
                                 Forms\Components\Repeater::make('calculator_hero_metrics')
                                     ->label('شارات المعايير والدقة (Hero Metrics)')
                                     ->schema([
@@ -695,7 +695,7 @@ class PageSectionResource extends Resource
                                                 ->required(),
                                             Forms\Components\TextInput::make('sub')
                                                 ->label('الوصف التوضيحي (Subtitle)')
-                                                ->placeholder('ASHRAE 62.1/62.2, SBC 501 Mechanical')
+                                                ->placeholder('SBC 501 Mechanical, Certified Calculation')
                                                 ->required(),
                                         ]),
                                         Forms\Components\Grid::make(2)->schema([
@@ -731,9 +731,79 @@ class PageSectionResource extends Resource
                                         ->default('CFM = L × W × H × (ACH/60) × 35.3147'),
                                     Forms\Components\TextInput::make('calculator_compliance_label')
                                         ->label('كود الاعتماد الهندسي (Compliance Standard)')
-                                        ->placeholder('SBC 501 APPROVED // ASHRAE 62.2')
-                                        ->default('SBC 501 APPROVED // ASHRAE 62.2'),
+                                        ->placeholder('SBC 501 APPROVED')
+                                        ->default('SBC 501 APPROVED'),
                                 ]),
+
+                                Forms\Components\Repeater::make('calculator_products')
+                                    ->label('موديلات المراوح ونطاقات السحب وروابط المتجر (Fan Models, CFM Ranges & Store URLs)')
+                                    ->schema([
+                                        Forms\Components\Grid::make(3)->schema([
+                                            Forms\Components\TextInput::make('name')
+                                                ->label('رمز الموديل (Model Code)')
+                                                ->placeholder('AHS90')
+                                                ->required(),
+                                            Forms\Components\TextInput::make('min')
+                                                ->label('الحد الأدنى للسحب (Min CFM)')
+                                                ->numeric()
+                                                ->default(0)
+                                                ->required(),
+                                            Forms\Components\TextInput::make('max')
+                                                ->label('الحد الأقصى للسحب (Max CFM)')
+                                                ->numeric()
+                                                ->required(),
+                                        ]),
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\TextInput::make('nameAr')
+                                                ->label('اسم الموديل بالعربية (Arabic Name)')
+                                                ->required(),
+                                            Forms\Components\TextInput::make('nameEn')
+                                                ->label('اسم الموديل بالإنجليزية (English Name)')
+                                                ->required(),
+                                        ]),
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\TextInput::make('capacityTextAr')
+                                                ->label('وصف سعة السحب بالعربية')
+                                                ->placeholder('قدرة سحب حتى 100 CFM'),
+                                            Forms\Components\TextInput::make('capacityTextEn')
+                                                ->label('Capacity Description (English)')
+                                                ->placeholder('Extraction capacity up to 100 CFM'),
+                                        ]),
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\TextInput::make('noiseAr')
+                                                ->label('مستوى الصوت بالعربية')
+                                                ->placeholder('مستوى صوت منخفض فائق الهدوء < 20 dB'),
+                                            Forms\Components\TextInput::make('noiseEn')
+                                                ->label('Noise Level (English)')
+                                                ->placeholder('Ultra-silent whisper operation < 20 dB'),
+                                        ]),
+                                        Forms\Components\Grid::make(3)->schema([
+                                            Forms\Components\TextInput::make('storeUrl')
+                                                ->label('رابط المنتج في متجر الحلفاء (alhulafa.com Store URL)')
+                                                ->url()
+                                                ->placeholder('https://alhulafa.com/ar/qQVXDmV')
+                                                ->columnSpan(2),
+                                            Forms\Components\TextInput::make('productSlug')
+                                                ->label('معرّف المنتج بالموقع (Product Slug)')
+                                                ->placeholder('hexfan-ceiling-fans')
+                                                ->default('hexfan-ceiling-fans'),
+                                        ]),
+                                        Forms\Components\Grid::make(2)->schema([
+                                            Forms\Components\TextInput::make('descriptionAr')
+                                                ->label('وصف الاستخدام بالعربية')
+                                                ->placeholder('خيار مثالي لدورات المياه الصغيرة والمتوسطة.'),
+                                            Forms\Components\TextInput::make('descriptionEn')
+                                                ->label('Usage Description (English)')
+                                                ->placeholder('Ideal for powder rooms and compact bathrooms.'),
+                                        ]),
+                                        Forms\Components\TextInput::make('image')
+                                            ->label('مسار صورة المنتج (Image Path)')
+                                            ->default('/assets/ventilation.webp'),
+                                    ])
+                                    ->collapsible()
+                                    ->itemLabel(fn (array $state): ?string => ($state['name'] ?? 'Model') . ' (' . ($state['min'] ?? '0') . ' - ' . ($state['max'] ?? '0') . ' CFM) - ' . ($state['storeUrl'] ?? ''))
+                                    ->columns(1)
+                                    ->columnSpanFull(),
 
                                 Forms\Components\Repeater::make('calculator_presets')
                                     ->label('النماذج السريعة الجاهزة (Quick Sizing Presets)')
@@ -1034,16 +1104,16 @@ class PageSectionResource extends Resource
                                         Forms\Components\Grid::make(2)->schema([
                                             Forms\Components\Textarea::make('value_ar')
                                                 ->label('القيمة أو العنوان بالعربية')
-                                                ->placeholder('الدمام، طريق الملك فهد أو +966 13 800 0000')
+                                                ->placeholder('شارع سلمة بن كحيل، حي الشعلة، الدمام أو info@hex.sa')
                                                 ->rows(2),
                                             Forms\Components\Textarea::make('value_en')
                                                 ->label('Value or Address in English')
-                                                ->placeholder('Dammam, King Fahd Road or +966 13 800 0000')
+                                                ->placeholder('Salma bin Kuhail St, Al-Shu’lah District, Dammam or info@hex.sa')
                                                 ->rows(2),
                                         ]),
                                         Forms\Components\TextInput::make('value')
                                             ->label('القيمة الموحدة للاتصال المباشر (Phone / Email / Value)')
-                                            ->placeholder('+966 13 800 0000 أو engineering@hex-sa.com')
+                                            ->placeholder('+966 13 800 0000 أو info@hex.sa')
                                             ->helperText('يُستخدم للروابط السريعة tel: أو mailto:'),
                                     ])
                                     ->collapsible()
@@ -1285,6 +1355,8 @@ class PageSectionResource extends Resource
                         Forms\Components\Section::make(__('Section Metadata & Custom Attributes (JSON)'))
                             ->description(__('Additional custom parameters and key-value mapping'))
                             ->collapsed()
+                            ->visible(fn (Forms\Get $get): bool => collect($get('meta') ?? [])
+                                ->every(fn ($value): bool => is_scalar($value) || is_null($value)))
                             ->schema([
                                 Forms\Components\KeyValue::make('meta')
                                     ->label(__('Key-Value Attributes'))

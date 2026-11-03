@@ -173,7 +173,8 @@ class ConsultationQuoteResource extends Resource
                     ->boolean()
                     ->trueIcon('heroicon-o-paper-clip')
                     ->falseIcon('heroicon-o-minus')
-                    ->color(fn ($state) => $state ? 'success' : 'gray'),
+                    ->color(fn ($state) => $state ? 'success' : 'gray')
+                    ->toggleable(isToggledHiddenByDefault: true),
 
                 Tables\Columns\TextColumn::make('project_type')
                     ->label(__('Sector'))

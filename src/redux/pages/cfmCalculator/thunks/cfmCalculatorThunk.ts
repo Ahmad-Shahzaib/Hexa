@@ -18,7 +18,7 @@ export const fetchCfmSections = createAsyncThunk<
 });
 
 /**
- * Thunk to calculate required CFM via the SBC 501 / ASHRAE 62.2 backend calculator API.
+ * Thunk to calculate required CFM via the SBC 501 Mechanical Code backend calculator API.
  */
 export const calculateCfmAirflow = createAsyncThunk<
   any,

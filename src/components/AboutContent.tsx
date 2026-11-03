@@ -9,6 +9,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import {
   fetchAboutSections,
+  setAboutSections,
   fetchAboutHero,
   fetchAboutMission,
   fetchAboutValues,
@@ -17,7 +18,7 @@ import {
   fetchAboutCta,
 } from '@/redux/pages/about';
 
-export default function AboutContent() {
+export default function AboutContent({ initialSections }: { initialSections?: Record<string, any> } = {}) {
   const { isArabic } = useLanguage();
   const dispatch = useAppDispatch();
   const [activeTab, setActiveTab] = useState<'mep' | 'climate' | 'warranty'>('mep');
@@ -25,23 +26,21 @@ export default function AboutContent() {
   // Redux bulk sections
   const reduxSections = useAppSelector((state) => state.about.sections);
 
-  // Redux dedicated section selectors with fallback to bulk sections
-  const heroSec = useAppSelector((state) => state.aboutHero.data) || reduxSections['about_hero'];
-  const missionSec = useAppSelector((state) => state.aboutMission.data) || reduxSections['about_mission_vision'];
-  const valuesSec = useAppSelector((state) => state.aboutValues.data) || reduxSections['about_values_standards'];
-  const pillarsSec = useAppSelector((state) => state.aboutPillars.data) || reduxSections['about_pillars'];
-  const manufacturingSec = useAppSelector((state) => state.aboutManufacturing.data) || reduxSections['about_manufacturing'];
-  const ctaSec = useAppSelector((state) => state.aboutCta.data) || reduxSections['about_cta'];
+  // Redux dedicated section selectors with fallback to bulk sections and server initialSections
+  const heroSec = useAppSelector((state) => state.aboutHero.data) || reduxSections['about_hero'] || initialSections?.['about_hero'];
+  const missionSec = useAppSelector((state) => state.aboutMission.data) || reduxSections['about_mission_vision'] || initialSections?.['about_mission_vision'];
+  const valuesSec = useAppSelector((state) => state.aboutValues.data) || reduxSections['about_values_standards'] || initialSections?.['about_values_standards'];
+  const pillarsSec = useAppSelector((state) => state.aboutPillars.data) || reduxSections['about_pillars'] || initialSections?.['about_pillars'];
+  const manufacturingSec = useAppSelector((state) => state.aboutManufacturing.data) || reduxSections['about_manufacturing'] || initialSections?.['about_manufacturing'];
+  const ctaSec = useAppSelector((state) => state.aboutCta.data) || reduxSections['about_cta'] || initialSections?.['about_cta'];
 
   useEffect(() => {
-    dispatch(fetchAboutSections());
-    dispatch(fetchAboutHero());
-    dispatch(fetchAboutMission());
-    dispatch(fetchAboutValues());
-    dispatch(fetchAboutPillars());
-    dispatch(fetchAboutManufacturing());
-    dispatch(fetchAboutCta());
-  }, [dispatch]);
+    if (initialSections && Object.keys(initialSections).length > 0) {
+      dispatch(setAboutSections(initialSections));
+    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
+      dispatch(fetchAboutSections());
+    }
+  }, [dispatch, initialSections]);
 
   // Default Stats fallback
   const defaultStats = [

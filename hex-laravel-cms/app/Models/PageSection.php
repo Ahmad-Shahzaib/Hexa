@@ -97,4 +97,17 @@ class PageSection extends Model
     {
         return $query->where('is_active', true)->orderBy('sort_order', 'asc');
     }
+
+    protected static function booted(): void
+    {
+        $flushCache = function ($section) {
+            \Illuminate\Support\Facades\Cache::forget("api_page_sections_{$section->page}");
+            \Illuminate\Support\Facades\Cache::forget("api_page_sections_" . str_replace('-', '_', $section->page));
+            \Illuminate\Support\Facades\Cache::forget("api_page_sections_" . str_replace('_', '-', $section->page));
+            \Illuminate\Support\Facades\Cache::forget("api_section_key_{$section->section_key}");
+        };
+
+        static::saved($flushCache);
+        static::deleted($flushCache);
+    }
 }

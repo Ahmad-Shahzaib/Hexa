@@ -99,7 +99,7 @@ class HeroSection extends Page implements HasForms
             // Hero Background Visual & Video Options
             'hero_bg_mode' => $meta['bg_mode'] ?? 'video',
             'hero_video_url' => $meta['video_url'] ?? '/assets/videos/hex-facility-modern.mp4',
-            'hero_poster_url' => ($meta['poster_url'] && !str_contains($meta['poster_url'], 'hex-facility-reference')) ? $meta['poster_url'] : '',
+            'hero_poster_url' => (!empty($meta['poster_url']) && !str_contains((string) $meta['poster_url'], 'hex-facility-reference')) ? $meta['poster_url'] : '',
             'hero_video_autoplay' => $meta['autoplay'] ?? true,
             'hero_video_loop' => $meta['loop'] ?? true,
             'hero_video_muted' => $meta['muted'] ?? true,

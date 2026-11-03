@@ -7,6 +7,7 @@ import LazyImage from '@/components/LazyImage';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDimensions, calculateCfmAirflow } from '@/redux/pages/cfmCalculator';
+import { fetchCfmEngine } from '@/redux/pages/cfmCalculator/thunks/cfmEngineThunk';
 import { Loader2 } from 'lucide-react';
 import { submitQuote } from '@/lib/api';
 
@@ -39,8 +40,8 @@ export const CFM_PRODUCTS: CfmProductModel[] = [
     max: 100,
     capacityTextAr: 'قدرة سحب حتى 100 CFM',
     capacityTextEn: 'Extraction capacity up to 100 CFM',
-    noiseAr: 'مستوى صوت منخفض فائق الهدوء < 20 dB',
-    noiseEn: 'Ultra-silent whisper operation < 20 dB',
+    noiseAr: 'مستوى صوت منخفض فائق الهدوء',
+    noiseEn: 'Ultra-silent quiet operation',
     image: '/assets/ventilation.webp',
     productSlug: 'hexfan-ceiling-fans',
     storeUrl: 'https://alhulafa.com/ar/qQVXDmV',
@@ -55,8 +56,8 @@ export const CFM_PRODUCTS: CfmProductModel[] = [
     max: 140,
     capacityTextAr: 'قدرة سحب من 101 إلى 140 CFM',
     capacityTextEn: 'Extraction capacity 101 - 140 CFM',
-    noiseAr: 'عزل صوتي متطور < 24 dB • الأكثر طلباً',
-    noiseEn: 'Acoustic attenuation < 24 dB • Best seller',
+    noiseAr: 'عزل صوتي متطور • الأكثر طلباً',
+    noiseEn: 'Acoustic attenuation • Best seller',
     image: '/assets/ventilation.webp',
     productSlug: 'hexfan-ceiling-fans',
     storeUrl: 'https://alhulafa.com/ar/qQVXDmV',
@@ -71,8 +72,8 @@ export const CFM_PRODUCTS: CfmProductModel[] = [
     max: 200,
     capacityTextAr: 'قدرة سحب من 141 إلى 200 CFM',
     capacityTextEn: 'Extraction capacity 141 - 200 CFM',
-    noiseAr: 'سحب مستمر مع كتم صوتي < 26 dB',
-    noiseEn: 'Continuous flow with acoustic damping < 26 dB',
+    noiseAr: 'سحب مستمر مع كتم صوتي متقدم',
+    noiseEn: 'Continuous flow with acoustic damping',
     image: '/assets/ventilation.webp',
     productSlug: 'hexfan-ceiling-fans',
     storeUrl: 'https://alhulafa.com/ar/qQVXDmV',
@@ -158,30 +159,65 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
   const displayCFM = useMemo(() => Math.max(1, Math.round(exactCFM)), [exactCFM]);
   const displacementM3H = useMemo(() => Math.round(exactCFM * 1.699), [exactCFM]);
 
-  // Determine appropriate product model based on calculation result ranges
-  const suitableProducts = useMemo(() => {
-    return CFM_PRODUCTS.filter((p) => displayCFM >= p.min && displayCFM <= p.max);
-  }, [displayCFM]);
+  // Active Products List: Derived dynamically from CMS (PageSection: calculator_engine_config -> meta.products)
+  // with fallback to hardcoded CFM_PRODUCTS defaults.
+  const activeProducts: CfmProductModel[] = useMemo(() => {
+    const cmsProducts = engineSec?.meta?.products;
+    if (Array.isArray(cmsProducts) && cmsProducts.length > 0) {
+      return cmsProducts
+        .map((p: any) => ({
+          name: String(p.name || ''),
+          nameAr: String(p.nameAr || p.name || ''),
+          nameEn: String(p.nameEn || p.name || ''),
+          min: Number(p.min ?? 0),
+          max: Number(p.max ?? 100),
+          capacityTextAr: String(p.capacityTextAr || `قدرة سحب حتى ${p.max} CFM`),
+          capacityTextEn: String(p.capacityTextEn || `Extraction capacity up to ${p.max} CFM`),
+          noiseAr: String(p.noiseAr || ''),
+          noiseEn: String(p.noiseEn || ''),
+          image: String(p.image || '/assets/ventilation.webp'),
+          productSlug: String(p.productSlug || 'hexfan-ceiling-fans'),
+          storeUrl: String(p.storeUrl || 'https://alhulafa.com/ar/qQVXDmV'),
+          descriptionAr: String(p.descriptionAr || ''),
+          descriptionEn: String(p.descriptionEn || ''),
+        }))
+        .sort((a: CfmProductModel, b: CfmProductModel) => a.max - b.max);
+    }
+    return CFM_PRODUCTS;
+  }, [engineSec]);
 
-  // Primary recommended model
+  // Maximum single-unit supported CFM across all models (e.g. 1500 CFM for Tornado 1300)
+  const maxSupportedCfm = useMemo(() => {
+    return activeProducts.reduce((max, p) => Math.max(max, p.max), 1500);
+  }, [activeProducts]);
+
+  // Check if calculated CFM is strictly outside all standard single-unit model ranges (> maxSupportedCfm)
+  const isOutsideAllRanges = useMemo(() => {
+    return displayCFM > maxSupportedCfm;
+  }, [displayCFM, maxSupportedCfm]);
+
+  // Determine all appropriate product models whose range covers the calculated CFM
+  const suitableProducts: CfmProductModel[] = useMemo(() => {
+    return activeProducts.filter((p) => p.max >= displayCFM);
+  }, [activeProducts, displayCFM]);
+
+  // Primary recommended model (closest match, or largest model when outside all ranges)
   const primaryModel: CfmProductModel = useMemo(() => {
     if (suitableProducts.length > 0) {
       return suitableProducts[0];
     }
-    if (displayCFM > 1500) {
-      return CFM_PRODUCTS[CFM_PRODUCTS.length - 1]; // HEX TORNADO 1300
-    }
-    return CFM_PRODUCTS[0]; // AHS90
-  }, [suitableProducts, displayCFM]);
+    return activeProducts[activeProducts.length - 1] || CFM_PRODUCTS[CFM_PRODUCTS.length - 1];
+  }, [suitableProducts, activeProducts]);
 
   // If CFM exceeds the single maximum capacity of Tornado 1300 (1500 CFM)
   const multipleUnitsCount = useMemo(() => {
-    return displayCFM > 1500 ? Math.ceil(displayCFM / 1300) : 1;
-  }, [displayCFM]);
+    return displayCFM > maxSupportedCfm ? Math.ceil(displayCFM / 1300) : 1;
+  }, [displayCFM, maxSupportedCfm]);
 
   // Quotation Request Modal State & Form Fields
   const [mounted, setMounted] = useState(false);
   const [isQuoteModalOpen, setIsQuoteModalOpen] = useState(false);
+  const [selectedQuoteModel, setSelectedQuoteModel] = useState<CfmProductModel | null>(null);
   const [quoteName, setQuoteName] = useState('');
   const [quotePhone, setQuotePhone] = useState('');
   const [quoteEmail, setQuoteEmail] = useState('');
@@ -192,9 +228,15 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
   const [quoteSubmissionSuccess, setQuoteSubmissionSuccess] = useState<{ id?: number; message?: string } | null>(null);
   const [quoteError, setQuoteError] = useState<string | null>(null);
 
+  // Currently active model in quotation modal (defaults to closest match primaryModel)
+  const activeQuoteModel: CfmProductModel = selectedQuoteModel || primaryModel;
+
   useEffect(() => {
     setMounted(true);
-  }, []);
+    if (!engineSec) {
+      dispatch(fetchCfmEngine());
+    }
+  }, [engineSec, dispatch]);
 
   // Lock body scroll and handle Escape key when modal is open
   useEffect(() => {
@@ -273,8 +315,9 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
     }, 1000);
   };
 
-  // Open Quotation Request Modal
-  const handleOpenQuoteModal = () => {
+  // Open Quotation Request Modal for a specific model (or default to primaryModel)
+  const handleOpenQuoteModal = (model?: CfmProductModel) => {
+    setSelectedQuoteModel(model || primaryModel);
     setQuoteError(null);
     setQuoteSubmissionSuccess(null);
     setIsQuoteModalOpen(true);
@@ -288,19 +331,26 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
       return;
     }
 
+    const targetModel = selectedQuoteModel || primaryModel;
     setIsSubmittingQuote(true);
     setQuoteError(null);
 
     try {
       const summaryMessage = [
         `[طلب عرض سعر معتمد عبر حاسبة تدفق الهواء CFM]`,
-        `الموديل المرشح: ${primaryModel.name} (${primaryModel.nameAr})`,
-        `سعة السحب المحسوبة: ${displayCFM} CFM (ما يعادل ${displacementM3H} م³/ساعة)`,
+        `الموديل المختار: ${targetModel.name} (${targetModel.nameAr})`,
+        `سعة السحب المحسوبة للمساحة: ${displayCFM} CFM (ما يعادل ${displacementM3H} م³/ساعة)`,
+        `نطاق الموديل: من ${targetModel.min} إلى ${targetModel.max} CFM`,
         `أبعاد المساحة: الطول ${length}م × العرض ${width}م × الارتفاع ${height}م`,
         `الحجم الكلي: ${volumeM3.toFixed(2)} م³ (${Math.round(volumeCuFt)} قدم³)`,
         `معدل التجديد: ${airChanges} دورة في الساعة (ACH)`,
         `صيغة الحساب: L × W × H × (ACH/60) × 35.3147 = ${displayCFM} CFM`,
-        multipleUnitsCount > 1 ? `عدد الوحدات المقترحة: ${multipleUnitsCount} وحدة` : '',
+        multipleUnitsCount > 1
+          ? `عدد الوحدات المقترحة: ${multipleUnitsCount} وحدات (${targetModel.name})`
+          : '',
+        isOutsideAllRanges
+          ? `[تنبيه هندسي]: السعة المطلوبة (${displayCFM} CFM) تتجاوز نطاق الموديل الفردي القياسي وتتطلب دراسة لمخططات الدكت أو توزيع عدة وحدات`
+          : '',
         quoteNotes ? `ملاحظات العميل: ${quoteNotes}` : '',
       ]
         .filter(Boolean)
@@ -312,7 +362,7 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
         email: quoteEmail.trim() || undefined,
         city: quoteCity,
         project_type: quoteProjectType,
-        suggested_model: primaryModel.name,
+        suggested_model: targetModel.name,
         calculated_cfm: displayCFM,
         source: 'cfm_calculator',
         message: summaryMessage,
@@ -411,13 +461,13 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
               <p style={{ fontSize: '10pt', color: '#334155', fontWeight: 'bold', margin: '4px 0 0 0' }}>
                 {isArabic
                   ? 'شهادة حساب وتوصيف سعة تدفق الهواء وفق كود البناء السعودي (SBC 501)'
-                  : 'Certified Airflow & Mechanical Ventilation Sizing Report (SBC 501 & ASHRAE)'}
+                  : 'Certified Airflow & Mechanical Ventilation Sizing Report (Saudi Building Code SBC 501)'}
               </p>
             </div>
             <div style={{ textAlign: isArabic ? 'left' : 'right', fontSize: '9pt', color: '#64748b', lineHeight: '1.4' }}>
               <div><strong>{isArabic ? 'رقم التقرير:' : 'Ref ID:'}</strong> {reportId}</div>
               <div><strong>{isArabic ? 'تاريخ الحساب:' : 'Date:'}</strong> {currentDate}</div>
-              <div><strong>{isArabic ? 'المعيار المعتمد:' : 'Standard:'}</strong> SBC 501 / ASHRAE 62.2</div>
+              <div><strong>{isArabic ? 'المعيار المعتمد:' : 'Standard:'}</strong> {isArabic ? 'كود البناء السعودي SBC 501 الميكانيكي' : 'Saudi Building Code SBC 501 Mechanical'}</div>
             </div>
           </div>
         </div>
@@ -549,8 +599,16 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
           <tbody>
             {suitableProducts.length > 0 ? (
               suitableProducts.map((p, idx) => (
-                <tr key={idx} style={{ borderBottom: '1px solid #e2e8f0' }}>
-                  <td style={{ padding: '7px', fontWeight: 'bold', color: '#BD1515' }}>{p.name}</td>
+                <tr
+                  key={idx}
+                  style={{
+                    borderBottom: '1px solid #e2e8f0',
+                    background: idx === 0 ? '#f0fdf4' : 'transparent',
+                  }}
+                >
+                  <td style={{ padding: '7px', fontWeight: 'bold', color: '#BD1515' }}>
+                    {p.name} {idx === 0 ? (isArabic ? '★ (الأنسب هندسياً)' : '★ (Recommended Match)') : ''}
+                  </td>
                   <td style={{ padding: '7px' }}>{p.min} - {p.max} CFM</td>
                   <td style={{ padding: '7px' }}>{isArabic ? p.noiseAr : p.noiseEn}</td>
                   <td style={{ padding: '7px' }}>5 {isArabic ? 'سنوات استبدال فوري' : 'Years Showroom'}</td>
@@ -596,13 +654,7 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
       {/* ========================================================================= */}
       {/* SCREEN UI: BALANCED 50% / 50% SPLIT ON DESKTOP & BALANCED 50% ON MOBILE   */}
       {/* ========================================================================= */}
-      <div
-        className={`w-full ${
-          isHome
-            ? 'p-4 sm:p-6 md:p-8 bg-surface-container-low/95 backdrop-blur-md rounded-2xl border border-primary/25 shadow-xl'
-            : ''
-        }`}
-      >
+      <div className="w-full">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 lg:gap-8 items-stretch">
           {/* ========================================================================= */}
           {/* LEFT 50% COLUMN: USER INPUT ANALYSIS & DIMENSION CONTROLS                 */}
@@ -792,19 +844,6 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                 </div>
               </div>
             </div>
-
-            {/* Formula Footer & Exact Equation */}
-            <div className="p-3 rounded-xl bg-surface-container/70 border border-surface-container-high/60 text-xs font-label-technical text-tertiary space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="font-bold text-on-surface truncate">
-                  {isArabic ? 'صيغة الحساب:' : 'Formula:'} L × W × H × (ACH/60) × 35.3147
-                </span>
-                <span className="text-secondary font-bold shrink-0 ms-2">SBC 501</span>
-              </div>
-              <div className="text-[11px] text-tertiary font-mono truncate" dir="ltr">
-                = {length}m × {width}m × {height}m × ({airChanges}/60) × 35.3147 = {displayCFM} CFM
-              </div>
-            </div>
           </div>
 
           {/* ========================================================================= */}
@@ -858,131 +897,233 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                 </div>
               </div>
 
-              {/* Matched Product Model Card based on calculation result ranges */}
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
-                  <span className="font-body-sm text-xs font-bold text-on-surface flex items-center gap-1.5">
-                    <span className="material-symbols-outlined text-primary text-base">verified</span>
-                    <span>{isArabic ? 'المنتج المطابق لسعة الحساب:' : 'Matched Appropriate Product:'}</span>
-                  </span>
-                  <span className="font-label-metric text-[11px] font-bold text-emerald-500 bg-emerald-500/10 px-2 py-0.5 rounded-full border border-emerald-500/20">
-                    {isArabic ? primaryModel.capacityTextAr : primaryModel.capacityTextEn}
-                  </span>
-                </div>
-
-                <div className="p-3.5 sm:p-4 rounded-xl bg-surface-container border border-surface-container-high flex gap-3.5 items-center shadow-2xs">
-                  <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-lg overflow-hidden bg-surface-container-high shrink-0 border border-surface-container-highest">
-                    <LazyImage src={primaryModel.image} alt={primaryModel.name} fill className="object-cover" />
-                  </div>
-                  <div className="space-y-1 flex-1 min-w-0">
-                    <h4 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface truncate">
-                      {isArabic ? primaryModel.nameAr : primaryModel.nameEn}
-                    </h4>
-                    <p className="font-body-sm text-xs text-tertiary line-clamp-1">
-                      {isArabic ? primaryModel.noiseAr : primaryModel.noiseEn}
-                    </p>
-                    <div className="flex flex-wrap items-center gap-2 pt-0.5">
-                      <span className="font-label-metric text-[11px] text-secondary font-semibold">
+              {/* IF CFM OUTSIDE ALL RANGES: SHOW DEDICATED PROMINENT "REQUEST A QUOTE" STATE */}
+              {isOutsideAllRanges ? (
+                <div className="space-y-3.5">
+                  <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-surface-container to-primary/5 border-2 border-amber-500/50 shadow-md space-y-3.5">
+                    <div className="flex items-center gap-2 text-amber-500">
+                      <span className="material-symbols-outlined text-2xl animate-pulse">warning</span>
+                      <h4 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface">
                         {isArabic
-                          ? `نطاق التغطية: من ${primaryModel.min} إلى ${primaryModel.max} CFM`
-                          : `Operating range: ${primaryModel.min} - ${primaryModel.max} CFM`}
-                      </span>
-                      {multipleUnitsCount > 1 && (
-                        <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-500 border border-amber-500/30">
-                          {isArabic ? `المساحة تتطلب ${multipleUnitsCount} وحدات` : `${multipleUnitsCount} units required`}
+                          ? 'السعة المطلوبة تتجاوز الموديلات الفردية القياسية — اطلب عرض سعر واستشارة هندسية'
+                          : 'Calculated CFM Exceeds Standard Single Units — Request a Quote'}
+                      </h4>
+                    </div>
+
+                    <p className="font-body-sm text-xs sm:text-sm text-tertiary leading-relaxed">
+                      {isArabic
+                        ? `سعة تدفق الهواء المحسوبة (${displayCFM} CFM) تتجاوز أقصى نطاق تشغيل للمراوح الفردية القياسية (${maxSupportedCfm} CFM). تتطلب هذه المساحة دراسة هندسية خاصة لمجاري الهواء (Ductwork) أو منظومة مراوح أسطح متعددة.`
+                        : `The required airflow (${displayCFM} CFM) exceeds standard single-unit fan capacity (${maxSupportedCfm} CFM). This commercial/industrial application requires custom MEP airflow engineering, ductwork layout, or multi-unit rooftop exhaust system.`}
+                    </p>
+
+                    <div className="p-3 rounded-xl bg-surface-container-low/90 border border-surface-container-high/80 flex flex-wrap items-center justify-between gap-2">
+                      <div className="space-y-0.5">
+                        <span className="block text-[10.5px] text-tertiary font-semibold">
+                          {isArabic ? 'الحل الهندسي المقترح لتوزيع التدفق:' : 'Proposed Multi-Unit Configuration:'}
                         </span>
-                      )}
+                        <span className="text-xs font-bold text-on-surface">
+                          {isArabic
+                            ? `${multipleUnitsCount} وحدات مروحة طرد رأسي ${primaryModel.name}`
+                            : `${multipleUnitsCount} Units of ${primaryModel.name} Rooftop Fan`}
+                        </span>
+                      </div>
+                      <span className="font-label-metric text-xs font-bold text-amber-500 bg-amber-500/15 px-2.5 py-1 rounded-lg border border-amber-500/25">
+                        {isArabic ? `${multipleUnitsCount} وحدات مطلوبة` : `${multipleUnitsCount} Units Required`}
+                      </span>
+                    </div>
+
+                    {/* Primary Big "Request a Quote" Button */}
+                    <button
+                      type="button"
+                      onClick={() => handleOpenQuoteModal(primaryModel)}
+                      className="w-full inline-flex items-center justify-center gap-2 px-5 py-3.5 rounded-xl bg-primary hover:bg-inverse-primary text-white font-body-sm text-sm font-bold shadow-[0_4px_18px_rgba(229,25,36,0.35)] hover:shadow-[0_6px_22px_rgba(229,25,36,0.5)] transition-all active:scale-[0.98] cursor-pointer"
+                    >
+                      <span className="material-symbols-outlined text-lg">request_quote</span>
+                      <span>
+                        {isArabic
+                          ? `طلب عرض سعر ودراسة هندسية مخصصة (${displayCFM} CFM)`
+                          : `Request Custom Engineering Quotation (${displayCFM} CFM)`}
+                      </span>
+                    </button>
+
+                    {/* Store Reference Link for the High-Capacity Rooftop Unit */}
+                    <div className="grid grid-cols-2 gap-2 pt-1 border-t border-surface-container-high/60">
+                      <a
+                        href={primaryModel.storeUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="h-9 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface border border-surface-container-high/90 font-body-sm text-xs font-semibold transition-all active:scale-95 text-center truncate group"
+                        title={isArabic ? 'عرض مواصفات الموديل الصناعي الأكبر في متجر الحلفاء' : 'View largest industrial model on Al-Hulafa store'}
+                      >
+                        <span className="material-symbols-outlined text-sm text-secondary group-hover:scale-110 transition-transform">shopping_cart</span>
+                        <span className="truncate">{isArabic ? 'متجر الحلفاء' : 'Al-Hulafa Store'}</span>
+                        <span className="material-symbols-outlined text-xs text-tertiary">open_in_new</span>
+                      </a>
+
+                      <Link
+                        href={`/products/${primaryModel.productSlug}`}
+                        className="h-9 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-tertiary hover:text-on-surface border border-surface-container-high/90 font-body-sm text-xs font-medium transition-all active:scale-95 text-center truncate group"
+                        title={isArabic ? 'المواصفات الفنية' : 'View Specifications'}
+                      >
+                        <span className="material-symbols-outlined text-sm group-hover:scale-110 transition-transform">visibility</span>
+                        <span className="truncate">{isArabic ? 'المواصفات الفنية' : 'Specifications'}</span>
+                      </Link>
                     </div>
                   </div>
                 </div>
-              </div>
+              ) : (
+                /* Matched Product Models List covering the calculated CFM requirement */
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between pt-1">
+                    <span className="font-body-sm text-xs sm:text-sm font-bold text-on-surface flex items-center gap-1.5">
+                      <span className="material-symbols-outlined text-primary text-base sm:text-lg">verified</span>
+                      <span>{isArabic ? 'الموديلات المعتمدة التي تغطي سعة السحب المطلوبة:' : 'Suitable Certified Models Covering Required CFM:'}</span>
+                    </span>
+                    <span className="font-label-metric text-[11px] font-bold text-emerald-500 bg-emerald-500/10 px-2.5 py-0.5 rounded-full border border-emerald-500/25 shrink-0">
+                      {suitableProducts.length} {isArabic ? 'موديلات مطابقة' : 'Suitable Models'}
+                    </span>
+                  </div>
 
-              {/* Other Matching Products list if multiple are available in the same or adjacent range */}
-              {suitableProducts.length > 1 && (
-                <div className="space-y-1.5 pt-1">
-                  <span className="font-label-technical text-[10.5px] text-tertiary block font-semibold">
-                    {isArabic ? 'خيارات إضافية مناسبة أيضاً لهذا المدى:' : 'Also suitable for this airflow range:'}
-                  </span>
-                  <div className="space-y-1">
-                    {suitableProducts.slice(1).map((p, idx) => (
-                      <div
-                        key={idx}
-                        className="px-3 py-1.5 rounded-lg bg-surface-container/60 border border-surface-container-high/60 flex items-center justify-between text-xs font-label-technical"
-                      >
-                        <span className="font-bold text-on-surface">{p.name} ({p.min}-{p.max} CFM)</span>
-                        <a
-                          href={p.storeUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="text-secondary hover:underline font-bold inline-flex items-center gap-1"
+                  {/* Vertical List of All Suitable Models */}
+                  <div className="space-y-3 max-h-[580px] overflow-y-auto pe-1 custom-scrollbar">
+                    {suitableProducts.map((p, idx) => {
+                      const isClosest = idx === 0;
+                      return (
+                        <div
+                          key={p.name}
+                          className={`p-3.5 sm:p-4 rounded-2xl transition-all duration-200 relative ${
+                            isClosest
+                              ? 'bg-gradient-to-br from-surface-container via-surface-container to-emerald-500/[0.04] border-2 border-emerald-500/60 shadow-md ring-1 ring-emerald-500/20'
+                              : 'bg-surface-container/70 border border-surface-container-high/90 hover:border-surface-container-highest hover:bg-surface-container shadow-2xs'
+                          }`}
                         >
-                          <span>{isArabic ? 'مرجع المتجر' : 'Store Ref'}</span>
-                          <span className="material-symbols-outlined text-[13px]">open_in_new</span>
-                        </a>
-                      </div>
-                    ))}
+                          {/* Top Badges Row */}
+                          <div className="flex flex-wrap items-center justify-between gap-1.5 mb-2.5">
+                            <div className="flex items-center gap-1.5">
+                              {isClosest ? (
+                                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-500 text-white font-label-technical text-[10.5px] font-bold shadow-xs">
+                                  <span className="material-symbols-outlined text-[13px]">star</span>
+                                  <span>{isArabic ? 'الأنسب هندسياً (الخيار الموصى به)' : 'Recommended (Closest Match)'}</span>
+                                </span>
+                              ) : (
+                                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-secondary/15 text-secondary font-label-technical text-[10.5px] font-semibold border border-secondary/25">
+                                  <span className="material-symbols-outlined text-[12px]">tune</span>
+                                  <span>{isArabic ? 'خيار بديل بسعة أعلى' : 'Alternative (Higher Capacity)'}</span>
+                                </span>
+                              )}
+                              <span className="font-label-technical text-[10.5px] text-tertiary">
+                                ({p.min} - {p.max} CFM)
+                              </span>
+                            </div>
+
+                            <span className="font-label-metric text-[10.5px] font-bold text-on-surface-variant bg-surface-container-highest/60 px-2 py-0.5 rounded">
+                              {isArabic ? p.capacityTextAr : p.capacityTextEn}
+                            </span>
+                          </div>
+
+                          {/* Model Card Body (Thumbnail + Details) */}
+                          <div className="flex gap-3 sm:gap-3.5 items-start">
+                            <div className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden bg-surface-container-high shrink-0 border border-surface-container-highest">
+                              <LazyImage src={p.image} alt={p.name} fill className="object-cover" />
+                            </div>
+
+                            <div className="space-y-1 flex-1 min-w-0">
+                              <h4 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface truncate">
+                                {isArabic ? p.nameAr : p.nameEn}
+                              </h4>
+
+                              <p className="font-body-sm text-[11px] sm:text-xs text-tertiary line-clamp-1">
+                                {isArabic ? p.noiseAr : p.noiseEn}
+                              </p>
+
+                              <p className="font-body-sm text-[11px] text-tertiary/90 line-clamp-1">
+                                {isArabic ? p.descriptionAr : p.descriptionEn}
+                              </p>
+
+                              {multipleUnitsCount > 1 && p.name.includes('TORNADO') && (
+                                <div className="pt-0.5">
+                                  <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-500 border border-amber-500/30 inline-flex items-center gap-1">
+                                    <span className="material-symbols-outlined text-xs">info</span>
+                                    <span>{isArabic ? `المساحة تتطلب ${multipleUnitsCount} وحدات` : `${multipleUnitsCount} units required`}</span>
+                                  </span>
+                                </div>
+                              )}
+                            </div>
+                          </div>
+
+                          {/* Individual Action Buttons: 2-Tier Balanced Layout */}
+                          <div className="mt-3 pt-3 border-t border-surface-container-high/60 space-y-2">
+                            {/* 1. Request Quotation Button for THIS product (Full width, Sleek, Single-line) */}
+                            <button
+                              type="button"
+                              onClick={() => handleOpenQuoteModal(p)}
+                              className={`w-full h-10 inline-flex items-center justify-center gap-2 px-4 rounded-xl text-xs sm:text-sm font-bold transition-all active:scale-[0.98] cursor-pointer shadow-sm ${
+                                isClosest
+                                  ? 'bg-primary hover:bg-inverse-primary text-white shadow-[0_3px_12px_rgba(229,25,36,0.35)] hover:shadow-[0_4px_16px_rgba(229,25,36,0.5)]'
+                                  : 'bg-primary/95 hover:bg-primary text-white'
+                              }`}
+                            >
+                              <span className="material-symbols-outlined text-base">request_quote</span>
+                              <span className="whitespace-nowrap font-semibold">
+                                {isArabic
+                                  ? `طلب عرض سعر رسمي (${p.name})`
+                                  : `Request Quotation (${p.name})`}
+                              </span>
+                            </button>
+
+                            {/* 2. Secondary Action Buttons: Symmetrical 50% / 50% Grid */}
+                            <div className="grid grid-cols-2 gap-2 w-full">
+                              {/* alhulafa.com direct store link */}
+                              <a
+                                href={p.storeUrl}
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                className="h-9 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-on-surface border border-surface-container-high/90 font-body-sm text-xs font-semibold transition-all active:scale-95 text-center truncate group"
+                                title={isArabic ? `عرض ${p.name} على متجر الحلفاء الرسمي (alhulafa.com)` : `View ${p.name} on Al-Hulafa official store (alhulafa.com)`}
+                              >
+                                <span className="material-symbols-outlined text-sm text-secondary group-hover:scale-110 transition-transform">shopping_cart</span>
+                                <span className="truncate">{isArabic ? 'متجر الحلفاء' : 'Al-Hulafa Store'}</span>
+                                <span className="material-symbols-outlined text-xs text-tertiary">open_in_new</span>
+                              </a>
+
+                              {/* Technical Specifications Link */}
+                              <Link
+                                href={`/products/${p.productSlug}`}
+                                className="h-9 inline-flex items-center justify-center gap-1.5 px-2.5 rounded-lg bg-surface-container-low hover:bg-surface-container text-tertiary hover:text-on-surface border border-surface-container-high/90 font-body-sm text-xs font-medium transition-all active:scale-95 text-center truncate group"
+                                title={isArabic ? 'المواصفات الفنية المعتمدة' : 'View Specifications'}
+                              >
+                                <span className="material-symbols-outlined text-sm group-hover:scale-110 transition-transform">visibility</span>
+                                <span className="truncate">{isArabic ? 'المواصفات الفنية' : 'Specifications'}</span>
+                              </Link>
+                            </div>
+                          </div>
+                        </div>
+                      );
+                    })}
                   </div>
                 </div>
               )}
             </div>
 
-            {/* ACTION TRIGGERS: QUOTATION REQUEST (PRIMARY) + STORE REFERENCE LINK + PDF EXPORT */}
-            <div className="space-y-2.5 pt-2 border-t border-surface-container-high/60">
-              {/* 1. PRIMARY CALL-TO-ACTION: Result Triggers Quotation Request (not direct purchase) */}
-              <button
-                type="button"
-                onClick={handleOpenQuoteModal}
-                className="w-full inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-primary hover:bg-primary-dark text-white font-body-sm text-sm font-bold shadow-[0_4px_18px_rgba(229,25,36,0.35)] hover:shadow-[0_6px_22px_rgba(229,25,36,0.5)] transition-all active:scale-[0.98] cursor-pointer"
-              >
-                <span className="material-symbols-outlined text-lg">request_quote</span>
-                <span>
-                  {isArabic
-                    ? `طلب عرض سعر رسمي لموديل ${primaryModel.name}`
-                    : `Request Official Quotation for ${primaryModel.name}`}
-                </span>
-              </button>
-
-              {/* 2. Secondary Row: Product Reference Link to Store & Technical Specs */}
-              <div className="grid grid-cols-2 gap-2">
-                {/* Store Reference Link (alhulafa.com) */}
-                <a
-                  href={primaryModel.storeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface border border-surface-container-high font-body-sm text-xs font-semibold transition-all active:scale-95 text-center truncate"
-                  title={isArabic ? 'عرض المنتج في متجر الحلفاء الرسمي' : 'View product on official store'}
-                >
-                  <span className="material-symbols-outlined text-[16px] text-secondary">open_in_new</span>
-                  <span className="truncate">{isArabic ? 'مرجع المتجر الرسمي' : 'Store Reference'}</span>
-                </a>
-
-                {/* Technical Specifications Link */}
-                <Link
-                  href={`/products/${primaryModel.productSlug}`}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high text-on-surface border border-surface-container-high font-body-sm text-xs font-semibold transition-all active:scale-95 text-center truncate"
-                >
-                  <span className="material-symbols-outlined text-[16px]">visibility</span>
-                  <span className="truncate">{isArabic ? 'المواصفات الفنية' : 'View Specs'}</span>
-                </Link>
-              </div>
-
-              {/* Small Footnote Explaining Store Reference Link vs Quotation Request */}
-              <p className="text-[10px] text-tertiary text-center leading-tight">
+            {/* ACTION TRIGGERS FOOTER: STORE FOOTNOTE & PDF/PRINT EXPORT */}
+            <div className="space-y-2.5 pt-3 border-t border-surface-container-high/60">
+              {/* Footnote Explaining Store Reference Link vs Quotation Request */}
+              <p className="text-[10.5px] text-tertiary text-center leading-relaxed">
                 {isArabic
-                  ? 'رابط المتجر (alhulafa.com) كمرجع للمواصفات والأسعار التقديرية • يتم تقديم عروض الأسعار والكميات المعتمدة للمشاريع عبر الزر أعلاه'
-                  : 'Store link (alhulafa.com) provides baseline reference • Formal project submittals and discounts are provided via quotation request'}
+                  ? 'روابط المتجر (alhulafa.com) كمرجع للمواصفات والأسعار التقديرية • يتم تقديم عروض الأسعار الرسمية والكميات المعتمدة للمشاريع عبر أزرار "طلب عرض سعر"'
+                  : 'Store links (alhulafa.com) provide baseline reference • Formal project submittals and bulk discounts are provided via "Request Quotation" buttons'}
               </p>
 
-              {/* 3. PDF Export & Print Buttons */}
+              {/* PDF Export & Print Buttons */}
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <button
                   type="button"
                   onClick={handleExportPdf}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-secondary/15 hover:bg-secondary/25 border border-secondary/35 text-secondary font-label-technical text-xs font-bold transition-all active:scale-95 cursor-pointer text-center truncate"
-                  title={isArabic ? 'تصدير التقرير كملف PDF رسمي' : 'Export official PDF engineering report'}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-secondary/15 hover:bg-secondary/25 border border-secondary/35 text-secondary font-label-technical text-xs font-bold transition-all active:scale-95 cursor-pointer text-center truncate"
+                  title={isArabic ? 'تصدير التقرير الهندسي الشامل لجميع الموديلات كملف PDF رسمي' : 'Export official PDF engineering report for all models'}
                 >
                   <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
-                  <span className="truncate">{isArabic ? 'تصدير تقرير PDF' : 'Export PDF Report'}</span>
+                  <span className="truncate">{isArabic ? 'تصدير تقرير PDF شامل' : 'Export Full PDF Report'}</span>
                 </button>
 
                 <button
@@ -1031,13 +1172,22 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                   <span>{isArabic ? 'طلب عرض سعر رسمي معتمد' : 'Official Quotation Request'}</span>
                 </span>
                 <span className="text-xs font-semibold text-tertiary">
-                  {isArabic ? `الموديل المرشح:` : `Selected Model:`} <span className="text-secondary font-bold">{primaryModel.name}</span>
+                  {isOutsideAllRanges
+                    ? (isArabic ? 'دراسة هندسية خاصة لمشروع كبير:' : 'Custom Project Sizing:')
+                    : (isArabic ? `الموديل المختار:` : `Selected Model:`)}{' '}
+                  <span className="text-primary font-bold">
+                    {isOutsideAllRanges ? `${displayCFM} CFM (${multipleUnitsCount} وحدات)` : activeQuoteModel.name}
+                  </span>
                 </span>
               </div>
               <h3 className="font-headline-lg text-base sm:text-lg font-bold text-on-surface">
-                {isArabic
-                  ? `عرض سعر هندسي مخصص لمشروعك (${primaryModel.name})`
-                  : `Certified Engineering Quotation (${primaryModel.name})`}
+                {isOutsideAllRanges
+                  ? isArabic
+                    ? `طلب عرض سعر وتصميم هندسي مخصص (${displayCFM} CFM)`
+                    : `Custom Engineering Quotation & Design (${displayCFM} CFM)`
+                  : isArabic
+                  ? `عرض سعر هندسي معتمد لموديل (${activeQuoteModel.name})`
+                  : `Certified Engineering Quotation (${activeQuoteModel.name})`}
               </h3>
               <p className="font-body-sm text-[11px] sm:text-xs text-tertiary leading-relaxed">
                 {isArabic
@@ -1045,6 +1195,31 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                   : 'HEX MEP engineers will prepare your certified quotation and submittals according to SBC.'}
               </p>
             </div>
+
+            {/* Model Switcher Pills (If multiple suitable models exist) */}
+            {suitableProducts.length > 1 && (
+              <div className="my-2.5 p-2 rounded-xl bg-surface-container/60 border border-surface-container-high/60 flex flex-wrap items-center justify-between gap-2">
+                <span className="text-[11px] font-medium text-tertiary shrink-0">
+                  {isArabic ? 'تغيير الموديل المطلوب في التسعيرة:' : 'Switch Model for Quote:'}
+                </span>
+                <div className="flex flex-wrap gap-1.5">
+                  {suitableProducts.map((m) => (
+                    <button
+                      key={m.name}
+                      type="button"
+                      onClick={() => setSelectedQuoteModel(m)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-label-technical font-bold transition-all cursor-pointer ${
+                        activeQuoteModel.name === m.name
+                          ? 'bg-primary text-white shadow-xs'
+                          : 'bg-surface-container hover:bg-surface-container-high text-on-surface border border-surface-container-high'
+                      }`}
+                    >
+                      {m.name}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Calculation Parameters Quick Bar */}
             <div className="my-3 px-3 py-2 rounded-xl bg-surface-container/70 border border-surface-container-high/60 flex flex-wrap items-center justify-between gap-2 text-xs">

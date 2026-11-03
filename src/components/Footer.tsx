@@ -18,8 +18,10 @@ export default function Footer() {
   const contact = useSiteContact();
 
   useEffect(() => {
-    dispatch(fetchNavigationFooter());
-  }, [dispatch]);
+    if (!footerData) {
+      dispatch(fetchNavigationFooter());
+    }
+  }, [dispatch, footerData]);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,19 +96,16 @@ export default function Footer() {
                 </div>
               </div>
 
-              {/* Right/End: Commercial Registration Official Badge */}
+              {/* Right/End: Certified Saudi Industrial Entity Official Badge */}
               <div className="flex flex-col items-center sm:items-start lg:items-end justify-center shrink-0 gap-1.5 pt-4 lg:pt-0 border-t lg:border-t-0 border-surface-container-high">
-                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-surface-container-lowest border border-surface-container-high shadow-sm font-mono text-xs">
+                <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-xl bg-surface-container-lowest border border-surface-container-high shadow-sm text-xs">
                   <span className="material-symbols-outlined text-primary text-base">verified</span>
-                  <span className="text-tertiary">
-                    {isArabic ? 'السجل التجاري:' : 'Commercial Registration:'}
-                  </span>
-                  <span className="font-bold text-on-surface tracking-wider" dir="ltr">
-                    2050123456
+                  <span className="font-bold text-on-surface">
+                    {isArabic ? 'صناعة سعودية معتمدة' : 'Certified Saudi National Industry'}
                   </span>
                 </div>
                 <span className="font-label-metric text-[11px] text-tertiary">
-                  {isArabic ? 'ترخيص صناعي معتمد في المملكة' : 'Certified Saudi Industrial Entity'}
+                  {isArabic ? 'مطابقة للمواصفات القياسية السعودية والخليجية' : 'Compliant with SASO & GSO Standards'}
                 </span>
               </div>
             </div>
@@ -144,14 +143,14 @@ export default function Footer() {
                   <span className="material-symbols-outlined text-[18px] text-primary mt-0.5">location_on</span>
                   <span>
                     {isArabic
-                      ? (contact.addressAr || footerData?.contact_info?.address_ar || 'الدمام، المملكة العربية السعودية - طريق الملك فهد، المدينة الصناعية الثانية')
-                      : (contact.addressEn || footerData?.contact_info?.address_en || 'King Fahd Road, 2nd Industrial City, Dammam, Kingdom of Saudi Arabia')}
+                      ? (contact.addressAr || footerData?.contact_info?.address_ar || 'شارع سلمة بن كحيل، حي الشعلة، الدمام، المملكة العربية السعودية')
+                      : (contact.addressEn || footerData?.contact_info?.address_en || 'Salma bin Kuhail St, Al-Shu’lah District, Dammam, Kingdom of Saudi Arabia')}
                   </span>
                 </div>
                 <div className="flex items-center gap-2 font-body-sm text-body-sm text-tertiary">
                   <span className="material-symbols-outlined text-[18px] text-primary">mail</span>
-                  <a href={`mailto:${contact.email || footerData?.contact_info?.email || 'engineering@hex-sa.com'}`} className="hover:text-primary transition-colors">
-                    <span dir="ltr">{contact.email || footerData?.contact_info?.email || 'engineering@hex-sa.com'}</span>
+                  <a href={`mailto:${contact.email || footerData?.contact_info?.email || 'info@hex.sa'}`} className="hover:text-primary transition-colors">
+                    <span dir="ltr">{contact.email || footerData?.contact_info?.email || 'info@hex.sa'}</span>
                   </a>
                 </div>
                 <a
@@ -272,7 +271,7 @@ export default function Footer() {
                   />
                   <button
                     type="submit"
-                    className="w-full px-4 py-2 rounded bg-surface-container-highest text-on-surface hover:bg-primary-container hover:text-on-primary-container font-body-md text-body-md font-semibold transition-all cursor-pointer"
+                    className="w-full px-4 py-2.5 rounded bg-primary-container text-white hover:bg-inverse-primary hover:text-white font-body-md text-body-md font-bold transition-all shadow-[0_2px_10px_rgba(229,25,36,0.3)] hover:shadow-[0_4px_16px_rgba(229,25,36,0.45)] active:scale-[0.98] cursor-pointer"
                   >
                     {isArabic ? 'اشترك الآن' : 'Subscribe Now'}
                   </button>
@@ -307,9 +306,9 @@ export default function Footer() {
         </div>
       </footer>
 
-      {/* Floating WhatsApp Button (Right in English, Left in Arabic) */}
+      {/* Floating WhatsApp Button (Right in English, Left in Arabic) with generous bottom spacing & circular pill */}
       <div
-        className={`whatsapp-floating-widget fixed bottom-5 sm:bottom-6 z-50 transition-all duration-300 ${
+        className={`whatsapp-floating-widget fixed bottom-8 sm:bottom-10 z-50 transition-all duration-300 ${
           isArabic ? 'left-5 sm:left-6' : 'right-5 sm:right-6'
         }`}
       >
@@ -319,7 +318,7 @@ export default function Footer() {
           rel="noopener noreferrer"
           aria-label="WhatsApp"
           title="WhatsApp - HEX Industrial"
-          className="w-14 h-14 sm:w-16 sm:h-16 rounded-full bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.4)] hover:shadow-[0_12px_32px_rgba(37,211,102,0.65)] hover:scale-110 active:scale-95 flex items-center justify-center transition-all duration-300 group cursor-pointer"
+          className="w-14 h-14 sm:w-16 sm:h-16 rounded-full aspect-square bg-[#25D366] text-white shadow-[0_8px_24px_rgba(37,211,102,0.4)] hover:shadow-[0_12px_32px_rgba(37,211,102,0.65)] hover:scale-110 active:scale-95 flex items-center justify-center transition-all duration-300 group cursor-pointer overflow-hidden"
         >
           <svg
             className="w-8 h-8 sm:w-9 sm:h-9 fill-white transition-transform group-hover:scale-105"

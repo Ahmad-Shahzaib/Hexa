@@ -274,11 +274,8 @@ class DealerApplicationResource extends Resource
                     ->label(__('Company / Showroom'))
                     ->searchable()
                     ->sortable()
-                    ->weight('bold'),
-
-                Tables\Columns\TextColumn::make('contact_person')
-                    ->label(__('Contact Person'))
-                    ->searchable(),
+                    ->weight('bold')
+                    ->description(fn (DealerApplication $record): string => trim($record->contact_person . ($record->city ? ' • ' . $record->city : ''))),
 
                 Tables\Columns\TextColumn::make('phone')
                     ->label(__('Phone / WhatsApp'))
@@ -287,7 +284,19 @@ class DealerApplicationResource extends Resource
 
                 Tables\Columns\TextColumn::make('region')
                     ->label(__('Region'))
-                    ->badge(),
+                    ->badge()
+                    ->color('info'),
+
+                Tables\Columns\TextColumn::make('business_type')
+                    ->label(__('Business Type'))
+                    ->formatStateUsing(fn (?string $state): string => match ($state) {
+                        'sanitary_showroom' => __('Showroom'),
+                        'building_materials' => __('Building Materials'),
+                        'hvac_contractor' => __('HVAC Contractor'),
+                        'distributor_hub' => __('Distributor Hub'),
+                        default => $state ? ucfirst(str_replace('_', ' ', $state)) : '—',
+                    })
+                    ->toggleable(),
 
                 Tables\Columns\TextColumn::make('cr_number')
                     ->label(__('CR Number'))
@@ -306,39 +315,6 @@ class DealerApplicationResource extends Resource
                     })
                     ->badge()
                     ->color(fn (string $state): string => str_starts_with($state, '0') ? 'gray' : 'success'),
-
-                // Official Documents Icons
-                Tables\Columns\IconColumn::make('cr_certificate_path')
-                    ->label(__('CR Doc'))
-                    ->boolean()
-                    ->trueIcon('heroicon-o-document-check')
-                    ->falseIcon('heroicon-o-x-circle')
-                    ->trueColor('success')
-                    ->falseColor('gray'),
-
-                Tables\Columns\IconColumn::make('tax_certificate_path')
-                    ->label(__('Tax Doc'))
-                    ->boolean()
-                    ->trueIcon('heroicon-o-document-check')
-                    ->falseIcon('heroicon-o-x-circle')
-                    ->trueColor('success')
-                    ->falseColor('gray'),
-
-                Tables\Columns\IconColumn::make('national_address_certificate_path')
-                    ->label(__('National Address'))
-                    ->boolean()
-                    ->trueIcon('heroicon-o-document-check')
-                    ->falseIcon('heroicon-o-x-circle')
-                    ->trueColor('success')
-                    ->falseColor('gray'),
-
-                Tables\Columns\IconColumn::make('additional_document_path')
-                    ->label(__('Extra Docs / Photos'))
-                    ->boolean()
-                    ->trueIcon('heroicon-o-paper-clip')
-                    ->falseIcon('heroicon-o-x-circle')
-                    ->trueColor('info')
-                    ->falseColor('gray'),
 
                 Tables\Columns\SelectColumn::make('status')
                     ->label(__('Status'))

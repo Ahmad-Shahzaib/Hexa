@@ -52,9 +52,9 @@ class FooterLegalSection extends Page implements HasForms
             'company_bio_en' => $val['company_bio']['en'] ?? 'HEX is a premier Saudi brand in construction and finishing materials, specializing in mechanical ventilation and water solutions compliant with SBC.',
             'badges' => $val['accreditation_badges'] ?? ['SASO CERTIFIED', 'SBC 501 COMPLIANT', 'ISO 9001', 'CE MARK'],
             'phone' => $val['contact_info']['phone'] ?? '+966 13 800 0000',
-            'email' => $val['contact_info']['email'] ?? 'engineering@hex-sa.com',
-            'address_ar' => $val['contact_info']['address_ar'] ?? 'الدمام، طريق الملك فهد، المدينة الصناعية الثانية، المملكة العربية السعودية',
-            'address_en' => $val['contact_info']['address_en'] ?? 'King Fahd Road, 2nd Industrial City, Dammam, Saudi Arabia',
+            'email' => $val['contact_info']['email'] ?? 'info@hex.sa',
+            'address_ar' => $val['contact_info']['address_ar'] ?? 'شارع سلمة بن كحيل، حي الشعلة، الدمام، المملكة العربية السعودية',
+            'address_en' => $val['contact_info']['address_en'] ?? 'Salma bin Kuhail St, Al-Shu’lah District, Dammam, Kingdom of Saudi Arabia',
             'working_hours_ar' => $val['contact_info']['working_hours_ar'] ?? 'الأحد - الخميس: 8:00 ص - 6:00 م',
             'working_hours_en' => $val['contact_info']['working_hours_en'] ?? 'Sun - Thu: 8:00 AM - 6:00 PM',
             'quick_links' => $val['quick_links'] ?? [
@@ -162,5 +162,7 @@ class FooterLegalSection extends Page implements HasForms
             ->title($isAr ? 'تم حفظ إعدادات الفوتر وحقوق النشر بنجاح!' : 'Footer and legal settings saved successfully!')
             ->success()
             ->send();
+
+        $this->dispatch('section-saved');
     }
 }

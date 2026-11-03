@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { redirect } from 'next/navigation';
 import ProductsContent from '@/components/ProductsContent';
-import { getCategories, getProducts } from '@/lib/api';
+import { getCategories, getProducts, getPageSections } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
 
@@ -35,19 +35,22 @@ export default async function ProductsPage(props: Props) {
     redirect(`/products/category/${encodeURIComponent(categoryParam)}${queryString}`);
   }
 
-  const [rawCategories, rawProductsRes] = await Promise.all([
+  const [rawCategories, rawProductsRes, rawSections] = await Promise.all([
     getCategories(),
     getProducts(),
+    getPageSections('products'),
   ]);
 
   // Ensure 100% plain extensible objects across the RSC/Client boundary to prevent _debugInfo errors
   const categories = rawCategories ? JSON.parse(JSON.stringify(rawCategories)) : [];
   const products = rawProductsRes?.data ? JSON.parse(JSON.stringify(rawProductsRes.data)) : [];
+  const sections = rawSections ? JSON.parse(JSON.stringify(rawSections)) : {};
 
   return (
     <ProductsContent
       initialCategories={categories}
       initialProducts={products}
+      initialSections={sections}
     />
   );
 }

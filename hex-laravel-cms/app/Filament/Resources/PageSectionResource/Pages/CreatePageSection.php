@@ -131,6 +131,9 @@ class CreatePageSection extends CreateRecord
         if (isset($data['calculator_compliance_label'])) {
             $meta['compliance_label'] = $data['calculator_compliance_label'];
         }
+        if (isset($data['calculator_products'])) {
+            $meta['products'] = $data['calculator_products'];
+        }
         if (isset($data['calculator_presets'])) {
             $meta['presets'] = $data['calculator_presets'];
         }

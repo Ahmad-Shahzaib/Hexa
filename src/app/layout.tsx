@@ -4,10 +4,13 @@ import localFont from 'next/font/local';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
-import PageTransitionLoader from '@/components/PageTransitionLoader';
+import FullPageLoader from '@/components/FullPageLoader';
+import PageContentGate from '@/components/PageContentGate';
 import { LanguageProvider } from '@/context/LanguageContext';
+import { ToastProvider } from '@/context/ToastContext';
+import { LoadingProvider } from '@/context/LoadingContext';
 import StoreProvider from '@/redux/StoreProvider';
-import { getSiteSettings } from '@/lib/api';
+import { getSiteSettings, getNavigationHeader, getNavigationFooter } from '@/lib/api';
 
 const arabicUiDisplay = localFont({
   src: [
@@ -47,7 +50,11 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const initialSettings = await getSiteSettings();
+  const [initialSettings, initialNavHeader, initialNavFooter] = await Promise.all([
+    getSiteSettings().catch(() => ({})),
+    getNavigationHeader().catch(() => null),
+    getNavigationFooter().catch(() => null),
+  ]);
 
   return (
     <html lang="ar" dir="rtl" data-locale="ar" className={arabicUiDisplay.variable} suppressHydrationWarning>
@@ -75,16 +82,26 @@ export default async function RootLayout({
         data-enable-grammarly="false"
         className="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen"
       >
-        <StoreProvider initialSettings={initialSettings}>
+        <StoreProvider
+          initialSettings={initialSettings}
+          initialNavHeader={initialNavHeader}
+          initialNavFooter={initialNavFooter}
+        >
           <LanguageProvider>
             <Suspense fallback={null}>
-              <PageTransitionLoader />
+              <LoadingProvider>
+                <ToastProvider>
+                  <FullPageLoader />
+                  <PageContentGate>
+                    <Header />
+                    <main id="main-content" className="pt-16 sm:pt-20 min-h-screen">
+                      {children}
+                    </main>
+                    <Footer />
+                  </PageContentGate>
+                </ToastProvider>
+              </LoadingProvider>
             </Suspense>
-            <Header />
-            <main id="main-content" className="pt-16 sm:pt-20 min-h-screen">
-              {children}
-            </main>
-            <Footer />
           </LanguageProvider>
         </StoreProvider>
       </body>
