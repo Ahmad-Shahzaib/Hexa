@@ -10,6 +10,7 @@ use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 
 class ProjectResource extends Resource
 {
@@ -39,6 +40,36 @@ class ProjectResource extends Resource
         return app()->getLocale() === 'ar' ? 'المشاريع المنفذة' : 'Projects';
     }
 
+    public static function canViewAny(): bool
+    {
+        return (bool) auth()->user()?->hasAnyPermission(['view_projects', 'manage_projects']);
+    }
+
+    public static function canView(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canCreate(): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_projects');
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_projects');
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_projects');
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_projects');
+    }
+
     public static function form(Form $form): Form
     {
         return $form
@@ -55,14 +86,21 @@ class ProjectResource extends Resource
                                         Forms\Components\TextInput::make('title_ar')
                                             ->label(fn () => app()->getLocale() === 'ar' ? 'عنوان المشروع بالعربية' : 'Project Title (Arabic)')
                                             ->placeholder(fn () => app()->getLocale() === 'ar' ? 'مجمعات الفلل السكنية والقصور الفاخرة' : 'e.g. مجمعات الفلل السكنية والقصور الفاخرة')
-                                            ->required()
+                                            ->requiredWithout('title_en')
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(function (?string $state, \Filament\Forms\Set $set, \Filament\Forms\Get $get): void {
+                                                if (blank($get('slug')) && filled($state)) {
+                                                    $slug = \Illuminate\Support\Str::slug($state);
+                                                    $set('slug', $slug !== '' ? $slug : 'project-' . time());
+                                                }
+                                            })
                                             ->maxLength(255),
 
                                         Forms\Components\Textarea::make('description_ar')
                                             ->label(fn () => app()->getLocale() === 'ar' ? 'الوصف الهندسي بالعربية' : 'Engineering Description (Arabic)')
                                             ->placeholder(fn () => app()->getLocale() === 'ar' ? 'تطبيق أنظمة التهوية والمضخات...' : 'Arabic description details...')
                                             ->rows(5)
-                                            ->required(),
+                                            ->requiredWithout('description_en'),
                                     ]),
 
                                 Forms\Components\Tabs\Tab::make('english_content')
@@ -72,14 +110,21 @@ class ProjectResource extends Resource
                                         Forms\Components\TextInput::make('title_en')
                                             ->label(fn () => app()->getLocale() === 'ar' ? 'عنوان المشروع بالإنجليزية' : 'Project Title in English')
                                             ->placeholder('Luxury Residential Compounds & Palace Estates')
-                                            ->required()
+                                            ->requiredWithout('title_ar')
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(function (?string $state, \Filament\Forms\Set $set, \Filament\Forms\Get $get): void {
+                                                if (blank($get('slug')) && filled($state)) {
+                                                    $slug = \Illuminate\Support\Str::slug($state);
+                                                    $set('slug', $slug !== '' ? $slug : 'project-' . time());
+                                                }
+                                            })
                                             ->maxLength(255),
 
                                         Forms\Components\Textarea::make('description_en')
                                             ->label(fn () => app()->getLocale() === 'ar' ? 'الوصف الهندسي بالإنجليزية' : 'Engineering Description in English')
                                             ->placeholder('Deployment of whisper-quiet concealed ventilation...')
                                             ->rows(5)
-                                            ->required(),
+                                            ->requiredWithout('description_ar'),
                                     ]),
                             ]),
 
@@ -236,6 +281,9 @@ class ProjectResource extends Resource
                     ->label(fn () => app()->getLocale() === 'ar' ? 'المشاريع المميزة فقط' : 'Featured Only'),
             ])
             ->actions([
+                Tables\Actions\ViewAction::make()
+                    ->label(fn () => app()->getLocale() === 'ar' ? 'عرض' : 'View')
+                    ->mutateRecordDataUsing(fn (array $data, Project $record): array => static::fillBilingualData($record, $data)),
                 Tables\Actions\EditAction::make()
                     ->label(fn () => app()->getLocale() === 'ar' ? 'تعديل' : 'Edit'),
                 Tables\Actions\DeleteAction::make()
@@ -247,7 +295,19 @@ class ProjectResource extends Resource
                         ->label(fn () => app()->getLocale() === 'ar' ? 'حذف المحدد' : 'Delete Selected'),
                 ]),
             ])
+            ->recordUrl(fn (Project $record): ?string => static::canEdit($record) ? static::getUrl('edit', ['record' => $record]) : null)
+            ->recordAction(fn (Project $record): ?string => static::canEdit($record) ? null : 'view')
             ->defaultSort('sort_order', 'asc');
+    }
+
+    public static function fillBilingualData(Project $record, array $data): array
+    {
+        $data['title_ar'] = $record->getTranslation('title', 'ar', false) ?: '';
+        $data['title_en'] = $record->getTranslation('title', 'en', false) ?: '';
+        $data['description_ar'] = $record->getTranslation('description', 'ar', false) ?: '';
+        $data['description_en'] = $record->getTranslation('description', 'en', false) ?: '';
+
+        return $data;
     }
 
     public static function getPages(): array

@@ -11,17 +11,32 @@ class CreatePageSection extends CreateRecord
 
     protected function mutateFormDataBeforeCreate(array $data): array
     {
+        $titleAr = filled($data['title_ar'] ?? null) ? $data['title_ar'] : ($data['title_en'] ?? '');
+        $titleEn = filled($data['title_en'] ?? null) ? $data['title_en'] : ($data['title_ar'] ?? '');
+        $subtitleAr = filled($data['subtitle_ar'] ?? null) ? $data['subtitle_ar'] : ($data['subtitle_en'] ?? '');
+        $subtitleEn = filled($data['subtitle_en'] ?? null) ? $data['subtitle_en'] : ($data['subtitle_ar'] ?? '');
+        $contentAr = filled($data['content_ar'] ?? null) ? $data['content_ar'] : ($data['content_en'] ?? '');
+        $contentEn = filled($data['content_en'] ?? null) ? $data['content_en'] : ($data['content_ar'] ?? '');
+
+        $data['page'] = $data['page'] ?? 'home';
+        if (blank($data['section_key'] ?? null)) {
+            $pagePrefix = \Illuminate\Support\Str::slug((string) $data['page'], '_');
+            $slugPart = \Illuminate\Support\Str::slug((string) ($titleEn ?: $titleAr), '_');
+            $data['section_key'] = ($pagePrefix ?: 'section') . '_' . ($slugPart !== '' ? $slugPart : time());
+        }
+        $data['sort_order'] = (int) ($data['sort_order'] ?? 0);
+
         $data['title'] = [
-            'ar' => $data['title_ar'] ?? '',
-            'en' => $data['title_en'] ?? '',
+            'ar' => $titleAr,
+            'en' => $titleEn,
         ];
         $data['subtitle'] = [
-            'ar' => $data['subtitle_ar'] ?? '',
-            'en' => $data['subtitle_en'] ?? '',
+            'ar' => $subtitleAr,
+            'en' => $subtitleEn,
         ];
         $data['content'] = [
-            'ar' => $data['content_ar'] ?? '',
-            'en' => $data['content_en'] ?? '',
+            'ar' => $contentAr,
+            'en' => $contentEn,
         ];
 
         if (!empty($data['image_upload'])) {

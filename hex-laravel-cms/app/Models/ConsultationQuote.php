@@ -4,16 +4,19 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 
 class ConsultationQuote extends Model
 {
     use HasFactory;
 
     protected $fillable = [
+        'user_id',
         'source',
         'name',
         'phone',
         'email',
+        'company',
         'city',
         'project_type',
         'suggested_model',
@@ -28,6 +31,11 @@ class ConsultationQuote extends Model
     protected $casts = [
         'calculated_cfm' => 'integer',
     ];
+
+    public function user(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
 
     /**
      * Prevent null or empty status values from violating database constraints.

@@ -9,6 +9,7 @@ import Catalogue from '@/components/Catalogue';
 import T from '@/components/T';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { useCmsPageSync } from '@/hooks/useCmsPageSync';
 import {
   fetchProductsSections,
   setProductsSections,
@@ -41,20 +42,12 @@ export default function ProductsContent({
   const catHeader = useAppSelector((state) => state.productsHeader.data) || reduxSections['catalogue_header'] || initialSections?.['catalogue_header'];
   const catCta = useAppSelector((state) => state.productsCta.data) || reduxSections['catalogue_cta'] || initialSections?.['catalogue_cta'];
 
-  useEffect(() => {
-    if (initialSections && Object.keys(initialSections).length > 0) {
-      dispatch(setProductsSections(initialSections));
-    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
-      dispatch(fetchProductsSections());
-    }
-
-    if (!initialCategories || initialCategories.length === 0) {
-      dispatch(fetchCategories());
-    }
-    if (!initialProducts || initialProducts.length === 0) {
-      dispatch(fetchProductsList());
-    }
-  }, [dispatch, initialSections, initialCategories, initialProducts]);
+  useCmsPageSync({
+    initialSections,
+    setSections: setProductsSections,
+    fetchSections: fetchProductsSections,
+    extraRefreshers: [fetchCategories, () => fetchProductsList()],
+  });
 
   // Default Trust Badges fallback
   const defaultTrustBadges = [

@@ -9,6 +9,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class PageSectionResource extends Resource
 {
@@ -40,6 +41,64 @@ class PageSectionResource extends Resource
         return app()->getLocale() === 'ar' ? 'أقسام الصفحات' : 'Page Sections';
     }
 
+    protected static function editPermissionsList(): array
+    {
+        return [
+            'edit_home_sections',
+            'edit_about_sections',
+            'edit_contact_sections',
+            'edit_distributor_sections',
+            'manage_calculator_config',
+        ];
+    }
+
+    public static function canViewAny(): bool
+    {
+        return (bool) auth()->user()?->hasAnyPermission(array_merge(['view_pages'], static::editPermissionsList()));
+    }
+
+    public static function canView(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canCreate(): bool
+    {
+        return (bool) auth()->user()?->hasAnyPermission(static::editPermissionsList());
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        $user = auth()->user();
+        if (! $user) {
+            return false;
+        }
+
+        $pagePermissions = [
+            'home' => ['edit_home_sections'],
+            'about' => ['edit_about_sections'],
+            'contact' => ['edit_contact_sections'],
+            'distributor' => ['edit_distributor_sections'],
+            'cfm_calculator' => ['manage_calculator_config'],
+            'catalogue' => ['edit_products', 'edit_home_sections'],
+            'blog' => ['edit_articles', 'edit_home_sections'],
+            'projects' => ['manage_projects'],
+        ];
+
+        $page = $record instanceof PageSection ? $record->page : null;
+        return $user->hasAnyPermission($pagePermissions[$page] ?? static::editPermissionsList());
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return static::canEdit($record);
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return (bool) auth()->user()?->hasAnyPermission(static::editPermissionsList());
+    }
+
     public static function form(Form $form): Form
     {
         return $form
@@ -62,12 +121,14 @@ class PageSectionResource extends Resource
                                         'blog' => 'Engineering Bulletin (المدونة)',
                                         'privacy' => 'Privacy & Terms (الخصوصية)',
                                     ])
+                                    ->default(fn () => request()->query('page', 'home'))
                                     ->required(),
 
                                 Forms\Components\TextInput::make('section_key')
                                     ->label(__('Unique Section Key / المعرف الفريد للقسم'))
                                     ->required()
                                     ->placeholder('e.g. about_hero, about_pillars')
+                                    ->helperText(fn () => app()->getLocale() === 'ar' ? 'يُنشأ تلقائياً من العنوان عند تركه فارغاً أو يمكنك تعديله يدوياً.' : 'Auto-generated from title when empty, or customize manually.')
                                     ->unique(ignoreRecord: true)
                                     ->maxLength(100),
                             ])->columns(2),
@@ -80,7 +141,15 @@ class PageSectionResource extends Resource
                                     ->schema([
                                         Forms\Components\TextInput::make('title_ar')
                                             ->label('العنوان الرئيسي بالعربية (Arabic Headline / Main Title)')
-                                            ->required()
+                                            ->requiredWithout('title_en')
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(function (?string $state, \Filament\Forms\Set $set, \Filament\Forms\Get $get): void {
+                                                if (blank($get('section_key')) && filled($state)) {
+                                                    $pagePrefix = \Illuminate\Support\Str::slug((string) ($get('page') ?? 'section'), '_');
+                                                    $slug = \Illuminate\Support\Str::slug($state, '_');
+                                                    $set('section_key', ($pagePrefix ?: 'section') . '_' . ($slug !== '' ? $slug : time()));
+                                                }
+                                            })
                                             ->maxLength(255),
 
                                         Forms\Components\TextInput::make('subtitle_ar')
@@ -97,7 +166,15 @@ class PageSectionResource extends Resource
                                     ->schema([
                                         Forms\Components\TextInput::make('title_en')
                                             ->label('Headline / Main Title in English')
-                                            ->required()
+                                            ->requiredWithout('title_ar')
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(function (?string $state, \Filament\Forms\Set $set, \Filament\Forms\Get $get): void {
+                                                if (blank($get('section_key')) && filled($state)) {
+                                                    $pagePrefix = \Illuminate\Support\Str::slug((string) ($get('page') ?? 'section'), '_');
+                                                    $slug = \Illuminate\Support\Str::slug($state, '_');
+                                                    $set('section_key', ($pagePrefix ?: 'section') . '_' . ($slug !== '' ? $slug : time()));
+                                                }
+                                            })
                                             ->maxLength(255),
 
                                         Forms\Components\TextInput::make('subtitle_en')
@@ -1447,6 +1524,7 @@ class PageSectionResource extends Resource
                     ->label(__('Active Only')),
             ])
             ->actions([
+                Tables\Actions\ViewAction::make(),
                 Tables\Actions\EditAction::make(),
                 Tables\Actions\DeleteAction::make(),
             ])
@@ -1455,6 +1533,8 @@ class PageSectionResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ])
+            ->recordUrl(fn (PageSection $record): ?string => static::canEdit($record) ? static::getUrl('edit', ['record' => $record]) : null)
+            ->recordAction(fn (PageSection $record): ?string => static::canEdit($record) ? null : 'view')
             ->defaultSort('sort_order', 'asc');
     }
 

@@ -10,6 +10,8 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { fetchHomeNav } from '@/redux/pages/home/thunks/homeNavThunk';
 import { fetchCategories } from '@/redux/pages/products';
 import { useSiteContact } from '@/hooks/useSiteContact';
+import { useCustomerAuth } from '@/context/CustomerAuthContext';
+import SiteSearchModal from '@/components/SiteSearchModal';
 
 export default function Header() {
   const pathname = usePathname();
@@ -17,11 +19,25 @@ export default function Header() {
   const dispatch = useAppDispatch();
   const navData = useAppSelector((state) => state.homeNav.data);
   const apiCategories = useAppSelector((state) => state.productsCategories?.items || []);
+  const { customer, isAuthenticated, logout } = useCustomerAuth();
 
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileProductsOpen, setMobileProductsOpen] = useState(false);
+  const [userMenuOpen, setUserMenuOpen] = useState(false);
+  const [searchOpen, setSearchOpen] = useState(false);
   const [isDark, setIsDark] = useState(false);
   const [logoError, setLogoError] = useState(false);
+
+  useEffect(() => {
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+        e.preventDefault();
+        setSearchOpen((prev) => !prev);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, []);
 
   const mobileNavRef = useRef<HTMLElement>(null);
   const hamburgerRef = useRef<HTMLButtonElement>(null);
@@ -60,13 +76,9 @@ export default function Header() {
   }, [mobileOpen]);
 
   useEffect(() => {
-    if (!navData) {
-      dispatch(fetchHomeNav());
-    }
-    if (!apiCategories || apiCategories.length === 0) {
-      dispatch(fetchCategories());
-    }
-  }, [dispatch, navData, apiCategories]);
+    dispatch(fetchHomeNav());
+    dispatch(fetchCategories());
+  }, [dispatch]);
 
   // Automatically close mobile menu on route changes
   useEffect(() => {
@@ -165,6 +177,7 @@ export default function Header() {
     { key: 'nav_about', ar: 'حول HEX', en: 'About', href: '/about' },
     { key: 'nav_projects', ar: 'المشاريع', en: 'Projects', href: '/projects' },
     { key: 'nav_products', ar: 'المنتجات', en: 'Products', href: '/products' },
+    { key: 'nav_blog', ar: 'النشرة الهندسية', en: 'Engineering Bulletin', href: '/blog' },
     { key: 'nav_distributor', ar: 'كن موزعاً', en: 'Become a Distributor', href: '/distributor' },
     { key: 'nav_cfm', ar: 'حاسبة CFM', en: 'CFM Calculator', href: '/cfm-calculator' },
     { key: 'nav_contact', ar: 'اتصل بنا', en: 'Contact Us', href: '/contact' },
@@ -232,6 +245,8 @@ export default function Header() {
         return 'apartment';
       case '/products':
         return 'inventory_2';
+      case '/blog':
+        return 'article';
       case '/distributor':
         return 'handshake';
       case '/cfm-calculator':
@@ -244,29 +259,30 @@ export default function Header() {
   };
 
   return (
+    <>
     <header className="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-low/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(15,23,42,0.08)] border-b border-surface-container-high/60">
-      <div className="h-16 sm:h-20 max-w-[1440px] mx-auto px-3 sm:px-4 lg:px-6 xl:px-8 flex items-center justify-between gap-2">
+      <div className="h-16 sm:h-20 max-w-[1600px] mx-auto px-2.5 sm:px-4 xl:px-4 2xl:px-5 flex items-center justify-between gap-1.5 sm:gap-2 xl:gap-2 2xl:gap-3">
         {/* Brand & Nav */}
-        <div className="flex items-center gap-2 xl:gap-3 2xl:gap-6 shrink-0 min-w-0">
+        <div className="flex items-center gap-1.5 xl:gap-2 2xl:gap-3 shrink-0">
           <Link href="/" className="flex items-center gap-2 group shrink-0">
             <Image
               alt="HEX"
               src={logoError ? '/assets/hex-logo.png' : brandLogo}
               width={120}
               height={32}
-              className="h-6 sm:h-7 2xl:h-8 w-auto object-contain"
+              className="h-5 sm:h-6 2xl:h-7 w-auto object-contain"
               priority
               onError={() => setLogoError(true)}
             />
           </Link>
 
           {/* Desktop Navigation */}
-          <nav className="hidden xl:flex items-center gap-1 2xl:gap-2 shrink-0">
+          <nav className="hidden xl:flex items-center gap-0 2xl:gap-0.5">
             {navLinks.map((item) => {
               const active = isActive(item.href);
               const isProducts = item.href === '/products';
 
-              const linkClasses = `py-2 px-2 2xl:px-3 text-[12px] 2xl:text-[13.5px] font-body-sm whitespace-nowrap transition-all duration-200 flex items-center gap-1.5 border-b-2 ${
+              const linkClasses = `py-2 px-1 xl:px-1.5 2xl:px-2 text-[11px] 2xl:text-[12.5px] font-body-sm whitespace-nowrap transition-all duration-200 flex items-center gap-0.5 2xl:gap-1 border-b-2 ${
                 active
                   ? 'text-primary font-bold border-primary'
                   : 'text-on-surface-variant hover:text-primary border-transparent hover:border-primary/60 font-medium'
@@ -353,14 +369,28 @@ export default function Header() {
         </div>
 
         {/* Right Action Icons & Buttons */}
-        <div className="flex items-center gap-1.5 sm:gap-2.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 2xl:gap-2 shrink-0">
+          {/* Global Site Search Button */}
+          <button
+            type="button"
+            onClick={() => setSearchOpen(true)}
+            aria-label={isArabic ? 'البحث في الموقع (Ctrl+K)' : 'Search site (Ctrl+K)'}
+            title={isArabic ? 'البحث في الموقع (Ctrl+K)' : 'Search site (Ctrl+K)'}
+            className="w-8 h-8 sm:w-auto sm:h-8 2xl:h-9 sm:px-2 2xl:px-3 rounded-lg sm:rounded-full bg-surface-container hover:bg-surface-container-high border border-surface-container-high text-on-surface hover:text-primary flex items-center justify-center gap-1 2xl:gap-1.5 shrink-0 transition-colors cursor-pointer"
+          >
+            <span className="material-symbols-outlined text-[17px] 2xl:text-[19px]">search</span>
+            <span className="hidden sm:inline text-[11px] 2xl:text-xs font-semibold text-on-surface-variant">
+              {isArabic ? 'بحث' : 'Search'}
+            </span>
+          </button>
+
           {/* Language Switcher Button Group (AR / EN) */}
           <div className="flex items-center p-0.5 rounded-full bg-surface-container border border-surface-container-high text-xs font-semibold shrink-0 shadow-inner">
             <button
               type="button"
               onClick={() => setLanguage('ar')}
               aria-label="AR - العربية"
-              className={`transition-all px-2 sm:px-2.5 py-1 rounded-full cursor-pointer font-bold text-[11px] sm:text-xs ${
+              className={`transition-all px-1.5 2xl:px-2.5 py-0.5 2xl:py-1 rounded-full cursor-pointer font-bold text-[10.5px] 2xl:text-xs ${
                 isArabic
                   ? 'bg-primary text-white shadow-sm'
                   : 'text-tertiary hover:text-on-surface'
@@ -372,7 +402,7 @@ export default function Header() {
               type="button"
               onClick={() => setLanguage('en')}
               aria-label="EN - English"
-              className={`transition-all px-2 sm:px-2.5 py-1 rounded-full cursor-pointer font-bold text-[11px] sm:text-xs ${
+              className={`transition-all px-1.5 2xl:px-2.5 py-0.5 2xl:py-1 rounded-full cursor-pointer font-bold text-[10.5px] 2xl:text-xs ${
                 !isArabic
                   ? 'bg-primary text-white shadow-sm'
                   : 'text-tertiary hover:text-on-surface'
@@ -382,13 +412,86 @@ export default function Header() {
             </button>
           </div>
 
+          {/* Customer Account Button / Dropdown */}
+          {isAuthenticated && customer ? (
+            <div className="relative group/account">
+              <Link
+                href="/account"
+                className="inline-flex items-center gap-1 2xl:gap-1.5 px-1.5 xl:px-2 2xl:px-2.5 py-1 xl:py-1.5 2xl:py-2 rounded-full bg-surface-container hover:bg-surface-container-high border border-surface-container-high text-on-surface text-[11px] 2xl:text-xs font-bold transition-all shadow-sm"
+              >
+                <span className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-[10px] font-black shrink-0">
+                  {customer.name?.charAt(0)?.toUpperCase() || 'U'}
+                </span>
+                <span className="hidden md:inline max-w-[64px] 2xl:max-w-[85px] truncate">
+                  {customer.name.split(' ')[0]}
+                </span>
+                <span className="material-symbols-outlined text-[14px] text-tertiary">
+                  expand_more
+                </span>
+              </Link>
+
+              {/* Hover Dropdown */}
+              <div className="absolute top-full end-0 pt-2 opacity-0 translate-y-1 pointer-events-none group-hover/account:opacity-100 group-hover/account:translate-y-0 group-hover/account:pointer-events-auto transition-all duration-150 z-50 w-56">
+                <div className="p-2 rounded-2xl bg-surface-container-lowest border border-surface-container-high shadow-2xl space-y-1">
+                  <div className="px-3 py-2 border-b border-surface-container-high/40">
+                    <p className="text-xs font-bold text-on-surface truncate">{customer.name}</p>
+                    <p className="text-[11px] text-on-surface-variant truncate">{customer.email}</p>
+                  </div>
+                  <Link
+                    href="/account"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-on-surface hover:bg-surface-container hover:text-primary transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[16px] text-primary">dashboard</span>
+                    <span>{isArabic ? 'بوابة العميل' : 'Customer Portal'}</span>
+                  </Link>
+                  <Link
+                    href="/account?tab=inquiries"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-on-surface hover:bg-surface-container hover:text-primary transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[16px] text-secondary">receipt_long</span>
+                    <span>{isArabic ? 'استشاراتي (CRM)' : 'My Inquiries'}</span>
+                  </Link>
+                  <Link
+                    href="/account?tab=cfm"
+                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-on-surface hover:bg-surface-container hover:text-primary transition-colors"
+                  >
+                    <span className="material-symbols-outlined text-[16px] text-primary">calculate</span>
+                    <span>{isArabic ? 'حسابات CFM المحفوظة' : 'Saved CFM'}</span>
+                  </Link>
+                  <button
+                    type="button"
+                    onClick={() => logout()}
+                    className="w-full text-start flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-error hover:bg-error/10 transition-colors cursor-pointer border-t border-surface-container-high/40 mt-1"
+                  >
+                    <span className="material-symbols-outlined text-[16px]">logout</span>
+                    <span>{isArabic ? 'تسجيل الخروج' : 'Logout'}</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+          ) : (
+            <Link
+              href="/login"
+              className="inline-flex items-center gap-1 2xl:gap-1.5 px-2 2xl:px-2.5 py-1.5 2xl:py-2 rounded-full border border-surface-container-high hover:border-primary/50 text-on-surface hover:text-primary text-[11px] 2xl:text-xs font-semibold transition-all shrink-0"
+              title={isArabic ? 'دخول العملاء' : 'Customer Sign In'}
+              aria-label={isArabic ? 'دخول العملاء' : 'Customer Sign In'}
+            >
+              <span className="material-symbols-outlined text-[16px] 2xl:text-[17px] text-primary shrink-0">
+                account_circle
+              </span>
+              <span className="hidden md:inline whitespace-nowrap">
+                {isArabic ? 'دخول العميل' : 'Sign In'}
+              </span>
+            </Link>
+          )}
+
           {/* Request a Quote: full pill on tablet/desktop, compact icon button on mobile to prevent header overflow */}
           <Link
             href={quoteUrl}
-            className="hidden sm:inline-flex items-center justify-center gap-2 px-3 sm:px-4 py-1.5 sm:py-2 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs sm:text-body-sm font-bold tracking-normal hover:bg-inverse-primary hover:text-white shadow-[0_0_16px_rgba(229,25,36,0.35)] transition-all shrink-0 whitespace-nowrap group"
+            className="hidden sm:inline-flex items-center justify-center gap-1.5 px-2.5 2xl:px-3.5 py-1.5 2xl:py-2 rounded-full bg-primary-container text-on-primary-container font-body-sm text-[11px] 2xl:text-[12.5px] font-bold tracking-normal hover:bg-inverse-primary hover:text-white shadow-[0_0_16px_rgba(229,25,36,0.35)] transition-all shrink-0 whitespace-nowrap group"
           >
             <svg
-              className="w-4 h-4 shrink-0 transition-transform group-hover:scale-105"
+              className="w-3.5 h-3.5 2xl:w-4 2xl:h-4 shrink-0 transition-transform group-hover:scale-105"
               viewBox="0 0 24 24"
               fill="none"
               stroke="currentColor"
@@ -432,9 +535,9 @@ export default function Header() {
             type="button"
             onClick={toggleTheme}
             aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-            className="theme-toggle w-8 h-8 sm:w-9 sm:h-9 rounded-lg bg-surface-container-high text-on-surface hover:text-primary flex items-center justify-center shrink-0 transition-colors cursor-pointer"
+            className="theme-toggle w-8 h-8 2xl:w-9 2xl:h-9 rounded-lg bg-surface-container-high text-on-surface hover:text-primary flex items-center justify-center shrink-0 transition-colors cursor-pointer"
           >
-            <span className="material-symbols-outlined theme-icon text-[18px] sm:text-[20px]">
+            <span className="material-symbols-outlined theme-icon text-[18px] 2xl:text-[20px]">
               {isDark ? 'light_mode' : 'dark_mode'}
             </span>
           </button>
@@ -482,6 +585,19 @@ export default function Header() {
           className="fixed top-16 sm:top-20 inset-x-0 z-50 xl:hidden border-b border-surface-container-high bg-white dark:bg-surface-container-lowest shadow-2xl rounded-b-3xl max-h-[calc(100dvh-4.5rem)] overflow-y-auto overscroll-contain animate-in slide-in-from-top-2 duration-200"
         >
           <div className="max-w-[1440px] mx-auto px-4 py-4 flex flex-col gap-1.5">
+            {/* Quick Mobile Search Trigger */}
+            <button
+              type="button"
+              onClick={() => {
+                setMobileOpen(false);
+                setSearchOpen(true);
+              }}
+              className="w-full flex items-center gap-2.5 px-3.5 py-2.5 rounded-2xl bg-surface-container border border-surface-container-high text-on-surface-variant text-xs font-semibold hover:border-primary/50 hover:text-primary transition-colors mb-1 cursor-pointer"
+            >
+              <span className="material-symbols-outlined text-[18px] text-primary">search</span>
+              <span>{isArabic ? 'ابحث في المنتجات والمقالات والموقع...' : 'Search products, articles & site...'}</span>
+            </button>
+
             {/* Prominent Mobile Quote CTA */}
             <div className="pb-1.5">
               <Link
@@ -507,6 +623,67 @@ export default function Header() {
                 <span>{quoteTitle}</span>
               </Link>
             </div>
+
+            {/* Mobile Customer Account Card */}
+            {isAuthenticated && customer ? (
+              <div className="p-3 rounded-2xl bg-surface-container border border-surface-container-high/60 mb-2">
+                <div className="flex items-center justify-between gap-2 pb-2 border-b border-surface-container-high/40">
+                  <div className="flex items-center gap-2 truncate">
+                    <span className="w-8 h-8 rounded-full bg-primary text-white flex items-center justify-center font-bold text-xs shrink-0">
+                      {customer.name?.charAt(0)?.toUpperCase()}
+                    </span>
+                    <div className="truncate">
+                      <p className="font-bold text-xs text-on-surface truncate">{customer.name}</p>
+                      <p className="text-[10px] text-on-surface-variant truncate">{customer.email}</p>
+                    </div>
+                  </div>
+                  <button
+                    onClick={() => { logout(); setMobileOpen(false); }}
+                    className="p-1.5 rounded-lg text-error hover:bg-error/10 text-xs font-bold transition-colors cursor-pointer"
+                    title={isArabic ? 'تسجيل الخروج' : 'Logout'}
+                  >
+                    <span className="material-symbols-outlined text-[16px]">logout</span>
+                  </button>
+                </div>
+                <div className="grid grid-cols-2 gap-2 pt-2">
+                  <Link
+                    href="/account"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl bg-surface-container-lowest text-xs font-bold text-primary border border-surface-container-high/40 text-center"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">dashboard</span>
+                    <span>{isArabic ? 'بوابة العميل' : 'Portal'}</span>
+                  </Link>
+                  <Link
+                    href="/account?tab=inquiries"
+                    onClick={() => setMobileOpen(false)}
+                    className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl bg-surface-container-lowest text-xs font-bold text-on-surface border border-surface-container-high/40 text-center"
+                  >
+                    <span className="material-symbols-outlined text-[14px]">receipt_long</span>
+                    <span>{isArabic ? 'استشاراتي' : 'Inquiries'}</span>
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="grid grid-cols-2 gap-2 mb-2">
+                <Link
+                  href="/login"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high border border-surface-container-high text-xs font-bold text-on-surface text-center transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[16px] text-primary">login</span>
+                  <span>{isArabic ? 'دخول العملاء' : 'Sign In'}</span>
+                </Link>
+                <Link
+                  href="/register"
+                  onClick={() => setMobileOpen(false)}
+                  className="flex items-center justify-center gap-1.5 py-2.5 px-3 rounded-xl bg-surface-container hover:bg-surface-container-high border border-surface-container-high text-xs font-bold text-primary text-center transition-colors"
+                >
+                  <span className="material-symbols-outlined text-[16px]">person_add</span>
+                  <span>{isArabic ? 'حساب جديد' : 'Register'}</span>
+                </Link>
+              </div>
+            )}
 
             {navLinks.map((item) => {
               const active = isActive(item.href);
@@ -668,5 +845,7 @@ export default function Header() {
         </nav>
       )}
     </header>
+    <SiteSearchModal isOpen={searchOpen} onClose={() => setSearchOpen(false)} />
+    </>
   );
 }

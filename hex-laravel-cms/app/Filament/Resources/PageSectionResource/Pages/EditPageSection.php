@@ -13,8 +13,20 @@ class EditPageSection extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Actions\Action::make('live_preview')
+                ->label(fn () => app()->getLocale() === 'ar' ? 'معاينة حية قبل النشر' : 'Preview Live Site')
+                ->icon('heroicon-o-eye')
+                ->color('info')
+                ->alpineClickHandler("\$dispatch('hex-open-preview')"),
             Actions\DeleteAction::make(),
         ];
+    }
+
+    public function getFooter(): ?\Illuminate\Contracts\View\View
+    {
+        return view('filament.components.live-preview-panel', [
+            'previewMeta' => \App\Support\CmsPreviewMapper::forComponent($this),
+        ]);
     }
 
     protected function mutateFormDataBeforeFill(array $data): array

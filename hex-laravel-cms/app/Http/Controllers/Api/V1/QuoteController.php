@@ -30,11 +30,18 @@ class QuoteController extends Controller
             $docPath = $file->store('quotes/documents', 'public');
         }
 
+        $user = auth('sanctum')->user();
+        if (! $user && ! empty($validated['email'])) {
+            $user = \App\Models\User::where('email', strtolower(trim($validated['email'])))->first();
+        }
+
         $quote = ConsultationQuote::create([
+            'user_id' => $user?->id,
             'source' => $validated['source'] ?? 'contact_page',
             'name' => $validated['name'],
             'phone' => $validated['phone'],
             'email' => $validated['email'] ?? null,
+            'company' => $request->input('company', $request->input('company_name', $user?->company)),
             'city' => $validated['city'] ?? null,
             'project_type' => $validated['project_type'],
             'suggested_model' => $validated['suggested_model'] ?? null,

@@ -25,14 +25,7 @@ class EditProject extends EditRecord
 
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $record = $this->getRecord();
-
-        $data['title_ar'] = $record->getTranslation('title', 'ar', false) ?: '';
-        $data['title_en'] = $record->getTranslation('title', 'en', false) ?: '';
-        $data['description_ar'] = $record->getTranslation('description', 'ar', false) ?: '';
-        $data['description_en'] = $record->getTranslation('description', 'en', false) ?: '';
-
-        return $data;
+        return ProjectResource::fillBilingualData($this->getRecord(), $data);
     }
 
     protected function mutateFormDataBeforeSave(array $data): array

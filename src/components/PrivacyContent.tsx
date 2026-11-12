@@ -1,20 +1,23 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React from 'react';
 import T from '@/components/T';
 import { useLanguage } from '@/context/LanguageContext';
-import { useAppDispatch, useAppSelector } from '@/redux/hooks';
-import { fetchPrivacySections } from '@/redux/pages/privacy';
+import { useAppSelector } from '@/redux/hooks';
+import { useCmsPageSync } from '@/hooks/useCmsPageSync';
+import { fetchPrivacySections, setPrivacySections } from '@/redux/pages/privacy';
 
-export default function PrivacyContent() {
+export default function PrivacyContent({ initialSections }: { initialSections?: Record<string, any> } = {}) {
   const { isArabic } = useLanguage();
-  const dispatch = useAppDispatch();
-  const sections = useAppSelector((state) => state.privacy.sections);
+  const reduxSections = useAppSelector((state) => state.privacy.sections);
+  const sections = (reduxSections && Object.keys(reduxSections).length > 0) ? reduxSections : (initialSections || {});
   const privacySec = sections['privacy_page_content'];
 
-  useEffect(() => {
-    dispatch(fetchPrivacySections());
-  }, [dispatch]);
+  useCmsPageSync({
+    initialSections,
+    setSections: setPrivacySections,
+    fetchSections: fetchPrivacySections,
+  });
 
   const defaultSections = [
     {

@@ -10,6 +10,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class DealerApplicationResource extends Resource
 {
@@ -26,6 +27,36 @@ class DealerApplicationResource extends Resource
     protected static ?string $modelLabel = 'Dealer Application';
 
     protected static ?string $pluralModelLabel = 'Dealer Applications';
+
+    public static function canViewAny(): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_dealers');
+    }
+
+    public static function canView(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canCreate(): bool
+    {
+        return false;
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return static::canViewAny();
+    }
 
     public static function getNavigationBadge(): ?string
     {

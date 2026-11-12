@@ -9,6 +9,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class CategoryResource extends Resource
 {
@@ -38,6 +39,36 @@ class CategoryResource extends Resource
         return app()->getLocale() === 'ar' ? 'الأقسام والتصنيفات' : 'Categories';
     }
 
+    public static function canViewAny(): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_categories');
+    }
+
+    public static function canView(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canCreate(): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return static::canViewAny();
+    }
+
     public static function form(Form $form): Form
     {
         $isAr = app()->getLocale() === 'ar';
@@ -56,7 +87,13 @@ class CategoryResource extends Resource
                                     ->schema([
                                         Forms\Components\TextInput::make('name_ar')
                                             ->label('اسم القسم بالعربية')
-                                            ->required()
+                                            ->requiredWithout('name_en')
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(function (?string $state, callable $set, callable $get, string $operation) {
+                                                if ($operation === 'create' && empty($get('slug')) && !empty($state)) {
+                                                    $set('slug', \Illuminate\Support\Str::slug($state) ?: 'cat-' . \Illuminate\Support\Str::random(5));
+                                                }
+                                            })
                                             ->maxLength(255),
                                     ]),
                                 Forms\Components\Tabs\Tab::make('English')
@@ -64,7 +101,13 @@ class CategoryResource extends Resource
                                     ->schema([
                                         Forms\Components\TextInput::make('name_en')
                                             ->label('Category name in English')
-                                            ->required()
+                                            ->requiredWithout('name_ar')
+                                            ->live(onBlur: true)
+                                            ->afterStateUpdated(function (?string $state, callable $set, callable $get, string $operation) {
+                                                if ($operation === 'create' && empty($get('slug')) && !empty($state)) {
+                                                    $set('slug', \Illuminate\Support\Str::slug($state));
+                                                }
+                                            })
                                             ->maxLength(255),
                                     ]),
                             ])

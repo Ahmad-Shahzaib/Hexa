@@ -16,7 +16,15 @@ class ListPageSections extends ListRecords
     protected function getHeaderActions(): array
     {
         return [
-            Actions\CreateAction::make(),
+            Actions\CreateAction::make()
+                ->url(fn () => PageSectionResource::getUrl('create', [
+                    'page' => match ($this->activeTab ?? 'home') {
+                        'calculator' => 'cfm_calculator',
+                        'catalogue' => 'catalogue',
+                        'all' => 'home',
+                        default => $this->activeTab,
+                    },
+                ])),
         ];
     }
 

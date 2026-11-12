@@ -9,6 +9,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class ProductResource extends Resource
 {
@@ -38,6 +39,41 @@ class ProductResource extends Resource
         return app()->getLocale() === 'ar' ? 'المنتجات والمعدات' : 'Products';
     }
 
+    public static function canViewAny(): bool
+    {
+        return (bool) auth()->user()?->hasAnyPermission([
+            'view_products',
+            'create_products',
+            'edit_products',
+            'delete_products',
+        ]);
+    }
+
+    public static function canView(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canCreate(): bool
+    {
+        return (bool) auth()->user()?->hasPermission('create_products');
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return (bool) auth()->user()?->hasPermission('edit_products');
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return (bool) auth()->user()?->hasPermission('delete_products');
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return (bool) auth()->user()?->hasPermission('delete_products');
+    }
+
     public static function form(Form $form): Form
     {
         $isAr = app()->getLocale() === 'ar';
@@ -60,13 +96,19 @@ class ProductResource extends Resource
                                             ->schema([
                                                 Forms\Components\TextInput::make('name_ar')
                                                     ->label($isAr ? 'اسم المنتج بالعربية' : 'Product Name (Arabic)')
-                                                    ->required()
+                                                    ->requiredWithout('name_en')
+                                                    ->live(onBlur: true)
+                                                    ->afterStateUpdated(function (?string $state, callable $set, callable $get, string $operation) {
+                                                        if ($operation === 'create' && empty($get('slug')) && !empty($state)) {
+                                                            $set('slug', \Illuminate\Support\Str::slug($state) ?: 'hex-product-' . \Illuminate\Support\Str::random(5));
+                                                        }
+                                                    })
                                                     ->maxLength(255),
 
                                                 Forms\Components\Textarea::make('intro_ar')
                                                     ->label($isAr ? 'نبذة هندسية عن المنتج (عربي)' : 'Engineering Overview (Arabic)')
                                                     ->rows(3)
-                                                    ->required(),
+                                                    ->requiredWithout('intro_en'),
 
                                                 Forms\Components\Textarea::make('description_ar')
                                                     ->label($isAr ? 'الوصف التفصيلي والاعتمادات (عربي)' : 'Detailed Description (Arabic)')
@@ -81,7 +123,7 @@ class ProductResource extends Resource
                                                             ->required(),
                                                     ])
                                                     ->collapsible()
-                                                    ->defaultItems(2),
+                                                    ->defaultItems(0),
 
                                                 Forms\Components\TextInput::make('video_title_ar')
                                                     ->label($isAr ? 'عنوان الفيديو التوضيحي بالعربية' : 'Demo Video Title (Arabic)')
@@ -93,13 +135,19 @@ class ProductResource extends Resource
                                             ->schema([
                                                 Forms\Components\TextInput::make('name_en')
                                                     ->label($isAr ? 'اسم المنتج بالإنجليزية' : 'Product Name (English)')
-                                                    ->required()
+                                                    ->requiredWithout('name_ar')
+                                                    ->live(onBlur: true)
+                                                    ->afterStateUpdated(function (?string $state, callable $set, callable $get, string $operation) {
+                                                        if ($operation === 'create' && empty($get('slug')) && !empty($state)) {
+                                                            $set('slug', \Illuminate\Support\Str::slug($state));
+                                                        }
+                                                    })
                                                     ->maxLength(255),
 
                                                 Forms\Components\Textarea::make('intro_en')
                                                     ->label($isAr ? 'نبذة هندسية عن المنتج (إنجليزي)' : 'Engineering Overview (English)')
                                                     ->rows(3)
-                                                    ->required(),
+                                                    ->requiredWithout('intro_ar'),
 
                                                 Forms\Components\Textarea::make('description_en')
                                                     ->label($isAr ? 'الوصف التفصيلي والاعتمادات (إنجليزي)' : 'Detailed Description (English)')
@@ -114,7 +162,7 @@ class ProductResource extends Resource
                                                             ->required(),
                                                     ])
                                                     ->collapsible()
-                                                    ->defaultItems(2),
+                                                    ->defaultItems(0),
 
                                                 Forms\Components\TextInput::make('video_title_en')
                                                     ->label($isAr ? 'عنوان الفيديو التوضيحي بالإنجليزية' : 'Demo Video Title (English)')
@@ -458,9 +506,13 @@ class ProductResource extends Resource
                     ->label($isAr ? 'معاينة في الموقع' : 'View Live')
                     ->icon('heroicon-o-arrow-top-right-on-square')
                     ->color('success')
-                    ->tooltip(fn ($record) => 'http://localhost:3000/products/' . $record->slug)
-                    ->url(fn ($record) => 'http://localhost:3000/products/' . $record->slug)
+                    ->tooltip(fn ($record) => \App\Support\CmsPreviewMapper::frontendUrl() . '/products/' . $record->slug)
+                    ->url(fn ($record) => \App\Support\CmsPreviewMapper::frontendUrl() . '/products/' . $record->slug)
                     ->openUrlInNewTab(),
+
+                Tables\Actions\ViewAction::make()
+                    ->label($isAr ? 'عرض' : 'View')
+                    ->mutateRecordDataUsing(fn (array $data, Product $record): array => static::fillBilingualData($record, $data)),
 
                 Tables\Actions\EditAction::make()
                     ->label($isAr ? 'تفاصيل المنتج' : 'Product Details')
@@ -473,7 +525,50 @@ class ProductResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ])
+            ->recordUrl(fn (Product $record): ?string => static::canEdit($record) ? static::getUrl('edit', ['record' => $record]) : null)
+            ->recordAction(fn (Product $record): ?string => static::canEdit($record) ? null : 'view')
             ->defaultSort('sort_order', 'asc');
+    }
+
+    public static function fillBilingualData(Product $record, array $data): array
+    {
+        $data['name_ar'] = $record->getTranslation('name', 'ar', false) ?: '';
+        $data['name_en'] = $record->getTranslation('name', 'en', false) ?: '';
+        $data['intro_ar'] = $record->getTranslation('intro', 'ar', false) ?: '';
+        $data['intro_en'] = $record->getTranslation('intro', 'en', false) ?: '';
+        $data['description_ar'] = $record->getTranslation('description', 'ar', false) ?: '';
+        $data['description_en'] = $record->getTranslation('description', 'en', false) ?: '';
+        $data['video_title_ar'] = $record->getTranslation('video_title', 'ar', false) ?: '';
+        $data['video_title_en'] = $record->getTranslation('video_title', 'en', false) ?: '';
+
+        $rawFeatures = $record->features;
+        $arFeatures = [];
+        $enFeatures = [];
+
+        if (is_array($rawFeatures)) {
+            if (isset($rawFeatures['ar']) && is_array($rawFeatures['ar'])) {
+                foreach ($rawFeatures['ar'] as $item) {
+                    $arFeatures[] = ['item' => is_array($item) ? ($item['item'] ?? '') : (string) $item];
+                }
+            }
+            if (isset($rawFeatures['en']) && is_array($rawFeatures['en'])) {
+                foreach ($rawFeatures['en'] as $item) {
+                    $enFeatures[] = ['item' => is_array($item) ? ($item['item'] ?? '') : (string) $item];
+                }
+            }
+            if (empty($arFeatures) && empty($enFeatures)) {
+                foreach ($rawFeatures as $item) {
+                    $val = is_array($item) ? ($item['item'] ?? '') : (string) $item;
+                    $arFeatures[] = ['item' => $val];
+                    $enFeatures[] = ['item' => $val];
+                }
+            }
+        }
+
+        $data['features_ar'] = $arFeatures;
+        $data['features_en'] = $enFeatures;
+
+        return $data;
     }
 
     public static function getPages(): array

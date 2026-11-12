@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import DistributorContent from '@/components/DistributorContent';
 import { getPageSections } from '@/lib/api';
 
+export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 export const revalidate = 0;
 
 export const metadata: Metadata = {

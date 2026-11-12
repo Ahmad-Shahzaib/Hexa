@@ -12,6 +12,9 @@ export async function generateStaticParams() {
   return [...official, ...aliases];
 }
 
+export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
+export const revalidate = 0;
 export const dynamicParams = true;
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

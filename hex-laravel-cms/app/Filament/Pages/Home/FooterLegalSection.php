@@ -25,6 +25,11 @@ class FooterLegalSection extends Page implements HasForms
 
     protected static string $view = 'filament.pages.home-section';
 
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->hasAnyPermission(['edit_home_sections', 'manage_settings']);
+    }
+
     public ?array $data = [];
 
     public static function getNavigationGroup(): ?string

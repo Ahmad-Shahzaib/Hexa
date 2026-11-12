@@ -74,4 +74,18 @@ class Project extends Model
     {
         $this->setTranslation('description', 'en', $value);
     }
+
+    protected static function booted(): void
+    {
+        $flushCache = function ($project) {
+            \App\Services\FrontendRevalidator::revalidate(
+                ['/', '/projects'],
+                ['cms-data'],
+                'project:' . ($project->slug ?? $project->id)
+            );
+        };
+
+        static::saved($flushCache);
+        static::deleted($flushCache);
+    }
 }

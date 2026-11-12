@@ -6,6 +6,7 @@ import DistributorLeadForm from '@/components/DistributorLeadForm';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { useSiteContact } from '@/hooks/useSiteContact';
+import { useCmsPageSync } from '@/hooks/useCmsPageSync';
 import {
   fetchDistributorSections,
   fetchDistributorHero,
@@ -33,13 +34,11 @@ export default function DistributorContent({ initialSections }: { initialSection
   const contactSec = useAppSelector((state) => state.distributorContact.data) || reduxSections['distributor_contact'] || reduxSections['distributor_form_config'] || initialSections?.['distributor_contact'] || initialSections?.['distributor_form_config'];
   const faqSec = useAppSelector((state) => state.distributorFaq.data) || reduxSections['distributor_faqs'] || initialSections?.['distributor_faqs'];
 
-  useEffect(() => {
-    if (initialSections && Object.keys(initialSections).length > 0) {
-      dispatch(setDistributorSections(initialSections));
-    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
-      dispatch(fetchDistributorSections());
-    }
-  }, [dispatch, initialSections]);
+  useCmsPageSync({
+    initialSections,
+    setSections: setDistributorSections,
+    fetchSections: fetchDistributorSections,
+  });
 
   // Fallback defaults
   const defaultHeroMetrics = [

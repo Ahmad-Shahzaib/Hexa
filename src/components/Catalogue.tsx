@@ -159,8 +159,19 @@ export default function Catalogue({
           descriptionAr: p.description_ar || (typeof p.description === 'string' ? p.description : '') || staticP?.descriptionAr || '',
           features,
           featuresAr,
-          models: (Array.isArray(p.models) && p.models.length > 0) ? p.models : (staticP?.models || []),
-          specs: (p.specs && (Array.isArray(p.specs) ? p.specs.length > 0 : Object.keys(p.specs).length > 0)) ? p.specs : (staticP?.specs || []),
+          models: (Array.isArray(p.models) && p.models.length > 0)
+            ? p.models
+            : (Array.isArray(staticP?.models) ? staticP.models : []),
+          specs: Array.isArray(p.specs)
+            ? p.specs
+            : (p.specs && typeof p.specs === 'object'
+                ? Object.entries(p.specs).map(([label, value]) => ({
+                    label,
+                    labelAr: label,
+                    value: String(value),
+                    valueAr: String(value),
+                  }))
+                : (Array.isArray(staticP?.specs) ? staticP.specs : [])),
         };
       });
     }
@@ -274,14 +285,24 @@ export default function Catalogue({
       if (!q) return true;
 
       // Check models if present
-      const modelKeywords = (p.models || [])
-        .map((m: any) => `${m.modelCode || ''} ${m.name || ''} ${m.nameAr || ''} ${m.capacity || ''}`)
-        .join(' ');
+      const modelKeywords = Array.isArray(p.models)
+        ? p.models
+            .map((m: any) => `${m?.modelCode || ''} ${m?.name || ''} ${m?.nameAr || ''} ${m?.capacity || ''}`)
+            .join(' ')
+        : (p.models && typeof p.models === 'object'
+            ? Object.values(p.models)
+                .map((m: any) => typeof m === 'object' ? `${m?.modelCode || ''} ${m?.name || ''} ${m?.capacity || ''}` : String(m))
+                .join(' ')
+            : '');
 
       // Check specs if present
-      const specsKeywords = (p.specs || [])
-        .map((s: any) => `${s.label || ''} ${s.value || ''} ${s.labelAr || ''} ${s.valueAr || ''}`)
-        .join(' ');
+      const specsKeywords = Array.isArray(p.specs)
+        ? p.specs
+            .map((s: any) => `${s?.label || ''} ${s?.value || ''} ${s?.labelAr || ''} ${s?.valueAr || ''}`)
+            .join(' ')
+        : (p.specs && typeof p.specs === 'object'
+            ? Object.entries(p.specs).map(([k, v]) => `${k} ${String(v)}`).join(' ')
+            : '');
 
       const haystack = [
         p.name,

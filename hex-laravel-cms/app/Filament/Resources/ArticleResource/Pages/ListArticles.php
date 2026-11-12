@@ -8,15 +8,13 @@ use Filament\Resources\Pages\ListRecords;
 
 class ListArticles extends ListRecords
 {
-    use ListRecords\Concerns\Translatable;
-
     protected static string $resource = ArticleResource::class;
 
     protected function getHeaderActions(): array
     {
         return [
-            Actions\LocaleSwitcher::make(),
-            Actions\CreateAction::make(),
+            Actions\CreateAction::make()
+                ->label(fn () => app()->getLocale() === 'ar' ? 'إضافة مقال جديد' : 'New Article'),
         ];
     }
 }

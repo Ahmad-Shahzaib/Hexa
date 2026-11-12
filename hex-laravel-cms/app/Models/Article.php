@@ -35,7 +35,32 @@ class Article extends Model
     public function scopePublished($query)
     {
         return $query->where('is_published', true)
-            ->whereNotNull('published_at')
-            ->where('published_at', '<=', now());
+            ->where(function ($q) {
+                $q->whereNull('published_at')
+                    ->orWhere('published_at', '<=', now());
+            });
+    }
+
+    protected static function booted(): void
+    {
+        $flushCache = function ($article) {
+            $paths = ['/', '/blog'];
+            if (!empty($article->slug)) {
+                $paths[] = "/blog/{$article->slug}";
+            }
+            $originalSlug = $article->getOriginal('slug');
+            if (!empty($originalSlug) && $originalSlug !== $article->slug) {
+                $paths[] = "/blog/{$originalSlug}";
+            }
+
+            \App\Services\FrontendRevalidator::revalidate(
+                $paths,
+                ['cms-data'],
+                'article:' . ($article->slug ?? $article->id)
+            );
+        };
+
+        static::saved($flushCache);
+        static::deleted($flushCache);
     }
 }

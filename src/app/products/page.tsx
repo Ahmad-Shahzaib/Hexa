@@ -4,6 +4,8 @@ import ProductsContent from '@/components/ProductsContent';
 import { getCategories, getProducts, getPageSections } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: 'المنتجات والأنظمة الهندسية المعتمدة | Certified Products & Systems | HEX Industrial KSA',

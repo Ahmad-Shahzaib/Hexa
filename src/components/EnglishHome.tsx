@@ -10,7 +10,9 @@ import { products } from '@/data/products';
 import CfmCalculatorEngine from '@/components/CfmCalculatorEngine';
 import HeroBackgroundVideo from '@/components/HeroBackgroundVideo';
 import HomeVideoSection from '@/components/HomeVideoSection';
+import { EngineeringBulletinSection } from '@/components/EngineeringBulletinSection';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { useCmsPageSync } from '@/hooks/useCmsPageSync';
 import { useSiteContact } from '@/hooks/useSiteContact';
 import {
   fetchHomeSections,
@@ -28,7 +30,7 @@ import {
   submitHomeConsultation,
 } from '@/redux/pages/home';
 
-export default function EnglishHome({ initialSections }: { initialSections?: Record<string, PageSectionItem> } = {}) {
+export default function EnglishHome({ initialSections, initialArticles }: { initialSections?: Record<string, PageSectionItem>; initialArticles?: any[] } = {}) {
   const dispatch = useAppDispatch();
   const contact = useSiteContact();
   const reduxSections = useAppSelector((state) => state.home.sections);
@@ -46,13 +48,11 @@ export default function EnglishHome({ initialSections }: { initialSections?: Rec
   const consult = useAppSelector((state) => state.homeConsultation.data) || reduxSections['home_consultation_form'] || initialSections?.['home_consultation_form'];
   const mediaVideo = reduxSections['home_media_video'] || initialSections?.['home_media_video'];
 
-  useEffect(() => {
-    if (initialSections && Object.keys(initialSections).length > 0) {
-      dispatch(setHomeSections(initialSections));
-    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
-      dispatch(fetchHomeSections());
-    }
-  }, [dispatch, initialSections]);
+  useCmsPageSync({
+    initialSections,
+    setSections: setHomeSections,
+    fetchSections: fetchHomeSections,
+  });
 
   // CFM calculation from Redux for consultation quote submission
   const calculatedCFM = useAppSelector((state) => {
@@ -1167,7 +1167,7 @@ export default function EnglishHome({ initialSections }: { initialSections?: Rec
             </p>
           </div>
 
-          <CfmCalculatorEngine isHome={true} />
+          <CfmCalculatorEngine isHome={true} initialSections={initialSections} />
         </div>
       </section>
 
@@ -1442,6 +1442,8 @@ export default function EnglishHome({ initialSections }: { initialSections?: Rec
           </div>
         </div>
       </section>
+
+      <EngineeringBulletinSection initialArticles={initialArticles} locale="en" />
     </div>
   );
 }

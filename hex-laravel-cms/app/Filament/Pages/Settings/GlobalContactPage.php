@@ -23,6 +23,11 @@ class GlobalContactPage extends Page implements HasForms
 
     protected static string $view = 'filament.pages.home-section';
 
+    public static function canAccess(): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_settings');
+    }
+
     public ?array $data = [];
 
     public static function getNavigationGroup(): ?string
