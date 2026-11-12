@@ -15,6 +15,11 @@ class RecentQuotesTableWidget extends BaseWidget
 
     protected int | string | array $columnSpan = 'full';
 
+    public static function canView(): bool
+    {
+        return (bool) auth()->user()?->hasAnyPermission(['view_quotes', 'manage_quotes']);
+    }
+
     public function table(Table $table): Table
     {
         $isAr = app()->getLocale() === 'ar';
@@ -114,6 +119,7 @@ class RecentQuotesTableWidget extends BaseWidget
                     ->url(fn (ConsultationQuote $record): string => 'https://wa.me/' . preg_replace('/[^0-9]/', '', $record->phone), shouldOpenInNewTab: true),
 
                 Tables\Actions\Action::make('change_stage')
+                    ->visible(fn (): bool => (bool) auth()->user()?->hasPermission('manage_quotes'))
                     ->label($isAr ? 'تحديث الحالة' : 'Update')
                     ->icon('heroicon-m-arrow-path')
                     ->color('primary')

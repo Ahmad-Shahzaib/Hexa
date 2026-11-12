@@ -7,6 +7,7 @@ import T from '@/components/T';
 import LazyImage from '@/components/LazyImage';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { useCmsPageSync } from '@/hooks/useCmsPageSync';
 import {
   fetchAboutSections,
   setAboutSections,
@@ -34,13 +35,11 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
   const manufacturingSec = useAppSelector((state) => state.aboutManufacturing.data) || reduxSections['about_manufacturing'] || initialSections?.['about_manufacturing'];
   const ctaSec = useAppSelector((state) => state.aboutCta.data) || reduxSections['about_cta'] || initialSections?.['about_cta'];
 
-  useEffect(() => {
-    if (initialSections && Object.keys(initialSections).length > 0) {
-      dispatch(setAboutSections(initialSections));
-    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
-      dispatch(fetchAboutSections());
-    }
-  }, [dispatch, initialSections]);
+  useCmsPageSync({
+    initialSections,
+    setSections: setAboutSections,
+    fetchSections: fetchAboutSections,
+  });
 
   // Default Stats fallback
   const defaultStats = [

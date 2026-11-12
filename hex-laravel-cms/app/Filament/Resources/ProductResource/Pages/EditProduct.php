@@ -18,11 +18,17 @@ class EditProduct extends EditRecord
     protected function getHeaderActions(): array
     {
         return [
+            Actions\Action::make('live_preview')
+                ->label(fn () => app()->getLocale() === 'ar' ? 'معاينة حية قبل النشر' : 'Preview Live Product')
+                ->icon('heroicon-o-eye')
+                ->color('info')
+                ->alpineClickHandler("\$dispatch('hex-open-preview')"),
+
             Actions\Action::make('view_live')
-                ->label(fn () => app()->getLocale() === 'ar' ? 'معاينة في الموقع (Live)' : 'View Live Product')
+                ->label(fn () => app()->getLocale() === 'ar' ? 'فتح في الموقع' : 'Open Live Page')
                 ->icon('heroicon-o-arrow-top-right-on-square')
                 ->color('success')
-                ->url(fn () => 'http://localhost:3000/products/' . $this->getRecord()->slug)
+                ->url(fn () => \App\Support\CmsPreviewMapper::frontendUrl() . '/products/' . $this->getRecord()->slug)
                 ->openUrlInNewTab(),
 
             Actions\DeleteAction::make()
@@ -30,48 +36,16 @@ class EditProduct extends EditRecord
         ];
     }
 
+    public function getFooter(): ?\Illuminate\Contracts\View\View
+    {
+        return view('filament.components.live-preview-panel', [
+            'previewMeta' => \App\Support\CmsPreviewMapper::forComponent($this),
+        ]);
+    }
+
     protected function mutateFormDataBeforeFill(array $data): array
     {
-        $record = $this->getRecord();
-
-        $data['name_ar'] = $record->getTranslation('name', 'ar', false) ?: '';
-        $data['name_en'] = $record->getTranslation('name', 'en', false) ?: '';
-        $data['intro_ar'] = $record->getTranslation('intro', 'ar', false) ?: '';
-        $data['intro_en'] = $record->getTranslation('intro', 'en', false) ?: '';
-        $data['description_ar'] = $record->getTranslation('description', 'ar', false) ?: '';
-        $data['description_en'] = $record->getTranslation('description', 'en', false) ?: '';
-        $data['video_title_ar'] = $record->getTranslation('video_title', 'ar', false) ?: '';
-        $data['video_title_en'] = $record->getTranslation('video_title', 'en', false) ?: '';
-
-        // Handle bilingual features
-        $rawFeatures = $record->features;
-        $arFeatures = [];
-        $enFeatures = [];
-
-        if (is_array($rawFeatures)) {
-            if (isset($rawFeatures['ar']) && is_array($rawFeatures['ar'])) {
-                foreach ($rawFeatures['ar'] as $item) {
-                    $arFeatures[] = ['item' => is_array($item) ? ($item['item'] ?? '') : (string) $item];
-                }
-            }
-            if (isset($rawFeatures['en']) && is_array($rawFeatures['en'])) {
-                foreach ($rawFeatures['en'] as $item) {
-                    $enFeatures[] = ['item' => is_array($item) ? ($item['item'] ?? '') : (string) $item];
-                }
-            }
-            if (empty($arFeatures) && empty($enFeatures)) {
-                foreach ($rawFeatures as $item) {
-                    $val = is_array($item) ? ($item['item'] ?? '') : (string) $item;
-                    $arFeatures[] = ['item' => $val];
-                    $enFeatures[] = ['item' => $val];
-                }
-            }
-        }
-
-        $data['features_ar'] = $arFeatures;
-        $data['features_en'] = $enFeatures;
-
-        return $data;
+        return ProductResource::fillBilingualData($this->getRecord(), $data);
     }
 
     protected function mutateFormDataBeforeSave(array $data): array

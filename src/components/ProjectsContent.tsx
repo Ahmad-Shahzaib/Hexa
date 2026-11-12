@@ -7,6 +7,7 @@ import T from '@/components/T';
 import LazyImage from '@/components/LazyImage';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { useCmsPageSync } from '@/hooks/useCmsPageSync';
 import {
   fetchProjectsSections,
   setProjectsSections,
@@ -39,17 +40,12 @@ export default function ProjectsContent({
   const ctaSec = useAppSelector((state) => state.projectsCta.data) || reduxSections['projects_cta'] || initialSections?.['projects_cta'];
   const reduxProjectsList = useAppSelector((state) => state.projectsList.items);
 
-  useEffect(() => {
-    if (initialSections && Object.keys(initialSections).length > 0) {
-      dispatch(setProjectsSections(initialSections));
-    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
-      dispatch(fetchProjectsSections());
-    }
-
-    if (!initialProjects || initialProjects.length === 0) {
-      dispatch(fetchProjectsList());
-    }
-  }, [dispatch, initialSections, initialProjects]);
+  useCmsPageSync({
+    initialSections,
+    setSections: setProjectsSections,
+    fetchSections: fetchProjectsSections,
+    extraRefreshers: [fetchProjectsList],
+  });
 
   // Fallback Project Sectors
   const defaultProjectSectors = [

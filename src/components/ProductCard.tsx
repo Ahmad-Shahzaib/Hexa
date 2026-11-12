@@ -174,7 +174,7 @@ export default function ProductCard({
           </p>
 
           {/* Key Specs or Highlights */}
-          {product.specs && product.specs.length > 0 ? (
+          {Array.isArray(product.specs) && product.specs.length > 0 ? (
             <div className="flex flex-wrap gap-1.5 pt-1">
               {product.specs.slice(0, 2).map((sp, idx) => (
                 <span

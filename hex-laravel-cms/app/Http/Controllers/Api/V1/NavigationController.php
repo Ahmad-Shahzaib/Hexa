@@ -34,8 +34,9 @@ class NavigationController extends Controller
                         'badge_ar' => 'معتمد',
                         'badge_en' => 'Certified',
                     ],
-                    ['key' => 'nav_distributor', 'title_ar' => 'كن موزعاً', 'title_en' => 'Become a Distributor', 'url' => '/contact'],
+                    ['key' => 'nav_distributor', 'title_ar' => 'كن موزعاً', 'title_en' => 'Become a Distributor', 'url' => '/distributor'],
                     ['key' => 'nav_cfm', 'title_ar' => 'حاسبة CFM', 'title_en' => 'CFM Calculator', 'url' => '/cfm-calculator'],
+                    ['key' => 'nav_blog', 'title_ar' => 'النشرة الهندسية', 'title_en' => 'Engineering Bulletin', 'url' => '/blog'],
                     ['key' => 'nav_contact', 'title_ar' => 'اتصل بنا', 'title_en' => 'Contact Us', 'url' => '/contact'],
                 ],
                 'action_buttons' => [

@@ -83,4 +83,29 @@ class Product extends Model
         }
         return [];
     }
+
+    protected static function booted(): void
+    {
+        $flushCache = function ($product) {
+            \Illuminate\Support\Facades\Cache::forget('api_categories_active');
+
+            $paths = ['/', '/products'];
+            if (!empty($product->slug)) {
+                $paths[] = "/products/{$product->slug}";
+            }
+            $originalSlug = $product->getOriginal('slug');
+            if (!empty($originalSlug) && $originalSlug !== $product->slug) {
+                $paths[] = "/products/{$originalSlug}";
+            }
+
+            \App\Services\FrontendRevalidator::revalidate(
+                $paths,
+                ['cms-data'],
+                'product:' . ($product->slug ?? $product->id)
+            );
+        };
+
+        static::saved($flushCache);
+        static::deleted($flushCache);
+    }
 }

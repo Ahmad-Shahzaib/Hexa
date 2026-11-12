@@ -3,12 +3,15 @@
 use App\Http\Controllers\Api\V1\ArticleController;
 use App\Http\Controllers\Api\V1\CategoryController;
 use App\Http\Controllers\Api\V1\CfmCalculatorController;
+use App\Http\Controllers\Api\V1\CustomerAuthController;
+use App\Http\Controllers\Api\V1\CustomerPortalController;
 use App\Http\Controllers\Api\V1\DealerApplicationController;
 use App\Http\Controllers\Api\V1\NavigationController;
 use App\Http\Controllers\Api\V1\PageSectionController;
 use App\Http\Controllers\Api\V1\ProductController;
 use App\Http\Controllers\Api\V1\ProjectController;
 use App\Http\Controllers\Api\V1\QuoteController;
+use App\Http\Controllers\Api\V1\SearchController;
 use App\Http\Controllers\Api\V1\SettingController;
 use Illuminate\Support\Facades\Route;
 
@@ -47,6 +50,9 @@ Route::prefix('v1')->group(function () {
     Route::get('/articles', [ArticleController::class, 'index']);
     Route::get('/articles/{slug}', [ArticleController::class, 'show']);
 
+    // Global Site Search
+    Route::get('/search', [SearchController::class, 'index']);
+
     // CFM Airflow Calculation Engine (Saudi Building Code SBC 501)
     Route::post('/calculator/cfm', [CfmCalculatorController::class, 'calculate']);
 
@@ -59,4 +65,26 @@ Route::prefix('v1')->group(function () {
 
     // Site-wide Settings & Contacts
     Route::get('/settings', [SettingController::class, 'index']);
+
+    // Customer Authentication & Public Registration
+    Route::post('/customer/register', [CustomerAuthController::class, 'register']);
+    Route::post('/customer/login', [CustomerAuthController::class, 'login']);
+    Route::post('/customer/verify-email', [CustomerAuthController::class, 'verifyEmail']);
+    Route::post('/customer/resend-verification', [CustomerAuthController::class, 'resendVerification']);
+    Route::post('/customer/forgot-password', [CustomerAuthController::class, 'forgotPassword']);
+    Route::post('/customer/reset-password', [CustomerAuthController::class, 'resetPassword']);
+
+    // Authenticated Customer Portal
+    Route::middleware('auth:sanctum')->prefix('customer')->group(function () {
+        Route::get('/me', [CustomerAuthController::class, 'me']);
+        Route::post('/logout', [CustomerAuthController::class, 'logout']);
+        Route::get('/inquiries', [CustomerPortalController::class, 'inquiries']);
+        Route::post('/cfm/save', [CustomerPortalController::class, 'saveCfm']);
+        Route::get('/cfm', [CustomerPortalController::class, 'savedCfm']);
+        Route::delete('/cfm/{id}', [CustomerPortalController::class, 'deleteCfm']);
+        Route::get('/pdf-exports', [CustomerPortalController::class, 'pdfExports']);
+        Route::post('/pdf-exports', [CustomerPortalController::class, 'storePdfExport']);
+        Route::get('/pdf-exports/{id}/file', [CustomerPortalController::class, 'downloadPdfExport']);
+        Route::delete('/pdf-exports/{id}', [CustomerPortalController::class, 'deletePdfExport']);
+    });
 });

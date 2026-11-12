@@ -11,6 +11,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Maatwebsite\Excel\Facades\Excel;
 
 class ConsultationQuoteResource extends Resource
@@ -49,6 +50,36 @@ class ConsultationQuoteResource extends Resource
     public static function getPluralModelLabel(): string
     {
         return app()->getLocale() === 'ar' ? 'طلبات التسعير والاستشارات' : 'Leads & Inquiries';
+    }
+
+    public static function canViewAny(): bool
+    {
+        return (bool) auth()->user()?->hasAnyPermission(['view_quotes', 'manage_quotes']);
+    }
+
+    public static function canView(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canCreate(): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_quotes');
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_quotes');
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_quotes');
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_quotes');
     }
 
     public static function form(Form $form): Form
@@ -274,6 +305,9 @@ class ConsultationQuoteResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ])
+            ->recordUrl(fn (ConsultationQuote $record): string => static::canEdit($record)
+                ? static::getUrl('edit', ['record' => $record])
+                : static::getUrl('view', ['record' => $record]))
             ->defaultSort('created_at', 'desc');
     }
 

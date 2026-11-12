@@ -41,10 +41,16 @@ class Setting extends Model
 
     protected static function booted(): void
     {
-        $flushCache = function () {
+        $flushCache = function ($setting) {
             \Illuminate\Support\Facades\Cache::forget('api_site_settings');
             \Illuminate\Support\Facades\Cache::forget('api_nav_header');
             \Illuminate\Support\Facades\Cache::forget('api_nav_footer');
+
+            \App\Services\FrontendRevalidator::revalidate(
+                ['/', '/contact', '/about', '/products', '/projects', '/cfm-calculator', '/blog', '/distributor', '/privacy'],
+                ['cms-data'],
+                'setting:' . ($setting->key ?? 'unknown')
+            );
         };
 
         static::saved($flushCache);

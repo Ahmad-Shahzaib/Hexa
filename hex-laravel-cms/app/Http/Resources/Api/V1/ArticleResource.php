@@ -11,6 +11,25 @@ class ArticleResource extends JsonResource
     {
         $locale = $request->query('locale', app()->getLocale());
 
+        $fallbackBySlugAsset = [
+            '/assets/blog-cfd.webp' => '/assets/ventilation.webp',
+            '/assets/blog-acoustic.webp' => '/assets/about-lab.webp',
+            '/assets/blog-sbc.webp' => '/assets/about-engineering.webp',
+            '/assets/blog-hydraulic.webp' => '/assets/filter.webp',
+            '/assets/blog-hero.webp' => '/assets/about-engineering.webp',
+        ];
+
+        $resolvedImage = $this->image;
+        if ($resolvedImage) {
+            if (isset($fallbackBySlugAsset[$resolvedImage]) && !file_exists(public_path(ltrim($resolvedImage, '/')))) {
+                $resolvedImage = $fallbackBySlugAsset[$resolvedImage];
+            } elseif (!str_starts_with($resolvedImage, 'http://') && !str_starts_with($resolvedImage, 'https://') && !str_starts_with($resolvedImage, '/')) {
+                $resolvedImage = asset('storage/' . ltrim($resolvedImage, '/'));
+            }
+        } else {
+            $resolvedImage = '/assets/about-engineering.webp';
+        }
+
         return [
             'id' => $this->id,
             'slug' => $this->slug,
@@ -25,7 +44,10 @@ class ArticleResource extends JsonResource
             'content_ar' => $this->getTranslation('content', 'ar', false),
             'content_en' => $this->getTranslation('content', 'en', false),
             'read_time' => $this->getTranslation('read_time', $locale, false) ?: $this->getTranslations('read_time'),
-            'image' => $this->image,
+            'read_time_ar' => $this->getTranslation('read_time', 'ar', false),
+            'read_time_en' => $this->getTranslation('read_time', 'en', false),
+            'image' => $resolvedImage,
+            'is_published' => (bool) $this->is_published,
             'published_at' => $this->published_at?->toIso8601String(),
         ];
     }

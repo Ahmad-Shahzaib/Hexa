@@ -45,6 +45,12 @@ export const metadata: Metadata = {
   },
 };
 
+import CmsLiveSync from '@/components/CmsLiveSync';
+
+export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
+export const revalidate = 0;
+
 export default async function RootLayout({
   children,
 }: {
@@ -71,7 +77,7 @@ export default async function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(localStorage.getItem('hex-theme')){localStorage.removeItem('hex-theme');}var manual=localStorage.getItem('hex-theme-preference');var systemDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var isDark=manual==='dark'?true:(manual==='light'?false:systemDark);if(isDark){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');document.documentElement.setAttribute('data-theme','light');}}catch(e){}try{var l=localStorage.getItem('hex-language');if(!l){l='ar';}document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';document.documentElement.dataset.locale=l;}catch(e){}})();`,
+            __html: `(function(){try{if(localStorage.getItem('hex-theme')){localStorage.removeItem('hex-theme');}var manual=localStorage.getItem('hex-theme-preference');var systemDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var isDark=manual==='dark'?true:(manual==='light'?false:systemDark);if(isDark){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');document.documentElement.setAttribute('data-theme','light');}}catch(e){}try{var u=new URLSearchParams(window.location.search).get('lang');var l=(u==='ar'||u==='en')?u:localStorage.getItem('hex-language');if(!l){l='ar';}document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';document.documentElement.dataset.locale=l;}catch(e){}})();`,
           }}
         />
       </head>
@@ -80,7 +86,7 @@ export default async function RootLayout({
         data-gramm="false"
         data-gramm_editor="false"
         data-enable-grammarly="false"
-        className="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen"
+        className="bg-surface-container-lowest text-on-surface antialiased selection:bg-primary-container selection:text-on-primary-container min-h-screen print:min-h-0"
       >
         <StoreProvider
           initialSettings={initialSettings}
@@ -91,10 +97,15 @@ export default async function RootLayout({
             <Suspense fallback={null}>
               <LoadingProvider>
                 <ToastProvider>
+                  <CmsLiveSync
+                    initialSettings={initialSettings}
+                    initialNavHeader={initialNavHeader}
+                    initialNavFooter={initialNavFooter}
+                  />
                   <FullPageLoader />
                   <PageContentGate>
                     <Header />
-                    <main id="main-content" className="pt-16 sm:pt-20 min-h-screen">
+                    <main id="main-content" className="pt-16 sm:pt-20 min-h-screen print:pt-0 print:min-h-0">
                       {children}
                     </main>
                     <Footer />

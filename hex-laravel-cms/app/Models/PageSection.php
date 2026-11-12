@@ -101,10 +101,35 @@ class PageSection extends Model
     protected static function booted(): void
     {
         $flushCache = function ($section) {
-            \Illuminate\Support\Facades\Cache::forget("api_page_sections_{$section->page}");
-            \Illuminate\Support\Facades\Cache::forget("api_page_sections_" . str_replace('-', '_', $section->page));
-            \Illuminate\Support\Facades\Cache::forget("api_page_sections_" . str_replace('_', '-', $section->page));
-            \Illuminate\Support\Facades\Cache::forget("api_section_key_{$section->section_key}");
+            $pages = array_filter([
+                $section->page,
+                $section->getOriginal('page'),
+            ]);
+
+            foreach ($pages as $page) {
+                \Illuminate\Support\Facades\Cache::forget("api_page_sections_{$page}");
+                \Illuminate\Support\Facades\Cache::forget("api_page_sections_" . str_replace('-', '_', $page));
+                \Illuminate\Support\Facades\Cache::forget("api_page_sections_" . str_replace('_', '-', $page));
+            }
+
+            $keys = array_filter([
+                $section->section_key,
+                $section->getOriginal('section_key'),
+            ]);
+            foreach ($keys as $key) {
+                \Illuminate\Support\Facades\Cache::forget("api_section_key_{$key}");
+            }
+
+            $paths = ['/'];
+            foreach ($pages as $page) {
+                $paths = array_merge($paths, \App\Services\FrontendRevalidator::pathsForPage((string) $page));
+            }
+
+            \App\Services\FrontendRevalidator::revalidate(
+                $paths,
+                ['cms-data'],
+                'page_section:' . $section->section_key
+            );
         };
 
         static::saved($flushCache);

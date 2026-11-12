@@ -1,13 +1,16 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import LazyImage from '@/components/LazyImage';
 import { articles as localArticles } from '@/data/blog';
 import T from '@/components/T';
 import { useLanguage } from '@/context/LanguageContext';
-import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { useAppSelector } from '@/redux/hooks';
 import { fetchBlogSections, setBlogSections, fetchArticlesList } from '@/redux/pages/blog';
+import { useCmsPageSync } from '@/hooks/useCmsPageSync';
+import { resolveMediaUrl } from '@/lib/api';
+
+const FALLBACK_ARTICLE_IMAGE = '/assets/about-engineering.webp';
 
 export default function BlogContent({
   initialSections,
@@ -17,29 +20,44 @@ export default function BlogContent({
   initialArticles?: any[];
 } = {}) {
   const { isArabic } = useLanguage();
-  const dispatch = useAppDispatch();
+  const [selectedCategory, setSelectedCategory] = useState<string>('ALL');
   const reduxSections = useAppSelector((state) => state.blog.sections);
-  const sections = (reduxSections && Object.keys(reduxSections).length > 0) ? reduxSections : (initialSections || {});
+  const sections =
+    reduxSections && Object.keys(reduxSections).length > 0
+      ? reduxSections
+      : initialSections || {};
   const apiArticles = useAppSelector((state) => state.blog.articles);
   const heroSec = sections['blog_hero'];
 
-  useEffect(() => {
-    if (initialSections && Object.keys(initialSections).length > 0) {
-      dispatch(setBlogSections(initialSections));
-    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
-      dispatch(fetchBlogSections());
-    }
+  useCmsPageSync({
+    initialSections,
+    setSections: setBlogSections,
+    fetchSections: fetchBlogSections,
+    extraRefreshers: [fetchArticlesList],
+  });
 
-    if (!initialArticles || initialArticles.length === 0) {
-      dispatch(fetchArticlesList());
-    }
-  }, [dispatch, initialSections, initialArticles]);
+  const rawArticles =
+    apiArticles && apiArticles.length > 0
+      ? apiArticles
+      : initialArticles.length > 0
+        ? initialArticles
+        : localArticles;
 
-  const rawArticles = (apiArticles && apiArticles.length > 0) ? apiArticles : (initialArticles.length > 0 ? initialArticles : localArticles);
-  const articlesToRender = rawArticles;
+  const categories = useMemo(() => {
+    const unique = new Set<string>();
+    rawArticles.forEach((a: any) => {
+      if (a.category) unique.add(String(a.category));
+    });
+    return ['ALL', ...Array.from(unique)];
+  }, [rawArticles]);
+
+  const articlesToRender = useMemo(() => {
+    if (selectedCategory === 'ALL') return rawArticles;
+    return rawArticles.filter((a: any) => a.category === selectedCategory);
+  }, [rawArticles, selectedCategory]);
 
   return (
-    <div className="w-full">
+    <div className="w-full" dir={isArabic ? 'rtl' : 'ltr'}>
       {/* Hero */}
       <section className="relative w-full overflow-hidden bg-surface-container-lowest py-10 sm:py-12 md:py-space-xl border-b border-surface-container-high/80">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
@@ -86,11 +104,45 @@ export default function BlogContent({
       {/* Articles Grid */}
       <section className="w-full bg-surface py-12 md:py-space-xl">
         <div className="max-w-[1440px] mx-auto px-margin">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-space-md">
+          {/* Category Filter Tabs */}
+          {categories.length > 2 && (
+            <div className="flex flex-wrap items-center gap-2 mb-8">
+              {categories.map((cat) => {
+                const active = selectedCategory === cat;
+                return (
+                  <button
+                    key={cat}
+                    type="button"
+                    onClick={() => setSelectedCategory(cat)}
+                    className={`px-4 py-2 rounded-full text-xs font-semibold transition-all border ${
+                      active
+                        ? 'bg-primary text-on-primary border-primary shadow-sm'
+                        : 'bg-surface-container-low text-tertiary border-outline-variant/40 hover:border-primary/40 hover:text-on-surface'
+                    }`}
+                  >
+                    {cat === 'ALL' ? (isArabic ? 'جميع النشرات' : 'All Bulletins') : cat}
+                  </button>
+                );
+              })}
+            </div>
+          )}
+
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-space-md">
             {articlesToRender.map((a: any) => {
-              const articleTitle = isArabic ? a.title_ar || a.title : a.title_en || a.title;
-              const articleExcerpt = isArabic ? a.excerpt_ar || a.excerpt : a.excerpt_en || a.excerpt;
-              const articleCategory = a.category;
+              const articleTitle = isArabic
+                ? a.title_ar || a.title || a.title_en
+                : a.title_en || a.title || a.title_ar;
+              const articleExcerpt = isArabic
+                ? a.excerpt_ar || a.excerpt || a.excerpt_en
+                : a.excerpt_en || a.excerpt || a.excerpt_ar;
+              const articleCategory = a.category || (isArabic ? 'هندسة MEP' : 'MEP Engineering');
+              const articleReadTime = isArabic
+                ? a.read_time_ar || a.readTimeAr || '5 دقائق قراءة'
+                : a.read_time_en || a.readTimeEn || '5 min read';
+              const articleDate = a.published_at ? String(a.published_at).slice(0, 10) : '';
+              const coverUrl = a.image
+                ? resolveMediaUrl(a.image)
+                : FALLBACK_ARTICLE_IMAGE;
 
               return (
                 <article
@@ -102,17 +154,35 @@ export default function BlogContent({
                       href={`/blog/${a.slug}`}
                       className="relative block w-full aspect-[16/10] overflow-hidden bg-surface-container-high"
                     >
-                      <LazyImage
-                        src={a.image || '/assets/blog-hero.webp'}
+                      <img
+                        src={coverUrl}
                         alt={articleTitle}
-                        fill
-                        className="object-cover group-hover:scale-105 transition-transform duration-500"
+                        onError={(e) => {
+                          const img = e.currentTarget;
+                          if (!img.dataset.fallbackApplied) {
+                            img.dataset.fallbackApplied = '1';
+                            img.src = FALLBACK_ARTICLE_IMAGE;
+                          }
+                        }}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2.5 py-1 rounded bg-surface-container-lowest/90 text-secondary font-bold backdrop-blur-sm">
                         {articleCategory}
                       </span>
                     </Link>
                     <div className="p-space-md space-y-space-xs">
+                      <div className="flex items-center gap-3 text-xs text-tertiary">
+                        {articleDate && (
+                          <span className="inline-flex items-center gap-1">
+                            <span className="material-symbols-outlined text-[14px]">calendar_today</span>
+                            {articleDate}
+                          </span>
+                        )}
+                        <span className="inline-flex items-center gap-1">
+                          <span className="material-symbols-outlined text-[14px]">schedule</span>
+                          {articleReadTime}
+                        </span>
+                      </div>
                       <Link href={`/blog/${a.slug}`}>
                         <h2 className="font-headline-sm text-headline-sm text-on-surface font-bold group-hover:text-primary transition-colors line-clamp-2">
                           {articleTitle}
@@ -131,7 +201,7 @@ export default function BlogContent({
                     >
                       <span><T ar="قراءة المقال بالكامل" en="Read full article" /></span>
                       <span className="material-symbols-outlined text-sm">
-                        {isArabic ? 'arrow_backward' : 'arrow_forward'}
+                        {isArabic ? 'arrow_back' : 'arrow_forward'}
                       </span>
                     </Link>
                   </div>

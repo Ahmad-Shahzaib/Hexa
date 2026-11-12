@@ -24,9 +24,14 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     let saved: Language = 'ar';
     try {
-      const stored = localStorage.getItem('hex-language');
-      if (stored === 'en' || stored === 'ar') {
-        saved = stored;
+      const urlLang = new URLSearchParams(window.location.search).get('lang');
+      if (urlLang === 'en' || urlLang === 'ar') {
+        saved = urlLang;
+      } else {
+        const stored = localStorage.getItem('hex-language');
+        if (stored === 'en' || stored === 'ar') {
+          saved = stored;
+        }
       }
     } catch {
       // ignore

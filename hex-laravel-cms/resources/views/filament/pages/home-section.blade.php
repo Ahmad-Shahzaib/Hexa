@@ -224,13 +224,11 @@
                 <div class="flex items-center gap-3 w-full sm:w-auto justify-end">
                     <x-filament::button
                         type="button"
-                        color="gray"
-                        tag="a"
-                        href="http://localhost:3000"
-                        target="_blank"
-                        icon="heroicon-o-arrow-top-right-on-square"
+                        color="info"
+                        icon="heroicon-o-eye"
+                        x-on:click="$dispatch('hex-open-preview')"
                     >
-                        {{ app()->getLocale() === 'ar' ? 'معاينة الموقع' : 'Preview Live Site' }}
+                        {{ app()->getLocale() === 'ar' ? 'معاينة حية قبل النشر' : 'Preview Live Site' }}
                     </x-filament::button>
 
                     <x-filament::button
@@ -250,5 +248,9 @@
                 </div>
             </div>
         </form>
+
+        @include('filament.components.live-preview-panel', [
+            'previewMeta' => \App\Support\CmsPreviewMapper::forComponent($this),
+        ])
     </div>
 </x-filament-panels::page>

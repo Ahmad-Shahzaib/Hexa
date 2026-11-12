@@ -5,6 +5,7 @@ import Image from 'next/image';
 import ContactForm from '@/components/ContactForm';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { useCmsPageSync } from '@/hooks/useCmsPageSync';
 import { useSiteContact } from '@/hooks/useSiteContact';
 import {
   fetchContactSections,
@@ -27,13 +28,11 @@ export default function ContactContent({ initialSections }: { initialSections?: 
   const formConfigSec = useAppSelector((state) => state.contactForm.data) || reduxSections['contact_form_config'] || initialSections?.['contact_form_config'];
   const infoCardsSec = useAppSelector((state) => state.contactInfo.data) || reduxSections['contact_info_cards'] || initialSections?.['contact_info_cards'];
 
-  useEffect(() => {
-    if (initialSections && Object.keys(initialSections).length > 0) {
-      dispatch(setContactSections(initialSections));
-    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
-      dispatch(fetchContactSections());
-    }
-  }, [dispatch, initialSections]);
+  useCmsPageSync({
+    initialSections,
+    setSections: setContactSections,
+    fetchSections: fetchContactSections,
+  });
 
   const defaultCards = useMemo(() => [
     {

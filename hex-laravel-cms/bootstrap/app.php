@@ -12,6 +12,9 @@ return Application::configure(basePath: dirname(__DIR__))
         health: '/up',
     )
     ->withMiddleware(function (Middleware $middleware) {
+        $middleware->api(append: [
+            \App\Http\Middleware\NoStoreCacheHeaders::class,
+        ]);
         $middleware->validateCsrfTokens(except: [
             'api/*',
             'api/v1/*',

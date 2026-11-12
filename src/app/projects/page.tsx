@@ -3,6 +3,8 @@ import ProjectsContent from '@/components/ProjectsContent';
 import { getProjects, getPageSections } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
+export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: 'المشاريع والاعتمادات الهندسية | Projects & Accreditations',

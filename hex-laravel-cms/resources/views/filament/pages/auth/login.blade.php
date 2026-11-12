@@ -1,4 +1,4 @@
-@php
+﻿@php
     $isAr = app()->getLocale() === 'ar';
     $currentLocale = app()->getLocale();
 @endphp
@@ -454,6 +454,23 @@
                 </div>
             </div>
 
+            <!-- Auth Error / Redirection Banner -->
+            @if (session('auth_error'))
+                <div style="background: #fef2f2; border: 1px solid #fecaca; color: #b91c1c; border-radius: 12px; padding: 12px 14px; margin-bottom: 16px; font-size: 12.5px; line-height: 1.5; display: flex; align-items: flex-start; gap: 10px; text-align: {{ $isAr ? 'right' : 'left' }};">
+                    <svg style="width: 18px; height: 18px; flex-shrink: 0; margin-top: 2px;" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v3.75m9-.75a9 9 0 11-18 0 9 9 0 0118 0zm-9 3.75h.008v.008H12v-.008z"></path>
+                    </svg>
+                    <div>
+                        <div style="font-weight: 600;">{{ session('auth_error') }}</div>
+                        <div style="margin-top: 6px;">
+                            <a href="http://localhost:3000/login" target="_blank" style="color: #e51924; font-weight: 700; text-decoration: underline; font-size: 12px;">
+                                {{ $isAr ? 'الانتقال إلى بوابة العملاء على الموقع ←' : 'Go to Website Customer Portal →' }}
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
             <!-- Validation Error Alert Banner -->
             @if ($errors->any())
                 <div class="hex-error-banner">
@@ -577,6 +594,17 @@
                     </span>
                 </button>
             </form>
+
+            <!-- Public Site / Customer Portal Notice -->
+            <div style="margin-top: 20px; padding-top: 16px; border-top: 1px dashed #e2e8f0; text-align: center;">
+                <p style="font-size: 11.5px; color: #64748b; margin: 0 0 6px 0; line-height: 1.4;">
+                    {{ $isAr ? 'لوحة التحكم مخصصة للموظفين وإدارة النظام. هل أنت عميل مسجل؟' : 'This panel is for staff & system administrators. Are you a customer?' }}
+                </p>
+                <a href="http://localhost:3000/login" target="_blank" style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 700; color: #e51924; text-decoration: none;">
+                    <span>{{ $isAr ? 'تسجيل الدخول عبر بوابة العملاء على الموقع' : 'Sign in via Customer Portal on Website' }}</span>
+                    <span style="font-size: 13px;">&rarr;</span>
+                </a>
+            </div>
         </div>
     </div>
 </div>

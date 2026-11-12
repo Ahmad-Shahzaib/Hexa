@@ -7,6 +7,7 @@ import { useToast } from '@/context/ToastContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { submitContactInquiry } from '@/redux/pages/contact';
 import { useSiteContact } from '@/hooks/useSiteContact';
+import { useCustomerAuth } from '@/context/CustomerAuthContext';
 import {
   Loader2,
   CheckCircle2,
@@ -48,6 +49,7 @@ function ContactFormInner() {
   const dispatch = useAppDispatch();
   const searchParams = useSearchParams();
   const siteContact = useSiteContact();
+  const { customer } = useCustomerAuth();
 
   const containerRef = useRef<HTMLDivElement | null>(null);
 
@@ -113,6 +115,18 @@ function ContactFormInner() {
       setFormData((prev) => ({ ...prev, projectType: mapInitialSector(sParam) }));
     }
   }, [searchParams]);
+
+  // Pre-fill customer details if logged in
+  useEffect(() => {
+    if (customer) {
+      setFormData((prev) => ({
+        ...prev,
+        name: prev.name || customer.name || '',
+        email: prev.email || customer.email || '',
+        phone: prev.phone || customer.phone || '',
+      }));
+    }
+  }, [customer]);
 
   const defaultProjectOptions = [
     { value: 'villa', label_ar: 'فيلا سكنية خاصة', label_en: 'Private Villa' },

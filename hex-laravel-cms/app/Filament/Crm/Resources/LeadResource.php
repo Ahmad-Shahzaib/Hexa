@@ -11,6 +11,7 @@ use Filament\Notifications\Notification;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 use Maatwebsite\Excel\Facades\Excel;
 
 class LeadResource extends Resource
@@ -28,6 +29,36 @@ class LeadResource extends Resource
     protected static ?string $pluralModelLabel = 'Leads & Inquiries';
 
     protected static ?int $navigationSort = 2;
+
+    public static function canViewAny(): bool
+    {
+        return (bool) auth()->user()?->hasAnyPermission(['view_quotes', 'manage_quotes']);
+    }
+
+    public static function canView(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canCreate(): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_quotes');
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_quotes');
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_quotes');
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_quotes');
+    }
 
     public static function getNavigationBadge(): ?string
     {
@@ -286,7 +317,12 @@ class LeadResource extends Resource
                     ->size('xs')
                     ->url(fn (ConsultationQuote $record): string => 'https://wa.me/' . preg_replace('/[^0-9]/', '', $record->phone), shouldOpenInNewTab: true),
 
+                Tables\Actions\ViewAction::make()
+                    ->button()
+                    ->size('xs'),
+
                 Tables\Actions\Action::make('change_stage')
+                    ->visible(fn (): bool => (bool) auth()->user()?->hasPermission('manage_quotes'))
                     ->label('Update Stage')
                     ->icon('heroicon-m-arrow-path')
                     ->color('primary')
@@ -332,12 +368,14 @@ class LeadResource extends Resource
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\BulkAction::make('mark_contacted')
+                        ->visible(fn (): bool => (bool) auth()->user()?->hasPermission('manage_quotes'))
                         ->label('Mark as Contacted')
                         ->icon('heroicon-m-phone')
                         ->color('warning')
                         ->action(fn ($records) => $records->each->update(['status' => 'contacted'])),
 
                     Tables\Actions\BulkAction::make('mark_closed')
+                        ->visible(fn (): bool => (bool) auth()->user()?->hasPermission('manage_quotes'))
                         ->label('Mark as Closed Won')
                         ->icon('heroicon-m-check-badge')
                         ->color('success')
@@ -346,6 +384,8 @@ class LeadResource extends Resource
                     Tables\Actions\DeleteBulkAction::make(),
                 ]),
             ])
+            ->recordUrl(fn (ConsultationQuote $record): ?string => static::canEdit($record) ? static::getUrl('edit', ['record' => $record]) : null)
+            ->recordAction(fn (ConsultationQuote $record): ?string => static::canEdit($record) ? null : 'view')
             ->headerActions([
                 Tables\Actions\Action::make('export')
                     ->label('Export Leads (Excel)')

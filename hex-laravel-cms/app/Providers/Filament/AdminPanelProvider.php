@@ -68,6 +68,8 @@ class AdminPanelProvider extends PanelProvider
                     ->icon('heroicon-o-chat-bubble-left-right'),
                 NavigationGroup::make(fn () => app()->getLocale() === 'ar' ? 'النشرة الهندسية' : 'Engineering Bulletin')
                     ->icon('heroicon-o-newspaper'),
+                NavigationGroup::make(fn () => app()->getLocale() === 'ar' ? 'إدارة المستخدمين' : 'User Management')
+                    ->icon('heroicon-o-users'),
                 NavigationGroup::make(fn () => app()->getLocale() === 'ar' ? 'النظام والإعدادات' : 'System & Settings')
                     ->icon('heroicon-o-cog-6-tooth'),
             ])
@@ -78,6 +80,7 @@ class AdminPanelProvider extends PanelProvider
                     ->group(fn () => app()->getLocale() === 'ar' ? 'الصفحة الرئيسية' : 'Home Page')
                     ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'home'], panel: 'admin'))
                     ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'home')
+                    ->visible(fn () => auth()->user()?->hasPermission('view_pages') || auth()->user()?->hasPermission('edit_home_sections'))
                     ->sort(1),
                 NavigationItem::make('about_sections')
                     ->label(fn () => app()->getLocale() === 'ar' ? 'أقسام صفحة من نحن' : 'About Us Sections')
@@ -85,6 +88,7 @@ class AdminPanelProvider extends PanelProvider
                     ->group(fn () => app()->getLocale() === 'ar' ? 'من نحن' : 'About Us')
                     ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'about'], panel: 'admin'))
                     ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'about')
+                    ->visible(fn () => auth()->user()?->hasPermission('view_pages') || auth()->user()?->hasPermission('edit_about_sections'))
                     ->sort(1),
                 NavigationItem::make('catalogue_header')
                     ->label(fn () => app()->getLocale() === 'ar' ? 'ترويسة صفحة الكتالوج' : 'Catalogue Page Header')
@@ -92,6 +96,7 @@ class AdminPanelProvider extends PanelProvider
                     ->group(fn () => app()->getLocale() === 'ar' ? 'المنتجات والكتالوج' : 'Products & Catalog')
                     ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'catalogue'], panel: 'admin'))
                     ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'catalogue')
+                    ->visible(fn () => (bool) auth()->user()?->hasAnyPermission(['view_pages', 'edit_home_sections']))
                     ->sort(3),
                 NavigationItem::make('distributor_sections')
                     ->label(fn () => app()->getLocale() === 'ar' ? 'أقسام برنامج الموزعين' : 'Distributor Sections')
@@ -99,6 +104,7 @@ class AdminPanelProvider extends PanelProvider
                     ->group(fn () => app()->getLocale() === 'ar' ? 'برنامج الموزعين' : 'Distributor Program')
                     ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'distributor'], panel: 'admin'))
                     ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'distributor')
+                    ->visible(fn () => auth()->user()?->hasPermission('view_pages') || auth()->user()?->hasPermission('edit_distributor_sections'))
                     ->sort(1),
                 NavigationItem::make('calculator_sections')
                     ->label(fn () => app()->getLocale() === 'ar' ? 'إعدادات وأقسام الحاسبة' : 'Calculator Sections & Config')
@@ -106,6 +112,7 @@ class AdminPanelProvider extends PanelProvider
                     ->group(fn () => app()->getLocale() === 'ar' ? 'حاسبة تدفق الهواء (CFM)' : 'CFM Calculator')
                     ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'calculator'], panel: 'admin'))
                     ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'calculator')
+                    ->visible(fn () => auth()->user()?->hasPermission('manage_calculator_config') || auth()->user()?->hasPermission('view_pages'))
                     ->sort(1),
                 NavigationItem::make('contact_sections')
                     ->label(fn () => app()->getLocale() === 'ar' ? 'أقسام صفحة اتصل بنا' : 'Contact Page Sections')
@@ -113,6 +120,7 @@ class AdminPanelProvider extends PanelProvider
                     ->group(fn () => app()->getLocale() === 'ar' ? 'أقسام صفحة اتصل بنا' : 'Contact Page Sections')
                     ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'contact'], panel: 'admin'))
                     ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'contact')
+                    ->visible(fn () => auth()->user()?->hasPermission('view_pages') || auth()->user()?->hasPermission('edit_contact_sections'))
                     ->sort(1),
                 NavigationItem::make('blog_sections')
                     ->label(fn () => app()->getLocale() === 'ar' ? 'أقسام النشرة الهندسية' : 'Bulletin Page Sections')
@@ -120,6 +128,7 @@ class AdminPanelProvider extends PanelProvider
                     ->group(fn () => app()->getLocale() === 'ar' ? 'النشرة الهندسية' : 'Engineering Bulletin')
                     ->url(fn () => PageSectionResource::getUrl('index', ['activeTab' => 'blog'], panel: 'admin'))
                     ->isActiveWhen(fn () => request()->routeIs('filament.admin.resources.page-sections.index') && request()->query('activeTab') === 'blog')
+                    ->visible(fn () => (bool) auth()->user()?->hasAnyPermission(['view_pages', 'edit_home_sections']))
                     ->sort(2),
             ])
             ->renderHook(
@@ -154,7 +163,7 @@ class AdminPanelProvider extends PanelProvider
                 DispatchServingFilamentEvent::class,
             ])
             ->authMiddleware([
-                Authenticate::class,
+                \App\Http\Middleware\AuthenticateFilamentAdmin::class,
             ]);
     }
 }

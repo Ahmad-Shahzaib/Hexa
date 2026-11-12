@@ -139,7 +139,7 @@ export async function getPageSections(page: string): Promise<Record<string, Page
   if (!baseUrl) return {};
   try {
     const res = await fetch(`${baseUrl}/page-sections/${page}?t=${Date.now()}`, {
-      next: { revalidate: 0 },
+      next: { revalidate: 0, tags: ['cms-data'] },
       cache: 'no-store',
       headers: {
         'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -172,7 +172,7 @@ export async function getSectionByKey(sectionKey: string): Promise<PageSectionIt
   if (!baseUrl) return null;
   try {
     const res = await fetch(`${baseUrl}/page-sections/key/${sectionKey}?t=${Date.now()}`, {
-      next: { revalidate: 0 },
+      next: { revalidate: 0, tags: ['cms-data'] },
       cache: 'no-store',
       headers: {
         'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -200,7 +200,7 @@ export async function getNavigationHeader(): Promise<NavigationHeaderData | null
   if (!baseUrl) return null;
   try {
     const res = await fetch(`${baseUrl}/navigation/header?t=${Date.now()}`, {
-      next: { revalidate: 0 },
+      next: { revalidate: 0, tags: ['cms-data'] },
       cache: 'no-store',
       headers: {
         'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -229,7 +229,7 @@ export async function getNavigationFooter(): Promise<NavigationFooterData | null
   if (!baseUrl) return null;
   try {
     const res = await fetch(`${baseUrl}/navigation/footer?t=${Date.now()}`, {
-      next: { revalidate: 0 },
+      next: { revalidate: 0, tags: ['cms-data'] },
       cache: 'no-store',
       headers: {
         'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -253,7 +253,7 @@ export async function getSiteSettings(): Promise<Record<string, any>> {
   if (!baseUrl) return {};
   try {
     const res = await fetch(`${baseUrl}/settings?t=${Date.now()}`, {
-      next: { revalidate: 0 },
+      next: { revalidate: 0, tags: ['cms-data'] },
       cache: 'no-store',
       headers: {
         'Cache-Control': 'no-cache, no-store, must-revalidate',
@@ -323,17 +323,23 @@ export async function submitQuote(payload: {
     if (quoteBody.calculated_cfm) formData.append('calculated_cfm', String(quoteBody.calculated_cfm));
     formData.append('document', payload.document);
 
+    const token = typeof window !== 'undefined' ? localStorage.getItem('hex_customer_token') : null;
+    const authHeader: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+
     const res = await fetch(`${baseUrl}/quotes`, {
       method: 'POST',
-      headers: { Accept: 'application/json' },
+      headers: { Accept: 'application/json', ...authHeader },
       body: formData,
     });
     return res.json();
   }
 
+  const token = typeof window !== 'undefined' ? localStorage.getItem('hex_customer_token') : null;
+  const authHeader: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {};
+
   const res = await fetch(`${baseUrl}/quotes`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+    headers: { 'Content-Type': 'application/json', Accept: 'application/json', ...authHeader },
     body: JSON.stringify(quoteBody),
   });
   return res.json();
@@ -416,7 +422,7 @@ export async function getCategories() {
   if (!baseUrl) return [];
   try {
     const res = await fetch(`${baseUrl}/categories?t=${Date.now()}`, {
-      next: { revalidate: 0 },
+      next: { revalidate: 0, tags: ['cms-data'] },
       cache: 'no-store',
       headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
     });
@@ -444,7 +450,7 @@ export async function getProducts(params?: { category?: string; search?: string;
     if (params?.page) query.append('page', String(params.page));
 
     const res = await fetch(`${baseUrl}/products?${query.toString()}`, {
-      next: { revalidate: 0 },
+      next: { revalidate: 0, tags: ['cms-data'] },
       cache: 'no-store',
       headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
     });
@@ -472,7 +478,11 @@ export async function getProduct(slug: string) {
   if (!baseUrl) return null;
   try {
     const encoded = encodeURIComponent(decodeURIComponent(slug));
-    const res = await fetch(`${baseUrl}/products/${encoded}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${baseUrl}/products/${encoded}`, {
+      next: { revalidate: 0, tags: ['cms-data'] },
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
+    });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
     const p = json.data || null;
@@ -495,7 +505,11 @@ export async function getProjects(sector?: string) {
   if (!baseUrl) return {};
   try {
     const url = sector ? `${baseUrl}/projects?sector=${sector}` : `${baseUrl}/projects`;
-    const res = await fetch(url, { next: { revalidate: 60 } });
+    const res = await fetch(url, {
+      next: { revalidate: 0, tags: ['cms-data'] },
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
+    });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
     const data = json.data || {};
@@ -528,7 +542,11 @@ export async function getArticles(category?: string) {
   if (!baseUrl) return { data: [], meta: {} };
   try {
     const url = category ? `${baseUrl}/articles?category=${encodeURIComponent(category)}` : `${baseUrl}/articles`;
-    const res = await fetch(url, { next: { revalidate: 60 } });
+    const res = await fetch(url, {
+      next: { revalidate: 0, tags: ['cms-data'] },
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
+    });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
     if (Array.isArray(json.data)) {
@@ -551,7 +569,11 @@ export async function getArticle(slug: string) {
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) return null;
   try {
-    const res = await fetch(`${baseUrl}/articles/${slug}`, { next: { revalidate: 60 } });
+    const res = await fetch(`${baseUrl}/articles/${slug}`, {
+      next: { revalidate: 0, tags: ['cms-data'] },
+      cache: 'no-store',
+      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
+    });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
     const art = json.data || null;
@@ -583,4 +605,279 @@ export async function calculateCfm(payload: { length: number; width: number; hei
     console.warn('[API] Failed to calculate CFM:', err);
     return null;
   }
+}
+
+export type SearchResultType = 'product' | 'category' | 'article' | 'project' | 'page';
+
+export interface SiteSearchResultItem {
+  id: string;
+  type: SearchResultType;
+  title_ar: string;
+  title_en: string;
+  subtitle_ar: string;
+  subtitle_en: string;
+  badge_ar: string;
+  badge_en: string;
+  url: string;
+  image?: string | null;
+}
+
+export interface SiteSearchResponse {
+  success: boolean;
+  query: string;
+  total: number;
+  counts: {
+    products: number;
+    categories: number;
+    articles: number;
+    projects: number;
+    pages: number;
+  };
+  groups: {
+    products: SiteSearchResultItem[];
+    categories: SiteSearchResultItem[];
+    articles: SiteSearchResultItem[];
+    projects: SiteSearchResultItem[];
+    pages: SiteSearchResultItem[];
+  };
+  results: SiteSearchResultItem[];
+}
+
+/**
+ * Search across CMS products, categories, engineering bulletin articles, projects, and pages,
+ * seamlessly supplementing static catalog models/fallback articles if not already matched.
+ */
+export async function searchSiteContent(
+  query: string,
+  limit = 24,
+  externalSignal?: AbortSignal
+): Promise<SiteSearchResponse> {
+  const cleanQuery = query.trim();
+  const emptyResponse: SiteSearchResponse = {
+    success: true,
+    query: cleanQuery,
+    total: 0,
+    counts: { products: 0, categories: 0, articles: 0, projects: 0, pages: 0 },
+    groups: { products: [], categories: [], articles: [], projects: [], pages: [] },
+    results: [],
+  };
+
+  if (!cleanQuery) return emptyResponse;
+
+  // Use same-origin Next.js rewrite in the browser to avoid cross-origin CORS preflight delays
+  const baseUrl = typeof window !== 'undefined' ? '/api/v1' : getApiBaseUrl();
+  let apiData: Partial<SiteSearchResponse> | null = null;
+
+  if (baseUrl) {
+    const timeoutController = new AbortController();
+    const timeoutId = setTimeout(() => timeoutController.abort(), 3500);
+    const onExternalAbort = () => timeoutController.abort();
+    if (externalSignal) {
+      if (externalSignal.aborted) {
+        clearTimeout(timeoutId);
+        return emptyResponse;
+      }
+      externalSignal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+
+    try {
+      const res = await fetch(
+        `${baseUrl}/search?q=${encodeURIComponent(cleanQuery)}&limit=${limit}&t=${Date.now()}`,
+        {
+          cache: 'no-store',
+          signal: timeoutController.signal,
+        }
+      );
+      if (res.ok) {
+        apiData = await res.json();
+      }
+    } catch (err) {
+      if (!externalSignal?.aborted) {
+        console.warn('[API] Global site search fallback:', err);
+      }
+    } finally {
+      clearTimeout(timeoutId);
+      if (externalSignal) {
+        externalSignal.removeEventListener('abort', onExternalAbort);
+      }
+    }
+  }
+
+  if (externalSignal?.aborted) {
+    return emptyResponse;
+  }
+
+  const normalizeItem = (item: SiteSearchResultItem): SiteSearchResultItem => ({
+    ...item,
+    image: item.image ? resolveMediaUrl(item.image) : null,
+  });
+
+  const groups = {
+    products: (apiData?.groups?.products || []).map(normalizeItem),
+    categories: (apiData?.groups?.categories || []).map(normalizeItem),
+    articles: (apiData?.groups?.articles || []).map(normalizeItem),
+    projects: (apiData?.groups?.projects || []).map(normalizeItem),
+    pages: (apiData?.groups?.pages || []).map(normalizeItem),
+  };
+
+  // Merge static catalog & core pages for instant results even if backend search times out
+  const seenUrls = new Set<string>([
+    ...groups.products.map((i) => i.url),
+    ...groups.categories.map((i) => i.url),
+    ...groups.articles.map((i) => i.url),
+    ...groups.projects.map((i) => i.url),
+    ...groups.pages.map((i) => i.url),
+  ]);
+
+  const qLower = cleanQuery.toLowerCase();
+  const qTokens = qLower.split(/\s+/).filter(Boolean);
+  const matchesQuery = (haystack: string) =>
+    haystack.includes(qLower) || (qTokens.length > 1 && qTokens.every((t) => haystack.includes(t)));
+
+  try {
+    const coreDirectory: Array<{ url: string; ar: string; en: string; descAr: string; descEn: string; keywords: string }> = [
+      {
+        url: '/cfm-calculator',
+        ar: 'حاسبة تدفق الهواء CFM',
+        en: 'CFM Airflow Calculator',
+        descAr: 'احسب قدرة السحب المطلوبة (CFM) وفق كود البناء السعودي SBC 501 واكتشف الموديل الأنسب.',
+        descEn: 'Calculate required airflow capacity (CFM) per SBC 501 and get instant model matches.',
+        keywords: 'cfm calculator simulator airflow sbc 501 حاسبة تدفق الهواء تهوية',
+      },
+      {
+        url: '/products',
+        ar: 'كتالوج المنتجات والأنظمة',
+        en: 'Certified Products Catalogue',
+        descAr: 'استعرض جميع مراوح التهوية، شفاطات المطابخ، مراوح الأسطح، وأنظمة المياه.',
+        descEn: 'Browse all certified ventilation fans, kitchen hoods, roof exhaust units, and water systems.',
+        keywords: 'products catalogue systems hoods fans water filters منتجات كتالوج شفاطات مراوح مياه',
+      },
+      {
+        url: '/blog',
+        ar: 'النشرة الهندسية والمقالات',
+        en: 'Engineering Bulletin',
+        descAr: 'دراسات ومقالات هندسية حول التهوية الميكانيكية ومعايير كود البناء السعودي.',
+        descEn: 'Technical papers and MEP engineering articles on ventilation and SBC 501 compliance.',
+        keywords: 'blog bulletin articles engineering papers sbc 501 النشرة الهندسية مقالات دراسات',
+      },
+      {
+        url: '/distributor',
+        ar: 'كن موزعاً معتمداً',
+        en: 'Become an Authorized Distributor',
+        descAr: 'تقديم طلب اعتماد معرض أو شركة توزيع لمنتجات HEX في المملكة والخليج.',
+        descEn: 'Apply to become an authorized HEX distributor or showroom partner.',
+        keywords: 'distributor partner dealer showroom موزع معتمد شراكة وكيل',
+      },
+      {
+        url: '/projects',
+        ar: 'المشاريع والاعتمادات الهندسية',
+        en: 'Projects & Accreditations',
+        descAr: 'نماذج المشاريع المنفذة واعتمادات الاستشاريين في القطاعات السكنية والتجارية والصناعية.',
+        descEn: 'Reference installations and engineering approvals across residential and commercial sectors.',
+        keywords: 'projects references installations accreditations مشاريع اعتمادات',
+      },
+      {
+        url: '/about',
+        ar: 'حول HEX للصناعات الدولية',
+        en: 'About HEX Industrial',
+        descAr: 'نبذة عن مسيرة HEX، الجودة الهندسية، والضمان الفوري 5 سنوات.',
+        descEn: 'Company overview, quality standards, and 5-year direct replacement guarantee.',
+        keywords: 'about company hex warranty iso saso حول عن الشركة ضمان',
+      },
+      {
+        url: '/contact',
+        ar: 'اتصل بنا وطلب تسعيرة',
+        en: 'Contact Us & Request a Quote',
+        descAr: 'تواصل مع الفريق الهندسي لطلب عرض أسعار أو استشارة لمشروعك.',
+        descEn: 'Contact our engineering team for custom quotations and MEP project consultations.',
+        keywords: 'contact quote rfq consultation support اتصل تسعيرة تواصل عرض سعر',
+      },
+    ];
+
+    for (const page of coreDirectory) {
+      if (seenUrls.has(page.url)) continue;
+      const hay = `${page.ar} ${page.en} ${page.descAr} ${page.descEn} ${page.keywords}`.toLowerCase();
+      if (matchesQuery(hay)) {
+        seenUrls.add(page.url);
+        groups.pages.push({
+          id: `core-page-${page.url}`,
+          type: 'page',
+          title_ar: page.ar,
+          title_en: page.en,
+          subtitle_ar: page.descAr,
+          subtitle_en: page.descEn,
+          badge_ar: 'صفحة رئيسية',
+          badge_en: 'Page',
+          url: page.url,
+          image: null,
+        });
+      }
+    }
+
+    const { products: staticProducts } = await import('@/data/products');
+    for (const p of staticProducts) {
+      const url = `/products/${p.slug}`;
+      if (seenUrls.has(url)) continue;
+
+      const haystack = [
+        p.name,
+        p.nameAr,
+        p.slug,
+        p.tag,
+        p.intro,
+        p.introAr,
+        p.description || '',
+        p.descriptionAr || '',
+        p.mainCategoryNameEn,
+        p.mainCategoryNameAr,
+        p.subcategoryNameEn,
+        p.subcategoryNameAr,
+        ...(p.models || []).map((m) => `${m.modelCode} ${m.name} ${m.nameAr} ${m.idealForEn} ${m.idealForAr}`),
+        ...(p.specs || []).map((s) => `${s.label} ${s.value} ${s.labelAr} ${s.valueAr}`),
+      ]
+        .join(' ')
+        .toLowerCase();
+
+      if (matchesQuery(haystack)) {
+        seenUrls.add(url);
+        groups.products.push({
+          id: `static-prod-${p.slug}`,
+          type: 'product',
+          title_ar: p.nameAr || p.name,
+          title_en: p.name || p.nameAr,
+          subtitle_ar: p.introAr || p.intro,
+          subtitle_en: p.intro || p.introAr,
+          badge_ar: p.mainCategoryNameAr || p.tag,
+          badge_en: p.mainCategoryNameEn || p.tag,
+          url,
+          image: resolveMediaUrl(p.image),
+        });
+      }
+    }
+  } catch {
+    // ignore optional static merge failures
+  }
+
+  const results = [
+    ...groups.products,
+    ...groups.categories,
+    ...groups.articles,
+    ...groups.projects,
+    ...groups.pages,
+  ];
+
+  return {
+    success: true,
+    query: cleanQuery,
+    total: results.length,
+    counts: {
+      products: groups.products.length,
+      categories: groups.categories.length,
+      articles: groups.articles.length,
+      projects: groups.projects.length,
+      pages: groups.pages.length,
+    },
+    groups,
+    results,
+  };
 }

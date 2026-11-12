@@ -2,6 +2,8 @@ import type { Metadata } from 'next';
 import BlogContent from '@/components/BlogContent';
 import { getPageSections, getArticles } from '@/lib/api';
 
+export const dynamic = 'force-dynamic';
+export const fetchCache = 'force-no-store';
 export const revalidate = 0;
 
 export const metadata: Metadata = {

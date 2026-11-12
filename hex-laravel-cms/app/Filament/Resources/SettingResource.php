@@ -9,6 +9,7 @@ use Filament\Forms\Form;
 use Filament\Resources\Resource;
 use Filament\Tables;
 use Filament\Tables\Table;
+use Illuminate\Database\Eloquent\Model;
 
 class SettingResource extends Resource
 {
@@ -36,6 +37,36 @@ class SettingResource extends Resource
     public static function getPluralModelLabel(): string
     {
         return app()->getLocale() === 'ar' ? 'الإعدادات العامة' : 'Global Settings';
+    }
+
+    public static function canViewAny(): bool
+    {
+        return (bool) auth()->user()?->hasPermission('manage_settings');
+    }
+
+    public static function canView(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canCreate(): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canEdit(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canDelete(Model $record): bool
+    {
+        return static::canViewAny();
+    }
+
+    public static function canDeleteAny(): bool
+    {
+        return static::canViewAny();
     }
 
     public static function form(Form $form): Form

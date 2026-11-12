@@ -33,4 +33,29 @@ class Category extends Model
     {
         return $this->hasMany(Product::class)->orderBy('sort_order', 'asc');
     }
+
+    protected static function booted(): void
+    {
+        $flushCache = function ($category) {
+            \Illuminate\Support\Facades\Cache::forget('api_categories_active');
+
+            $paths = ['/', '/products'];
+            if (!empty($category->slug)) {
+                $paths[] = "/products/category/{$category->slug}";
+            }
+            $originalSlug = $category->getOriginal('slug');
+            if (!empty($originalSlug) && $originalSlug !== $category->slug) {
+                $paths[] = "/products/category/{$originalSlug}";
+            }
+
+            \App\Services\FrontendRevalidator::revalidate(
+                $paths,
+                ['cms-data'],
+                'category:' . ($category->slug ?? $category->id)
+            );
+        };
+
+        static::saved($flushCache);
+        static::deleted($flushCache);
+    }
 }

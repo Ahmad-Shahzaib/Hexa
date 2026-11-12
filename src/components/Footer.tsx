@@ -18,10 +18,8 @@ export default function Footer() {
   const contact = useSiteContact();
 
   useEffect(() => {
-    if (!footerData) {
-      dispatch(fetchNavigationFooter());
-    }
-  }, [dispatch, footerData]);
+    dispatch(fetchNavigationFooter());
+  }, [dispatch]);
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();
@@ -255,6 +253,16 @@ export default function Footer() {
                   ? 'نشرة بريدية للمهندسين والمقاولين بآخر التحديثات والمعايير الهندسية.'
                   : 'Periodic newsletter for MEP engineers, consultants and contractors with the latest technical updates.'}
               </p>
+              <Link
+                href="/blog"
+                className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+              >
+                <span className="material-symbols-outlined text-[15px]">article</span>
+                <span>{isArabic ? 'تصفح مقالات النشرة الهندسية' : 'Browse Engineering Bulletin'}</span>
+                <span className="material-symbols-outlined text-[14px]">
+                  {isArabic ? 'arrow_back' : 'arrow_forward'}
+                </span>
+              </Link>
               {subscribed ? (
                 <div className="p-3 rounded-lg bg-surface-container text-secondary text-sm font-semibold">
                   {isArabic ? '✓ تم الاشتراك بنجاح!' : '✓ Subscribed successfully!'}

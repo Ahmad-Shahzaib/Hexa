@@ -97,8 +97,21 @@ class Login extends BaseLogin
             (! $user->canAccessPanel(Filament::getCurrentPanel()))
         ) {
             Filament::auth()->logout();
+            session()->invalidate();
+            session()->regenerateToken();
 
-            $this->throwFailureValidationException();
+            $isCustomer = $user instanceof \App\Models\User && $user->user_type === \App\Models\User::TYPE_EXTERNAL;
+            $msg = $isCustomer
+                ? (app()->getLocale() === 'ar'
+                    ? 'حسابات العملاء مخصصة لبوابة الموقع العام. يرجى تسجيل الدخول عبر بوابة العملاء على الموقع الإلكتروني.'
+                    : 'Customer accounts cannot access the staff admin panel. Please sign in via the customer portal on the website.')
+                : (app()->getLocale() === 'ar'
+                    ? 'تم تعطيل هذا الحساب أو ليس لديك صلاحية الوصول إلى لوحة تحكم الموظفين.'
+                    : 'This account has been deactivated or is not authorized to access the staff panel.');
+
+            throw ValidationException::withMessages([
+                'data.email' => $msg,
+            ]);
         }
 
         session()->regenerate();

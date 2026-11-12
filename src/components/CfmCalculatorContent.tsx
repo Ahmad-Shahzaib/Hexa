@@ -7,6 +7,7 @@ import T from '@/components/T';
 import CfmCalculatorEngine from '@/components/CfmCalculatorEngine';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
+import { useCmsPageSync } from '@/hooks/useCmsPageSync';
 import {
   fetchCfmSections,
   fetchCfmHero,
@@ -30,13 +31,12 @@ export default function CfmCalculatorContent({ initialSections }: { initialSecti
   const faqSec = useAppSelector((state) => state.cfmFaq.data) || reduxSections['calculator_faq'] || initialSections?.['calculator_faq'];
   const ctaSec = useAppSelector((state) => state.cfmCta.data) || reduxSections['calculator_cta'] || initialSections?.['calculator_cta'];
 
-  useEffect(() => {
-    if (initialSections && Object.keys(initialSections).length > 0) {
-      dispatch(setCfmSections(initialSections));
-    } else if (!reduxSections || Object.keys(reduxSections).length === 0) {
-      dispatch(fetchCfmSections());
-    }
-  }, [dispatch, initialSections]);
+  useCmsPageSync({
+    initialSections,
+    setSections: setCfmSections,
+    fetchSections: fetchCfmSections,
+    extraRefreshers: [fetchCfmEngine],
+  });
 
   // Fallback defaults
   const defaultHeroMetrics = [

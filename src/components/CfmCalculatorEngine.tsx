@@ -1,15 +1,21 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
+import { createPortal, flushSync } from 'react-dom';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import LazyImage from '@/components/LazyImage';
 import { useLanguage } from '@/context/LanguageContext';
+import { useToast } from '@/context/ToastContext';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { setDimensions, calculateCfmAirflow } from '@/redux/pages/cfmCalculator';
 import { fetchCfmEngine } from '@/redux/pages/cfmCalculator/thunks/cfmEngineThunk';
 import { Loader2 } from 'lucide-react';
 import { submitQuote } from '@/lib/api';
+import { useCustomerAuth } from '@/context/CustomerAuthContext';
+import { customerRecordPdfExport, customerSaveCfm, getStoredCustomerToken, pickLocalizedApiMessage } from '@/lib/customerAuth';
+import CfmPdfReportView from '@/components/CfmPdfReportView';
+import { generateCfmPdfBlob, triggerPdfBlobDownload } from '@/lib/pdfReportGenerator';
 
 export interface CfmProductModel {
   name: string;
@@ -141,13 +147,38 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
   // Read section configuration from Redux with fallback to server initialSections
   const reduxSections = useAppSelector((state) => state.cfmCalculator.sections);
-  const engineSec = useAppSelector((state) => state.cfmEngine.data) || reduxSections['calculator_engine_config'] || initialSections?.['calculator_engine_config'];
+  const cfmEngineData = useAppSelector((state) => state.cfmEngine.data);
+  const engineSec = reduxSections['calculator_engine_config'] || initialSections?.['calculator_engine_config'] || cfmEngineData;
 
   // User input states (Room Dimensions & Air Exchange)
-  const [length, setLength] = useState<number>(4.0);
-  const [width, setWidth] = useState<number>(3.5);
-  const [height, setHeight] = useState<number>(3.0);
-  const [airChanges, setAirChanges] = useState<number>(18); // ACH
+  const homeSections = useAppSelector((state) => state.home.sections);
+  const cmsDefaultPresets =
+    homeSections?.['home_cfm_calculator_teaser']?.meta?.default_presets ||
+    initialSections?.['home_cfm_calculator_teaser']?.meta?.default_presets ||
+    engineSec?.meta?.default_presets;
+
+  const initialL = Number(cmsDefaultPresets?.length) || 4.0;
+  const initialW = Number(cmsDefaultPresets?.width) || 3.5;
+  const initialH = Number(cmsDefaultPresets?.height) || 3.0;
+  const initialAch = Number(cmsDefaultPresets?.ach) || 18;
+
+  const [length, setLength] = useState<number>(initialL);
+  const [width, setWidth] = useState<number>(initialW);
+  const [height, setHeight] = useState<number>(initialH);
+  const [airChanges, setAirChanges] = useState<number>(initialAch); // ACH
+
+  const presetSig = `${initialL}|${initialW}|${initialH}|${initialAch}`;
+  const prevPresetSigRef = React.useRef<string>(presetSig);
+  useEffect(() => {
+    if (prevPresetSigRef.current !== presetSig) {
+      prevPresetSigRef.current = presetSig;
+      setLength(initialL);
+      setWidth(initialW);
+      setHeight(initialH);
+      setAirChanges(initialAch);
+      dispatch(setDimensions({ length: initialL, width: initialW, height: initialH, ach: initialAch }));
+    }
+  }, [presetSig, initialL, initialW, initialH, initialAch, dispatch]);
   const [isCalculating, setIsCalculating] = useState(false);
 
   // Exact Mathematical Formula:
@@ -213,6 +244,12 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
   const multipleUnitsCount = useMemo(() => {
     return displayCFM > maxSupportedCfm ? Math.ceil(displayCFM / 1300) : 1;
   }, [displayCFM, maxSupportedCfm]);
+
+  const { customer, isAuthenticated } = useCustomerAuth();
+  const { showToast } = useToast();
+  const router = useRouter();
+  const [isSavingCfm, setIsSavingCfm] = useState(false);
+  const [cfmSavedSuccess, setCfmSavedSuccess] = useState(false);
 
   // Quotation Request Modal State & Form Fields
   const [mounted, setMounted] = useState(false);
@@ -303,24 +340,229 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
     setTimeout(() => setIsCalculating(false), 200);
   };
 
-  // PDF Export & Print Handler
-  const handleExportPdf = () => {
+  // Hydration-safe print portal state for blank-page-free PDF export
+  const [isPrintActive, setIsPrintActive] = useState(false);
+  const printAnchorRef = useRef<HTMLSpanElement | null>(null);
+
+  const isVisibleCalculatorInstance = () => {
+    let el: HTMLElement | null = printAnchorRef.current;
+    while (el && el !== document.body) {
+      if (window.getComputedStyle(el).display === 'none') {
+        return false;
+      }
+      el = el.parentElement;
+    }
+    return true;
+  };
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+
+    const handleBeforePrint = () => {
+      if (!document.body.classList.contains('hex-printing-cfm') && isVisibleCalculatorInstance()) {
+        flushSync(() => setIsPrintActive(true));
+        document.body.classList.add('hex-printing-cfm');
+      }
+    };
+
+    const handleAfterPrint = () => {
+      document.body.classList.remove('hex-printing-cfm');
+      setIsPrintActive(false);
+    };
+
+    window.addEventListener('beforeprint', handleBeforePrint);
+    window.addEventListener('afterprint', handleAfterPrint);
+    return () => {
+      window.removeEventListener('beforeprint', handleBeforePrint);
+      window.removeEventListener('afterprint', handleAfterPrint);
+    };
+  }, []);
+
+  // Direct PDF Generation, Download & Account Persistence Handler
+  const [isExportingPdf, setIsExportingPdf] = useState(false);
+
+  const handleExportPdf = async () => {
+    if (typeof window === 'undefined' || isExportingPdf) return;
+    const cleanFileName = `HEX_CFM_Calculation_Report_${primaryModel.name}_${displayCFM}CFM`;
+    const activeReportId = reportId || `HEX-CFM-${Math.floor(Date.now() / 1000)}`;
+    const activeDate = currentDate || new Date().toISOString().split('T')[0];
+
+    setIsExportingPdf(true);
+    try {
+      const pdfBlob = await generateCfmPdfBlob({
+        reportId: activeReportId,
+        currentDate: activeDate,
+        isArabic,
+        length,
+        width,
+        height,
+        airChanges,
+        volumeM3,
+        volumeCuFt,
+        displayCFM,
+        displacementM3H,
+        primaryModel,
+        multipleUnitsCount,
+        suitableProducts,
+      });
+
+      triggerPdfBlobDownload(pdfBlob, cleanFileName);
+
+      if ((isAuthenticated && customer) || Boolean(getStoredCustomerToken())) {
+        const usageObj = defaultUsageOptions.find((u) => u.ach === airChanges);
+        const roomTitle = isArabic
+          ? (usageObj?.ar ? usageObj.ar.split('(')[0].trim() : 'تقرير تهوية ميكانيكية')
+          : (usageObj?.en ? usageObj.en.split('(')[0].trim() : 'Mechanical Ventilation');
+        const matchedModelsList =
+          suitableProducts.length > 0 ? suitableProducts.map((p) => p.name) : [primaryModel.name];
+
+        const res = await customerRecordPdfExport({
+          report_title: cleanFileName,
+          room_type: roomTitle,
+          room_name: `${roomTitle} (${length} × ${width} × ${height} m)`,
+          length: Number(length),
+          width: Number(width),
+          height: Number(height),
+          volume_m3: volumeM3,
+          required_ach: airChanges,
+          calculated_cfm: displayCFM,
+          suggested_model: primaryModel.name,
+          matched_models: matchedModelsList,
+          pdf_file: pdfBlob,
+        });
+
+        showToast({
+          title: isArabic ? 'تم تنزيل وحفظ تقرير PDF' : 'PDF Downloaded & Saved',
+          message: res.success
+            ? (isArabic
+                ? 'تم تنزيل ملف PDF وحفظه في حسابك ضمن قسم الاستشارات والتقارير.'
+                : 'PDF downloaded and saved to your account under Inquiries.')
+            : (isArabic
+                ? 'تم تنزيل ملف PDF بنجاح.'
+                : 'PDF downloaded successfully.'),
+          type: 'success',
+        });
+      } else {
+        showToast({
+          title: isArabic ? 'تم تنزيل تقرير PDF' : 'PDF Downloaded',
+          message: isArabic
+            ? 'تم إنشاء وتنزيل تقرير حساب CFM بصيغة PDF بنجاح.'
+            : 'CFM calculation report PDF has been generated and downloaded.',
+          type: 'success',
+        });
+      }
+    } catch (err: any) {
+      showToast({
+        title: isArabic ? 'تعذر إنشاء ملف PDF' : 'PDF Export Failed',
+        message: err?.message || (isArabic ? 'حدث خطأ أثناء إنشاء التقرير.' : 'Could not generate PDF file.'),
+        type: 'error',
+      });
+    } finally {
+      setIsExportingPdf(false);
+    }
+  };
+
+  // Browser Print Dialog Handler
+  const handlePrintReport = () => {
     if (typeof window === 'undefined') return;
     const prevTitle = document.title;
     const cleanFileName = `HEX_CFM_Calculation_Report_${primaryModel.name}_${displayCFM}CFM`;
     document.title = cleanFileName;
-    window.print();
-    setTimeout(() => {
+
+    flushSync(() => {
+      setIsPrintActive(true);
+    });
+    document.body.classList.add('hex-printing-cfm');
+
+    const cleanup = () => {
+      document.body.classList.remove('hex-printing-cfm');
+      setIsPrintActive(false);
       document.title = prevTitle;
-    }, 1000);
+      window.removeEventListener('afterprint', cleanup);
+    };
+    window.addEventListener('afterprint', cleanup, { once: true });
+
+    window.print();
+    setTimeout(cleanup, 1500);
   };
 
   // Open Quotation Request Modal for a specific model (or default to primaryModel)
   const handleOpenQuoteModal = (model?: CfmProductModel) => {
     setSelectedQuoteModel(model || primaryModel);
+    if (customer) {
+      if (!quoteName && customer.name) setQuoteName(customer.name);
+      if (!quotePhone && customer.phone) setQuotePhone(customer.phone);
+      if (!quoteEmail && customer.email) setQuoteEmail(customer.email);
+    }
     setQuoteError(null);
     setQuoteSubmissionSuccess(null);
     setIsQuoteModalOpen(true);
+  };
+
+  // Save CFM Calculation to Customer Account
+  const handleSaveCfmToAccount = async () => {
+    if (!isAuthenticated || !customer) {
+      showToast({
+        title: isArabic ? 'تسجيل الدخول مطلوب' : 'Sign In Required',
+        message: isArabic
+          ? 'يرجى تسجيل الدخول أولاً لحفظ حسابات تدفق الهواء في حسابك'
+          : 'Please sign in first to save your CFM calculations to your account',
+        type: 'info',
+        duration: 5000,
+      });
+      setTimeout(() => {
+        router.push('/login?returnUrl=/cfm-calculator');
+      }, 1200);
+      return;
+    }
+
+    setIsSavingCfm(true);
+    setCfmSavedSuccess(false);
+    try {
+      const usageObj = defaultUsageOptions.find((u) => u.ach === airChanges);
+      const roomTitle = isArabic
+        ? (usageObj?.ar ? usageObj.ar.split('(')[0].trim() : 'حساب تهوية ميكانيكية')
+        : (usageObj?.en ? usageObj.en.split('(')[0].trim() : 'Mechanical Ventilation');
+
+      const res = await customerSaveCfm({
+        room_type: roomTitle,
+        room_name: `${roomTitle} (${length} × ${width} × ${height} m)`,
+        length: Number(length),
+        width: Number(width),
+        height: Number(height),
+        unit: 'meters',
+        volume_m3: volumeM3,
+        required_ach: airChanges,
+        calculated_cfm: displayCFM,
+        suggested_model: primaryModel.name,
+        notes: `${multipleUnitsCount > 1 ? `${multipleUnitsCount}x ` : ''}${primaryModel.name}`,
+      });
+
+      if (res.success) {
+        setCfmSavedSuccess(true);
+        showToast({
+          title: isArabic ? 'تم الحفظ بنجاح' : 'Calculation Saved',
+          message: isArabic
+            ? 'تم حفظ نتيجة الحساب في حسابك بنجاح'
+            : 'Your CFM calculation has been saved to your account.',
+          type: 'success',
+        });
+        setTimeout(() => setCfmSavedSuccess(false), 4000);
+      } else {
+        const msg = pickLocalizedApiMessage(res.message, isArabic);
+        showToast({
+          message: msg || (isArabic ? 'فشل حفظ الحساب' : 'Failed to save calculation'),
+          type: 'error',
+        });
+      }
+    } catch (e: any) {
+      showToast({
+        message: e?.message || (isArabic ? 'حدث خطأ أثناء الحفظ' : 'Error saving calculation'),
+        type: 'error',
+      });
+    } finally {
+      setIsSavingCfm(false);
+    }
   };
 
   // Submit Official Quotation Request
@@ -413,6 +655,7 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
   return (
     <>
+      <span ref={printAnchorRef} className="hidden" aria-hidden="true" />
       {/* ========================================================================= */}
       {/* PRINT STYLESHEET (A4 ENGINEERING CERTIFICATE FOR PDF EXPORT / PRINTING)    */}
       {/* ========================================================================= */}
@@ -420,25 +663,60 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
         dangerouslySetInnerHTML={{
           __html: `
             @media print {
-              body * {
-                visibility: hidden !important;
-              }
-              #printable-cfm-report,
-              #printable-cfm-report * {
-                visibility: visible !important;
-              }
-              #printable-cfm-report {
-                position: absolute !important;
-                left: 0 !important;
-                top: 0 !important;
-                width: 100% !important;
+              html,
+              body {
+                height: auto !important;
+                min-height: 0 !important;
+                max-height: none !important;
                 margin: 0 !important;
-                padding: 12mm 16mm !important;
+                padding: 0 !important;
+                overflow: visible !important;
+                background: #ffffff !important;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+              }
+              body.hex-printing-cfm > *:not(#hex-cfm-print-portal) {
+                display: none !important;
+              }
+              body:not(.hex-printing-cfm) #printable-cfm-report {
+                display: none !important;
+              }
+              #hex-cfm-print-portal {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                background: #ffffff !important;
+                overflow: visible !important;
+              }
+              #hex-cfm-print-portal #printable-cfm-report {
+                display: block !important;
+                position: static !important;
+                width: 100% !important;
+                height: auto !important;
+                min-height: 0 !important;
+                margin: 0 !important;
+                padding: 4mm 6mm !important;
                 background: #ffffff !important;
                 color: #0f172a !important;
-                display: block !important;
                 font-family: system-ui, -apple-system, 'Segoe UI', Tahoma, Arial, sans-serif !important;
                 box-sizing: border-box !important;
+              }
+              #hex-cfm-print-portal .print-keep-together,
+              #hex-cfm-print-portal tr,
+              #hex-cfm-print-portal thead,
+              #hex-cfm-print-portal h3 {
+                break-inside: avoid !important;
+                page-break-inside: avoid !important;
+              }
+              #hex-cfm-print-portal table {
+                page-break-inside: auto !important;
+              }
+              #hex-cfm-print-portal tr {
+                page-break-after: auto !important;
               }
               @page {
                 size: A4 portrait;
@@ -449,207 +727,28 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
         }}
       />
 
-      {/* Hidden Printable Engineering Report Document */}
-      <div id="printable-cfm-report" suppressHydrationWarning className="hidden" dir={isArabic ? 'rtl' : 'ltr'}>
-        {/* Report Header */}
-        <div style={{ borderBottom: '2.5px solid #BD1515', paddingBottom: '14px', marginBottom: '16px' }}>
-          <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-            <div>
-              <div style={{ fontSize: '18pt', fontWeight: '900', color: '#BD1515', letterSpacing: '-0.5px', margin: 0 }}>
-                HEX INDUSTRIAL VENTILATION
-              </div>
-              <p style={{ fontSize: '10pt', color: '#334155', fontWeight: 'bold', margin: '4px 0 0 0' }}>
-                {isArabic
-                  ? 'شهادة حساب وتوصيف سعة تدفق الهواء وفق كود البناء السعودي (SBC 501)'
-                  : 'Certified Airflow & Mechanical Ventilation Sizing Report (Saudi Building Code SBC 501)'}
-              </p>
-            </div>
-            <div style={{ textAlign: isArabic ? 'left' : 'right', fontSize: '9pt', color: '#64748b', lineHeight: '1.4' }}>
-              <div><strong>{isArabic ? 'رقم التقرير:' : 'Ref ID:'}</strong> {reportId}</div>
-              <div><strong>{isArabic ? 'تاريخ الحساب:' : 'Date:'}</strong> {currentDate}</div>
-              <div><strong>{isArabic ? 'المعيار المعتمد:' : 'Standard:'}</strong> {isArabic ? 'كود البناء السعودي SBC 501 الميكانيكي' : 'Saudi Building Code SBC 501 Mechanical'}</div>
-            </div>
-          </div>
-        </div>
-
-        {/* Highlighted Result Hero Box */}
-        <div
-          style={{
-            background: '#f8fafc',
-            border: '1.5px solid #cbd5e1',
-            borderRadius: '10px',
-            padding: '16px',
-            marginBottom: '16px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <div>
-            <span style={{ fontSize: '9.5pt', color: '#475569', fontWeight: 'bold' }}>
-              {isArabic ? 'القدرة الهوائية المحسوبة المطلوبة للمساحة:' : 'REQUIRED EXTRACTION CAPACITY:'}
-            </span>
-            <div style={{ fontSize: '28pt', fontWeight: '900', color: '#BD1515', margin: '2px 0' }}>
-              {displayCFM.toLocaleString()} <span style={{ fontSize: '15pt', color: '#0f172a' }}>CFM</span>
-            </div>
-            <span style={{ fontSize: '9.5pt', color: '#334155' }}>
-              {isArabic
-                ? `ما يعادل ${displacementM3H.toLocaleString()} متر مكعب في الساعة (m³/h)`
-                : `Equivalent to ${displacementM3H.toLocaleString()} m³/h displacement`}
-            </span>
-          </div>
-
-          <div
-            style={{
-              textAlign: isArabic ? 'left' : 'right',
-              padding: '10px 14px',
-              background: '#ffffff',
-              borderRadius: '8px',
-              border: '1px solid #cbd5e1',
-            }}
-          >
-            <div style={{ fontSize: '8.5pt', color: '#64748b' }}>{isArabic ? 'الموديل المطابق الموصى به:' : 'MATCHED MODEL:'}</div>
-            <div style={{ fontSize: '13pt', fontWeight: 'bold', color: '#0f172a' }}>
-              {primaryModel.name} {multipleUnitsCount > 1 ? `(${multipleUnitsCount} وحدات)` : ''}
-            </div>
-            <div style={{ fontSize: '9pt', color: '#16a34a', fontWeight: 'bold' }}>
-              {isArabic ? primaryModel.capacityTextAr : primaryModel.capacityTextEn}
-            </div>
-          </div>
-        </div>
-
-        {/* Engineering Formula Breakdown Box */}
-        <div
-          style={{
-            background: '#f1f5f9',
-            border: '1px solid #cbd5e1',
-            borderRadius: '8px',
-            padding: '10px 14px',
-            marginBottom: '16px',
-            fontSize: '9pt',
-            color: '#1e293b',
-          }}
-        >
-          <div style={{ fontWeight: 'bold', color: '#BD1515', marginBottom: '3px' }}>
-            {isArabic ? 'معادلة الحساب الهندسية المعتمدة:' : 'Approved Calculation Formula:'}
-          </div>
-          <div style={{ fontFamily: 'Consolas, monospace', fontSize: '9.5pt', direction: 'ltr', textAlign: isArabic ? 'right' : 'left' }}>
-            CFM = L × W × H × (ACH / 60) × 35.3147
-          </div>
-          <div style={{ fontFamily: 'Consolas, monospace', fontSize: '9pt', color: '#475569', marginTop: '2px', direction: 'ltr', textAlign: isArabic ? 'right' : 'left' }}>
-            = {length}m × {width}m × {height}m × ({airChanges} / 60) × 35.3147 = {displayCFM} CFM
-          </div>
-        </div>
-
-        {/* Section 1: Dimensions & Input Parameters Table */}
-        <h3 style={{ fontSize: '11pt', fontWeight: 'bold', margin: '0 0 6px 0', color: '#1e293b' }}>
-          {isArabic ? '1. مدخلات المساحة الهندسية والحجم (Room Inputs & Volume)' : '1. Physical Space Sizing & Parameters'}
-        </h3>
-        <table
-          style={{
-            width: '100%',
-            borderCollapse: 'collapse',
-            marginBottom: '16px',
-            fontSize: '9pt',
-          }}
-        >
-          <thead>
-            <tr style={{ background: '#f1f5f9', borderBottom: '1.5px solid #cbd5e1' }}>
-              <th style={{ padding: '7px', textAlign: isArabic ? 'right' : 'left' }}>{isArabic ? 'طول الغرفة (L)' : 'Length (L)'}</th>
-              <th style={{ padding: '7px', textAlign: isArabic ? 'right' : 'left' }}>{isArabic ? 'عرض الغرفة (W)' : 'Width (W)'}</th>
-              <th style={{ padding: '7px', textAlign: isArabic ? 'right' : 'left' }}>{isArabic ? 'ارتفاع الغرفة (H)' : 'Height (H)'}</th>
-              <th style={{ padding: '7px', textAlign: isArabic ? 'right' : 'left' }}>{isArabic ? 'الحجم الكلي (Volume m³)' : 'Volume (m³)'}</th>
-              <th style={{ padding: '7px', textAlign: isArabic ? 'right' : 'left' }}>{isArabic ? 'الحجم بالقدم المكعب' : 'Volume (ft³)'}</th>
-              <th style={{ padding: '7px', textAlign: isArabic ? 'right' : 'left' }}>{isArabic ? 'معدل التجديد (ACH)' : 'ACH Rate'}</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-              <td style={{ padding: '7px' }}>{length} m</td>
-              <td style={{ padding: '7px' }}>{width} m</td>
-              <td style={{ padding: '7px' }}>{height} m</td>
-              <td style={{ padding: '7px', fontWeight: 'bold' }}>{volumeM3.toFixed(2)} m³</td>
-              <td style={{ padding: '7px' }}>{Math.round(volumeCuFt).toLocaleString()} ft³</td>
-              <td style={{ padding: '7px', fontWeight: 'bold', color: '#BD1515' }}>{airChanges} ACH</td>
-            </tr>
-          </tbody>
-        </table>
-
-        {/* Section 2: Code Standard & Matched Model Equipment */}
-        <h3 style={{ fontSize: '11pt', fontWeight: 'bold', margin: '0 0 6px 0', color: '#1e293b' }}>
-          {isArabic ? '2. الموديل الهندسي المطابق ومرجع المتجر الرسمي' : '2. Matched Equipment & Store References'}
-        </h3>
-        <table
-          style={{
-            width: '100%',
-            borderCollapse: 'collapse',
-            marginBottom: '16px',
-            fontSize: '9pt',
-          }}
-        >
-          <thead>
-            <tr style={{ background: '#f1f5f9', borderBottom: '1.5px solid #cbd5e1' }}>
-              <th style={{ padding: '7px', textAlign: isArabic ? 'right' : 'left' }}>{isArabic ? 'الموديل' : 'Model'}</th>
-              <th style={{ padding: '7px', textAlign: isArabic ? 'right' : 'left' }}>{isArabic ? 'نطاق التغطية' : 'Coverage Range'}</th>
-              <th style={{ padding: '7px', textAlign: isArabic ? 'right' : 'left' }}>{isArabic ? 'المواصفات ومستوى الصوت' : 'Acoustic / Specs'}</th>
-              <th style={{ padding: '7px', textAlign: isArabic ? 'right' : 'left' }}>{isArabic ? 'الضمان المعتمد' : 'Warranty'}</th>
-              <th style={{ padding: '7px', textAlign: isArabic ? 'right' : 'left' }}>{isArabic ? 'مرجع المتجر (alhulafa.com)' : 'Store Reference Link'}</th>
-            </tr>
-          </thead>
-          <tbody>
-            {suitableProducts.length > 0 ? (
-              suitableProducts.map((p, idx) => (
-                <tr
-                  key={idx}
-                  style={{
-                    borderBottom: '1px solid #e2e8f0',
-                    background: idx === 0 ? '#f0fdf4' : 'transparent',
-                  }}
-                >
-                  <td style={{ padding: '7px', fontWeight: 'bold', color: '#BD1515' }}>
-                    {p.name} {idx === 0 ? (isArabic ? '★ (الأنسب هندسياً)' : '★ (Recommended Match)') : ''}
-                  </td>
-                  <td style={{ padding: '7px' }}>{p.min} - {p.max} CFM</td>
-                  <td style={{ padding: '7px' }}>{isArabic ? p.noiseAr : p.noiseEn}</td>
-                  <td style={{ padding: '7px' }}>5 {isArabic ? 'سنوات استبدال فوري' : 'Years Showroom'}</td>
-                  <td style={{ padding: '7px', color: '#2563eb', fontSize: '8pt' }}>{p.storeUrl}</td>
-                </tr>
-              ))
-            ) : (
-              <tr style={{ borderBottom: '1px solid #e2e8f0' }}>
-                <td style={{ padding: '7px', fontWeight: 'bold', color: '#BD1515' }}>{primaryModel.name}</td>
-                <td style={{ padding: '7px' }}>{primaryModel.min} - {primaryModel.max} CFM</td>
-                <td style={{ padding: '7px' }}>{isArabic ? primaryModel.noiseAr : primaryModel.noiseEn}</td>
-                <td style={{ padding: '7px' }}>5 {isArabic ? 'سنوات استبدال فوري' : 'Years Showroom'}</td>
-                <td style={{ padding: '7px', color: '#2563eb', fontSize: '8pt' }}>{primaryModel.storeUrl}</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-
-        {/* Section 3: Official RFQ Statement & Guarantee */}
-        <div
-          style={{
-            marginTop: '16px',
-            borderTop: '1px solid #cbd5e1',
-            paddingTop: '10px',
-            display: 'flex',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-            fontSize: '8.5pt',
-            color: '#64748b',
-          }}
-        >
-          <div>
-            <div><strong>HEX Engineering Technologies KSA</strong> • Riyadh, Kingdom of Saudi Arabia</div>
-            <div>Web: https://hexsa.com • Store Reference: https://alhulafa.com</div>
-          </div>
-          <div style={{ textAlign: isArabic ? 'left' : 'right' }}>
-            <div>{isArabic ? 'هذه الشهادة صالحة لطلب عروض الأسعار الرسمية والاعتماد الهندسي' : 'Certified technical submittal for RFQ & engineering submittals'}</div>
-            <div>{isArabic ? 'ضمان 5 سنوات استبدال فوري • كود البناء السعودي SBC 501' : '5-Year Direct Showroom Replacement • SBC 501 Compliant'}</div>
-          </div>
-        </div>
-      </div>
+      {/* Portaled Printable Engineering Report Document (Prevents Ghost Layout Height & Blank Pages) */}
+      {mounted && isPrintActive && createPortal(
+        <div id="hex-cfm-print-portal">
+          <CfmPdfReportView
+            reportId={reportId}
+            currentDate={currentDate}
+            isArabic={isArabic}
+            length={length}
+            width={width}
+            height={height}
+            airChanges={airChanges}
+            volumeM3={volumeM3}
+            volumeCuFt={volumeCuFt}
+            displayCFM={displayCFM}
+            displacementM3H={displacementM3H}
+            primaryModel={primaryModel}
+            multipleUnitsCount={multipleUnitsCount}
+            suitableProducts={suitableProducts}
+          />
+        </div>,
+        document.body
+      )}
 
       {/* ========================================================================= */}
       {/* SCREEN UI: BALANCED 50% / 50% SPLIT ON DESKTOP & BALANCED 50% ON MOBILE   */}
@@ -1114,21 +1213,53 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                   : 'Store links (alhulafa.com) provide baseline reference • Formal project submittals and bulk discounts are provided via "Request Quotation" buttons'}
               </p>
 
+              {/* Save to Customer Account Button (always available across all CFM ranges) */}
+              <button
+                type="button"
+                onClick={handleSaveCfmToAccount}
+                disabled={isSavingCfm}
+                className={`w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl border text-xs sm:text-sm font-bold transition-all active:scale-[0.98] cursor-pointer ${
+                  cfmSavedSuccess
+                    ? 'bg-emerald-500/15 border-emerald-500 text-emerald-600 dark:text-emerald-400'
+                    : 'bg-surface-container hover:bg-surface-container-high border-surface-container-highest text-on-surface hover:text-primary'
+                }`}
+              >
+                {isSavingCfm ? (
+                  <Loader2 className="w-4 h-4 animate-spin" />
+                ) : (
+                  <span className="material-symbols-outlined text-lg">
+                    {cfmSavedSuccess ? 'check_circle' : 'bookmark_add'}
+                  </span>
+                )}
+                <span>
+                  {cfmSavedSuccess
+                    ? (isArabic ? 'تم حفظ الحساب في حسابك بنجاح!' : 'Calculation Saved to Your Account!')
+                    : (isArabic ? 'حفظ نتيجة الحساب في حسابي' : 'Save Calculation to My Account')}
+                </span>
+              </button>
+
               {/* PDF Export & Print Buttons */}
               <div className="grid grid-cols-2 gap-2 pt-1">
                 <button
                   type="button"
                   onClick={handleExportPdf}
-                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-secondary/15 hover:bg-secondary/25 border border-secondary/35 text-secondary font-label-technical text-xs font-bold transition-all active:scale-95 cursor-pointer text-center truncate"
-                  title={isArabic ? 'تصدير التقرير الهندسي الشامل لجميع الموديلات كملف PDF رسمي' : 'Export official PDF engineering report for all models'}
+                  disabled={isExportingPdf}
+                  className="inline-flex items-center justify-center gap-1.5 px-3 py-2.5 rounded-xl bg-secondary/15 hover:bg-secondary/25 border border-secondary/35 text-secondary font-label-technical text-xs font-bold transition-all active:scale-95 cursor-pointer text-center truncate disabled:opacity-60"
+                  title={isArabic ? 'تنزيل التقرير الهندسي الشامل بصيغة PDF وحفظه في حسابك' : 'Download official PDF engineering report & save to your account'}
                 >
-                  <span className="material-symbols-outlined text-[16px]">picture_as_pdf</span>
-                  <span className="truncate">{isArabic ? 'تصدير تقرير PDF شامل' : 'Export Full PDF Report'}</span>
+                  <span className="material-symbols-outlined text-[16px]">
+                    {isExportingPdf ? 'hourglass_top' : 'picture_as_pdf'}
+                  </span>
+                  <span className="truncate">
+                    {isExportingPdf
+                      ? (isArabic ? 'جاري تجهيز PDF...' : 'Generating PDF...')
+                      : (isArabic ? 'تنزيل تقرير PDF' : 'Download PDF Report')}
+                  </span>
                 </button>
 
                 <button
                   type="button"
-                  onClick={handleExportPdf}
+                  onClick={handlePrintReport}
                   className="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-surface-container hover:bg-surface-container-high border border-surface-container-high text-on-surface font-label-technical text-xs font-semibold transition-all active:scale-95 cursor-pointer text-center truncate"
                 >
                   <span className="material-symbols-outlined text-[16px]">print</span>
@@ -1275,10 +1406,17 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                   <button
                     type="button"
                     onClick={handleExportPdf}
-                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-secondary/15 hover:bg-secondary/25 text-secondary text-xs font-bold border border-secondary/35 cursor-pointer"
+                    disabled={isExportingPdf}
+                    className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-secondary/15 hover:bg-secondary/25 text-secondary text-xs font-bold border border-secondary/35 cursor-pointer disabled:opacity-60"
                   >
-                    <span className="material-symbols-outlined text-sm">picture_as_pdf</span>
-                    <span>{isArabic ? 'تصدير تقرير PDF للحساب' : 'Export Calculation PDF'}</span>
+                    <span className="material-symbols-outlined text-sm">
+                      {isExportingPdf ? 'hourglass_top' : 'picture_as_pdf'}
+                    </span>
+                    <span>
+                      {isExportingPdf
+                        ? (isArabic ? 'جاري تجهيز PDF...' : 'Generating PDF...')
+                        : (isArabic ? 'تنزيل تقرير PDF للحساب' : 'Download Calculation PDF')}
+                    </span>
                   </button>
                   <button
                     type="button"
