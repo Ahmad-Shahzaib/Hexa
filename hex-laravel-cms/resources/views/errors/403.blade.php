@@ -1,6 +1,7 @@
 @php
     $isAr = app()->getLocale() === 'ar' || !request()->has('lang') || request()->get('lang') === 'ar';
     $user = auth()->user();
+    $isInternalStaff = $user && method_exists($user, 'isInternal') && $user->isInternal() && (bool) $user->is_active;
     $isCustomer = $user && method_exists($user, 'isCustomer') && $user->isCustomer();
 @endphp
 <!DOCTYPE html>
@@ -160,42 +161,65 @@
         </div>
 
         <h1 class="hex-error-title">
-            {{ $isAr ? 'عذراً، لا تملك صلاحية الوصول إلى هذه الصفحة' : 'Sorry, you do not have permission to view this page' }}
+            @if ($isInternalStaff)
+                {{ $isAr ? 'عذراً، ليس لديك صلاحية كافية لهذا القسم' : 'Insufficient Permissions for this Section' }}
+            @else
+                {{ $isAr ? 'عذراً، لا تملك صلاحية الوصول إلى هذه الصفحة' : 'Sorry, you do not have permission to view this page' }}
+            @endif
         </h1>
 
         <p class="hex-error-desc">
-            {{ $isAr
-                ? 'لوحة التحكم الإدارية مخصصة للموظفين وإدارة النظام بصلاحيات محددة.'
-                : 'The admin control panel is restricted to authorized internal staff and administrators.' }}
+            @if ($isInternalStaff)
+                {{ $isAr
+                    ? 'حسابك مسجل كموظف نشط، ولكن دورك الوظيفي الحالي لا يتضمن صلاحية فتح هذا القسم. يمكنك العودة للوحة التحكم لمتابعة مهامك المصرحة.'
+                    : 'Your staff account is active, but your assigned role does not grant permission to view this section. You can return to your dashboard.' }}
+            @else
+                {{ $isAr
+                    ? 'لوحة التحكم الإدارية مخصصة للموظفين وإدارة النظام بصلاحيات محددة.'
+                    : 'The admin control panel is restricted to authorized internal staff and administrators.' }}
+            @endif
         </p>
 
-        <div class="hex-info-box">
-            <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"></path>
-            </svg>
-            <div>
-                <strong>{{ $isAr ? 'هل أنت عميل مسجل؟' : 'Are you a registered customer?' }}</strong>
-                <div style="margin-top: 4px; font-size: 12.5px; color: #475569;">
-                    {{ $isAr
-                        ? 'حسابات العملاء مسجلة لبوابة الموقع الإلكتروني للاستفسارات وعروض الأسعار وحاسبة الهواء CFM.'
-                        : 'Customer accounts use the public website portal for quotes, inquiries, and CFM calculator results.' }}
+        @if (! $isInternalStaff)
+            <div class="hex-info-box">
+                <svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M11.25 11.25l.041-.02a.75.75 0 011.063.852l-.708 2.836a.75.75 0 001.063.853l.041-.021M21 12a9 9 0 11-18 0 9 9 0 0118 0zm-9-3.75h.008v.008H12V8.25z"></path>
+                </svg>
+                <div>
+                    <strong>{{ $isAr ? 'هل أنت عميل مسجل؟' : 'Are you a registered customer?' }}</strong>
+                    <div style="margin-top: 4px; font-size: 12.5px; color: #475569;">
+                        {{ $isAr
+                            ? 'حسابات العملاء مسجلة لبوابة الموقع الإلكتروني للاستفسارات وعروض الأسعار وحاسبة الهواء CFM.'
+                            : 'Customer accounts use the public website portal for quotes, inquiries, and CFM calculator results.' }}
+                    </div>
                 </div>
             </div>
-        </div>
+        @endif
 
         <div class="hex-actions">
-            <a href="http://localhost:3000/login" class="hex-btn hex-btn-primary">
-                <span>{{ $isAr ? 'تسجيل الدخول عبر بوابة العملاء على الموقع' : 'Sign in to Website Customer Portal' }}</span>
-                <span>&rarr;</span>
-            </a>
+            @if ($isInternalStaff)
+                <a href="{{ url('/admin') }}" class="hex-btn hex-btn-primary">
+                    <span>{{ $isAr ? 'العودة إلى لوحة التحكم الرئيسية' : 'Return to Admin Dashboard' }}</span>
+                    <span>&rarr;</span>
+                </a>
 
-            <a href="{{ url('/admin') }}" class="hex-btn hex-btn-secondary">
-                <span>{{ $isAr ? 'العودة إلى لوحة التحكم الرئيسية' : 'Go to Admin Dashboard' }}</span>
-            </a>
+                <a href="{{ url('/admin/login') }}" class="hex-btn hex-btn-link">
+                    {{ $isAr ? 'تسجيل الدخول بحساب موظف آخر' : 'Sign in with a different staff account' }}
+                </a>
+            @else
+                <a href="{{ rtrim(config('frontend.url', 'https://hexa-fawn.vercel.app'), '/') }}/login" class="hex-btn hex-btn-primary">
+                    <span>{{ $isAr ? 'تسجيل الدخول عبر بوابة العملاء على الموقع' : 'Sign in to Website Customer Portal' }}</span>
+                    <span>&rarr;</span>
+                </a>
 
-            <a href="{{ url('/admin/login') }}" class="hex-btn hex-btn-link">
-                {{ $isAr ? 'تسجيل الدخول بحساب موظف آخر' : 'Sign in with a different staff account' }}
-            </a>
+                <a href="{{ url('/admin') }}" class="hex-btn hex-btn-secondary">
+                    <span>{{ $isAr ? 'العودة إلى لوحة التحكم الرئيسية' : 'Go to Admin Dashboard' }}</span>
+                </a>
+
+                <a href="{{ url('/admin/login') }}" class="hex-btn hex-btn-link">
+                    {{ $isAr ? 'تسجيل الدخول بحساب موظف آخر' : 'Sign in with a different staff account' }}
+                </a>
+            @endif
         </div>
     </div>
 </body>

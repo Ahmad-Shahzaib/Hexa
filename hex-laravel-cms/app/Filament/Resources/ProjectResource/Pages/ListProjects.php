@@ -19,7 +19,8 @@ class ListProjects extends ListRecords
     {
         return [
             Actions\CreateAction::make()
-                ->label(fn () => app()->getLocale() === 'ar' ? 'إضافة مشروع جديد' : 'New Project'),
+                ->label(fn () => app()->getLocale() === 'ar' ? 'إضافة مشروع جديد' : 'New Project')
+                ->visible(fn (): bool => static::getResource()::canCreate()),
         ];
     }
 }

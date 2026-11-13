@@ -13,6 +13,12 @@ class CreateInternalUser extends CreateRecord
     protected function mutateFormDataBeforeCreate(array $data): array
     {
         $data['user_type'] = User::TYPE_INTERNAL;
+        if (!isset($data['is_active'])) {
+            $data['is_active'] = true;
+        }
+        if (empty($data['email_verified_at'])) {
+            $data['email_verified_at'] = now();
+        }
         return InternalUserResource::normalizeStaffPayload($data);
     }
 

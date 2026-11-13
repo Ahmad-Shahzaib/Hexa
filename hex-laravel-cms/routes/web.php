@@ -8,6 +8,11 @@ Route::get('/', function () {
     return redirect('/admin');
 });
 
+// Generic login route name fallback to prevent RouteNotFoundException
+Route::get('/login', function () {
+    return redirect('/admin/login');
+})->name('login');
+
 // Fallback POST route for admin login to gracefully handle direct/native browser submissions
 Route::post('/admin/login', function (Request $request) {
     $credentials = $request->only(['email', 'password']);
@@ -60,7 +65,8 @@ Route::post('/admin/login', function (Request $request) {
             }
 
             $request->session()->regenerate();
-            return redirect()->intended('/admin');
+            $request->session()->forget('url.intended');
+            return redirect('/admin');
         }
     }
 

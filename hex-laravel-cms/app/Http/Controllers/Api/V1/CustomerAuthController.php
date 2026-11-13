@@ -57,7 +57,7 @@ class CustomerAuthController extends Controller
             'last_login_at' => null,
         ]);
 
-        $mailSent = $this->sendVerificationEmail($user);
+        $mailSent = $this->sendVerificationEmail($user, $request);
 
         return response()->json([
             'success' => true,
@@ -256,7 +256,7 @@ class CustomerAuthController extends Controller
             ]);
         }
 
-        $mailSent = $this->sendVerificationEmail($user);
+        $mailSent = $this->sendVerificationEmail($user, $request);
 
         if (! $mailSent) {
             return response()->json([
@@ -280,12 +280,45 @@ class CustomerAuthController extends Controller
         return hash_hmac('sha256', "{$userId}|{$emailHash}|{$expires}", (string) config('app.key'));
     }
 
-    public function buildVerificationUrl(User $user): string
+    public function resolveFrontendUrl(?Request $request = null): string
+    {
+        // 1. Primary source of truth: FRONTEND_URL configured in .env / config
+        $configured = trim((string) config('frontend.url', env('FRONTEND_URL', '')));
+        if (!empty($configured) && filter_var($configured, FILTER_VALIDATE_URL)) {
+            return rtrim($configured, '/');
+        }
+
+        // 2. Fallback: inspect request Origin / Referer if FRONTEND_URL is not configured
+        $request = $request ?? request();
+        if ($request) {
+            $origin = $request->header('Origin') ?: $request->header('X-Frontend-Url');
+            if (empty($origin)) {
+                $referer = (string) $request->header('Referer');
+                if (!empty($referer) && filter_var($referer, FILTER_VALIDATE_URL)) {
+                    $parsed = parse_url($referer);
+                    if (!empty($parsed['scheme']) && !empty($parsed['host'])) {
+                        $origin = $parsed['scheme'] . '://' . $parsed['host'] . (!empty($parsed['port']) ? ':' . $parsed['port'] : '');
+                    }
+                }
+            }
+
+            if (!empty($origin) && filter_var($origin, FILTER_VALIDATE_URL)) {
+                $host = parse_url($origin, PHP_URL_HOST);
+                if ($host && (str_ends_with($host, 'vercel.app') || str_contains($host, 'hex') || in_array($host, ['localhost', '127.0.0.1']))) {
+                    return rtrim($origin, '/');
+                }
+            }
+        }
+
+        return 'https://hexa-fawn.vercel.app';
+    }
+
+    public function buildVerificationUrl(User $user, ?Request $request = null): string
     {
         $expires = now()->addHours(24)->timestamp;
         $emailHash = sha1(strtolower(trim($user->email)));
         $signature = $this->buildVerificationSignature($user->id, $emailHash, $expires);
-        $frontendUrl = rtrim((string) config('frontend.url', 'http://localhost:3000'), '/');
+        $frontendUrl = $this->resolveFrontendUrl($request);
 
         return $frontendUrl . '/verify-email?' . http_build_query([
             'id' => $user->id,
@@ -295,10 +328,10 @@ class CustomerAuthController extends Controller
         ]);
     }
 
-    private function sendVerificationEmail(User $user): bool
+    private function sendVerificationEmail(User $user, ?Request $request = null): bool
     {
         try {
-            $verificationUrl = $this->buildVerificationUrl($user);
+            $verificationUrl = $this->buildVerificationUrl($user, $request);
             Mail::to($user->email)->send(new CustomerEmailVerificationMail($user, $verificationUrl));
             return true;
         } catch (\Throwable $e) {
@@ -354,7 +387,7 @@ class CustomerAuthController extends Controller
             ]
         );
 
-        $resetUrl = $this->buildPasswordResetUrl($user, $plainToken);
+        $resetUrl = $this->buildPasswordResetUrl($user, $plainToken, $request);
 
         try {
             Mail::to($user->email)->send(new CustomerPasswordResetMail($user, $resetUrl));
@@ -459,9 +492,9 @@ class CustomerAuthController extends Controller
         ]);
     }
 
-    public function buildPasswordResetUrl(User $user, string $plainToken): string
+    public function buildPasswordResetUrl(User $user, string $plainToken, ?Request $request = null): string
     {
-        $frontendUrl = rtrim((string) config('frontend.url', 'http://localhost:3000'), '/');
+        $frontendUrl = $this->resolveFrontendUrl($request);
 
         return $frontendUrl . '/reset-password?' . http_build_query([
             'token' => $plainToken,

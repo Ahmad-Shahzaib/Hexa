@@ -17,7 +17,8 @@ class ListInternalUsers extends ListRecords
         return [
             Actions\CreateAction::make()
                 ->label($isAr ? 'إضافة موظف جديد' : 'New Staff Member')
-                ->icon('heroicon-o-plus'),
+                ->icon('heroicon-o-plus')
+                ->visible(fn (): bool => static::getResource()::canCreate()),
         ];
     }
 }

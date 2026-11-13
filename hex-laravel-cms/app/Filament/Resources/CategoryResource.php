@@ -51,22 +51,22 @@ class CategoryResource extends Resource
 
     public static function canCreate(): bool
     {
-        return static::canViewAny();
+        return (bool) auth()->user()?->hasPermission('manage_categories');
     }
 
     public static function canEdit(Model $record): bool
     {
-        return static::canViewAny();
+        return (bool) auth()->user()?->hasPermission('manage_categories');
     }
 
     public static function canDelete(Model $record): bool
     {
-        return static::canViewAny();
+        return (bool) auth()->user()?->hasPermission('manage_categories');
     }
 
     public static function canDeleteAny(): bool
     {
-        return static::canViewAny();
+        return (bool) auth()->user()?->hasPermission('manage_categories');
     }
 
     public static function form(Form $form): Form
@@ -180,12 +180,15 @@ class CategoryResource extends Resource
                     ->label($isAr ? 'النشطة فقط' : 'Active Only'),
             ])
             ->actions([
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\EditAction::make()
+                    ->visible(fn (Category $record): bool => static::canEdit($record)),
+                Tables\Actions\DeleteAction::make()
+                    ->visible(fn (Category $record): bool => static::canDelete($record)),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->visible(fn (): bool => static::canDeleteAny()),
                 ]),
             ])
             ->defaultSort('sort_order', 'asc');

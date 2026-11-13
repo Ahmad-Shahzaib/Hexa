@@ -61,7 +61,7 @@ class ExternalUserResource extends Resource
 
     public static function canView(Model $record): bool
     {
-        return static::canViewAny();
+        return (bool) auth()->user()?->hasPermission('view_external_customers');
     }
 
     public static function canCreate(): bool
@@ -205,8 +205,10 @@ class ExternalUserResource extends Resource
                     ->falseLabel($isAr ? 'الحسابات المعطلة / المحظورة' : 'Blocked / Inactive'),
             ])
             ->actions([
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
+                Tables\Actions\ViewAction::make()
+                    ->visible(fn (User $record): bool => static::canView($record)),
+                Tables\Actions\EditAction::make()
+                    ->visible(fn (User $record): bool => static::canEdit($record)),
 
                 Tables\Actions\Action::make('toggle_block')
                     ->visible(fn (User $record): bool => static::canEdit($record))

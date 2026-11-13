@@ -19,7 +19,8 @@ class EditProject extends EditRecord
     {
         return [
             Actions\DeleteAction::make()
-                ->label(fn () => app()->getLocale() === 'ar' ? 'حذف المشروع' : 'Delete Project'),
+                ->label(fn () => app()->getLocale() === 'ar' ? 'حذف المشروع' : 'Delete Project')
+                ->visible(fn (): bool => static::getResource()::canDelete($this->getRecord())),
         ];
     }
 
