@@ -14,7 +14,8 @@ class ListArticles extends ListRecords
     {
         return [
             Actions\CreateAction::make()
-                ->label(fn () => app()->getLocale() === 'ar' ? 'إضافة مقال جديد' : 'New Article'),
+                ->label(fn () => app()->getLocale() === 'ar' ? 'إضافة مقال جديد' : 'New Article')
+                ->visible(fn (): bool => static::getResource()::canCreate()),
         ];
     }
 }

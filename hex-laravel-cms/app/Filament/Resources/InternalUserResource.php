@@ -291,8 +291,10 @@ class InternalUserResource extends Resource
             ])
             ->actions([
                 Tables\Actions\ViewAction::make()
-                    ->label($isAr ? 'عرض' : 'View'),
-                Tables\Actions\EditAction::make(),
+                    ->label($isAr ? 'عرض' : 'View')
+                    ->visible(fn (User $record): bool => static::canView($record)),
+                Tables\Actions\EditAction::make()
+                    ->visible(fn (User $record): bool => static::canEdit($record)),
 
                 Tables\Actions\Action::make('toggle_status')
                     ->visible(fn (User $record): bool => static::canEdit($record))

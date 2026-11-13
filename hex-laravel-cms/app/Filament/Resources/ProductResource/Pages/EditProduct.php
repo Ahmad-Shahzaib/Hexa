@@ -32,7 +32,8 @@ class EditProduct extends EditRecord
                 ->openUrlInNewTab(),
 
             Actions\DeleteAction::make()
-                ->label(fn () => app()->getLocale() === 'ar' ? 'حذف المنتج' : 'Delete Product'),
+                ->label(fn () => app()->getLocale() === 'ar' ? 'حذف المنتج' : 'Delete Product')
+                ->visible(fn (): bool => static::getResource()::canDelete($this->getRecord())),
         ];
     }
 

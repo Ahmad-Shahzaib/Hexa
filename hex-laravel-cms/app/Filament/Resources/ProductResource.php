@@ -51,7 +51,7 @@ class ProductResource extends Resource
 
     public static function canView(Model $record): bool
     {
-        return static::canViewAny();
+        return (bool) auth()->user()?->hasPermission('view_products');
     }
 
     public static function canCreate(): bool
@@ -508,25 +508,34 @@ class ProductResource extends Resource
                     ->color('success')
                     ->tooltip(fn ($record) => \App\Support\CmsPreviewMapper::frontendUrl() . '/products/' . $record->slug)
                     ->url(fn ($record) => \App\Support\CmsPreviewMapper::frontendUrl() . '/products/' . $record->slug)
-                    ->openUrlInNewTab(),
+                    ->openUrlInNewTab()
+                    ->visible(fn (): bool => (bool) auth()->user()?->hasAnyPermission(['view_products', 'edit_products'])),
 
                 Tables\Actions\ViewAction::make()
                     ->label($isAr ? 'عرض' : 'View')
-                    ->mutateRecordDataUsing(fn (array $data, Product $record): array => static::fillBilingualData($record, $data)),
+                    ->mutateRecordDataUsing(fn (array $data, Product $record): array => static::fillBilingualData($record, $data))
+                    ->visible(fn (Product $record): bool => static::canView($record)),
 
                 Tables\Actions\EditAction::make()
                     ->label($isAr ? 'تفاصيل المنتج' : 'Product Details')
-                    ->icon('heroicon-o-pencil-square'),
+                    ->icon('heroicon-o-pencil-square')
+                    ->visible(fn (Product $record): bool => static::canEdit($record)),
 
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\DeleteAction::make()
+                    ->visible(fn (Product $record): bool => static::canDelete($record)),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->visible(fn (): bool => static::canDeleteAny()),
                 ]),
             ])
-            ->recordUrl(fn (Product $record): ?string => static::canEdit($record) ? static::getUrl('edit', ['record' => $record]) : null)
-            ->recordAction(fn (Product $record): ?string => static::canEdit($record) ? null : 'view')
+            ->recordUrl(fn (Product $record): ?string => (static::hasPage('edit') && static::canEdit($record)) 
+                ? static::getUrl('edit', ['record' => $record]) 
+                : ((static::hasPage('view') && static::canView($record)) ? static::getUrl('view', ['record' => $record]) : null))
+            ->recordAction(fn (Product $record): ?string => static::canEdit($record) 
+                ? null 
+                : (static::canView($record) ? 'view' : null))
             ->defaultSort('sort_order', 'asc');
     }
 

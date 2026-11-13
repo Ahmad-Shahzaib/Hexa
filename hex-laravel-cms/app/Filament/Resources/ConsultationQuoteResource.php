@@ -296,18 +296,25 @@ class ConsultationQuoteResource extends Resource
                     ->button()
                     ->size('xs')
                     ->url(fn (ConsultationQuote $record): string => 'https://wa.me/' . preg_replace('/[^0-9]/', '', $record->phone), shouldOpenInNewTab: true),
-                Tables\Actions\ViewAction::make(),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                Tables\Actions\ViewAction::make()
+                    ->visible(fn (ConsultationQuote $record): bool => static::canView($record)),
+                Tables\Actions\EditAction::make()
+                    ->visible(fn (ConsultationQuote $record): bool => static::canEdit($record)),
+                Tables\Actions\DeleteAction::make()
+                    ->visible(fn (ConsultationQuote $record): bool => static::canDelete($record)),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->visible(fn (): bool => static::canDeleteAny()),
                 ]),
             ])
-            ->recordUrl(fn (ConsultationQuote $record): string => static::canEdit($record)
+            ->recordUrl(fn (ConsultationQuote $record): ?string => static::canEdit($record)
                 ? static::getUrl('edit', ['record' => $record])
-                : static::getUrl('view', ['record' => $record]))
+                : (static::canView($record) ? static::getUrl('view', ['record' => $record]) : null))
+            ->recordAction(fn (ConsultationQuote $record): ?string => static::canEdit($record) 
+                ? null 
+                : (static::canView($record) ? 'view' : null))
             ->defaultSort('created_at', 'desc');
     }
 

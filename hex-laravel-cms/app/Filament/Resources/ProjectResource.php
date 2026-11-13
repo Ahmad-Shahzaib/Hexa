@@ -47,7 +47,7 @@ class ProjectResource extends Resource
 
     public static function canView(Model $record): bool
     {
-        return static::canViewAny();
+        return (bool) auth()->user()?->hasPermission('view_projects');
     }
 
     public static function canCreate(): bool
@@ -283,20 +283,28 @@ class ProjectResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make()
                     ->label(fn () => app()->getLocale() === 'ar' ? 'عرض' : 'View')
-                    ->mutateRecordDataUsing(fn (array $data, Project $record): array => static::fillBilingualData($record, $data)),
+                    ->mutateRecordDataUsing(fn (array $data, Project $record): array => static::fillBilingualData($record, $data))
+                    ->visible(fn (Project $record): bool => static::canView($record)),
                 Tables\Actions\EditAction::make()
-                    ->label(fn () => app()->getLocale() === 'ar' ? 'تعديل' : 'Edit'),
+                    ->label(fn () => app()->getLocale() === 'ar' ? 'تعديل' : 'Edit')
+                    ->visible(fn (Project $record): bool => static::canEdit($record)),
                 Tables\Actions\DeleteAction::make()
-                    ->label(fn () => app()->getLocale() === 'ar' ? 'حذف' : 'Delete'),
+                    ->label(fn () => app()->getLocale() === 'ar' ? 'حذف' : 'Delete')
+                    ->visible(fn (Project $record): bool => static::canDelete($record)),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
                     Tables\Actions\DeleteBulkAction::make()
-                        ->label(fn () => app()->getLocale() === 'ar' ? 'حذف المحدد' : 'Delete Selected'),
+                        ->label(fn () => app()->getLocale() === 'ar' ? 'حذف المحدد' : 'Delete Selected')
+                        ->visible(fn (): bool => static::canDeleteAny()),
                 ]),
             ])
-            ->recordUrl(fn (Project $record): ?string => static::canEdit($record) ? static::getUrl('edit', ['record' => $record]) : null)
-            ->recordAction(fn (Project $record): ?string => static::canEdit($record) ? null : 'view')
+            ->recordUrl(fn (Project $record): ?string => (static::hasPage('edit') && static::canEdit($record)) 
+                ? static::getUrl('edit', ['record' => $record]) 
+                : ((static::hasPage('view') && static::canView($record)) ? static::getUrl('view', ['record' => $record]) : null))
+            ->recordAction(fn (Project $record): ?string => static::canEdit($record) 
+                ? null 
+                : (static::canView($record) ? 'view' : null))
             ->defaultSort('sort_order', 'asc');
     }
 

@@ -18,7 +18,8 @@ class EditArticle extends EditRecord
                 ->icon('heroicon-o-eye')
                 ->color('info')
                 ->alpineClickHandler("\$dispatch('hex-open-preview')"),
-            Actions\DeleteAction::make(),
+            Actions\DeleteAction::make()
+                ->visible(fn (): bool => static::getResource()::canDelete($this->getRecord())),
         ];
     }
 

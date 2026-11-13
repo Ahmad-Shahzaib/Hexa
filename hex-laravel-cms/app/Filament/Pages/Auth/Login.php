@@ -115,6 +115,7 @@ class Login extends BaseLogin
         }
 
         session()->regenerate();
+        session()->forget('url.intended');
 
         return app(LoginResponse::class);
     }

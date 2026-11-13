@@ -52,7 +52,7 @@ class ArticleResource extends Resource
 
     public static function canView(Model $record): bool
     {
-        return static::canViewAny();
+        return (bool) auth()->user()?->hasPermission('view_articles');
     }
 
     public static function canCreate(): bool
@@ -276,17 +276,25 @@ class ArticleResource extends Resource
             ->actions([
                 Tables\Actions\ViewAction::make()
                     ->label($isAr ? 'عرض' : 'View')
-                    ->mutateRecordDataUsing(fn (array $data, Article $record): array => static::fillBilingualData($record, $data)),
-                Tables\Actions\EditAction::make(),
-                Tables\Actions\DeleteAction::make(),
+                    ->mutateRecordDataUsing(fn (array $data, Article $record): array => static::fillBilingualData($record, $data))
+                    ->visible(fn (Article $record): bool => static::canView($record)),
+                Tables\Actions\EditAction::make()
+                    ->visible(fn (Article $record): bool => static::canEdit($record)),
+                Tables\Actions\DeleteAction::make()
+                    ->visible(fn (Article $record): bool => static::canDelete($record)),
             ])
             ->bulkActions([
                 Tables\Actions\BulkActionGroup::make([
-                    Tables\Actions\DeleteBulkAction::make(),
+                    Tables\Actions\DeleteBulkAction::make()
+                        ->visible(fn (): bool => static::canDeleteAny()),
                 ]),
             ])
-            ->recordUrl(fn (Article $record): ?string => static::canEdit($record) ? static::getUrl('edit', ['record' => $record]) : null)
-            ->recordAction(fn (Article $record): ?string => static::canEdit($record) ? null : 'view')
+            ->recordUrl(fn (Article $record): ?string => (static::hasPage('edit') && static::canEdit($record)) 
+                ? static::getUrl('edit', ['record' => $record]) 
+                : ((static::hasPage('view') && static::canView($record)) ? static::getUrl('view', ['record' => $record]) : null))
+            ->recordAction(fn (Article $record): ?string => static::canEdit($record) 
+                ? null 
+                : (static::canView($record) ? 'view' : null))
             ->defaultSort('published_at', 'desc');
     }
 
