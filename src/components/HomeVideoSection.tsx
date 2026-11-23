@@ -101,6 +101,7 @@ export default function HomeVideoSection({
   return (
     <section
       id="engineering-media-showcase"
+      data-cms-section="home_media_video"
       ref={containerRef}
       className="relative w-full py-16 sm:py-20 md:py-28 bg-surface-container-lowest border-b border-surface-container-high/70 overflow-hidden"
     >

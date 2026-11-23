@@ -117,7 +117,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
   return (
     <div className="ar-home w-full">
       {/* ================= SECTION 0: HERO ================= */} 
-      <section id="hero-top" className="relative w-full overflow-hidden bg-surface-container-lowest pt-6 pb-16 sm:py-12 md:py-space-xl border-b border-surface-container-high/70">
+      <section id="hero-top" data-cms-section="home_hero" className="relative w-full overflow-hidden bg-surface-container-lowest pt-6 pb-16 sm:py-12 md:py-space-xl border-b border-surface-container-high/70">
         {/* Dynamic Background: Moving Video / Static Poster with Client Toggle HUD */}
         <HeroBackgroundVideo
           isArabic={true}
@@ -272,7 +272,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
 
       {/* ================= SECTION 1: TRUST & DEPTH ================= */}
       {(!pillars || pillars.is_active !== false) && (
-      <section className="w-full bg-surface-container/60 dark:bg-surface-container-low/70 py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
+      <section data-cms-section="home_engineering_pillars" className="w-full bg-surface-container/60 dark:bg-surface-container-low/70 py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
             <div>
@@ -376,7 +376,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
       )}
 
       {/* ================= SECTION 2: LATEST PRODUCTS & SYSTEMS ================= */}
-      <section className="w-full bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/70 relative" id="products-showcase">
+      <section data-cms-section="home_featured_products" className="w-full bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/70 relative" id="products-showcase">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
             <div className="space-y-space-xs">
@@ -574,7 +574,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
 
       {/* ================= SECTION: WATER SYSTEMS ================= */}
       {(!water || water.is_active !== false) && (
-      <section className="w-full bg-surface-container/40 dark:bg-surface-container-low/60 py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
+      <section data-cms-section="home_water_systems" className="w-full bg-surface-container/40 dark:bg-surface-container-low/60 py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
             <div>
@@ -689,7 +689,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
       )}
 
       {/* ================= SECTION 3: INTERNAL VENTILATION ================= */}
-      <section className="w-full bg-gradient-to-b from-surface-container-low via-surface-container/50 to-surface-container-low dark:from-surface-container-lowest dark:via-surface-container-low/80 dark:to-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/80 relative overflow-hidden">
+      <section data-cms-section="home_internal_ventilation" className="w-full bg-gradient-to-b from-surface-container-low via-surface-container/50 to-surface-container-low dark:from-surface-container-lowest dark:via-surface-container-low/80 dark:to-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/80 relative overflow-hidden">
         {/* Ambient Laboratory Accents */}
         <div className="absolute top-1/2 right-0 -translate-y-1/2 w-[380px] h-[380px] bg-secondary/8 rounded-full blur-[140px] pointer-events-none" />
         <div className="absolute bottom-0 left-10 w-[300px] h-[300px] bg-emerald-500/5 rounded-full blur-[120px] pointer-events-none" />
@@ -830,7 +830,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
       </section>
 
       {/* ================= SECTION 4: KITCHEN HOODS ================= */}
-      <section className="w-full bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
+      <section data-cms-section="home_kitchen_hoods" className="w-full bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
             <div>
@@ -989,7 +989,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
       </section>
 
       {/* ================= SECTION 5: ROOF FANS & TECHNICAL TABLE ================= */}
-      <section className="w-full bg-surface-container/50 dark:bg-surface-container-low/70 py-12 md:py-space-xl border-b border-surface-container-high/80 relative">
+      <section data-cms-section="home_roof_fans" className="w-full bg-surface-container/50 dark:bg-surface-container-low/70 py-12 md:py-space-xl border-b border-surface-container-high/80 relative">
         <div className="absolute -top-20 left-1/4 w-[360px] h-[360px] bg-primary/5 rounded-full blur-[140px] pointer-events-none" />
 
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg relative z-10">
@@ -1174,7 +1174,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
       </section>
 
       {/* ================= SECTION 6: CFM CALCULATOR ================= */}
-      <section className="w-full bg-surface-container-lowest py-14 sm:py-20 md:py-space-xl border-b border-surface-container-high/70 relative" id="cfm-calculator">
+      <section data-cms-section="home_cfm_calculator_teaser" className="w-full bg-surface-container-lowest py-14 sm:py-20 md:py-space-xl border-b border-surface-container-high/70 relative" id="cfm-calculator">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-primary/5 rounded-full blur-[160px] pointer-events-none" />
 
         <div className="max-w-[1440px] mx-auto px-margin relative z-10 space-y-8 sm:space-y-10">
@@ -1197,7 +1197,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
       </section>
 
       {/* ================= SECTION 7: WARRANTY & CONSULTATION ================= */}
-      <section className="w-full bg-gradient-to-b from-surface-container-low/60 via-surface to-surface-container-lowest py-14 sm:py-20 md:py-space-xl relative" id="quote">
+      <section data-cms-section="home_consultation" className="w-full bg-gradient-to-b from-surface-container-low/60 via-surface to-surface-container-lowest py-14 sm:py-20 md:py-space-xl relative" id="quote">
         <div className="absolute -bottom-24 left-1/4 w-[420px] h-[420px] bg-secondary/8 rounded-full blur-[160px] pointer-events-none" />
 
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-xl relative z-10">
@@ -1474,7 +1474,9 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
         </div>
       </section>
 
-      <EngineeringBulletinSection initialArticles={initialArticles} locale="ar" />
+      <div data-cms-section="engineering_bulletin">
+        <EngineeringBulletinSection initialArticles={initialArticles} locale="ar" />
+      </div>
     </div>
   );
 }
