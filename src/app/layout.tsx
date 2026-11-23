@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
 import localFont from 'next/font/local';
+import { Cairo, IBM_Plex_Sans, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -11,6 +12,7 @@ import { ToastProvider } from '@/context/ToastContext';
 import { LoadingProvider } from '@/context/LoadingContext';
 import StoreProvider from '@/redux/StoreProvider';
 import { getSiteSettings, getNavigationHeader, getNavigationFooter } from '@/lib/api';
+import CmsLiveSync from '@/components/CmsLiveSync';
 
 const arabicUiDisplay = localFont({
   src: [
@@ -22,6 +24,34 @@ const arabicUiDisplay = localFont({
     { path: '../fonts/ArabicUIDisplayBlack.otf', weight: '900', style: 'normal' },
   ],
   variable: '--font-arabic-ui',
+  display: 'swap',
+});
+
+const cairo = Cairo({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-cairo',
+  display: 'swap',
+});
+
+const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-ibm-plex-sans',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-space-grotesk',
   display: 'swap',
 });
 
@@ -45,11 +75,7 @@ export const metadata: Metadata = {
   },
 };
 
-import CmsLiveSync from '@/components/CmsLiveSync';
-
-export const dynamic = 'force-dynamic';
-export const fetchCache = 'force-no-store';
-export const revalidate = 0;
+export const revalidate = 60;
 
 export default async function RootLayout({
   children,
@@ -62,18 +88,26 @@ export default async function RootLayout({
     getNavigationFooter().catch(() => null),
   ]);
 
+  const fontClasses = `${arabicUiDisplay.variable} ${cairo.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable}`;
+
   return (
-    <html lang="ar" dir="rtl" data-locale="ar" className={arabicUiDisplay.variable} suppressHydrationWarning>
+    <html lang="ar" dir="rtl" data-locale="ar" className={fontClasses} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="http://127.0.0.1:8000" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap"
-          rel="stylesheet"
+          rel="preload"
+          as="image"
+          href="/assets/hero.webp"
+          fetchPriority="high"
+          type="image/webp"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
-          rel="stylesheet"
+          rel="preload"
+          href="https://fonts.gstatic.com/s/materialsymbolsoutlined/v385/kJEhBvYX7BgnkSrUwT8OhrdQw4oELdPIeeII9v6oFsLjBuVY.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
         />
         <script
           dangerouslySetInnerHTML={{

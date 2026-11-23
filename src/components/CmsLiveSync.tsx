@@ -57,12 +57,12 @@ export default function CmsLiveSync({
     }
   }, [dispatch, initialNavFooter]);
 
-  // Refresh global CMS state on route navigation & when user returns from CMS tab
+  // Refresh global CMS state on route navigation ONLY when initial data is absent, and on tab focus
   useEffect(() => {
     const refreshGlobalCms = () => {
       if (typeof window !== 'undefined' && (window as any).__hexCmsPreviewDraftActive) return;
       const now = Date.now();
-      if (now - lastRefreshRef.current < 1500) return;
+      if (now - lastRefreshRef.current < 5000) return;
       lastRefreshRef.current = now;
 
       dispatch(fetchSiteSettings());
@@ -71,7 +71,9 @@ export default function CmsLiveSync({
       dispatch(fetchCategories());
     };
 
-    refreshGlobalCms();
+    if (!initialSettings || Object.keys(initialSettings).length === 0) {
+      refreshGlobalCms();
+    }
 
     const handleVisibilityOrFocus = () => {
       if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {

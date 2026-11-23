@@ -3,14 +3,32 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import LazyImage from '@/components/LazyImage';
 import { Loader2 } from 'lucide-react';
 import { PageSectionItem } from '@/lib/api';
 import { products } from '@/data/products';
-import CfmCalculatorEngine from '@/components/CfmCalculatorEngine';
 import HeroBackgroundVideo from '@/components/HeroBackgroundVideo';
 import HomeVideoSection from '@/components/HomeVideoSection';
-import { EngineeringBulletinSection } from '@/components/EngineeringBulletinSection';
+
+const CfmCalculatorEngine = dynamic(() => import('@/components/CfmCalculatorEngine'), {
+  loading: () => (
+    <div className="w-full min-h-[360px] flex items-center justify-center p-8 bg-surface-container-low/40 rounded-2xl animate-pulse">
+      <div className="w-9 h-9 border-3 border-primary border-t-transparent rounded-full animate-spin" />
+    </div>
+  ),
+  ssr: true,
+});
+
+const EngineeringBulletinSection = dynamic(
+  () => import('@/components/EngineeringBulletinSection').then((m) => m.EngineeringBulletinSection),
+  {
+    loading: () => (
+      <div className="w-full min-h-[280px] bg-surface-container-low/30 rounded-2xl animate-pulse" />
+    ),
+    ssr: true,
+  }
+);
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { useSiteContact } from '@/hooks/useSiteContact';
 import { useCmsPageSync } from '@/hooks/useCmsPageSync';
@@ -413,6 +431,8 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
                     <Link
                       href={`/products/${p.slug}`}
                       onClick={() => setNavigatingSlug(p.slug)}
+                      aria-hidden="true"
+                      tabIndex={-1}
                       className="relative block w-full aspect-[4/3] bg-surface-container-high overflow-hidden"
                     >
                       <LazyImage
@@ -449,6 +469,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
                     <div className="p-2.5 sm:p-4 space-y-1 sm:space-y-2">
                       <Link
                         href={`/products/${p.slug}`}
+                        aria-label={p.nameAr}
                         onClick={() => setNavigatingSlug(p.slug)}
                       >
                         <h3 className="font-headline-sm text-xs sm:text-base font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-1">
@@ -482,6 +503,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
                   <div className="p-2.5 sm:p-4 pt-0">
                     <Link
                       href={`/products/${p.slug}`}
+                      aria-label={`اكتشف مواصفات وموديلات ${p.name}`}
                       onClick={() => setNavigatingSlug(p.slug)}
                       className={`w-full inline-flex items-center justify-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-full font-body-sm text-[11px] sm:text-xs font-bold transition-all shadow-sm ${
                         isLoadingProduct
@@ -556,7 +578,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-600 dark:text-cyan-400 font-label-technical text-xs font-bold uppercase tracking-wider mb-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-800 dark:text-cyan-300 font-label-technical text-xs font-bold uppercase tracking-wider mb-2">
                 <span className="material-symbols-outlined text-sm">water_drop</span>
                 <span>{water?.subtitle_ar || water?.subtitle || 'HYDRAULIC ENGINEERING // PRECISION SUS 304 DRAINAGE'}</span>
               </div>
@@ -568,7 +590,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="font-label-metric text-label-metric px-3.5 py-1.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-bold border border-cyan-500/30">
+              <span className="font-label-metric text-label-metric px-3.5 py-1.5 rounded-full bg-cyan-100/90 dark:bg-cyan-950/80 text-cyan-900 dark:text-cyan-200 font-bold border border-cyan-500/40">
                 {water?.meta?.pump_technology || 'Smart Inverter VFD'}
               </span>
             </div>
@@ -624,7 +646,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       {prod.badge && (
-                        <span className="absolute top-2.5 right-2.5 font-label-metric text-[10px] px-2 py-0.5 rounded bg-surface-container-lowest/90 text-cyan-600 dark:text-cyan-400 font-bold backdrop-blur-sm border border-cyan-500/20">
+                        <span className="absolute top-2.5 right-2.5 font-label-metric text-[10px] px-2 py-0.5 rounded bg-cyan-50/95 dark:bg-cyan-950/90 text-cyan-950 dark:text-cyan-100 font-bold backdrop-blur-sm border border-cyan-500/30">
                           {prod.badge}
                         </span>
                       )}
@@ -641,6 +663,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
                   <div className="p-3.5 pt-0">
                     <Link
                       href={prod.link || '/products'}
+                      aria-label={`عرض التفاصيل الفنية لـ ${prod.title_ar || prod.title_en || prod.title}`}
                       onClick={() => setNavigatingSlug(navKey)}
                       className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-surface-container hover:bg-surface-container-high border border-surface-container-high/80 text-on-surface font-body-sm text-xs font-semibold transition-all group-hover:border-primary/30"
                     >
@@ -896,7 +919,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       {(hood.image_badge_ar || hood.image_badge) && (
-                        <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2.5 py-1 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
+                        <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2.5 py-1 rounded bg-slate-900/90 text-white font-bold backdrop-blur-md border border-white/20">
                           {hood.image_badge_ar || hood.image_badge}
                         </span>
                       )}
@@ -941,6 +964,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
                   <div className="p-space-md pt-0">
                     <Link
                       href={hood.link || '/products/hex-hood-kitchen-canopies'}
+                      aria-label={`عرض المواصفات الفنية لـ ${hood.title_ar || hood.title_en || hood.title}`}
                       onClick={() => setNavigatingSlug(navKey)}
                       className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container hover:bg-surface-container-high border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm font-semibold transition-all"
                     >
@@ -1056,6 +1080,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
                       )}
                       <Link
                         href={fan.link || '/products'}
+                        aria-label={`عرض مواصفات ${fan.title_ar || fan.title_en || fan.title}`}
                         onClick={() => setNavigatingSlug(navKey)}
                         className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs font-bold hover:bg-inverse-primary transition-all"
                       >
@@ -1134,7 +1159,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
                     <tr key={idx} className="hover:bg-surface-container-low/70 transition-colors">
                       <td className="p-4 font-bold text-on-surface">{row.model}</td>
                       <td className="p-4 font-label-technical text-tertiary">{row.motor_power || row.power}</td>
-                      <td className="p-4 font-label-technical text-secondary font-bold">{row.airflow || row.cfm}</td>
+                      <td className="p-4 font-label-technical text-amber-900 dark:text-amber-300 font-bold">{row.airflow || row.cfm}</td>
                       <td className="p-4 font-label-technical text-tertiary">{row.pressure}</td>
                       <td className="p-4 font-label-technical text-tertiary">{row.noise}</td>
                       <td className="p-4 font-label-technical text-primary-container font-bold">{row.warranty_ar || row.warranty || '5 سنوات فوري'}</td>
@@ -1364,8 +1389,10 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="font-body-sm text-body-sm text-tertiary"><span>نوع المشروع</span></label>
+                  <label htmlFor="home-consult-project-type" className="font-body-sm text-body-sm text-tertiary"><span>نوع المشروع</span></label>
                   <select
+                    id="home-consult-project-type"
+                    aria-label="نوع المشروع"
                     value={projectType}
                     onChange={(e) => setProjectType(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
@@ -1378,8 +1405,10 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="font-body-sm text-body-sm text-tertiary"><span>تفاصيل الاستفسار أو المخططات</span></label>
+                  <label htmlFor="home-consult-notes" className="font-body-sm text-body-sm text-tertiary"><span>تفاصيل الاستفسار أو المخططات</span></label>
                   <textarea
+                    id="home-consult-notes"
+                    aria-label="تفاصيل الاستفسار أو المخططات"
                     rows={3}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
@@ -1390,7 +1419,7 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
 
                 {/* Optional File / Image / Document Upload */}
                 <div className="flex flex-col gap-1">
-                  <label className="font-body-sm text-xs text-tertiary flex items-center justify-between">
+                  <label htmlFor="home-consult-file" className="font-body-sm text-xs text-tertiary flex items-center justify-between">
                     <span className="flex items-center gap-1 font-semibold text-on-surface">
                       <span className="material-symbols-outlined text-sm text-primary">upload_file</span>
                       <span>إرفاق ملف، مخطط، صورة أو كراسة مواصفات (اختياري)</span>
@@ -1410,6 +1439,8 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
                     </div>
                   ) : (
                     <input
+                      id="home-consult-file"
+                      aria-label="إرفاق ملف أو مخطط أو صورة كراسة مواصفات"
                       type="file"
                       accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.jpg,.jpeg,.png,.webp"
                       onChange={(e) => setConsultDoc(e.target.files?.[0] || null)}

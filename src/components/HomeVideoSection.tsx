@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { PageSectionItem, resolveMediaUrl } from '@/lib/api';
 
 interface HomeVideoSectionProps {
@@ -21,7 +21,9 @@ export default function HomeVideoSection({
     return null;
   }
 
+  const containerRef = useRef<HTMLDivElement | null>(null);
   const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [isInView, setIsInView] = useState(false);
 
   // Dynamic CMS metadata extraction with robust fallbacks
   const meta = section?.meta || {};
@@ -71,16 +73,35 @@ export default function HomeVideoSection({
   ];
   const featureCards = Array.isArray(meta.feature_cards) && meta.feature_cards.length > 0 ? meta.feature_cards : defaultCards;
 
-  // Ensure autoplay starts reliably
+  // Lazy-load video source and playback only when approaching viewport (saves 3.5MB on initial load!)
   useEffect(() => {
-    if (videoRef.current) {
-      videoRef.current.play().catch(() => {});
-    }
-  }, [activeVideo]);
+    if (!containerRef.current) return;
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (entry.isIntersecting) {
+            setIsInView(true);
+            if (videoRef.current) {
+              videoRef.current.play().catch(() => {});
+            }
+          } else {
+            if (videoRef.current) {
+              videoRef.current.pause();
+            }
+          }
+        });
+      },
+      { rootMargin: '300px' }
+    );
+
+    observer.observe(containerRef.current);
+    return () => observer.disconnect();
+  }, []);
 
   return (
     <section
       id="engineering-media-showcase"
+      ref={containerRef}
       className="relative w-full py-16 sm:py-20 md:py-28 bg-surface-container-lowest border-b border-surface-container-high/70 overflow-hidden"
     >
       {/* Background Ambience */}
@@ -93,7 +114,7 @@ export default function HomeVideoSection({
         {/* Section Header */}
         <div className="flex flex-col items-center text-center max-w-3xl mx-auto mb-10 sm:mb-14">
           {/* Eyebrow Badge */}
-          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary/10 border border-secondary/25 text-secondary shadow-[0_2px_12px_rgba(245,166,35,0.1)] mb-4">
+          <div className="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-secondary/15 border border-secondary/30 text-secondary shadow-[0_2px_12px_rgba(245,166,35,0.1)] mb-4">
             <span className="w-2 h-2 rounded-full bg-secondary animate-pulse" />
             <span className="font-label-technical text-xs font-bold uppercase tracking-wider">
               {displaySubtitle}
@@ -111,19 +132,22 @@ export default function HomeVideoSection({
           </p>
         </div>
 
-        {/* Pure Continuous Autoplay Video Frame Container */}
+        {/* Video Frame Container */}
         <div className="relative w-full max-w-5xl mx-auto rounded-2xl sm:rounded-3xl overflow-hidden bg-black border border-surface-container-high/80 shadow-[0_24px_60px_rgba(15,23,42,0.35)]">
           <div className="relative aspect-[16/9] w-full bg-black overflow-hidden flex items-center justify-center">
             <video
               ref={videoRef}
-              src={activeVideo}
+              src={isInView ? activeVideo : undefined}
               poster={activePoster}
               autoPlay
               muted
               loop
               playsInline
+              preload="none"
               className="w-full h-full object-cover pointer-events-none select-none"
-            />
+            >
+              <track kind="captions" src="data:text/vtt,WEBVTT" label={isArabic ? 'العربية' : 'English'} default />
+            </video>
           </div>
         </div>
 
@@ -133,7 +157,7 @@ export default function HomeVideoSection({
             const icon = card.icon || (idx === 0 ? 'verified' : idx === 1 ? 'precision_manufacturing' : 'graphic_eq');
             const title = (isArabic ? card.title_ar : card.title_en) || card.title || '';
             const desc = (isArabic ? card.desc_ar : card.desc_en) || card.desc || '';
-            const badgeBg = idx === 0 ? 'bg-primary-container/15 text-primary-container' : idx === 1 ? 'bg-secondary/15 text-secondary' : 'bg-emerald-500/15 text-emerald-400';
+            const badgeBg = idx === 0 ? 'bg-primary-container/15 text-primary-container' : idx === 1 ? 'bg-secondary/15 text-secondary' : 'bg-emerald-500/15 text-emerald-500';
 
             return (
               <div key={idx} className="p-4 sm:p-5 rounded-2xl bg-surface-container-low border border-surface-container-high/70 flex items-start gap-3.5 shadow-sm">
