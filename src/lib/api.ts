@@ -186,6 +186,81 @@ export async function getSectionByKey(sectionKey: string): Promise<PageSectionIt
   }
 }
 
+export interface PageSeoItem {
+  id?: number;
+  page_key: string;
+  route_path: string;
+  name: string;
+  name_ar?: string;
+  name_en?: string;
+  title: string;
+  title_ar: string;
+  title_en: string;
+  description: string;
+  description_ar: string;
+  description_en: string;
+  keywords: string;
+  keywords_ar: string;
+  keywords_en: string;
+  og_image?: string | null;
+  canonical_url?: string | null;
+  meta_robots?: string;
+  updated_at?: string;
+}
+
+/**
+ * Fetch SEO metadata for a specific page by key (e.g. 'home', 'about', 'projects').
+ */
+export async function getPageSeo(pageKey: string, locale?: string): Promise<PageSeoItem | null> {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return null;
+  try {
+    const qs = locale ? `?locale=${encodeURIComponent(locale)}` : '';
+    const res = await fetch(`${baseUrl}/seo/${pageKey}${qs}`, {
+      next: { revalidate: 60, tags: ['cms-data', 'seo-data'] },
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const data = json?.data || null;
+    if (data?.og_image) {
+      data.og_image = resolveMediaUrl(data.og_image);
+    }
+    return data;
+  } catch (err) {
+    console.warn(`[API] Failed to fetch SEO for ${pageKey}:`, err);
+    return null;
+  }
+}
+
+/**
+ * Fetch SEO metadata for all registered pages.
+ */
+export async function getAllPageSeos(locale?: string): Promise<Record<string, PageSeoItem>> {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return {};
+  try {
+    const qs = locale ? `?locale=${encodeURIComponent(locale)}` : '';
+    const res = await fetch(`${baseUrl}/seo${qs}`, {
+      next: { revalidate: 60, tags: ['cms-data', 'seo-data'] },
+    });
+    if (!res.ok) return {};
+    const json = await res.json();
+    const raw = json?.data || {};
+    const result: Record<string, PageSeoItem> = {};
+    for (const [k, v] of Object.entries(raw)) {
+      const item = v as PageSeoItem;
+      result[k] = {
+        ...item,
+        og_image: item.og_image ? resolveMediaUrl(item.og_image) : item.og_image,
+      };
+    }
+    return result;
+  } catch (err) {
+    console.warn('[API] Failed to fetch all SEO records:', err);
+    return {};
+  }
+}
+
 /**
  * Fetch global navigation header settings.
  */
