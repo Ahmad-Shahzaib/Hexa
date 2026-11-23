@@ -260,13 +260,13 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 border border-secondary/30 text-secondary font-label-technical text-xs font-bold uppercase tracking-wider mb-2">
                 <span className="material-symbols-outlined text-sm">verified</span>
-                <span>{pillars?.subtitle_en || pillars?.subtitle || 'ENGINEERING INTEGRITY // INDUSTRIAL SASO COMPLIANCE'}</span>
+                <span>{pillars?.subtitle_en || (pillars?.subtitle as any)?.en || pillars?.subtitle || 'PRECISION ENGINEERING PILLARS'}</span>
               </div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                {pillars?.title_en || pillars?.title || 'We believe that the quality of choice depends on the depth of experience'}
+                {pillars?.title_en || (pillars?.title as any)?.en || pillars?.title || 'Engineering Pillars Behind HEX Reliability'}
               </h2>
               <p className="font-body-md text-body-md text-tertiary mt-1">
-                {pillars?.content_en || pillars?.content || pillars?.subtitle_en || 'Over 1,500 flagship projects across KSA, from Riyadh, Jeddah, and Dammam to NEOM.'}
+                {pillars?.content_en || (pillars?.content as any)?.en || pillars?.content || 'Strict MEP engineering standards applied across every unit to exceed performance benchmarks in GCC environments.'}
               </p>
             </div>
             <div className="flex items-center gap-2">

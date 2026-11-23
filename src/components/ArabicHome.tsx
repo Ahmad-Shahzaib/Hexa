@@ -260,13 +260,13 @@ export default function ArabicHome({ initialSections, initialArticles }: { initi
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 border border-secondary/30 text-secondary font-label-technical text-xs font-bold uppercase tracking-wider mb-2">
                 <span className="material-symbols-outlined text-sm">verified</span>
-                <span>{pillars?.subtitle_ar || pillars?.subtitle || 'النزاهة الهندسية // الاعتماد الصناعي ومطابقة المواصفات'}</span>
+                <span>{pillars?.subtitle_ar || (pillars?.subtitle as any)?.ar || pillars?.subtitle || 'ركائز الهندسة الدقيقة'}</span>
               </div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                {pillars?.title_ar || pillars?.title || 'نؤمن بأن جودة الاختيار تعتمد على عمق التجربة'}
+                {pillars?.title_ar || (pillars?.title as any)?.ar || pillars?.title || 'ركائز التفوق الهندسي في أنظمة HEX'}
               </h2>
               <p className="font-body-md text-body-md text-tertiary mt-1">
-                {pillars?.content_ar || pillars?.content || pillars?.subtitle_ar || 'أكثر من 1,500 مشروع نوعي في مختلف مدن المملكة، من الرياض وجدة والدمام إلى نيوم.'}
+                {pillars?.content_ar || (pillars?.content as any)?.ar || pillars?.content || 'معايير هندسية كهروميكانيكية (MEP) صارمة تُطبق على كل وحدة ومكون لتجاوز معايير الأداء المعتمدة في بيئات دول الخليج.'}
               </p>
             </div>
             <div className="flex items-center gap-2">

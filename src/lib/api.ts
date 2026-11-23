@@ -8,6 +8,10 @@ export function getApiBaseUrl(): string {
   const envUrl = process.env.NEXT_PUBLIC_API_URL;
   if (envUrl) {
     let raw = envUrl.replace(/\/+$/, '');
+    // Safety auto-fix: 127.0.0.1 or localhost on non-standard ports (like 8000) does not use HTTPS in artisan serve
+    if (/^https:\/\/(127\.0\.0\.1|localhost)/i.test(raw)) {
+      raw = raw.replace(/^https:\/\//i, 'http://');
+    }
     if (!raw.endsWith('/api/v1')) {
       if (raw.endsWith('/api')) {
         raw = `${raw}/v1`;
