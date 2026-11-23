@@ -30,6 +30,14 @@ export default function HeroBackgroundVideo({
   const [isPlaying, setIsPlaying] = useState<boolean>(autoplay);
   const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
   const [isReducedMotion, setIsReducedMotion] = useState<boolean>(false);
+  const [shouldLoadVideo, setShouldLoadVideo] = useState<boolean>(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setShouldLoadVideo(true);
+    }, 1000);
+    return () => clearTimeout(timer);
+  }, []);
 
   // Synchronize mode when CMS configuration changes
   useEffect(() => {
@@ -75,9 +83,9 @@ export default function HeroBackgroundVideo({
     return () => mediaQuery.removeEventListener('change', handleChange);
   }, [mode]);
 
-  // Clean and resolve media URLs (never fallback to static screenshot)
+  // Clean and resolve media URLs
   const cleanPoster = posterSrc && !posterSrc.includes('hex-facility-reference') ? posterSrc : undefined;
-  const resolvedPoster = cleanPoster ? resolveMediaUrl(cleanPoster) : '';
+  const resolvedPoster = cleanPoster ? resolveMediaUrl(cleanPoster) : '/assets/hero.webp';
   const resolvedVideo = videoSrc ? resolveMediaUrl(videoSrc) : '';
 
   const isVideoMode = mode === 'video' && Boolean(resolvedVideo);
@@ -90,7 +98,7 @@ export default function HeroBackgroundVideo({
           src={resolvedPoster}
           alt="HEX Industrial Facility"
           fill
-          priority
+          priority={false}
           sizes="100vw"
           className="object-cover object-center scale-105 opacity-100 dark:opacity-85 transition-opacity duration-700"
         />
@@ -100,12 +108,13 @@ export default function HeroBackgroundVideo({
       {isVideoMode && (
         <video
           ref={videoRef}
-          src={resolvedVideo}
-          poster={resolvedPoster || undefined}
+          src={shouldLoadVideo ? resolvedVideo : undefined}
+          poster={resolvedPoster}
           autoPlay={!isReducedMotion && autoplay}
           muted={muted}
           loop={loop}
           playsInline
+          preload="none"
           onLoadedData={() => setIsVideoLoaded(true)}
           onPlaying={() => setIsPlaying(true)}
           className={`absolute inset-0 w-full h-full object-cover object-center scale-105 transition-opacity duration-500 ${
@@ -113,10 +122,12 @@ export default function HeroBackgroundVideo({
               ? 'opacity-90 sm:opacity-95 dark:opacity-75'
               : 'opacity-0'
           }`}
-        />
+        >
+          <track kind="captions" src="data:text/vtt,WEBVTT" label={isArabic ? 'العربية' : 'English'} default />
+        </video>
       )}
 
-      {/* 3. Soft Contrast Scrim (Smooth gradient behind text, fully open on facility side) */}
+      {/* 3. Soft Contrast Scrim (Smooth gradient behind text) */}
       <div
         className={`absolute inset-0 ${
           isArabic

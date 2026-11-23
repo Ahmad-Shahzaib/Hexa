@@ -23,8 +23,8 @@ const DEFAULT_MESSAGE: LoadingStatusMessage = {
 };
 
 const LoadingContext = createContext<LoadingContextType>({
-  isLoading: true,
-  isReady: false,
+  isLoading: false,
+  isReady: true,
   progress: 0,
   statusMessage: DEFAULT_MESSAGE,
   startLoading: () => {},
@@ -35,10 +35,10 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  // Initially true so initial page load shows the loader until essential data/hydration is ready
-  const [isLoading, setIsLoading] = useState(true);
-  const [isReady, setIsReady] = useState(false);
-  const [progress, setProgress] = useState(25);
+  // Initial SSR / First Mount: immediately ready and NOT blocking
+  const [isLoading, setIsLoading] = useState(false);
+  const [isReady, setIsReady] = useState(true);
+  const [progress, setProgress] = useState(0);
   const [statusMessage, setStatusMessage] = useState<LoadingStatusMessage>(DEFAULT_MESSAGE);
 
   const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
@@ -52,23 +52,18 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
   const finishLoading = useCallback(() => {
     clearAllTimeouts();
     setProgress(100);
-    // Smooth transition: reveal content, fade out loader
     const t1 = setTimeout(() => {
       setIsReady(true);
-    }, 120);
-
-    const t2 = setTimeout(() => {
       setIsLoading(false);
-    }, 380);
-
-    timeoutsRef.current.push(t1, t2);
+      setProgress(0);
+    }, 200);
+    timeoutsRef.current.push(t1);
   }, [clearAllTimeouts]);
 
   const startLoading = useCallback((msg?: Partial<LoadingStatusMessage>) => {
     clearAllTimeouts();
-    setIsReady(false);
     setIsLoading(true);
-    setProgress(30);
+    setProgress(35);
 
     if (msg) {
       setStatusMessage({
@@ -79,40 +74,26 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
       setStatusMessage(DEFAULT_MESSAGE);
     }
 
-    // Step-wise progress simulation
-    const s1 = setTimeout(() => setProgress(65), 180);
-    const s2 = setTimeout(() => setProgress(88), 450);
+    const s1 = setTimeout(() => setProgress(70), 150);
+    const s2 = setTimeout(() => setProgress(90), 350);
 
-    // Hard failsafe: loader NEVER stays stuck beyond 2.5s even if an API stalls
+    // Hard failsafe: loader NEVER stays stuck beyond 2.0s even if navigation stalls
     const failsafe = setTimeout(() => {
       finishLoading();
-    }, 2500);
+    }, 2000);
 
     timeoutsRef.current.push(s1, s2, failsafe);
   }, [clearAllTimeouts, finishLoading]);
 
-  // Handle Initial Site Mount
+  // Initial mount: mark ready
   useEffect(() => {
     if (isInitialMount.current) {
       isInitialMount.current = false;
-      // Start initial load progression
-      const s1 = setTimeout(() => setProgress(60), 100);
-      const s2 = setTimeout(() => setProgress(90), 250);
-      const finishTimer = setTimeout(() => {
-        finishLoading();
-      }, 450);
-
-      const failsafe = setTimeout(() => {
-        finishLoading();
-      }, 2500);
-
-      timeoutsRef.current.push(s1, s2, finishTimer, failsafe);
     }
-  }, [finishLoading]);
+  }, []);
 
-  // Handle Route Changes
+  // Handle Route Changes (finish loader on route settlement)
   useEffect(() => {
-    // When pathname or searchParams change after initial mount, complete loading
     if (!isInitialMount.current) {
       finishLoading();
     }
@@ -147,7 +128,7 @@ export function LoadingProvider({ children }: { children: React.ReactNode }) {
       const currentUrl = window.location.pathname + window.location.search;
       if (href === currentUrl) return;
 
-      // Start full-page loader transition immediately
+      // Start full-page loader transition
       startLoading();
     };
 

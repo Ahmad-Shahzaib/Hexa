@@ -1,26 +1,14 @@
-import ArabicHome from '@/components/ArabicHome';
-import EnglishHome from '@/components/EnglishHome';
+import HomeClient from '@/components/HomeClient';
 import { getPageSections, getArticles } from '@/lib/api';
 
-export const dynamic = 'force-dynamic';
-export const fetchCache = 'force-no-store';
-export const revalidate = 0;
+export const revalidate = 60;
 
 export default async function Home() {
   const [sections, articlesRes] = await Promise.all([
-    getPageSections('home'),
-    getArticles(),
+    getPageSections('home').catch(() => ({})),
+    getArticles().catch(() => ({ data: [] })),
   ]);
   const initialArticles = Array.isArray(articlesRes?.data) ? articlesRes.data : [];
 
-  return (
-    <>
-      <div className="ar-layout-only">
-        <ArabicHome initialSections={sections} initialArticles={initialArticles} />
-      </div>
-      <div className="en-layout-only">
-        <EnglishHome initialSections={sections} initialArticles={initialArticles} />
-      </div>
-    </>
-  );
+  return <HomeClient initialSections={sections} initialArticles={initialArticles} />;
 }
