@@ -83,13 +83,6 @@ export default async function RootLayout({
       <head>
         <link
           rel="preload"
-          as="image"
-          href="/assets/hero.webp"
-          fetchPriority="high"
-          type="image/webp"
-        />
-        <link
-          rel="preload"
           href="/fonts/material-symbols-outlined.woff2"
           as="font"
           type="font/woff2"

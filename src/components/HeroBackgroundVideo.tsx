@@ -109,6 +109,7 @@ export default function HeroBackgroundVideo({
           alt="HEX Industrial Facility"
           fill
           priority
+          fetchPriority="high"
           sizes="100vw"
           className="object-cover object-center scale-105 opacity-100 dark:opacity-85 transition-opacity duration-700"
         />
