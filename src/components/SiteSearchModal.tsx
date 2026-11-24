@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { isDirectImage } from '@/lib/imageHosts';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import {
@@ -444,6 +445,7 @@ export default function SiteSearchModal({ isOpen, onClose }: SiteSearchModalProp
                       {item.image ? (
                         <Image
                           src={item.image}
+                          unoptimized={isDirectImage(item.image)}
                           alt={title}
                           width={48}
                           height={48}

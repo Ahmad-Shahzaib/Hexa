@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Image, { ImageProps } from 'next/image';
 import { Skeleton } from '@/components/ui/skeleton';
 import { resolveMediaUrl } from '@/lib/api';
+import { isDirectImage } from '@/lib/imageHosts';
 
 export interface LazyImageProps extends Omit<ImageProps, 'onLoad'> {
   wrapperClassName?: string;
@@ -56,6 +57,7 @@ export default function LazyImage({
         width={width}
         height={height}
         priority={priority}
+        unoptimized={isDirectImage(finalSrc)}
         loading={priority ? undefined : 'lazy'}
         sizes={sizes || (fill ? '(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw' : undefined)}
         onLoad={() => setIsLoaded(true)}

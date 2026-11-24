@@ -3,6 +3,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { isDirectImage } from '@/lib/imageHosts';
 import type { Product, ProductModel, ProductVideo, DownloadableResource } from '@/data/products';
 import { useLanguage } from '@/context/LanguageContext';
 import { useSiteContact } from '@/hooks/useSiteContact';
@@ -483,6 +484,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                         >
                           <Image
                             src={item.url}
+                            unoptimized={isDirectImage(item.url)}
                             alt={`${title} thumbnail ${idx + 1}`}
                             fill
                             sizes="80px"
@@ -509,6 +511,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                         {/* Background Poster */}
                         <Image
                           src={item.poster || allImages[0] || product.image}
+                          unoptimized={isDirectImage(item.poster || allImages[0] || product.image)}
                           alt={item.title}
                           fill
                           sizes="80px"

@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
+import { isDirectImage } from '@/lib/imageHosts';
 import { useRouter } from 'next/navigation';
 import { useLanguage } from '@/context/LanguageContext';
 import {
@@ -243,6 +244,7 @@ export default function SearchResultsContent({
                       {item.image ? (
                         <Image
                           src={item.image}
+                          unoptimized={isDirectImage(item.image)}
                           alt={title}
                           width={64}
                           height={64}
