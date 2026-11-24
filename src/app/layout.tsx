@@ -95,8 +95,6 @@ export default async function RootLayout({
   return (
     <html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} data-locale={lang} className={fontClasses} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
-        <link rel="preconnect" href="http://127.0.0.1:8000" />
         <link
           rel="preload"
           as="image"
@@ -106,7 +104,7 @@ export default async function RootLayout({
         />
         <link
           rel="preload"
-          href="https://fonts.gstatic.com/s/materialsymbolsoutlined/v385/kJEhBvYX7BgnkSrUwT8OhrdQw4oELdPIeeII9v6oFsLjBuVY.woff2"
+          href="/fonts/material-symbols-outlined.woff2"
           as="font"
           type="font/woff2"
           crossOrigin="anonymous"

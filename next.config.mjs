@@ -36,6 +36,14 @@ const nextConfig = {
   async headers() {
     return [
       {
+        source: '/fonts/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=31536000, immutable' }],
+      },
+      {
+        source: '/assets/:path*',
+        headers: [{ key: 'Cache-Control', value: 'public, max-age=86400, stale-while-revalidate=604800' }],
+      },
+      {
         source: '/:path*',
         headers: [
           {
@@ -48,7 +56,7 @@ const nextConfig = {
           },
           {
             key: 'Content-Security-Policy',
-            value: "frame-ancestors 'self' http://localhost:8000 http://127.0.0.1:8000 http://localhost:3000 http://127.0.0.1:3000 https://hexa-fawn.vercel.app",
+            value: "frame-ancestors 'self' http://localhost:8000 http://127.0.0.1:8000 http://localhost:3000 http://127.0.0.1:3000 https://hexa-fawn.vercel.app https://api.xpvalue.com https://xpvalue.com https://www.xpvalue.com",
           },
           {
             key: 'X-Content-Type-Options',
