@@ -134,6 +134,117 @@ export default function CmsPreviewBridge() {
 
     if (!inPreview) return;
 
+    const applySectionIsolation = (targetKey: string | null) => {
+      if (typeof document === 'undefined') return;
+      const existingStyle = document.getElementById('hex-cms-preview-isolation-style');
+
+      if (!targetKey) {
+        document.body.classList.remove('hex-preview-isolated');
+        delete document.body.dataset.isolatedSection;
+        if (existingStyle) existingStyle.remove();
+        return;
+      }
+
+      document.body.classList.add('hex-preview-isolated');
+      document.body.dataset.isolatedSection = targetKey;
+
+      const css = `
+        body.hex-preview-isolated [data-cms-section]:not([data-cms-section="${targetKey}"]) {
+          display: none !important;
+        }
+        ${targetKey !== 'global_navbar' ? 'body.hex-preview-isolated header { display: none !important; }' : ''}
+        ${targetKey !== 'global_footer' ? 'body.hex-preview-isolated footer { display: none !important; }' : ''}
+        body.hex-preview-isolated #main-content {
+          padding-top: 0 !important;
+          min-height: auto !important;
+        }
+        body.hex-preview-isolated #hero-top {
+          padding-top: 0 !important;
+        }
+        body.hex-preview-isolated .fixed.bottom-6.end-6 {
+          display: none !important;
+        }
+        body.hex-preview-isolated [data-cms-section="${targetKey}"] {
+          display: block !important;
+          width: 100% !important;
+        }
+      `;
+
+      if (existingStyle) {
+        existingStyle.textContent = css;
+      } else {
+        const styleEl = document.createElement('style');
+        styleEl.id = 'hex-cms-preview-isolation-style';
+        styleEl.textContent = css;
+        document.head.appendChild(styleEl);
+      }
+
+      setTimeout(() => {
+        const targetEl = document.querySelector(`[data-cms-section="${targetKey}"]`);
+        if (targetEl) {
+          targetEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } else {
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+      }, 100);
+    };
+    // Bring the section being edited into view ONCE (not on every keystroke).
+    const FOCUS_ALIASES: Record<string, string> = {
+      home_consultation_form: 'home_consultation',
+    };
+    const focusSection = (key: string | null | undefined) => {
+      if (!key) return;
+      const w = window as any;
+      if (w.__hexFocusedKey === key) return;
+      w.__hexFocusedKey = key;
+
+      const find = (): Element | null => {
+        const k = FOCUS_ALIASES[key] || key;
+        return (
+          document.querySelector(`[data-cms-section="${k}"]`) ||
+          document.querySelector(`[data-cms-sections~="${k}"]`) ||
+          (k !== key ? document.querySelector(`[data-cms-section="${key}"]`) : null)
+        );
+      };
+
+      const align = () => {
+        const el = find();
+        if (!el) return false;
+        const top = el.getBoundingClientRect().top + window.scrollY - 72;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+        return true;
+      };
+
+      // The page keeps growing for a moment (fonts, images, language switch), so keep the section
+      // aligned until everything has settled - and stop immediately if the editor scrolls by hand.
+      let userScrolled = false;
+      const stop = () => { userScrolled = true; };
+      window.addEventListener('wheel', stop, { once: true, passive: true });
+      window.addEventListener('touchstart', stop, { once: true, passive: true });
+      window.addEventListener('keydown', stop, { once: true });
+
+      let ticks = 0;
+      const timer = window.setInterval(() => {
+        ticks += 1;
+        if (userScrolled || ticks > 16) {
+          window.clearInterval(timer);
+          return;
+        }
+        align();
+      }, 350);
+      align();
+    };
+
+    const initialFocus = params.get('focus_section');
+    if (initialFocus) {
+      focusSection(initialFocus);
+    }
+
+    const initialIsolate = params.get('isolate_section');
+    if (initialIsolate) {
+      applySectionIsolation(initialIsolate);
+    }
+
     const notifyReady = () => {
       try {
         window.parent?.postMessage({ type: 'HEX_PREVIEW_READY', pathname }, '*');
@@ -148,6 +259,15 @@ export default function CmsPreviewBridge() {
 
       if (msg.lang === 'ar' || msg.lang === 'en') {
         setLanguage(msg.lang);
+      }
+
+      if (msg.focus_section) {
+        focusSection(msg.focus_section);
+      }
+      if (typeof msg.isolate_section !== 'undefined') {
+        applySectionIsolation(msg.isolate_section);
+      } else if (msg.source_key && params.get('isolate_section')) {
+        applySectionIsolation(msg.source_key);
       }
 
       const payload = msg.payload;

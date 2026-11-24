@@ -5,12 +5,20 @@ import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useCustomerAuth } from '@/context/CustomerAuthContext';
 import { useLanguage } from '@/context/LanguageContext';
+import PortalOverview, { PortalTab } from '@/components/portal/PortalOverview';
+import SupportCenter from '@/components/portal/SupportCenter';
+import InquiryCard from '@/components/portal/InquiryCard';
+import { SupportConversation, supportList } from '@/lib/customerSupport';
 import { useToast } from '@/context/ToastContext';
 import {
   CustomerInquiry,
+  CustomerNotification,
   CustomerPdfExport,
   SavedCfmCalculation,
   customerGetInquiries,
+  customerGetNotifications,
+  customerMarkNotificationRead,
+  customerMarkAllNotificationsRead,
   customerGetPdfExports,
   customerFetchPdfFileBlob,
   customerDeletePdfExport,
@@ -45,6 +53,8 @@ import {
   Eye,
   Download,
   X,
+  LifeBuoy,
+  LayoutDashboard,
 } from 'lucide-react';
 
 function CustomerPortalInner() {
@@ -55,10 +65,16 @@ function CustomerPortalInner() {
   const searchParams = useSearchParams();
 
   const tabParam = searchParams.get('tab');
-  const initialTab = tabParam === 'cfm' ? 'cfm' : 'inquiries';
-  const [activeTab, setActiveTab] = useState<'inquiries' | 'cfm' | 'profile'>(initialTab);
+  const convParam = Number(searchParams.get('c')) || null;
+  const validTabs: PortalTab[] = ['overview', 'inquiries', 'support', 'cfm'];
+  const initialTab: PortalTab = validTabs.includes(tabParam as PortalTab) ? (tabParam as PortalTab) : 'overview';
+  const [activeTab, setActiveTab] = useState<PortalTab>(initialTab);
+  const [conversations, setConversations] = useState<SupportConversation[]>([]);
+  const [openConversationId, setOpenConversationId] = useState<number | null>(convParam);
+  const [startNewTicket, setStartNewTicket] = useState(false);
 
   const [inquiries, setInquiries] = useState<CustomerInquiry[]>([]);
+  const [notifications, setNotifications] = useState<CustomerNotification[]>([]);
   const [pdfExports, setPdfExports] = useState<CustomerPdfExport[]>([]);
   const [calculations, setCalculations] = useState<SavedCfmCalculation[]>([]);
   const [loadingData, setLoadingData] = useState<boolean>(true);
@@ -80,13 +96,12 @@ function CustomerPortalInner() {
     };
   }, [previewPdf]);
 
+  // The address (?tab=...) decides which tab is open, so header links such as "Saved CFM" always work.
   useEffect(() => {
-    if (tabParam === 'cfm') {
-      setActiveTab('cfm');
-    } else if (tabParam === 'inquiries') {
-      setActiveTab('inquiries');
-    }
-  }, [tabParam]);
+    setActiveTab(validTabs.includes(tabParam as PortalTab) ? (tabParam as PortalTab) : 'overview');
+    setOpenConversationId(convParam);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [tabParam, convParam]);
 
   // Protect route: redirect to /login if not authenticated
   useEffect(() => {
@@ -99,12 +114,21 @@ function CustomerPortalInner() {
     if (!isAuthenticated) return;
     setLoadingData(true);
     try {
-      const [inquiriesRes, pdfRes, cfmRes] = await Promise.all([
+      const [inquiriesRes, pdfRes, cfmRes, notifRes, supportRes] = await Promise.all([
         customerGetInquiries(),
         customerGetPdfExports(),
         customerGetSavedCfm(),
+        customerGetNotifications(),
+        supportList(),
       ]);
 
+      if (supportRes.success) {
+        setConversations(supportRes.data ?? []);
+      }
+
+      if (notifRes.success) {
+        setNotifications(notifRes.data);
+      }
       if (inquiriesRes.success) {
         setInquiries(inquiriesRes.data);
       }
@@ -237,6 +261,55 @@ function CustomerPortalInner() {
     router.push('/');
   };
 
+  // Refresh status updates while the portal is open, so the customer sees changes without reloading.
+  useEffect(() => {
+    if (!isAuthenticated) return;
+    const refresh = async () => {
+      if (document.visibilityState === 'hidden') return;
+      const [n, i, c] = await Promise.all([customerGetNotifications(), customerGetInquiries(), supportList()]);
+      if (n.success) setNotifications(n.data);
+      if (i.success) setInquiries(i.data);
+      if (c.success) setConversations(c.data ?? []);
+    };
+    const timer = window.setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
+  }, [isAuthenticated]);
+
+  const unreadCount = notifications.filter((n) => !n.is_read).length;
+  const unreadMessages = conversations.reduce((sum, c) => sum + (c.unread > 0 ? 1 : 0), 0);
+
+  const refreshConversations = useCallback(async () => {
+    const res = await supportList();
+    if (res.success) setConversations(res.data ?? []);
+  }, []);
+
+  const goTab = (tab: PortalTab, opts?: { conversationId?: number; newTicket?: boolean }) => {
+    setActiveTab(tab);
+    setOpenConversationId(opts?.conversationId ?? null);
+    setStartNewTicket(Boolean(opts?.newTicket));
+    // keep the address in step with the tab, so it can be shared, refreshed and re-used by the header menu
+    const params = new URLSearchParams(searchParams.toString());
+    params.set('tab', tab);
+    if (opts?.conversationId) params.set('c', String(opts.conversationId));
+    else params.delete('c');
+    router.replace(`/account?${params.toString()}`, { scroll: false });
+    if (typeof window !== 'undefined') window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
+  const handleMarkRead = async (id: number) => {
+    setNotifications((prev) => prev.map((n) => (n.id === id ? { ...n, is_read: true } : n)));
+    await customerMarkNotificationRead(id);
+  };
+
+  const handleMarkAllRead = async () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, is_read: true })));
+    await customerMarkAllNotificationsRead();
+  };
+
   if (authLoading || (!customer && isAuthenticated)) {
     return (
       <div className="min-h-[75vh] flex flex-col items-center justify-center gap-4">
@@ -355,54 +428,135 @@ function CustomerPortalInner() {
       </div>
 
       {/* Tabs Navigation */}
-      <div className="flex items-center gap-2 border-b border-surface-container-high/60 pb-3">
-        <button
-          onClick={() => setActiveTab('inquiries')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer ${
-            activeTab === 'inquiries'
-              ? 'bg-primary text-white shadow-md shadow-primary/20'
-              : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
-          }`}
-        >
-          <FileText className="w-4 h-4" />
-          <span>{isArabic ? 'متابعة استشاراتي وعروض الأسعار' : 'My Inquiries & Quotes'}</span>
-          <span className={`text-xs px-2 py-0.5 rounded-full ${
-            activeTab === 'inquiries' ? 'bg-white/20 text-white' : 'bg-surface-container-high text-on-surface-variant'
-          }`}>
-            {inquiries.length + pdfExports.length}
-          </span>
-        </button>
-
-        <button
-          onClick={() => setActiveTab('cfm')}
-          className={`flex items-center gap-2 px-4 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer ${
-            activeTab === 'cfm'
-              ? 'bg-primary text-white shadow-md shadow-primary/20'
-              : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
-          }`}
-        >
-          <Calculator className="w-4 h-4" />
-          <span>{isArabic ? 'حسابات CFM المحفوظة' : 'Saved CFM Calculations'}</span>
-          <span className={`text-xs px-2 py-0.5 rounded-full ${
-            activeTab === 'cfm' ? 'bg-white/20 text-white' : 'bg-surface-container-high text-on-surface-variant'
-          }`}>
-            {calculations.length}
-          </span>
-        </button>
+      <div className="flex items-center gap-2 border-b border-surface-container-high/60 pb-3 overflow-x-auto" role="tablist">
+        {([
+          { id: 'overview', icon: LayoutDashboard, en: 'Overview', ar: 'نظرة عامة', count: 0, dot: unreadCount + unreadMessages },
+          { id: 'inquiries', icon: FileText, en: 'My Quotes', ar: 'طلباتي وعروضي', count: inquiries.length, dot: unreadCount },
+          { id: 'support', icon: LifeBuoy, en: 'Support & Messages', ar: 'الدعم والمراسلات', count: 0, dot: unreadMessages },
+          { id: 'cfm', icon: Calculator, en: 'CFM & Reports', ar: 'حسابات CFM والتقارير', count: calculations.length + pdfExports.length, dot: 0 },
+        ] as const).map((t) => {
+          const Icon = t.icon;
+          const active = activeTab === t.id;
+          return (
+            <button
+              key={t.id}
+              role="tab"
+              aria-selected={active}
+              onClick={() => goTab(t.id as PortalTab)}
+              className={`flex items-center gap-2 px-3.5 sm:px-4 py-2.5 rounded-xl font-bold text-sm transition-all cursor-pointer whitespace-nowrap ${
+                active ? 'bg-primary text-white shadow-md shadow-primary/20' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container-high'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{isArabic ? t.ar : t.en}</span>
+              {t.dot > 0 && (
+                <span className={`min-w-[18px] h-[18px] px-1 rounded-full text-[10px] font-bold inline-flex items-center justify-center ${active ? 'bg-white text-primary' : 'bg-primary text-white'}`}>
+                  {t.dot}
+                </span>
+              )}
+              {t.count > 0 && (
+                <span className={`text-xs px-2 py-0.5 rounded-full ${active ? 'bg-white/20 text-white' : 'bg-surface-container-high text-on-surface-variant'}`}>{t.count}</span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
-      {/* Tab 1: Inquiries & Quotes */}
+      {/* Overview: what can I do, what needs me */}
+      {activeTab === 'overview' && (
+        <PortalOverview
+          name={customer.name}
+          isArabic={isArabic}
+          loading={loadingData}
+          inquiries={inquiries}
+          conversations={conversations}
+          notifications={notifications}
+          goTab={goTab}
+        />
+      )}
+
+      {/* Support & messages */}
+      {activeTab === 'support' && (
+        <SupportCenter
+          key={`${openConversationId ?? 'x'}-${startNewTicket ? 'n' : 'l'}`}
+          conversations={conversations}
+          loading={loadingData}
+          isArabic={isArabic}
+          initialId={openConversationId}
+          startNew={startNewTicket}
+          onChanged={refreshConversations}
+          notify={(message, type) => showToast({ message, type })}
+        />
+      )}
+
+      {/* My quotes & inquiries */}
       {activeTab === 'inquiries' && (
         <div className="space-y-4">
-          <div className="flex items-center justify-between">
+                    {notifications.length > 0 && (
+            <div className="rounded-2xl border border-primary/20 bg-primary/5 p-4 sm:p-5 space-y-3">
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="text-sm sm:text-base font-bold text-on-surface flex items-center gap-2">
+                  <span className="relative inline-flex">
+                    <AlertCircle className="w-5 h-5 text-primary" />
+                    {unreadCount > 0 && (
+                      <span className="absolute -top-1.5 -end-1.5 min-w-[16px] h-4 px-1 rounded-full bg-primary text-white text-[10px] font-bold flex items-center justify-center">
+                        {unreadCount}
+                      </span>
+                    )}
+                  </span>
+                  {isArabic ? 'آخر تحديثات طلباتك' : 'Latest updates on your inquiries'}
+                </h3>
+                {unreadCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={handleMarkAllRead}
+                    className="text-xs font-bold text-primary hover:underline"
+                  >
+                    {isArabic ? 'تحديد الكل كمقروء' : 'Mark all as read'}
+                  </button>
+                )}
+              </div>
+              <ul className="space-y-2">
+                {notifications.slice(0, 6).map((n) => (
+                  <li
+                    key={n.id}
+                    onClick={() => !n.is_read && handleMarkRead(n.id)}
+                    className={`rounded-xl border p-3 text-sm cursor-default ${
+                      n.is_read
+                        ? 'bg-surface-container-lowest border-surface-container-high/60'
+                        : 'bg-white dark:bg-surface-container border-primary/40 shadow-sm cursor-pointer'
+                    }`}
+                  >
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="font-bold text-on-surface">
+                        {isArabic ? n.title_ar : n.title_en}
+                      </span>
+                      <span className="text-[11px] font-mono text-on-surface-variant" dir="ltr">
+                        {n.reference} · {new Date(n.created_at).toLocaleDateString(isArabic ? 'ar-SA' : 'en-GB')}
+                      </span>
+                    </div>
+                    <p className="mt-1 text-on-surface-variant">{isArabic ? n.body_ar : n.body_en}</p>
+                    {n.message && (
+                      <p className="mt-2 rounded-lg bg-amber-50 text-amber-900 border border-amber-200 px-3 py-2 text-[13px] whitespace-pre-line">
+                        {n.message}
+                      </p>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+
+
+<div className="flex items-center justify-between">
             <h2 className="text-lg font-bold text-on-surface">
-              {isArabic ? 'سجل الطلبات والاستشارات الفنية الواردة في CRM' : 'CRM Consultation Quotes & Leads'}
+              {isArabic ? 'طلبات التسعير والاستشارات الخاصة بي' : 'My quote requests & inquiries'}
             </h2>
             <Link
               href="/contact"
               className="text-xs sm:text-sm font-bold text-primary hover:underline inline-flex items-center gap-1"
             >
-              <span>{isArabic ? 'إرسال استفسار جديد' : 'Submit New Inquiry'}</span>
+              <span>{isArabic ? 'طلب جديد' : 'New request'}</span>
               <ChevronRight className="w-4 h-4 rtl:rotate-180" />
             </Link>
           </div>
@@ -435,83 +589,133 @@ function CustomerPortalInner() {
           ) : (
             <div className="grid grid-cols-1 gap-4">
               {inquiries.map((inquiry) => (
-                <div
+                <InquiryCard
                   key={inquiry.id}
+                  inquiry={inquiry}
+                  isArabic={isArabic}
+                  unread={conversations.find((c) => c.consultation_quote_id === inquiry.id)?.unread ?? 0}
+                  onChanged={refreshConversations}
+                />
+              ))}
+            </div>
+          )}
+
+        </div>
+      )}
+
+      {/* CFM calculations & PDF reports */}
+      {activeTab === 'cfm' && (
+        <div className="space-y-4">
+          <div className="flex items-center justify-between">
+            <h2 className="text-lg font-bold text-on-surface">
+              {isArabic ? 'حسابات التهوية المحفوظة وتقارير PDF' : 'Saved airflow calculations & PDF reports'}
+            </h2>
+            <Link
+              href="/cfm-calculator"
+              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm shadow-md hover:bg-primary/90 transition-colors"
+            >
+              <Calculator className="w-4 h-4" />
+              <span>{isArabic ? 'فتح حاسبة CFM الآن' : 'Open CFM Calculator'}</span>
+            </Link>
+          </div>
+
+          {loadingData ? (
+            <div className="py-12 flex justify-center">
+              <Loader2 className="w-8 h-8 animate-spin text-primary" />
+            </div>
+          ) : calculations.length === 0 ? (
+            <div className="p-8 sm:p-12 text-center rounded-2xl bg-surface-container-low border border-surface-container-high/60 space-y-4">
+              <div className="w-16 h-16 rounded-full bg-primary/10 text-primary mx-auto flex items-center justify-center">
+                <Calculator className="w-8 h-8" />
+              </div>
+              <h3 className="font-bold text-base text-on-surface">
+                {isArabic ? 'لا توجد حسابات CFM محفوظة بعد' : 'No CFM calculations saved yet'}
+              </h3>
+              <p className="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto">
+                {isArabic
+                  ? 'في حاسبة تدفق الهواء، بعد ظهور النتيجة اضغط زر «حفظ نتيجة الحساب في حسابي» (أسفل قائمة الموديلات) لتجدها هنا في أي وقت.'
+                  : 'In the CFM Calculator, once your result appears, press “Save Calculation to My Account” (below the model list) and it will be kept here.'}
+              </p>
+              <Link
+                href="/cfm-calculator"
+                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-sm shadow hover:bg-primary/90 transition-colors"
+              >
+                <Calculator className="w-4 h-4" />
+                <span>{isArabic ? 'الانتقال إلى حاسبة تدفق الهواء' : 'Go to CFM Calculator'}</span>
+              </Link>
+            </div>
+          ) : (
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {calculations.map((item) => (
+                <div
+                  key={item.id}
                   className="p-5 sm:p-6 rounded-2xl bg-surface-container-low border border-surface-container-high/80 hover:border-primary/40 transition-all space-y-4 shadow-sm"
                 >
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-surface-container-high/40 pb-3">
-                    <div className="flex items-center gap-3">
-                      <span className="font-mono text-xs font-bold px-2.5 py-1 rounded bg-surface-container-high text-on-surface">
-                        {inquiry.reference}
-                      </span>
-                      <span className="text-xs text-on-surface-variant flex items-center gap-1">
-                        <Calendar className="w-3.5 h-3.5" />
-                        {new Date(inquiry.created_at).toLocaleDateString(isArabic ? 'ar-SA' : 'en-US', {
-                          year: 'numeric',
-                          month: 'short',
-                          day: 'numeric',
-                        })}
-                      </span>
-                    </div>
-                    <div>{getStatusBadge(inquiry.status)}</div>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-4 text-xs sm:text-sm">
+                  <div className="flex items-start justify-between gap-3 border-b border-surface-container-high/40 pb-3">
                     <div>
-                      <span className="block text-on-surface-variant text-[11px] mb-0.5">
-                        {isArabic ? 'القطاع / نوع المشروع' : 'Project Sector'}
-                      </span>
-                      <span className="font-bold text-on-surface capitalize">
-                        {inquiry.project_type}
+                      <h3 className="font-bold text-base text-on-surface">
+                        {item.room_name || item.room_type}
+                      </h3>
+                      <span className="text-xs text-on-surface-variant">
+                        {item.room_type}
                       </span>
                     </div>
 
-                    <div>
-                      <span className="block text-on-surface-variant text-[11px] mb-0.5">
-                        {isArabic ? 'التدفق المحسوب (CFM)' : 'Calculated CFM'}
+                    <div className="text-end">
+                      <span className="font-black text-xl text-primary block leading-none">
+                        {item.calculated_cfm} CFM
                       </span>
-                      <span className="font-bold text-primary">
-                        {inquiry.calculated_cfm ? `${inquiry.calculated_cfm} CFM` : '—'}
-                      </span>
-                    </div>
-
-                    <div>
-                      <span className="block text-on-surface-variant text-[11px] mb-0.5">
-                        {isArabic ? 'الموديل المقترح' : 'Suggested Model'}
-                      </span>
-                      <span className="font-bold text-on-surface">
-                        {inquiry.suggested_model || '—'}
-                      </span>
-                    </div>
-
-                    <div>
-                      <span className="block text-on-surface-variant text-[11px] mb-0.5">
-                        {isArabic ? 'المدينة' : 'City'}
-                      </span>
-                      <span className="font-medium text-on-surface">
-                        {inquiry.city || '—'}
+                      <span className="text-[10px] text-on-surface-variant">
+                        {new Date(item.created_at).toLocaleDateString(isArabic ? 'ar-SA' : 'en-US')}
                       </span>
                     </div>
                   </div>
 
-                  {inquiry.message && (
-                    <div className="p-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/40 text-xs text-on-surface-variant">
-                      <span className="font-bold text-on-surface block mb-1">
-                        {isArabic ? 'تفاصيل الاستفسار:' : 'Inquiry details:'}
-                      </span>
-                      {inquiry.message}
+                  <div className="grid grid-cols-3 gap-2 text-center py-2 px-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/40 text-xs">
+                    <div>
+                      <span className="text-[10px] text-on-surface-variant block">{isArabic ? 'الطول' : 'Length'}</span>
+                      <span className="font-bold text-on-surface">{item.length} m</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-on-surface-variant block">{isArabic ? 'العرض' : 'Width'}</span>
+                      <span className="font-bold text-on-surface">{item.width} m</span>
+                    </div>
+                    <div>
+                      <span className="text-[10px] text-on-surface-variant block">{isArabic ? 'الارتفاع' : 'Height'}</span>
+                      <span className="font-bold text-on-surface">{item.height} m</span>
+                    </div>
+                  </div>
+
+                  {item.suggested_model && (
+                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-success/10 border border-success/20 text-xs text-success font-bold">
+                      <span>{isArabic ? 'الموديل الموصى به:' : 'Recommended model:'}</span>
+                      <span>{item.suggested_model}</span>
                     </div>
                   )}
 
-                  {inquiry.admin_notes && (
-                    <div className="p-3 rounded-xl bg-primary/5 border border-primary/20 text-xs text-on-surface">
-                      <span className="font-bold text-primary block mb-1 flex items-center gap-1.5">
-                        <ShieldCheck className="w-3.5 h-3.5 text-primary" />
-                        {isArabic ? 'إفادة مهندس المبيعات (HEX Sales Response):' : 'HEX Engineering / Sales Update:'}
-                      </span>
-                      {inquiry.admin_notes}
-                    </div>
-                  )}
+                  <div className="flex items-center justify-between pt-1">
+                    <Link
+                      href={`/cfm-calculator?length=${item.length}&width=${item.width}&height=${item.height}&roomType=${encodeURIComponent(item.room_type)}`}
+                      className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
+                    >
+                      <ExternalLink className="w-3.5 h-3.5" />
+                      <span>{isArabic ? 'إعادة الحساب في الحاسبة' : 'Recalculate in Engine'}</span>
+                    </Link>
+
+                    <button
+                      onClick={() => handleDeleteCfm(item.id)}
+                      disabled={deletingId === item.id}
+                      className="text-xs text-error hover:bg-error/10 p-1.5 rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
+                      title={isArabic ? 'حذف هذا الحساب' : 'Delete calculation'}
+                    >
+                      {deletingId === item.id ? (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                      ) : (
+                        <Trash2 className="w-3.5 h-3.5" />
+                      )}
+                      <span>{isArabic ? 'حذف' : 'Delete'}</span>
+                    </button>
+                  </div>
                 </div>
               ))}
             </div>
@@ -694,126 +898,6 @@ function CustomerPortalInner() {
               </div>
             )}
           </div>
-        </div>
-      )}
-
-      {/* Tab 2: Saved CFM Calculations */}
-      {activeTab === 'cfm' && (
-        <div className="space-y-4">
-          <div className="flex items-center justify-between">
-            <h2 className="text-lg font-bold text-on-surface">
-              {isArabic ? 'نتائج وحسابات التهوية المحفوظة وفق كود البناء السعودي SBC' : 'Saved SBC Compliant CFM Calculations'}
-            </h2>
-            <Link
-              href="/cfm-calculator"
-              className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-primary text-white font-bold text-xs sm:text-sm shadow-md hover:bg-primary/90 transition-colors"
-            >
-              <Calculator className="w-4 h-4" />
-              <span>{isArabic ? 'فتح حاسبة CFM الآن' : 'Open CFM Calculator'}</span>
-            </Link>
-          </div>
-
-          {loadingData ? (
-            <div className="py-12 flex justify-center">
-              <Loader2 className="w-8 h-8 animate-spin text-primary" />
-            </div>
-          ) : calculations.length === 0 ? (
-            <div className="p-8 sm:p-12 text-center rounded-2xl bg-surface-container-low border border-surface-container-high/60 space-y-4">
-              <div className="w-16 h-16 rounded-full bg-primary/10 text-primary mx-auto flex items-center justify-center">
-                <Calculator className="w-8 h-8" />
-              </div>
-              <h3 className="font-bold text-base text-on-surface">
-                {isArabic ? 'لا توجد حسابات CFM محفوظة بعد' : 'No CFM calculations saved yet'}
-              </h3>
-              <p className="text-xs sm:text-sm text-on-surface-variant max-w-md mx-auto">
-                {isArabic
-                  ? 'عند استخدام حاسبة تدفق الهواء (CFM Calculator)، اضغط زر "حفظ في حسابي" لحفظ أبعاد الفراغ والموديل الموصى به والرجوع إليه في أي وقت.'
-                  : 'When calculating airflow in the CFM Calculator, click "Save to Account" to store room dimensions & model recommendations.'}
-              </p>
-              <Link
-                href="/cfm-calculator"
-                className="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white font-bold text-sm shadow hover:bg-primary/90 transition-colors"
-              >
-                <Calculator className="w-4 h-4" />
-                <span>{isArabic ? 'الانتقال إلى حاسبة تدفق الهواء' : 'Go to CFM Calculator'}</span>
-              </Link>
-            </div>
-          ) : (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-              {calculations.map((item) => (
-                <div
-                  key={item.id}
-                  className="p-5 sm:p-6 rounded-2xl bg-surface-container-low border border-surface-container-high/80 hover:border-primary/40 transition-all space-y-4 shadow-sm"
-                >
-                  <div className="flex items-start justify-between gap-3 border-b border-surface-container-high/40 pb-3">
-                    <div>
-                      <h3 className="font-bold text-base text-on-surface">
-                        {item.room_name || item.room_type}
-                      </h3>
-                      <span className="text-xs text-on-surface-variant">
-                        {item.room_type}
-                      </span>
-                    </div>
-
-                    <div className="text-end">
-                      <span className="font-black text-xl text-primary block leading-none">
-                        {item.calculated_cfm} CFM
-                      </span>
-                      <span className="text-[10px] text-on-surface-variant">
-                        {new Date(item.created_at).toLocaleDateString(isArabic ? 'ar-SA' : 'en-US')}
-                      </span>
-                    </div>
-                  </div>
-
-                  <div className="grid grid-cols-3 gap-2 text-center py-2 px-3 rounded-xl bg-surface-container-lowest border border-surface-container-high/40 text-xs">
-                    <div>
-                      <span className="text-[10px] text-on-surface-variant block">{isArabic ? 'الطول' : 'Length'}</span>
-                      <span className="font-bold text-on-surface">{item.length} m</span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-on-surface-variant block">{isArabic ? 'العرض' : 'Width'}</span>
-                      <span className="font-bold text-on-surface">{item.width} m</span>
-                    </div>
-                    <div>
-                      <span className="text-[10px] text-on-surface-variant block">{isArabic ? 'الارتفاع' : 'Height'}</span>
-                      <span className="font-bold text-on-surface">{item.height} m</span>
-                    </div>
-                  </div>
-
-                  {item.suggested_model && (
-                    <div className="flex items-center justify-between p-2.5 rounded-xl bg-success/10 border border-success/20 text-xs text-success font-bold">
-                      <span>{isArabic ? 'الموديل الموصى به:' : 'Recommended model:'}</span>
-                      <span>{item.suggested_model}</span>
-                    </div>
-                  )}
-
-                  <div className="flex items-center justify-between pt-1">
-                    <Link
-                      href={`/cfm-calculator?length=${item.length}&width=${item.width}&height=${item.height}&roomType=${encodeURIComponent(item.room_type)}`}
-                      className="text-xs font-bold text-primary hover:underline inline-flex items-center gap-1"
-                    >
-                      <ExternalLink className="w-3.5 h-3.5" />
-                      <span>{isArabic ? 'إعادة الحساب في الحاسبة' : 'Recalculate in Engine'}</span>
-                    </Link>
-
-                    <button
-                      onClick={() => handleDeleteCfm(item.id)}
-                      disabled={deletingId === item.id}
-                      className="text-xs text-error hover:bg-error/10 p-1.5 rounded-lg transition-colors inline-flex items-center gap-1 cursor-pointer"
-                      title={isArabic ? 'حذف هذا الحساب' : 'Delete calculation'}
-                    >
-                      {deletingId === item.id ? (
-                        <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                      ) : (
-                        <Trash2 className="w-3.5 h-3.5" />
-                      )}
-                      <span>{isArabic ? 'حذف' : 'Delete'}</span>
-                    </button>
-                  </div>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
       )}
 

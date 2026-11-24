@@ -3,8 +3,6 @@ import SearchResultsContent from '@/components/SearchResultsContent';
 import { searchSiteContent } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
-export const fetchCache = 'force-no-store';
-export const revalidate = 0;
 
 export const metadata: Metadata = {
   title: 'البحث في الموقع | Site Search | HEX Industrial KSA',

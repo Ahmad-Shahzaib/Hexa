@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
 import localFont from 'next/font/local';
+import { Cairo, IBM_Plex_Sans, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -11,6 +12,8 @@ import { ToastProvider } from '@/context/ToastContext';
 import { LoadingProvider } from '@/context/LoadingContext';
 import StoreProvider from '@/redux/StoreProvider';
 import { getSiteSettings, getNavigationHeader, getNavigationFooter } from '@/lib/api';
+import CmsLiveSync from '@/components/CmsLiveSync';
+import { getRequestLang } from '@/lib/serverLang';
 
 const arabicUiDisplay = localFont({
   src: [
@@ -22,6 +25,34 @@ const arabicUiDisplay = localFont({
     { path: '../fonts/ArabicUIDisplayBlack.otf', weight: '900', style: 'normal' },
   ],
   variable: '--font-arabic-ui',
+  display: 'swap',
+});
+
+const cairo = Cairo({
+  subsets: ['arabic', 'latin'],
+  weight: ['400', '500', '600', '700', '800'],
+  variable: '--font-cairo',
+  display: 'swap',
+});
+
+const ibmPlexSans = IBM_Plex_Sans({
+  subsets: ['latin'],
+  weight: ['400', '500', '600'],
+  variable: '--font-ibm-plex-sans',
+  display: 'swap',
+});
+
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  weight: ['500', '600'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+});
+
+const spaceGrotesk = Space_Grotesk({
+  subsets: ['latin'],
+  weight: ['600', '700'],
+  variable: '--font-space-grotesk',
   display: 'swap',
 });
 
@@ -45,39 +76,44 @@ export const metadata: Metadata = {
   },
 };
 
-import CmsLiveSync from '@/components/CmsLiveSync';
-
-export const dynamic = 'force-dynamic';
-export const fetchCache = 'force-no-store';
-export const revalidate = 0;
+export const revalidate = 60;
 
 export default async function RootLayout({
   children,
 }: {
   children: React.ReactNode;
 }) {
+  const lang = await getRequestLang();
   const [initialSettings, initialNavHeader, initialNavFooter] = await Promise.all([
     getSiteSettings().catch(() => ({})),
     getNavigationHeader().catch(() => null),
     getNavigationFooter().catch(() => null),
   ]);
 
+  const fontClasses = `${arabicUiDisplay.variable} ${cairo.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable}`;
+
   return (
-    <html lang="ar" dir="rtl" data-locale="ar" className={arabicUiDisplay.variable} suppressHydrationWarning>
+    <html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} data-locale={lang} className={fontClasses} suppressHydrationWarning>
       <head>
-        <link rel="preconnect" href="https://fonts.googleapis.com" />
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
+        <link rel="preconnect" href="http://127.0.0.1:8000" />
         <link
-          href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;500;600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=JetBrains+Mono:wght@500;600&family=Space+Grotesk:wght@600;700&display=swap"
-          rel="stylesheet"
+          rel="preload"
+          as="image"
+          href="/assets/hero.webp"
+          fetchPriority="high"
+          type="image/webp"
         />
         <link
-          href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200"
-          rel="stylesheet"
+          rel="preload"
+          href="https://fonts.gstatic.com/s/materialsymbolsoutlined/v385/kJEhBvYX7BgnkSrUwT8OhrdQw4oELdPIeeII9v6oFsLjBuVY.woff2"
+          as="font"
+          type="font/woff2"
+          crossOrigin="anonymous"
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(localStorage.getItem('hex-theme')){localStorage.removeItem('hex-theme');}var manual=localStorage.getItem('hex-theme-preference');var systemDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var isDark=manual==='dark'?true:(manual==='light'?false:systemDark);if(isDark){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');document.documentElement.setAttribute('data-theme','light');}}catch(e){}try{var u=new URLSearchParams(window.location.search).get('lang');var l=(u==='ar'||u==='en')?u:localStorage.getItem('hex-language');if(!l){l='ar';}document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';document.documentElement.dataset.locale=l;}catch(e){}})();`,
+            __html: `(function(){try{if(localStorage.getItem('hex-theme')){localStorage.removeItem('hex-theme');}var manual=localStorage.getItem('hex-theme-preference');var systemDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var isDark=manual==='dark'?true:(manual==='light'?false:systemDark);if(isDark){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');document.documentElement.setAttribute('data-theme','light');}}catch(e){}try{var u=new URLSearchParams(window.location.search).get('lang');var l=(u==='ar'||u==='en')?u:localStorage.getItem('hex-language');if(!l){l='ar';}try{document.cookie='hex-language='+l+'; path=/; max-age=31536000; samesite=lax';}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';document.documentElement.dataset.locale=l;}catch(e){}})();`,
           }}
         />
       </head>
@@ -93,7 +129,7 @@ export default async function RootLayout({
           initialNavHeader={initialNavHeader}
           initialNavFooter={initialNavFooter}
         >
-          <LanguageProvider>
+          <LanguageProvider initialLanguage={lang}>
             <Suspense fallback={null}>
               <LoadingProvider>
                 <ToastProvider>

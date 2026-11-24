@@ -133,8 +133,14 @@ export default function ProjectsContent({
 
   const rawProjects = reduxProjectsList && reduxProjectsList.length > 0 ? reduxProjectsList : initialProjects;
 
+  // Priority: the "Project Sectors" editor in the CMS -> project records -> built-in defaults
+  const cmsSectors =
+    sectorsSec?.meta?.sectors && Array.isArray(sectorsSec.meta.sectors) && sectorsSec.meta.sectors.length > 0
+      ? sectorsSec.meta.sectors
+      : null;
+
   const projectSectors =
-    rawProjects && Array.isArray(rawProjects) && rawProjects.length > 0
+    !cmsSectors && rawProjects && Array.isArray(rawProjects) && rawProjects.length > 0
       ? rawProjects.map((p: any, idx: number) => {
           const fallback = defaultProjectSectors[idx] || defaultProjectSectors[0];
           return {
@@ -152,8 +158,8 @@ export default function ProjectsContent({
             systems: fallback.systems,
           };
         })
-      : sectorsSec?.meta?.sectors && Array.isArray(sectorsSec.meta.sectors) && sectorsSec.meta.sectors.length > 0
-      ? sectorsSec.meta.sectors.map((s: any) => ({
+      : cmsSectors
+      ? cmsSectors.map((s: any) => ({
           id: s.id || s.key?.toLowerCase() || 'residential',
           titleAr: s.title_ar || s.titleAr || '',
           titleEn: s.title_en || s.titleEn || '',
@@ -279,7 +285,7 @@ export default function ProjectsContent({
   return (
     <div className="w-full">
       {/* ================= HERO SECTION ================= */}
-      <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-10 pb-16 sm:py-16 md:py-24 border-b border-surface-container-high/60">
+      <section data-cms-section="projects_hero" data-cms-sections="projects_trust_metrics" className="relative w-full overflow-hidden bg-surface-container-lowest pt-10 pb-16 sm:py-16 md:py-24 border-b border-surface-container-high/60">
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
@@ -375,7 +381,7 @@ export default function ProjectsContent({
       </section>
 
       {/* ================= SECTORS GRID WITH RICH IMAGERY ================= */}
-      <section className="w-full bg-surface py-14 sm:py-20 md:py-24">
+      <section data-cms-sections="projects_sectors_grid projects_reference_clients projects_landmarks projects_cta" className="w-full bg-surface py-14 sm:py-20 md:py-24">
         <div className="max-w-[1440px] mx-auto px-margin space-y-12 sm:space-y-16">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4 border-b border-surface-container-high/60 pb-6">
             <div className="space-y-1.5 max-w-2xl">

@@ -134,7 +134,7 @@ export default function ContactContent({ initialSections }: { initialSections?: 
       className="w-full"
     >
       {/* Hero */}
-      <section className="relative w-full overflow-hidden bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high">
+      <section data-cms-section="contact_hero" className="relative w-full overflow-hidden bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high">
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
@@ -174,7 +174,7 @@ export default function ContactContent({ initialSections }: { initialSections?: 
       </section>
 
       {/* Main Form & Info Grid */}
-      <section className="w-full bg-surface py-12 md:py-space-xl">
+      <section data-cms-sections="contact_form_config contact_info_cards" className="w-full bg-surface py-12 md:py-space-xl">
         <div className="max-w-[1440px] mx-auto px-margin">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-space-xl items-start">
             {/* Form */}

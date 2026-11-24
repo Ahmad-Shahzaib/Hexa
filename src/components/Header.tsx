@@ -260,7 +260,7 @@ export default function Header() {
 
   return (
     <>
-    <header className="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-low/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(15,23,42,0.08)] border-b border-surface-container-high/60">
+    <header data-cms-section="global_navbar" className="fixed top-0 left-0 right-0 w-full z-50 bg-surface-container-low/95 backdrop-blur-xl shadow-[0_1px_8px_rgba(15,23,42,0.08)] border-b border-surface-container-high/60">
       <div className="h-16 sm:h-20 max-w-[1600px] mx-auto px-2.5 sm:px-4 xl:px-4 2xl:px-5 flex items-center justify-between gap-1.5 sm:gap-2 xl:gap-2 2xl:gap-3">
         {/* Brand & Nav */}
         <div className="flex items-center gap-1.5 xl:gap-2 2xl:gap-3 shrink-0">

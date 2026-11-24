@@ -1,24 +1,36 @@
 import type { Metadata } from 'next';
 import AboutContent from '@/components/AboutContent';
-import { getPageSections } from '@/lib/api';
+import { getPageSections, getPageSeo } from '@/lib/api';
+import { generatePageMetadata } from '@/lib/seo';
+import DynamicPageSeo from '@/components/DynamicPageSeo';
 
 export const dynamic = 'force-dynamic';
-export const fetchCache = 'force-no-store';
-export const revalidate = 0;
 
-export const metadata: Metadata = {
-  title: 'حول HEX للصناعات الدولية | About HEX Industrial KSA',
-  description:
-    'تعرف على شركة HEX للصناعات الدولية، رائدة الحلول الهندسية في أنظمة التهوية الميكانيكية وتدفق المياه بالمملكة العربية السعودية وفق كود البناء السعودي SBC 501 واشتراطات SASO.',
-  openGraph: {
-    title: 'حول HEX للصناعات الدولية | About HEX Industrial KSA',
-    description:
-      'أكثر من 20 عاماً من الريادة الصناعية في أنظمة التهوية وتدفق المياه المعتمدة في المملكة العربية السعودية.',
-    images: ['/assets/about-factory.webp'],
-  },
+type Props = {
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  return generatePageMetadata('about', props?.searchParams, {
+    title_ar: 'حول HEX للصناعات الدولية | ريادة أنظمة التهوية والحلول الهندسية في السعودية',
+    title_en: 'About HEX Industrial KSA | Leadership in Ventilation & MEP Engineering',
+    desc_ar: 'تعرف على شركة HEX للصناعات الدولية، رائدة الحلول الهندسية في أنظمة التهوية الميكانيكية وتدفق المياه بالمملكة العربية السعودية وفق كود البناء السعودي SBC 501 واشتراطات SASO.',
+    desc_en: 'Discover HEX Industrial KSA, an industry leader in high-performance mechanical ventilation and hydraulic fluid systems across Saudi Arabia with over 20 years of precision engineering.',
+    route_path: '/about',
+    og_image: '/assets/about-factory.webp',
+  });
+}
+
 export default async function AboutPage() {
-  const sections = await getPageSections('about');
-  return <AboutContent initialSections={sections} />;
+  const [sections, seo] = await Promise.all([
+    getPageSections('about'),
+    getPageSeo('about').catch(() => null),
+  ]);
+
+  return (
+    <>
+      <DynamicPageSeo pageKey="about" initialSeo={seo} />
+      <AboutContent initialSections={sections} />
+    </>
+  );
 }

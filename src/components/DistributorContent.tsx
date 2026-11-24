@@ -240,7 +240,7 @@ export default function DistributorContent({ initialSections }: { initialSection
   return (
     <div className="w-full" suppressHydrationWarning>
       {/* 1. Hero Section with Background Banner & Glow */}
-      <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-10 pb-14 md:py-20 border-b border-surface-container-high/80">
+      <section data-cms-section="distributor_hero" className="relative w-full overflow-hidden bg-surface-container-lowest pt-10 pb-14 md:py-20 border-b border-surface-container-high/80">
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
@@ -314,7 +314,7 @@ export default function DistributorContent({ initialSections }: { initialSection
       </section>
 
       {/* 2. Visual Factory, Logistics & Warehouse Showcase */}
-      <section className="w-full bg-surface py-12 md:py-16">
+      <section data-cms-section="distributor_showcase" className="w-full bg-surface py-12 md:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div>
@@ -370,7 +370,7 @@ export default function DistributorContent({ initialSections }: { initialSection
       </section>
 
       {/* 3. The 6 Core Partnership Advantages for Distributors */}
-      <section className="w-full bg-surface-container-lowest py-14 sm:py-20 border-t border-b border-surface-container-high/80">
+      <section data-cms-section="distributor_benefits" className="w-full bg-surface-container-lowest py-14 sm:py-20 border-t border-b border-surface-container-high/80">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
             <span className="font-label-technical text-xs font-bold text-primary uppercase tracking-wider">
@@ -416,7 +416,7 @@ export default function DistributorContent({ initialSections }: { initialSection
       </section>
 
       {/* 4. Distributor Onboarding 4-Step Roadmap */}
-      <section className="w-full bg-surface py-12 md:py-16">
+      <section data-cms-section="distributor_roadmap" className="w-full bg-surface py-12 md:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="text-center space-y-2 max-w-xl mx-auto">
             <span className="font-label-technical text-xs font-bold text-primary uppercase tracking-wider">
@@ -457,7 +457,7 @@ export default function DistributorContent({ initialSections }: { initialSection
       </section>
 
       {/* 5. Main Lead Form Section with Advisor Card */}
-      <section id="application-form" className="w-full bg-surface-container-lowest py-14 sm:py-20 border-t border-surface-container-high/80">
+      <section data-cms-section="distributor_contact" id="application-form" className="w-full bg-surface-container-lowest py-14 sm:py-20 border-t border-surface-container-high/80">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
             {/* Left 7 Columns: Dedicated Distributor Lead Form */}
@@ -509,7 +509,7 @@ export default function DistributorContent({ initialSections }: { initialSection
                   </a>
 
                   <a
-                    href={`https://wa.me/${contact.whatsappDigits || contactSec?.meta?.whatsapp || '966555555555'}?text=${encodeURIComponent(
+                    href={`https://wa.me/${contact.whatsappDigits || contactSec?.meta?.whatsapp}?text=${encodeURIComponent(
                       isArabic
                         ? 'السلام عليكم، أود الاستفسار عن شروط اعتماد موزع HEX'
                         : 'Hello, I would like to inquire about HEX distributor partnership terms'
@@ -575,7 +575,7 @@ export default function DistributorContent({ initialSections }: { initialSection
       </section>
 
       {/* 6. FAQ Section for Potential Distributors */}
-      <section className="w-full bg-surface py-12 md:py-16">
+      <section data-cms-section="distributor_faqs" className="w-full bg-surface py-12 md:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8">
           <div className="text-center space-y-2 max-w-xl mx-auto">
             <span className="font-label-technical text-xs font-bold text-primary uppercase tracking-wider">

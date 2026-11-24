@@ -81,7 +81,7 @@ export default function ProductsContent({
   return (
     <div className="w-full">
       {/* Hero Header */}
-      <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-10 pb-12 md:py-16 border-b border-surface-container-high/80">
+      <section data-cms-section="catalogue_header" className="relative w-full overflow-hidden bg-surface-container-lowest pt-10 pb-12 md:py-16 border-b border-surface-container-high/80">
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
@@ -193,7 +193,7 @@ export default function ProductsContent({
       </section>
 
       {/* Catalogue Grid Section */}
-      <section className="w-full bg-surface py-10 md:py-16">
+      <section data-cms-sections="catalogue_cta" className="w-full bg-surface py-10 md:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
           <Suspense fallback={<CatalogueSkeleton count={6} />}>
             <Catalogue

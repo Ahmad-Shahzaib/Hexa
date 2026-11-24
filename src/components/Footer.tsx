@@ -112,7 +112,7 @@ export default function Footer() {
       </section>
 
       {/* ================= MAIN SITE FOOTER ================= */}
-      <footer className="w-full bg-surface-container-low pt-12 sm:pt-16 pb-24 sm:pb-space-lg text-on-surface-variant shadow-[0_-1px_12px_rgba(15,23,42,0.06)]">
+      <footer data-cms-section="global_footer" className="w-full bg-surface-container-low pt-12 sm:pt-16 pb-24 sm:pb-space-lg text-on-surface-variant shadow-[0_-1px_12px_rgba(15,23,42,0.06)]">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-xl">
 
           {/* 5-Column Grid */}

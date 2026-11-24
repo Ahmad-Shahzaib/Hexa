@@ -3,14 +3,32 @@
 import React, { useState, useEffect } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
+import dynamic from 'next/dynamic';
 import LazyImage from '@/components/LazyImage';
 import { Loader2 } from 'lucide-react';
 import { PageSectionItem } from '@/lib/api';
 import { products } from '@/data/products';
-import CfmCalculatorEngine from '@/components/CfmCalculatorEngine';
 import HeroBackgroundVideo from '@/components/HeroBackgroundVideo';
 import HomeVideoSection from '@/components/HomeVideoSection';
-import { EngineeringBulletinSection } from '@/components/EngineeringBulletinSection';
+
+const CfmCalculatorEngine = dynamic(() => import('@/components/CfmCalculatorEngine'), {
+  loading: () => (
+    <div className="w-full min-h-[360px] flex items-center justify-center p-8 bg-surface-container-low/40 rounded-2xl animate-pulse">
+      <div className="w-9 h-9 border-3 border-primary border-t-transparent rounded-full animate-spin" />
+    </div>
+  ),
+  ssr: true,
+});
+
+const EngineeringBulletinSection = dynamic(
+  () => import('@/components/EngineeringBulletinSection').then((m) => m.EngineeringBulletinSection),
+  {
+    loading: () => (
+      <div className="w-full min-h-[280px] bg-surface-container-low/30 rounded-2xl animate-pulse" />
+    ),
+    ssr: true,
+  }
+);
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { useCmsPageSync } from '@/hooks/useCmsPageSync';
 import { useSiteContact } from '@/hooks/useSiteContact';
@@ -99,7 +117,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
   return (
     <div className="en-home w-full" dir="ltr">
       {/* ================= SECTION 0: HERO ================= */}
-      <section id="hero-top" className="relative w-full overflow-hidden bg-surface-container-lowest pt-6 pb-16 sm:py-12 md:py-space-xl border-b border-surface-container-high/70">
+      <section id="hero-top" data-cms-section="home_hero" className="relative w-full overflow-hidden bg-surface-container-lowest pt-6 pb-16 sm:py-12 md:py-space-xl border-b border-surface-container-high/70">
         {/* Dynamic Background: Moving Video / Static Poster with Client Toggle HUD */}
         <HeroBackgroundVideo
           isArabic={false}
@@ -254,19 +272,19 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
 
       {/* ================= SECTION 1: TRUST & DEPTH ================= */}
       {(!pillars || pillars.is_active !== false) && (
-      <section className="w-full bg-surface-container/60 dark:bg-surface-container-low/70 py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
+      <section data-cms-section="home_engineering_pillars" className="w-full bg-surface-container/60 dark:bg-surface-container-low/70 py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
             <div>
               <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-secondary/15 border border-secondary/30 text-secondary font-label-technical text-xs font-bold uppercase tracking-wider mb-2">
                 <span className="material-symbols-outlined text-sm">verified</span>
-                <span>{pillars?.subtitle_en || pillars?.subtitle || 'ENGINEERING INTEGRITY // INDUSTRIAL SASO COMPLIANCE'}</span>
+                <span>{pillars?.subtitle_en || (pillars?.subtitle as any)?.en || pillars?.subtitle || 'PRECISION ENGINEERING PILLARS'}</span>
               </div>
               <h2 className="font-headline-lg text-headline-lg-mobile md:text-headline-lg text-on-surface font-bold">
-                {pillars?.title_en || pillars?.title || 'We believe that the quality of choice depends on the depth of experience'}
+                {pillars?.title_en || (pillars?.title as any)?.en || pillars?.title || 'Engineering Pillars Behind HEX Reliability'}
               </h2>
               <p className="font-body-md text-body-md text-tertiary mt-1">
-                {pillars?.content_en || pillars?.content || pillars?.subtitle_en || 'Over 1,500 flagship projects across KSA, from Riyadh, Jeddah, and Dammam to NEOM.'}
+                {pillars?.content_en || (pillars?.content as any)?.en || pillars?.content || 'Strict MEP engineering standards applied across every unit to exceed performance benchmarks in GCC environments.'}
               </p>
             </div>
             <div className="flex items-center gap-2">
@@ -358,7 +376,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
       )}
 
       {/* ================= SECTION 2: LATEST PRODUCTS & SYSTEMS ================= */}
-      <section className="w-full bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/70 relative" id="products-showcase">
+      <section data-cms-section="home_featured_products" className="w-full bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/70 relative" id="products-showcase">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-md">
             <div className="space-y-space-xs">
@@ -413,6 +431,8 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
                     <Link
                       href={`/products/${p.slug}`}
                       onClick={() => setNavigatingSlug(p.slug)}
+                      aria-hidden="true"
+                      tabIndex={-1}
                       className="relative block w-full aspect-[4/3] bg-surface-container-high overflow-hidden"
                     >
                       <LazyImage
@@ -449,6 +469,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
                     <div className="p-2.5 sm:p-4 space-y-1 sm:space-y-2">
                       <Link
                         href={`/products/${p.slug}`}
+                        aria-label={p.name}
                         onClick={() => setNavigatingSlug(p.slug)}
                       >
                         <h3 className="font-headline-sm text-xs sm:text-base font-bold text-on-surface group-hover:text-primary transition-colors line-clamp-1">
@@ -482,6 +503,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
                   <div className="p-2.5 sm:p-4 pt-0">
                     <Link
                       href={`/products/${p.slug}`}
+                      aria-label={`View specifications and models for ${p.name}`}
                       onClick={() => setNavigatingSlug(p.slug)}
                       className={`w-full inline-flex items-center justify-center gap-1 sm:gap-2 px-2.5 sm:px-4 py-2 sm:py-2.5 rounded-full font-body-sm text-[11px] sm:text-xs font-bold transition-all shadow-sm ${
                         isLoadingProduct
@@ -552,11 +574,11 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
 
       {/* ================= SECTION: WATER SYSTEMS ================= */}
       {(!water || water.is_active !== false) && (
-      <section className="w-full bg-surface-container/40 dark:bg-surface-container-low/60 py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
+      <section data-cms-section="home_water_systems" className="w-full bg-surface-container/40 dark:bg-surface-container-low/60 py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
             <div>
-              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/25 text-cyan-600 dark:text-cyan-400 font-label-technical text-xs font-bold uppercase tracking-wider mb-2">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-500/10 border border-cyan-500/30 text-cyan-800 dark:text-cyan-300 font-label-technical text-xs font-bold uppercase tracking-wider mb-2">
                 <span className="material-symbols-outlined text-sm">water_drop</span>
                 <span>{water?.subtitle_en || water?.subtitle || 'HYDRAULIC ENGINEERING // PRECISION SUS 304 DRAINAGE'}</span>
               </div>
@@ -568,7 +590,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
               </p>
             </div>
             <div className="flex items-center gap-2">
-              <span className="font-label-metric text-label-metric px-3.5 py-1.5 rounded-full bg-cyan-500/15 text-cyan-700 dark:text-cyan-300 font-bold border border-cyan-500/30">
+              <span className="font-label-metric text-label-metric px-3.5 py-1.5 rounded-full bg-cyan-100/90 dark:bg-cyan-950/80 text-cyan-900 dark:text-cyan-200 font-bold border border-cyan-500/40">
                 {water?.meta?.pump_technology || 'Smart Inverter VFD'}
               </span>
             </div>
@@ -624,7 +646,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       {prod.badge && (
-                        <span className="absolute top-2.5 right-2.5 font-label-metric text-[10px] px-2 py-0.5 rounded bg-surface-container-lowest/90 text-cyan-600 dark:text-cyan-400 font-bold backdrop-blur-sm border border-cyan-500/20">
+                        <span className="absolute top-2.5 right-2.5 font-label-metric text-[10px] px-2 py-0.5 rounded bg-cyan-50/95 dark:bg-cyan-950/90 text-cyan-950 dark:text-cyan-100 font-bold backdrop-blur-sm border border-cyan-500/30">
                           {prod.badge}
                         </span>
                       )}
@@ -641,6 +663,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
                   <div className="p-3.5 pt-0">
                     <Link
                       href={prod.link || '/products'}
+                      aria-label={`View Technical Specs for ${prod.title_en || prod.title}`}
                       onClick={() => setNavigatingSlug(navKey)}
                       className="w-full inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-full bg-surface-container hover:bg-surface-container-high border border-surface-container-high/80 text-on-surface font-body-sm text-xs font-semibold transition-all group-hover:border-primary/30"
                     >
@@ -666,7 +689,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
       )}
 
       {/* ================= SECTION 3: INTERNAL VENTILATION ================= */}
-      <section className="w-full bg-gradient-to-b from-surface-container-low via-surface-container/50 to-surface-container-low dark:from-surface-container-lowest dark:via-surface-container-low/80 dark:to-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/80 relative overflow-hidden">
+      <section data-cms-section="home_internal_ventilation" className="w-full bg-gradient-to-b from-surface-container-low via-surface-container/50 to-surface-container-low dark:from-surface-container-lowest dark:via-surface-container-low/80 dark:to-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/80 relative overflow-hidden">
         {/* Ambient Laboratory Accents */}
         <div className="absolute top-1/2 left-0 -translate-y-1/2 w-[380px] h-[380px] bg-secondary/8 rounded-full blur-[140px] pointer-events-none" />
         <div className="absolute bottom-0 right-10 w-[300px] h-[300px] bg-emerald-500/5 rounded-full blur-[120px] pointer-events-none" />
@@ -807,7 +830,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
       </section>
 
       {/* ================= SECTION 4: KITCHEN HOODS ================= */}
-      <section className="w-full bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
+      <section data-cms-section="home_kitchen_hoods" className="w-full bg-surface-container-lowest py-12 md:py-space-xl border-b border-surface-container-high/70 relative">
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-space-sm">
             <div>
@@ -896,7 +919,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
                         className="object-cover group-hover:scale-105 transition-transform duration-500"
                       />
                       {(hood.image_badge_en || hood.image_badge) && (
-                        <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2.5 py-1 rounded bg-surface-container-lowest/80 text-secondary backdrop-blur-sm">
+                        <span className="absolute top-3 right-3 font-label-metric text-label-metric px-2.5 py-1 rounded bg-slate-900/90 text-white font-bold backdrop-blur-md border border-white/20">
                           {hood.image_badge_en || hood.image_badge}
                         </span>
                       )}
@@ -941,6 +964,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
                   <div className="p-space-md pt-0">
                     <Link
                       href={hood.link || '/products/hex-hood-kitchen-canopies'}
+                      aria-label={`View technical specifications for ${hood.title_en || hood.title}`}
                       onClick={() => setNavigatingSlug(navKey)}
                       className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-surface-container hover:bg-surface-container-high border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm font-semibold transition-all"
                     >
@@ -965,7 +989,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
       </section>
 
       {/* ================= SECTION 5: ROOF FANS & TECHNICAL TABLE ================= */}
-      <section className="w-full bg-surface-container/50 dark:bg-surface-container-low/70 py-12 md:py-space-xl border-b border-surface-container-high/80 relative">
+      <section data-cms-section="home_roof_fans" className="w-full bg-surface-container/50 dark:bg-surface-container-low/70 py-12 md:py-space-xl border-b border-surface-container-high/80 relative">
         <div className="absolute -top-20 right-1/4 w-[360px] h-[360px] bg-primary/5 rounded-full blur-[140px] pointer-events-none" />
 
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-lg relative z-10">
@@ -1056,6 +1080,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
                       )}
                       <Link
                         href={fan.link || '/products'}
+                        aria-label={`View specs for ${fan.title_en || fan.title}`}
                         onClick={() => setNavigatingSlug(navKey)}
                         className="ms-auto inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-primary-container text-on-primary-container font-body-sm text-xs font-bold hover:bg-inverse-primary transition-all"
                       >
@@ -1134,7 +1159,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
                     <tr key={idx} className="hover:bg-surface-container-low/70 transition-colors">
                       <td className="p-4 font-bold text-on-surface">{row.model}</td>
                       <td className="p-4 font-label-technical text-tertiary">{row.motor_power || row.power}</td>
-                      <td className="p-4 font-label-technical text-secondary font-bold">{row.airflow || row.cfm}</td>
+                      <td className="p-4 font-label-technical text-amber-900 dark:text-amber-300 font-bold">{row.airflow || row.cfm}</td>
                       <td className="p-4 font-label-technical text-tertiary">{row.pressure}</td>
                       <td className="p-4 font-label-technical text-tertiary">{row.noise}</td>
                       <td className="p-4 font-label-technical text-primary-container font-bold">{row.warranty_en || row.warranty || '5 Years Immediate'}</td>
@@ -1149,7 +1174,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
       </section>
 
       {/* ================= SECTION 6: CFM CALCULATOR ================= */}
-      <section className="w-full bg-surface-container-lowest py-14 sm:py-20 md:py-space-xl border-b border-surface-container-high/70 relative" id="cfm-calculator">
+      <section data-cms-section="home_cfm_calculator_teaser" className="w-full bg-surface-container-lowest py-14 sm:py-20 md:py-space-xl border-b border-surface-container-high/70 relative" id="cfm-calculator">
         <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[400px] bg-primary/5 rounded-full blur-[160px] pointer-events-none" />
 
         <div className="max-w-[1440px] mx-auto px-margin relative z-10 space-y-8 sm:space-y-10">
@@ -1172,7 +1197,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
       </section>
 
       {/* ================= SECTION 7: WARRANTY & CONSULTATION ================= */}
-      <section className="w-full bg-gradient-to-b from-surface-container-low/60 via-surface to-surface-container-lowest py-14 sm:py-20 md:py-space-xl relative" id="quote">
+      <section data-cms-section="home_consultation" className="w-full bg-gradient-to-b from-surface-container-low/60 via-surface to-surface-container-lowest py-14 sm:py-20 md:py-space-xl relative" id="quote">
         <div className="absolute -bottom-24 right-1/4 w-[420px] h-[420px] bg-secondary/8 rounded-full blur-[160px] pointer-events-none" />
 
         <div className="max-w-[1440px] mx-auto px-margin space-y-space-xl relative z-10">
@@ -1364,8 +1389,10 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="font-body-sm text-body-sm text-tertiary"><span>Project Type</span></label>
+                  <label htmlFor="en-home-consult-project-type" className="font-body-sm text-body-sm text-tertiary"><span>Project Type</span></label>
                   <select
+                    id="en-home-consult-project-type"
+                    aria-label="Project Type"
                     value={projectType}
                     onChange={(e) => setProjectType(e.target.value)}
                     className="w-full px-3 py-2.5 rounded-lg bg-surface-container-low/70 border border-surface-container-high/80 text-on-surface font-body-sm text-body-sm focus:outline-none focus:ring-1 focus:ring-primary-container shadow-2xs"
@@ -1378,8 +1405,10 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
                 </div>
 
                 <div className="flex flex-col gap-1">
-                  <label className="font-body-sm text-body-sm text-tertiary"><span>Project Requirements & Specifications</span></label>
+                  <label htmlFor="en-home-consult-notes" className="font-body-sm text-body-sm text-tertiary"><span>Project Requirements & Specifications</span></label>
                   <textarea
+                    id="en-home-consult-notes"
+                    aria-label="Project Requirements & Specifications"
                     rows={3}
                     value={notes}
                     onChange={(e) => setNotes(e.target.value)}
@@ -1390,7 +1419,7 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
 
                 {/* Optional File / Image / Document Upload */}
                 <div className="flex flex-col gap-1">
-                  <label className="font-body-sm text-xs text-tertiary flex items-center justify-between">
+                  <label htmlFor="en-home-consult-file" className="font-body-sm text-xs text-tertiary flex items-center justify-between">
                     <span className="flex items-center gap-1 font-semibold text-on-surface">
                       <span className="material-symbols-outlined text-sm text-primary">upload_file</span>
                       <span>Attach Project BOQ, Drawings, or Images (Optional)</span>
@@ -1410,6 +1439,8 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
                     </div>
                   ) : (
                     <input
+                      id="en-home-consult-file"
+                      aria-label="Attach Project BOQ, Drawings, or Images"
                       type="file"
                       accept=".pdf,.doc,.docx,.xls,.xlsx,.dwg,.jpg,.jpeg,.png,.webp"
                       onChange={(e) => setConsultDoc(e.target.files?.[0] || null)}
@@ -1443,7 +1474,9 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
         </div>
       </section>
 
-      <EngineeringBulletinSection initialArticles={initialArticles} locale="en" />
+      <div data-cms-section="engineering_bulletin">
+        <EngineeringBulletinSection initialArticles={initialArticles} locale="en" />
+      </div>
     </div>
   );
 }

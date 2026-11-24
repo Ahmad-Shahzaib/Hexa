@@ -196,7 +196,8 @@ export default function Catalogue({
           taglineAr: matchingStatic?.taglineAr || 'أنظمة وحلول هندسية متطورة معتمدة',
           taglineEn: matchingStatic?.taglineEn || 'Certified Industrial Equipment',
           icon: c.icon && !c.icon.includes(' ') && c.icon.length < 25 ? c.icon : (matchingStatic?.icon || 'category'),
-          subcategories: matchingStatic?.subcategories || [],
+          // Sub-categories come from the CMS; the built-in list is only a fallback
+          subcategories: (Array.isArray(c.subcategories) && c.subcategories.length > 0) ? c.subcategories : (matchingStatic?.subcategories || []),
           products_count: c.products_count,
         };
       });

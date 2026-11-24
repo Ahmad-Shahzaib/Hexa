@@ -32,6 +32,20 @@ export interface CustomerInquiry {
   created_at: string;
 }
 
+export interface CustomerNotification {
+  id: number;
+  quote_id: number;
+  reference: string;
+  status: 'new' | 'contacted' | 'boq_sent' | 'closed' | 'cancelled';
+  old_status: string | null;
+  title_ar: string;
+  title_en: string;
+  body_ar: string;
+  body_en: string;
+  message: string | null;
+  is_read: boolean;
+  created_at: string;
+}
 export interface SavedCfmCalculation {
   id: number;
   user_id: number;
@@ -650,5 +664,58 @@ export async function customerDeletePdfExport(id: number): Promise<{ success: bo
     return { success: true, message: data.message };
   } catch (err: any) {
     return { success: false, message: err?.message || 'Network error' };
+  }
+}
+
+/**
+ * Status-change notifications for the signed-in customer's inquiries
+ */
+export async function customerGetNotifications(): Promise<{
+  success: boolean;
+  data: CustomerNotification[];
+  unread_count: number;
+  message?: string;
+}> {
+  const token = getStoredCustomerToken();
+  if (!token) return { success: false, data: [], unread_count: 0 };
+
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/customer/notifications`, {
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      cache: 'no-store',
+    });
+    const data = await res.json();
+    if (!res.ok) return { success: false, data: [], unread_count: 0, message: data.message };
+    return { success: true, data: data.data || [], unread_count: data.unread_count || 0 };
+  } catch (err: any) {
+    return { success: false, data: [], unread_count: 0, message: err?.message };
+  }
+}
+
+export async function customerMarkNotificationRead(id: number): Promise<{ success: boolean }> {
+  const token = getStoredCustomerToken();
+  if (!token) return { success: false };
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/customer/notifications/${id}/read`, {
+      method: 'POST',
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+    });
+    return { success: res.ok };
+  } catch {
+    return { success: false };
+  }
+}
+
+export async function customerMarkAllNotificationsRead(): Promise<{ success: boolean }> {
+  const token = getStoredCustomerToken();
+  if (!token) return { success: false };
+  try {
+    const res = await fetch(`${getApiBaseUrl()}/customer/notifications/read-all`, {
+      method: 'POST',
+      headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+    });
+    return { success: res.ok };
+  } catch {
+    return { success: false };
   }
 }

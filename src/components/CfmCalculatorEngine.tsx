@@ -248,8 +248,14 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
   const { customer, isAuthenticated } = useCustomerAuth();
   const { showToast } = useToast();
   const router = useRouter();
+  const [cfmSaveError, setCfmSaveError] = useState<string | null>(null);
   const [isSavingCfm, setIsSavingCfm] = useState(false);
   const [cfmSavedSuccess, setCfmSavedSuccess] = useState(false);
+  // a saved result stays marked as saved until the numbers change
+  useEffect(() => {
+    setCfmSavedSuccess(false);
+    setCfmSaveError(null);
+  }, [length, width, height, airChanges]);
 
   // Quotation Request Modal State & Form Fields
   const [mounted, setMounted] = useState(false);
@@ -518,6 +524,7 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
     setIsSavingCfm(true);
     setCfmSavedSuccess(false);
+    setCfmSaveError(null);
     try {
       const usageObj = defaultUsageOptions.find((u) => u.ach === airChanges);
       const roomTitle = isArabic
@@ -547,15 +554,16 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
             : 'Your CFM calculation has been saved to your account.',
           type: 'success',
         });
-        setTimeout(() => setCfmSavedSuccess(false), 4000);
       } else {
         const msg = pickLocalizedApiMessage(res.message, isArabic);
+        setCfmSaveError(msg || (isArabic ? 'فشل حفظ الحساب' : 'Failed to save calculation'));
         showToast({
           message: msg || (isArabic ? 'فشل حفظ الحساب' : 'Failed to save calculation'),
           type: 'error',
         });
       }
     } catch (e: any) {
+      setCfmSaveError(e?.message || (isArabic ? 'حدث خطأ أثناء الحفظ' : 'Error saving calculation'));
       showToast({
         message: e?.message || (isArabic ? 'حدث خطأ أثناء الحفظ' : 'Error saving calculation'),
         type: 'error',
@@ -784,12 +792,14 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
               <div className="grid grid-cols-2 gap-3 sm:gap-4">
                 {/* Length (50% on mobile & desktop) */}
                 <div className="space-y-1">
-                  <label className="font-body-sm text-xs text-on-surface font-semibold flex items-center justify-between">
+                  <label htmlFor="cfm-length" className="font-body-sm text-xs text-on-surface font-semibold flex items-center justify-between">
                     <span>{isArabic ? 'الطول (L)' : 'Length (L)'}</span>
                     <span className="text-[10px] text-tertiary">meters</span>
                   </label>
                   <div className="relative">
                     <input
+                      id="cfm-length"
+                      aria-label={isArabic ? 'طول الغرفة بالمتر' : 'Room length in meters'}
                       type="number"
                       step="0.1"
                       min="0.5"
@@ -810,12 +820,14 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
                 {/* Width (50% on mobile & desktop) */}
                 <div className="space-y-1">
-                  <label className="font-body-sm text-xs text-on-surface font-semibold flex items-center justify-between">
+                  <label htmlFor="cfm-width" className="font-body-sm text-xs text-on-surface font-semibold flex items-center justify-between">
                     <span>{isArabic ? 'العرض (W)' : 'Width (W)'}</span>
                     <span className="text-[10px] text-tertiary">meters</span>
                   </label>
                   <div className="relative">
                     <input
+                      id="cfm-width"
+                      aria-label={isArabic ? 'عرض الغرفة بالمتر' : 'Room width in meters'}
                       type="number"
                       step="0.1"
                       min="0.5"
@@ -836,12 +848,14 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
                 {/* Height (50% on mobile & desktop) */}
                 <div className="space-y-1">
-                  <label className="font-body-sm text-xs text-on-surface font-semibold flex items-center justify-between">
+                  <label htmlFor="cfm-height" className="font-body-sm text-xs text-on-surface font-semibold flex items-center justify-between">
                     <span>{isArabic ? 'الارتفاع (H)' : 'Height (H)'}</span>
                     <span className="text-[10px] text-tertiary">meters</span>
                   </label>
                   <div className="relative">
                     <input
+                      id="cfm-height"
+                      aria-label={isArabic ? 'ارتفاع الغرفة بالمتر' : 'Room height in meters'}
                       type="number"
                       step="0.1"
                       min="0.5"
@@ -862,12 +876,14 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
                 {/* Air Changes Rate - ACH (50% on mobile & desktop) */}
                 <div className="space-y-1">
-                  <label className="font-body-sm text-xs text-on-surface font-semibold flex items-center justify-between">
+                  <label htmlFor="cfm-air-changes" className="font-body-sm text-xs text-on-surface font-semibold flex items-center justify-between">
                     <span>{isArabic ? 'معدل الدوران' : 'Air Changes'}</span>
                     <span className="text-[10px] text-secondary font-bold">ACH</span>
                   </label>
                   <div className="relative">
                     <input
+                      id="cfm-air-changes"
+                      aria-label={isArabic ? 'معدل تبديل الهواء في الساعة ACH' : 'Air changes per hour ACH'}
                       type="number"
                       step="1"
                       min="1"
@@ -889,13 +905,15 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
               {/* Space Application Dropdown */}
               <div className="space-y-1.5 pt-1">
-                <label className="font-body-sm text-xs text-on-surface font-semibold block">
+                <label htmlFor="cfm-room-type" className="font-body-sm text-xs text-on-surface font-semibold block">
                   {isArabic
                     ? 'طبيعة النشاط ومعايير كود البناء السعودي (SBC 501)'
                     : 'Space Application & Saudi Building Code Standard'}
                 </label>
                 <div className="relative">
                   <select
+                    id="cfm-room-type"
+                    aria-label={isArabic ? 'طبيعة النشاط ومعايير كود البناء السعودي' : 'Space Application & Saudi Building Code Standard'}
                     value={airChanges}
                     onChange={(e) => {
                       const val = parseInt(e.target.value) || 18;
@@ -1002,11 +1020,11 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                   <div className="p-4 sm:p-5 rounded-2xl bg-gradient-to-br from-amber-500/10 via-surface-container to-primary/5 border-2 border-amber-500/50 shadow-md space-y-3.5">
                     <div className="flex items-center gap-2 text-amber-500">
                       <span className="material-symbols-outlined text-2xl animate-pulse">warning</span>
-                      <h4 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface">
+                      <h3 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface">
                         {isArabic
                           ? 'السعة المطلوبة تتجاوز الموديلات الفردية القياسية — اطلب عرض سعر واستشارة هندسية'
                           : 'Calculated CFM Exceeds Standard Single Units — Request a Quote'}
-                      </h4>
+                      </h3>
                     </div>
 
                     <p className="font-body-sm text-xs sm:text-sm text-tertiary leading-relaxed">
@@ -1127,9 +1145,9 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                             </div>
 
                             <div className="space-y-1 flex-1 min-w-0">
-                              <h4 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface truncate">
+                              <h3 className="font-headline-sm text-sm sm:text-base font-bold text-on-surface truncate">
                                 {isArabic ? p.nameAr : p.nameEn}
-                              </h4>
+                              </h3>
 
                               <p className="font-body-sm text-[11px] sm:text-xs text-tertiary line-clamp-1">
                                 {isArabic ? p.noiseAr : p.noiseEn}
@@ -1237,6 +1255,18 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                     : (isArabic ? 'حفظ نتيجة الحساب في حسابي' : 'Save Calculation to My Account')}
                 </span>
               </button>
+
+              {cfmSavedSuccess && (
+                <p className="text-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  {isArabic ? 'تم الحفظ. ' : 'Saved. '}
+                  <a href="/account?tab=cfm" className="underline hover:no-underline">
+                    {isArabic ? 'اعرضها في حسابي ← حسابات CFM والتقارير' : 'View it in My Account → CFM & Reports'}
+                  </a>
+                </p>
+              )}
+              {cfmSaveError && (
+                <p className="text-center text-xs font-semibold text-error" role="alert">{cfmSaveError}</p>
+              )}
 
               {/* PDF Export & Print Buttons */}
               <div className="grid grid-cols-2 gap-2 pt-1">
@@ -1439,10 +1469,12 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-3.5 gap-y-2.5">
                   {/* Field 1: Name */}
                   <div>
-                    <label className="block text-[11px] font-semibold text-on-surface mb-1">
+                    <label htmlFor="cfm-quote-name" className="block text-[11px] font-semibold text-on-surface mb-1">
                       {isArabic ? 'الاسم الكامل أو اسم الجهة / الشركة *' : 'Client or Company Name *'}
                     </label>
                     <input
+                      id="cfm-quote-name"
+                      aria-label={isArabic ? 'الاسم الكامل أو اسم الجهة أو الشركة' : 'Client or Company Name'}
                       type="text"
                       required
                       value={quoteName}
@@ -1454,10 +1486,12 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
                   {/* Field 2: Phone */}
                   <div>
-                    <label className="block text-[11px] font-semibold text-on-surface mb-1">
+                    <label htmlFor="cfm-quote-phone" className="block text-[11px] font-semibold text-on-surface mb-1">
                       {isArabic ? 'رقم الجوال أو الواتساب *' : 'Phone or WhatsApp *'}
                     </label>
                     <input
+                      id="cfm-quote-phone"
+                      aria-label={isArabic ? 'رقم الجوال أو الواتساب' : 'Phone or WhatsApp'}
                       type="tel"
                       required
                       value={quotePhone}
@@ -1470,10 +1504,12 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
                   {/* Field 3: Email */}
                   <div>
-                    <label className="block text-[11px] font-semibold text-on-surface mb-1">
+                    <label htmlFor="cfm-quote-email" className="block text-[11px] font-semibold text-on-surface mb-1">
                       {isArabic ? 'البريد الإلكتروني (اختياري)' : 'Email (Optional)'}
                     </label>
                     <input
+                      id="cfm-quote-email"
+                      aria-label={isArabic ? 'البريد الإلكتروني' : 'Email'}
                       type="email"
                       value={quoteEmail}
                       onChange={(e) => setQuoteEmail(e.target.value)}
@@ -1485,10 +1521,12 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
                   {/* Field 4: City */}
                   <div>
-                    <label className="block text-[11px] font-semibold text-on-surface mb-1">
+                    <label htmlFor="cfm-quote-city" className="block text-[11px] font-semibold text-on-surface mb-1">
                       {isArabic ? 'المدينة' : 'City'}
                     </label>
                     <select
+                      id="cfm-quote-city"
+                      aria-label={isArabic ? 'المدينة' : 'City'}
                       value={quoteCity}
                       onChange={(e) => setQuoteCity(e.target.value)}
                       className="w-full h-9 sm:h-10 px-3 rounded-xl bg-surface-container text-on-surface text-xs border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
@@ -1507,10 +1545,12 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
                   {/* Field 5: Project Sector */}
                   <div>
-                    <label className="block text-[11px] font-semibold text-on-surface mb-1">
+                    <label htmlFor="cfm-quote-project-type" className="block text-[11px] font-semibold text-on-surface mb-1">
                       {isArabic ? 'نوع المشروع' : 'Project Sector'}
                     </label>
                     <select
+                      id="cfm-quote-project-type"
+                      aria-label={isArabic ? 'نوع المشروع' : 'Project Sector'}
                       value={quoteProjectType}
                       onChange={(e) => setQuoteProjectType(e.target.value)}
                       className="w-full h-9 sm:h-10 px-3 rounded-xl bg-surface-container text-on-surface text-xs border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40 focus:border-primary transition-all"
@@ -1524,10 +1564,12 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
                   {/* Field 6: Notes / Quantities */}
                   <div>
-                    <label className="block text-[11px] font-semibold text-on-surface mb-1">
+                    <label htmlFor="cfm-quote-notes" className="block text-[11px] font-semibold text-on-surface mb-1">
                       {isArabic ? 'ملاحظات أو الكميات المطلوبة (اختياري)' : 'Notes or Quantities (Optional)'}
                     </label>
                     <input
+                      id="cfm-quote-notes"
+                      aria-label={isArabic ? 'ملاحظات أو الكميات المطلوبة' : 'Notes or Quantities'}
                       type="text"
                       value={quoteNotes}
                       onChange={(e) => setQuoteNotes(e.target.value)}

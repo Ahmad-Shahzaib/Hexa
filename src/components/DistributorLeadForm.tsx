@@ -257,7 +257,7 @@ export default function DistributorLeadForm() {
       ? `السلام عليكم، تم تقديم طلب موزع معتمد لدى HEX برقم مرجعي: ${applicationId} باسم منشأة: ${formData.companyName}. تم إرفاق الوثائق الرسمية (السجل التجاري، الشهادة الضريبية، العنوان الوطني). أود متابعة دراسة الملف مع مدير التوزيع التجاري.`
       : `Hello, I submitted an authorized dealer application to HEX with Ref ID: ${applicationId} for Company: ${formData.companyName}. Official documents (CR, Tax, National Address) were uploaded. I would like to fast-track file review with the commercial director.`
   );
-  const whatsappUrl = `https://wa.me/${contact.whatsappDigits || '966555555555'}?text=${whatsappMsg}`;
+  const whatsappUrl = `https://wa.me/${contact.whatsappDigits}?text=${whatsappMsg}`;
 
   return (
     <div

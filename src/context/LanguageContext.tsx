@@ -18,8 +18,9 @@ const LanguageContext = createContext<LanguageContextType>({
   isArabic: true,
 });
 
-export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLangState] = useState<Language>('ar');
+export function LanguageProvider({ children, initialLanguage = 'ar' }: { children: React.ReactNode; initialLanguage?: Language }) {
+  // The server already knows the visitor's language (cookie / ?lang=), so the first paint is in the right language.
+  const [language, setLangState] = useState<Language>(initialLanguage);
 
   useEffect(() => {
     let saved: Language = 'ar';
@@ -36,8 +37,9 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     } catch {
       // ignore
     }
-    setLangState(saved);
+    if (saved !== initialLanguage) setLangState(saved);
     applyLanguage(saved);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   const applyLanguage = (lang: Language) => {
@@ -46,6 +48,12 @@ export function LanguageProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.dataset.locale = lang;
     try {
       localStorage.setItem('hex-language', lang);
+    } catch {
+      // ignore
+    }
+    try {
+      // the cookie lets the server render this language on the next visit
+      document.cookie = `hex-language=${lang}; path=/; max-age=31536000; samesite=lax`;
     } catch {
       // ignore
     }

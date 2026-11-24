@@ -8,6 +8,10 @@ export function getApiBaseUrl(): string {
   const envUrl = process.env.NEXT_PUBLIC_API_URL;
   if (envUrl) {
     let raw = envUrl.replace(/\/+$/, '');
+    // Safety auto-fix: 127.0.0.1 or localhost on non-standard ports (like 8000) does not use HTTPS in artisan serve
+    if (/^https:\/\/(127\.0\.0\.1|localhost)/i.test(raw)) {
+      raw = raw.replace(/^https:\/\//i, 'http://');
+    }
     if (!raw.endsWith('/api/v1')) {
       if (raw.endsWith('/api')) {
         raw = `${raw}/v1`;
@@ -138,13 +142,8 @@ export async function getPageSections(page: string): Promise<Record<string, Page
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) return {};
   try {
-    const res = await fetch(`${baseUrl}/page-sections/${page}?t=${Date.now()}`, {
-      next: { revalidate: 0, tags: ['cms-data'] },
-      cache: 'no-store',
-      headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        Pragma: 'no-cache',
-      },
+    const res = await fetch(`${baseUrl}/page-sections/${page}`, {
+      next: { revalidate: 60, tags: ['cms-data'] },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const data: any = await res.json();
@@ -171,13 +170,8 @@ export async function getSectionByKey(sectionKey: string): Promise<PageSectionIt
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) return null;
   try {
-    const res = await fetch(`${baseUrl}/page-sections/key/${sectionKey}?t=${Date.now()}`, {
-      next: { revalidate: 0, tags: ['cms-data'] },
-      cache: 'no-store',
-      headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        Pragma: 'no-cache',
-      },
+    const res = await fetch(`${baseUrl}/page-sections/key/${sectionKey}`, {
+      next: { revalidate: 60, tags: ['cms-data'] },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json: any = await res.json();
@@ -192,6 +186,81 @@ export async function getSectionByKey(sectionKey: string): Promise<PageSectionIt
   }
 }
 
+export interface PageSeoItem {
+  id?: number;
+  page_key: string;
+  route_path: string;
+  name: string;
+  name_ar?: string;
+  name_en?: string;
+  title: string;
+  title_ar: string;
+  title_en: string;
+  description: string;
+  description_ar: string;
+  description_en: string;
+  keywords: string;
+  keywords_ar: string;
+  keywords_en: string;
+  og_image?: string | null;
+  canonical_url?: string | null;
+  meta_robots?: string;
+  updated_at?: string;
+}
+
+/**
+ * Fetch SEO metadata for a specific page by key (e.g. 'home', 'about', 'projects').
+ */
+export async function getPageSeo(pageKey: string, locale?: string): Promise<PageSeoItem | null> {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return null;
+  try {
+    const qs = locale ? `?locale=${encodeURIComponent(locale)}` : '';
+    const res = await fetch(`${baseUrl}/seo/${pageKey}${qs}`, {
+      next: { revalidate: 60, tags: ['cms-data', 'seo-data'] },
+    });
+    if (!res.ok) return null;
+    const json = await res.json();
+    const data = json?.data || null;
+    if (data?.og_image) {
+      data.og_image = resolveMediaUrl(data.og_image);
+    }
+    return data;
+  } catch (err) {
+    console.warn(`[API] Failed to fetch SEO for ${pageKey}:`, err);
+    return null;
+  }
+}
+
+/**
+ * Fetch SEO metadata for all registered pages.
+ */
+export async function getAllPageSeos(locale?: string): Promise<Record<string, PageSeoItem>> {
+  const baseUrl = getApiBaseUrl();
+  if (!baseUrl) return {};
+  try {
+    const qs = locale ? `?locale=${encodeURIComponent(locale)}` : '';
+    const res = await fetch(`${baseUrl}/seo${qs}`, {
+      next: { revalidate: 60, tags: ['cms-data', 'seo-data'] },
+    });
+    if (!res.ok) return {};
+    const json = await res.json();
+    const raw = json?.data || {};
+    const result: Record<string, PageSeoItem> = {};
+    for (const [k, v] of Object.entries(raw)) {
+      const item = v as PageSeoItem;
+      result[k] = {
+        ...item,
+        og_image: item.og_image ? resolveMediaUrl(item.og_image) : item.og_image,
+      };
+    }
+    return result;
+  } catch (err) {
+    console.warn('[API] Failed to fetch all SEO records:', err);
+    return {};
+  }
+}
+
 /**
  * Fetch global navigation header settings.
  */
@@ -199,13 +268,8 @@ export async function getNavigationHeader(): Promise<NavigationHeaderData | null
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) return null;
   try {
-    const res = await fetch(`${baseUrl}/navigation/header?t=${Date.now()}`, {
-      next: { revalidate: 0, tags: ['cms-data'] },
-      cache: 'no-store',
-      headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        Pragma: 'no-cache',
-      },
+    const res = await fetch(`${baseUrl}/navigation/header`, {
+      next: { revalidate: 60, tags: ['cms-data'] },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -228,13 +292,8 @@ export async function getNavigationFooter(): Promise<NavigationFooterData | null
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) return null;
   try {
-    const res = await fetch(`${baseUrl}/navigation/footer?t=${Date.now()}`, {
-      next: { revalidate: 0, tags: ['cms-data'] },
-      cache: 'no-store',
-      headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        Pragma: 'no-cache',
-      },
+    const res = await fetch(`${baseUrl}/navigation/footer`, {
+      next: { revalidate: 60, tags: ['cms-data'] },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -252,13 +311,8 @@ export async function getSiteSettings(): Promise<Record<string, any>> {
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) return {};
   try {
-    const res = await fetch(`${baseUrl}/settings?t=${Date.now()}`, {
-      next: { revalidate: 0, tags: ['cms-data'] },
-      cache: 'no-store',
-      headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        Pragma: 'no-cache',
-      },
+    const res = await fetch(`${baseUrl}/settings`, {
+      next: { revalidate: 60, tags: ['cms-data'] },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -421,10 +475,8 @@ export async function getCategories() {
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) return [];
   try {
-    const res = await fetch(`${baseUrl}/categories?t=${Date.now()}`, {
-      next: { revalidate: 0, tags: ['cms-data'] },
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+    const res = await fetch(`${baseUrl}/categories`, {
+      next: { revalidate: 60, tags: ['cms-data'] },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -450,9 +502,7 @@ export async function getProducts(params?: { category?: string; search?: string;
     if (params?.page) query.append('page', String(params.page));
 
     const res = await fetch(`${baseUrl}/products?${query.toString()}`, {
-      next: { revalidate: 0, tags: ['cms-data'] },
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache', Pragma: 'no-cache' },
+      next: { revalidate: 60, tags: ['cms-data'] },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -479,9 +529,7 @@ export async function getProduct(slug: string) {
   try {
     const encoded = encodeURIComponent(decodeURIComponent(slug));
     const res = await fetch(`${baseUrl}/products/${encoded}`, {
-      next: { revalidate: 0, tags: ['cms-data'] },
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
+      next: { revalidate: 60, tags: ['cms-data'] },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -506,9 +554,7 @@ export async function getProjects(sector?: string) {
   try {
     const url = sector ? `${baseUrl}/projects?sector=${sector}` : `${baseUrl}/projects`;
     const res = await fetch(url, {
-      next: { revalidate: 0, tags: ['cms-data'] },
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
+      next: { revalidate: 60, tags: ['cms-data'] },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -543,9 +589,7 @@ export async function getArticles(category?: string) {
   try {
     const url = category ? `${baseUrl}/articles?category=${encodeURIComponent(category)}` : `${baseUrl}/articles`;
     const res = await fetch(url, {
-      next: { revalidate: 0, tags: ['cms-data'] },
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
+      next: { revalidate: 60, tags: ['cms-data'] },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -570,9 +614,7 @@ export async function getArticle(slug: string) {
   if (!baseUrl) return null;
   try {
     const res = await fetch(`${baseUrl}/articles/${slug}`, {
-      next: { revalidate: 0, tags: ['cms-data'] },
-      cache: 'no-store',
-      headers: { 'Cache-Control': 'no-cache, no-store, must-revalidate' },
+      next: { revalidate: 60, tags: ['cms-data'] },
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();

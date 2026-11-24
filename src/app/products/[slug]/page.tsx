@@ -1,10 +1,16 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { products, getProduct, resolveSlugAlias, slugAliases } from '@/data/products';
-import { getProduct as getApiProduct, getProducts } from '@/lib/api';
+import { getProducts, resolveMediaUrl } from '@/lib/api';
+import { getCachedCmsProduct as getApiProduct } from '@/lib/serverProduct';
+import { getRequestLang } from '@/lib/serverLang';
 import ProductDetailView from '@/components/ProductDetailView';
+import DynamicPageSeo from '@/components/DynamicPageSeo';
 
-type Props = { params: Promise<{ slug: string }> };
+type Props = {
+  params: Promise<{ slug: string }>;
+  searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
+};
 
 export async function generateStaticParams() {
   const official = products.map((p) => ({ slug: p.slug }));
@@ -13,60 +19,67 @@ export async function generateStaticParams() {
 }
 
 export const dynamic = 'force-dynamic';
-export const fetchCache = 'force-no-store';
-export const revalidate = 0;
 export const dynamicParams = true;
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
-  const resolvedParams = await params;
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const [resolvedParams, resolvedSearchParams] = await Promise.all([
+    props.params,
+    props.searchParams ? props.searchParams : Promise.resolve({} as Record<string, string | string[] | undefined>),
+  ]);
+  const searchParamsRecord = (resolvedSearchParams || {}) as Record<string, string | string[] | undefined>;
+  const reqLang = searchParamsRecord?.lang;
+  const isEn = reqLang === 'en' || reqLang === 'ar' ? reqLang === 'en' : (await getRequestLang()) === 'en';
   const rawSlug = decodeURIComponent(resolvedParams.slug);
   const slug = resolveSlugAlias(rawSlug);
+
+  let cmsProduct: any = null;
+  try {
+    cmsProduct = await getApiProduct(slug);
+    if (!cmsProduct && slug !== rawSlug) {
+      cmsProduct = await getApiProduct(rawSlug);
+    }
+  } catch (e) {}
+
   let p = getProduct(slug) || getProduct(rawSlug);
-  if (!p) {
-    try {
-      let cmsProduct = await getApiProduct(slug);
-      if (!cmsProduct && slug !== rawSlug) {
-        cmsProduct = await getApiProduct(rawSlug);
-      }
-      if (!cmsProduct) {
-        const allProductsRes = await getProducts();
-        const list = allProductsRes.data || [];
-        const norm = rawSlug.toLowerCase().replace(/[^a-z0-9]/g, '');
-        cmsProduct = list.find((item: any) => {
-          const s = (item.slug || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-          const t = (item.tag || '').toLowerCase().replace(/[^a-z0-9]/g, '');
-          return s === norm || t === norm || s.includes(norm) || norm.includes(s);
-        }) || null;
-      }
-      if (cmsProduct) {
-        p = {
-          name: cmsProduct.name_en || cmsProduct.name || slug,
-          nameAr: cmsProduct.name_ar || cmsProduct.name || slug,
-          intro: cmsProduct.intro_en || cmsProduct.intro || '',
-          introAr: cmsProduct.intro_ar || cmsProduct.intro || '',
-          image: cmsProduct.image || '/assets/hero.webp',
-        } as any;
-      }
-    } catch (e) {}
-  }
 
-  if (!p) {
-    return {
-      title: 'Product Not Found | HEX Industrial KSA',
-    };
-  }
+  const titleAr = cmsProduct?.meta_title_ar || `${cmsProduct?.name_ar || p?.nameAr || p?.name || slug} | منتجات HEX الهندسية المعتمدة بالسعودية`;
+  const titleEn = cmsProduct?.meta_title_en || `${cmsProduct?.name_en || p?.name || slug} | Certified HEX Engineering Systems KSA`;
 
-  const titleAr = p.nameAr || p.name;
-  const titleEn = p.name;
-  const description = p.introAr || p.intro;
+  const descriptionAr = cmsProduct?.meta_description_ar || cmsProduct?.intro_ar || p?.introAr || p?.intro || '';
+  const descriptionEn = cmsProduct?.meta_description_en || cmsProduct?.intro_en || p?.intro || '';
+
+  const keywordsRaw = isEn ? (cmsProduct?.meta_keywords_en || '') : (cmsProduct?.meta_keywords_ar || '');
+  const keywords = typeof keywordsRaw === 'string' && keywordsRaw
+    ? keywordsRaw.split(',').map((s: string) => s.trim()).filter(Boolean)
+    : [];
+
+  const title = isEn ? titleEn : titleAr;
+  const description = isEn ? descriptionEn : descriptionAr;
+  const ogImage = resolveMediaUrl(cmsProduct?.og_image || cmsProduct?.image || p?.image || '/assets/hero.webp');
+  const canonical = cmsProduct?.canonical_url || `/products/${encodeURIComponent(slug)}`;
 
   return {
-    title: `${titleAr} (${titleEn}) | منتجات HEX الهندسية المعتمدة بالسعودية`,
+    title,
     description,
+    keywords,
+    alternates: {
+      canonical,
+    },
+    robots: cmsProduct?.meta_robots || 'index, follow',
     openGraph: {
-      title: `${titleAr} | HEX Saudi Arabia`,
+      title,
       description,
-      images: p.image ? [{ url: p.image }] : undefined,
+      url: canonical,
+      siteName: isEn ? 'HEX Industrial KSA' : 'HEX للصناعات الدولية',
+      images: ogImage ? [{ url: ogImage, width: 1200, height: 630, alt: title }] : [],
+      locale: isEn ? 'en_US' : 'ar_SA',
+      type: 'website',
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ogImage ? [ogImage] : [],
     },
   };
 }
@@ -78,8 +91,9 @@ export default async function ProductDetailPage({ params }: Props) {
   let p = getProduct(slug) || getProduct(rawSlug);
 
   // Attempt to fetch from CMS backend to merge dynamic videos and resources
+  let cmsProduct: any = null;
   try {
-    let cmsProduct = await getApiProduct(slug);
+    cmsProduct = await getApiProduct(slug);
     if (!cmsProduct && slug !== rawSlug) {
       cmsProduct = await getApiProduct(rawSlug);
     }
@@ -160,9 +174,10 @@ export default async function ProductDetailPage({ params }: Props) {
                     : p.specs))
             : p.specs,
           models: (cmsProduct.models && cmsProduct.models.length > 0) ? cmsProduct.models : p.models,
-          videoUrl: cmsProduct.video_url || p.videoUrl,
-          videoTitle: cmsProduct.video_title_en || cmsProduct.video_title || p.videoTitle,
-          videoTitleAr: cmsProduct.video_title_ar || p.videoTitleAr,
+          // The CMS is the source of truth: no built-in placeholder video when the CMS has none
+          videoUrl: cmsProduct.video_url || undefined,
+          videoTitle: cmsProduct.video_title_en || cmsProduct.video_title || undefined,
+          videoTitleAr: cmsProduct.video_title_ar || undefined,
           videos: (cmsProduct.videos && cmsProduct.videos.length > 0)
             ? cmsProduct.videos.map((v: any) => ({
                 title: v.title_en || v.title,
@@ -172,7 +187,7 @@ export default async function ProductDetailPage({ params }: Props) {
                 description: v.description_en || v.description,
                 descriptionAr: v.description_ar || v.description,
               }))
-            : p.videos,
+            : [],
           downloadableResources: (cmsProduct.downloadable_resources && cmsProduct.downloadable_resources.length > 0)
             ? cmsProduct.downloadable_resources.map((r: any) => ({
                 id: r.id || r.file_type?.toLowerCase(),
@@ -185,7 +200,7 @@ export default async function ProductDetailPage({ params }: Props) {
                 badge: r.badge_en || r.badge || 'SBC 501 Compliant',
                 badgeAr: r.badge_ar || r.badge || 'مطابق لكود SBC 501',
               }))
-            : p.downloadableResources,
+            : [],
         };
       }
     }
@@ -205,5 +220,26 @@ export default async function ProductDetailPage({ params }: Props) {
 
   const related = [...sameSub, ...sameMain].slice(0, 3);
 
-  return <ProductDetailView product={p} relatedProducts={related} />;
+  return (
+    <>
+      <DynamicPageSeo
+        pageKey={`product_${p.slug}`}
+        initialSeo={{
+          page_key: `product_${p.slug}`,
+          route_path: `/products/${p.slug}`,
+          name: p.name,
+          title: p.name,
+          title_ar: cmsProduct?.meta_title_ar || `${p.nameAr || p.name} | منتجات HEX الهندسية`,
+          title_en: cmsProduct?.meta_title_en || `${p.name} | Certified HEX Systems`,
+          description: p.intro,
+          description_ar: cmsProduct?.meta_description_ar || p.introAr || p.intro,
+          description_en: cmsProduct?.meta_description_en || p.intro || p.introAr,
+          keywords: cmsProduct?.meta_keywords_ar || '',
+          keywords_ar: cmsProduct?.meta_keywords_ar || '',
+          keywords_en: cmsProduct?.meta_keywords_en || '',
+        }}
+      />
+      <ProductDetailView product={p} relatedProducts={related} />
+    </>
+  );
 }
