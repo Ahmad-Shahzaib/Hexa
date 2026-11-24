@@ -31,8 +31,16 @@ export default function HeroBackgroundVideo({
   const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
   const [isReducedMotion, setIsReducedMotion] = useState<boolean>(false);
   const [shouldLoadVideo, setShouldLoadVideo] = useState<boolean>(false);
+  // The background video is only used on larger screens with a decent connection.
+  // Phones / data-saver / slow networks keep the poster image (much faster first view).
+  const [allowVideo, setAllowVideo] = useState<boolean>(false);
 
   useEffect(() => {
+    const small = window.matchMedia('(max-width: 767px)').matches;
+    const conn = (navigator as any).connection;
+    const slow = Boolean(conn && (conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || '')));
+    setAllowVideo(!small && !slow);
+
     const timer = setTimeout(() => {
       setShouldLoadVideo(true);
     }, 1000);
@@ -89,23 +97,25 @@ export default function HeroBackgroundVideo({
   const resolvedVideo = videoSrc ? resolveMediaUrl(videoSrc) : '';
 
   const isVideoMode = mode === 'video' && Boolean(resolvedVideo);
+  const showVideoElement = isVideoMode && allowVideo;
 
   return (
     <div className="absolute inset-0 z-0 overflow-hidden select-none pointer-events-none bg-surface-container-lowest">
-      {/* 1. Static Image Presentation: ONLY rendered when in 'static' mode AND a real image is uploaded/provided */}
-      {!isVideoMode && resolvedPoster && (
+      {/* 1. Poster image: always painted first (high priority) so the hero shows instantly;
+          the video fades in on top of it when it is allowed and loaded. */}
+      {resolvedPoster && (
         <Image
           src={resolvedPoster}
           alt="HEX Industrial Facility"
           fill
-          priority={false}
+          priority
           sizes="100vw"
           className="object-cover object-center scale-105 opacity-100 dark:opacity-85 transition-opacity duration-700"
         />
       )}
 
       {/* 2. Background Video: Only active when mode is 'video' */}
-      {isVideoMode && (
+      {showVideoElement && (
         <video
           ref={videoRef}
           src={shouldLoadVideo ? resolvedVideo : undefined}
