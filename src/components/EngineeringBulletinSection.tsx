@@ -152,6 +152,8 @@ export function EngineeringBulletinSection({ initialArticles = [], locale }: Eng
                 <img
                   src={article.image}
                   alt={article.title}
+                  loading="lazy"
+                  decoding="async"
                   onError={(e) => {
                     const img = e.currentTarget;
                     if (!img.dataset.fallbackApplied) {
