@@ -78,9 +78,16 @@ function ContactFormInner() {
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
 
+  const cmsProjectTypeKey = JSON.stringify(((formConfigSec?.meta?.input_fields?.project_type?.options as any[]) || []).map((o: any) => o?.value));
+
   // Initial mapped project type
   const mapInitialSector = (sec: string) => {
     const s = sec.toLowerCase();
+    // A project type from the CMS that has the same name as the sector wins (this is how new sectors are linked)
+    const cmsTypes = (formConfigSec?.meta?.input_fields?.project_type?.options as any[]) || [];
+    const exact = cmsTypes.find((o: any) => String(o?.value || '').toLowerCase() === s);
+    if (exact) return exact.value;
+    if (s === 'residential') return 'villa';
     if (s.includes('commercial') || s.includes('retail') || s.includes('mall') || s.includes('office')) return 'commercial';
     if (s.includes('hosp') || s.includes('hotel') || s.includes('resort') || s.includes('dining') || s.includes('restaurant')) return 'hospitality';
     if (s.includes('indust') || s.includes('ware') || s.includes('plant') || s.includes('factory')) return 'industrial';
@@ -114,7 +121,9 @@ function ContactFormInner() {
     if (sParam) {
       setFormData((prev) => ({ ...prev, projectType: mapInitialSector(sParam) }));
     }
-  }, [searchParams]);
+    // re-run once the CMS project types have arrived, so a custom sector finds its own type
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams, cmsProjectTypeKey]);
 
   // Pre-fill customer details if logged in
   useEffect(() => {

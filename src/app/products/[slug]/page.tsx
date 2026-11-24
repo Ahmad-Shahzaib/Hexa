@@ -1,7 +1,9 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { products, getProduct, resolveSlugAlias, slugAliases } from '@/data/products';
-import { getProduct as getApiProduct, getProducts, resolveMediaUrl } from '@/lib/api';
+import { getProducts, resolveMediaUrl } from '@/lib/api';
+import { getCachedCmsProduct as getApiProduct } from '@/lib/serverProduct';
+import { getRequestLang } from '@/lib/serverLang';
 import ProductDetailView from '@/components/ProductDetailView';
 import DynamicPageSeo from '@/components/DynamicPageSeo';
 
@@ -17,8 +19,6 @@ export async function generateStaticParams() {
 }
 
 export const dynamic = 'force-dynamic';
-export const fetchCache = 'force-no-store';
-export const revalidate = 0;
 export const dynamicParams = true;
 
 export async function generateMetadata(props: Props): Promise<Metadata> {
@@ -27,7 +27,8 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     props.searchParams ? props.searchParams : Promise.resolve({} as Record<string, string | string[] | undefined>),
   ]);
   const searchParamsRecord = (resolvedSearchParams || {}) as Record<string, string | string[] | undefined>;
-  const isEn = searchParamsRecord?.lang === 'en';
+  const reqLang = searchParamsRecord?.lang;
+  const isEn = reqLang === 'en' || reqLang === 'ar' ? reqLang === 'en' : (await getRequestLang()) === 'en';
   const rawSlug = decodeURIComponent(resolvedParams.slug);
   const slug = resolveSlugAlias(rawSlug);
 
@@ -55,7 +56,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
   const title = isEn ? titleEn : titleAr;
   const description = isEn ? descriptionEn : descriptionAr;
   const ogImage = resolveMediaUrl(cmsProduct?.og_image || cmsProduct?.image || p?.image || '/assets/hero.webp');
-  const canonical = `/products/${encodeURIComponent(slug)}`;
+  const canonical = cmsProduct?.canonical_url || `/products/${encodeURIComponent(slug)}`;
 
   return {
     title,
@@ -64,6 +65,7 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
     alternates: {
       canonical,
     },
+    robots: cmsProduct?.meta_robots || 'index, follow',
     openGraph: {
       title,
       description,
@@ -172,9 +174,10 @@ export default async function ProductDetailPage({ params }: Props) {
                     : p.specs))
             : p.specs,
           models: (cmsProduct.models && cmsProduct.models.length > 0) ? cmsProduct.models : p.models,
-          videoUrl: cmsProduct.video_url || p.videoUrl,
-          videoTitle: cmsProduct.video_title_en || cmsProduct.video_title || p.videoTitle,
-          videoTitleAr: cmsProduct.video_title_ar || p.videoTitleAr,
+          // The CMS is the source of truth: no built-in placeholder video when the CMS has none
+          videoUrl: cmsProduct.video_url || undefined,
+          videoTitle: cmsProduct.video_title_en || cmsProduct.video_title || undefined,
+          videoTitleAr: cmsProduct.video_title_ar || undefined,
           videos: (cmsProduct.videos && cmsProduct.videos.length > 0)
             ? cmsProduct.videos.map((v: any) => ({
                 title: v.title_en || v.title,
@@ -184,7 +187,7 @@ export default async function ProductDetailPage({ params }: Props) {
                 description: v.description_en || v.description,
                 descriptionAr: v.description_ar || v.description,
               }))
-            : p.videos,
+            : [],
           downloadableResources: (cmsProduct.downloadable_resources && cmsProduct.downloadable_resources.length > 0)
             ? cmsProduct.downloadable_resources.map((r: any) => ({
                 id: r.id || r.file_type?.toLowerCase(),
@@ -197,7 +200,7 @@ export default async function ProductDetailPage({ params }: Props) {
                 badge: r.badge_en || r.badge || 'SBC 501 Compliant',
                 badgeAr: r.badge_ar || r.badge || 'مطابق لكود SBC 501',
               }))
-            : p.downloadableResources,
+            : [],
         };
       }
     }

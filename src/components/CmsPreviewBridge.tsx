@@ -188,6 +188,57 @@ export default function CmsPreviewBridge() {
         }
       }, 100);
     };
+    // Bring the section being edited into view ONCE (not on every keystroke).
+    const FOCUS_ALIASES: Record<string, string> = {
+      home_consultation_form: 'home_consultation',
+    };
+    const focusSection = (key: string | null | undefined) => {
+      if (!key) return;
+      const w = window as any;
+      if (w.__hexFocusedKey === key) return;
+      w.__hexFocusedKey = key;
+
+      const find = (): Element | null => {
+        const k = FOCUS_ALIASES[key] || key;
+        return (
+          document.querySelector(`[data-cms-section="${k}"]`) ||
+          document.querySelector(`[data-cms-sections~="${k}"]`) ||
+          (k !== key ? document.querySelector(`[data-cms-section="${key}"]`) : null)
+        );
+      };
+
+      const align = () => {
+        const el = find();
+        if (!el) return false;
+        const top = el.getBoundingClientRect().top + window.scrollY - 72;
+        window.scrollTo({ top: Math.max(0, top), behavior: 'auto' });
+        return true;
+      };
+
+      // The page keeps growing for a moment (fonts, images, language switch), so keep the section
+      // aligned until everything has settled - and stop immediately if the editor scrolls by hand.
+      let userScrolled = false;
+      const stop = () => { userScrolled = true; };
+      window.addEventListener('wheel', stop, { once: true, passive: true });
+      window.addEventListener('touchstart', stop, { once: true, passive: true });
+      window.addEventListener('keydown', stop, { once: true });
+
+      let ticks = 0;
+      const timer = window.setInterval(() => {
+        ticks += 1;
+        if (userScrolled || ticks > 16) {
+          window.clearInterval(timer);
+          return;
+        }
+        align();
+      }, 350);
+      align();
+    };
+
+    const initialFocus = params.get('focus_section');
+    if (initialFocus) {
+      focusSection(initialFocus);
+    }
 
     const initialIsolate = params.get('isolate_section');
     if (initialIsolate) {
@@ -210,6 +261,9 @@ export default function CmsPreviewBridge() {
         setLanguage(msg.lang);
       }
 
+      if (msg.focus_section) {
+        focusSection(msg.focus_section);
+      }
       if (typeof msg.isolate_section !== 'undefined') {
         applySectionIsolation(msg.isolate_section);
       } else if (msg.source_key && params.get('isolate_section')) {

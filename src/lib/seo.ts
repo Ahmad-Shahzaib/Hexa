@@ -1,3 +1,4 @@
+import { getRequestLang } from '@/lib/serverLang';
 import type { Metadata } from 'next';
 import { getPageSeo, resolveMediaUrl, PageSeoItem } from '@/lib/api';
 
@@ -18,7 +19,8 @@ export async function generatePageMetadata(
   fallback?: SeoFallback
 ): Promise<Metadata> {
   const resolvedParams = searchParams ? (searchParams instanceof Promise ? await searchParams : searchParams) : {};
-  const isEn = resolvedParams?.lang === 'en';
+  const requested = resolvedParams?.lang;
+  const isEn = requested === 'en' || requested === 'ar' ? requested === 'en' : (await getRequestLang()) === 'en';
 
   let seo: PageSeoItem | null = null;
   try {

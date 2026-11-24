@@ -86,7 +86,7 @@ export default function PrivacyContent({ initialSections }: { initialSections?: 
       </section>
 
       {/* Main Content */}
-      <section className="w-full bg-surface py-12 md:py-space-xl">
+      <section data-cms-section="privacy_page_content" className="w-full bg-surface py-12 md:py-space-xl">
         <div className="max-w-[960px] mx-auto px-margin space-y-space-lg">
           {metaSections.map((sec: any, idx: number) => (
             <div

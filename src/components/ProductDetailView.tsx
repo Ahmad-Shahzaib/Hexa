@@ -250,7 +250,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
           activeModel ? ` (Model ${activeModel.modelCode})` : ''
         }`
   );
-  const whatsappUrl = `https://wa.me/${contact.whatsappDigits || '966555555555'}?text=${whatsappText}`;
+  const whatsappUrl = `https://wa.me/${contact.whatsappDigits}?text=${whatsappText}`;
 
   return (
     <div className="w-full">

@@ -4,8 +4,6 @@ import ProductsContent from '@/components/ProductsContent';
 import { getCategories, getProducts } from '@/lib/api';
 
 export const dynamic = 'force-dynamic';
-export const fetchCache = 'force-no-store';
-export const revalidate = 0;
 
 type Props = {
   params: Promise<{ categorySlug: string }>;

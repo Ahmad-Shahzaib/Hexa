@@ -5,8 +5,6 @@ import { generatePageMetadata } from '@/lib/seo';
 import DynamicPageSeo from '@/components/DynamicPageSeo';
 
 export const dynamic = 'force-dynamic';
-export const fetchCache = 'force-no-store';
-export const revalidate = 0;
 
 type Props = {
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;

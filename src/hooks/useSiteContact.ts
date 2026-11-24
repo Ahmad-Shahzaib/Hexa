@@ -61,7 +61,7 @@ export function useSiteContact(): SiteContactData {
       settings.whatsapp ||
       settings.site_contact_whatsapp ||
       (footerData?.contact_info as any)?.whatsapp ||
-      '+966 55 555 5555';
+      rawPhone; // not set in the CMS: use the main phone number
 
     const rawSalesEmail =
       settings.sales_email ||
@@ -107,7 +107,7 @@ export function useSiteContact(): SiteContactData {
       email: String(rawEmail).trim(),
       salesEmail: String(rawSalesEmail).trim(),
       whatsapp: String(rawWhatsapp).trim(),
-      whatsappDigits: String(rawWhatsapp).replace(/\D/g, '') || '966555555555',
+      whatsappDigits: String(rawWhatsapp).replace(/\D/g, '') || String(rawPhone).replace(/\D/g, ''),
       addressAr: String(rawAddressAr).trim(),
       addressEn: String(rawAddressEn).trim(),
       workingHoursAr: String(rawHoursAr).trim(),

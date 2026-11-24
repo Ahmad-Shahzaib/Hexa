@@ -59,7 +59,7 @@ export default function BlogContent({
   return (
     <div className="w-full" dir={isArabic ? 'rtl' : 'ltr'}>
       {/* Hero */}
-      <section className="relative w-full overflow-hidden bg-surface-container-lowest py-10 sm:py-12 md:py-space-xl border-b border-surface-container-high/80">
+      <section data-cms-section="blog_hero" className="relative w-full overflow-hidden bg-surface-container-lowest py-10 sm:py-12 md:py-space-xl border-b border-surface-container-high/80">
         <div className="absolute inset-0 bg-[linear-gradient(to_right,#8080800a_1px,transparent_1px),linear-gradient(to_bottom,#8080800a_1px,transparent_1px)] bg-[size:32px_32px] pointer-events-none" />
         <div className="absolute -top-32 right-1/4 w-[380px] h-[380px] bg-primary/10 rounded-full blur-[140px] pointer-events-none"></div>
         <div className="max-w-[1440px] mx-auto px-margin relative z-10 space-y-3 sm:space-y-4">

@@ -20,6 +20,9 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'api.xpvalue.com',
       },
+      { protocol: 'https', hostname: 'img.youtube.com' },
+      { protocol: 'https', hostname: 'i.ytimg.com' },
+      { protocol: 'https', hostname: 'i.vimeocdn.com' },
       {
         protocol: 'http',
         hostname: '127.0.0.1',

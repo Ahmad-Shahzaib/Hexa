@@ -13,6 +13,7 @@ import { LoadingProvider } from '@/context/LoadingContext';
 import StoreProvider from '@/redux/StoreProvider';
 import { getSiteSettings, getNavigationHeader, getNavigationFooter } from '@/lib/api';
 import CmsLiveSync from '@/components/CmsLiveSync';
+import { getRequestLang } from '@/lib/serverLang';
 
 const arabicUiDisplay = localFont({
   src: [
@@ -82,6 +83,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
+  const lang = await getRequestLang();
   const [initialSettings, initialNavHeader, initialNavFooter] = await Promise.all([
     getSiteSettings().catch(() => ({})),
     getNavigationHeader().catch(() => null),
@@ -91,7 +93,7 @@ export default async function RootLayout({
   const fontClasses = `${arabicUiDisplay.variable} ${cairo.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable}`;
 
   return (
-    <html lang="ar" dir="rtl" data-locale="ar" className={fontClasses} suppressHydrationWarning>
+    <html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} data-locale={lang} className={fontClasses} suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://fonts.gstatic.com" crossOrigin="anonymous" />
         <link rel="preconnect" href="http://127.0.0.1:8000" />
@@ -111,7 +113,7 @@ export default async function RootLayout({
         />
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{if(localStorage.getItem('hex-theme')){localStorage.removeItem('hex-theme');}var manual=localStorage.getItem('hex-theme-preference');var systemDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var isDark=manual==='dark'?true:(manual==='light'?false:systemDark);if(isDark){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');document.documentElement.setAttribute('data-theme','light');}}catch(e){}try{var u=new URLSearchParams(window.location.search).get('lang');var l=(u==='ar'||u==='en')?u:localStorage.getItem('hex-language');if(!l){l='ar';}document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';document.documentElement.dataset.locale=l;}catch(e){}})();`,
+            __html: `(function(){try{if(localStorage.getItem('hex-theme')){localStorage.removeItem('hex-theme');}var manual=localStorage.getItem('hex-theme-preference');var systemDark=window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches;var isDark=manual==='dark'?true:(manual==='light'?false:systemDark);if(isDark){document.documentElement.classList.add('dark');document.documentElement.classList.remove('light');document.documentElement.setAttribute('data-theme','dark');}else{document.documentElement.classList.remove('dark');document.documentElement.classList.add('light');document.documentElement.setAttribute('data-theme','light');}}catch(e){}try{var u=new URLSearchParams(window.location.search).get('lang');var l=(u==='ar'||u==='en')?u:localStorage.getItem('hex-language');if(!l){l='ar';}try{document.cookie='hex-language='+l+'; path=/; max-age=31536000; samesite=lax';}catch(e){}document.documentElement.lang=l;document.documentElement.dir=l==='en'?'ltr':'rtl';document.documentElement.dataset.locale=l;}catch(e){}})();`,
           }}
         />
       </head>
@@ -127,7 +129,7 @@ export default async function RootLayout({
           initialNavHeader={initialNavHeader}
           initialNavFooter={initialNavFooter}
         >
-          <LanguageProvider>
+          <LanguageProvider initialLanguage={lang}>
             <Suspense fallback={null}>
               <LoadingProvider>
                 <ToastProvider>

@@ -123,7 +123,7 @@ export default function CfmCalculatorContent({ initialSections }: { initialSecti
   return (
     <div className="w-full">
       {/* Hero Header */}
-      <section className="relative w-full overflow-hidden bg-surface-container-lowest pt-10 pb-12 md:py-16 border-b border-surface-container-high/80">
+      <section data-cms-section="calculator_hero" className="relative w-full overflow-hidden bg-surface-container-lowest pt-10 pb-12 md:py-16 border-b border-surface-container-high/80">
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
@@ -208,7 +208,7 @@ export default function CfmCalculatorContent({ initialSections }: { initialSecti
       </section>
 
       {/* Interactive Engine Section */}
-      <section className="w-full bg-surface py-10 md:py-16">
+      <section data-cms-sections="calculator_engine_config calculator_steps calculator_faq calculator_cta" className="w-full bg-surface py-10 md:py-16">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           {/* Main Calculator */}
           <CfmCalculatorEngine initialSections={initialSections} />

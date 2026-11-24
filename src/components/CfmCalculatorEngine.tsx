@@ -248,8 +248,14 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
   const { customer, isAuthenticated } = useCustomerAuth();
   const { showToast } = useToast();
   const router = useRouter();
+  const [cfmSaveError, setCfmSaveError] = useState<string | null>(null);
   const [isSavingCfm, setIsSavingCfm] = useState(false);
   const [cfmSavedSuccess, setCfmSavedSuccess] = useState(false);
+  // a saved result stays marked as saved until the numbers change
+  useEffect(() => {
+    setCfmSavedSuccess(false);
+    setCfmSaveError(null);
+  }, [length, width, height, airChanges]);
 
   // Quotation Request Modal State & Form Fields
   const [mounted, setMounted] = useState(false);
@@ -518,6 +524,7 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
     setIsSavingCfm(true);
     setCfmSavedSuccess(false);
+    setCfmSaveError(null);
     try {
       const usageObj = defaultUsageOptions.find((u) => u.ach === airChanges);
       const roomTitle = isArabic
@@ -547,15 +554,16 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
             : 'Your CFM calculation has been saved to your account.',
           type: 'success',
         });
-        setTimeout(() => setCfmSavedSuccess(false), 4000);
       } else {
         const msg = pickLocalizedApiMessage(res.message, isArabic);
+        setCfmSaveError(msg || (isArabic ? 'فشل حفظ الحساب' : 'Failed to save calculation'));
         showToast({
           message: msg || (isArabic ? 'فشل حفظ الحساب' : 'Failed to save calculation'),
           type: 'error',
         });
       }
     } catch (e: any) {
+      setCfmSaveError(e?.message || (isArabic ? 'حدث خطأ أثناء الحفظ' : 'Error saving calculation'));
       showToast({
         message: e?.message || (isArabic ? 'حدث خطأ أثناء الحفظ' : 'Error saving calculation'),
         type: 'error',
@@ -1247,6 +1255,18 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
                     : (isArabic ? 'حفظ نتيجة الحساب في حسابي' : 'Save Calculation to My Account')}
                 </span>
               </button>
+
+              {cfmSavedSuccess && (
+                <p className="text-center text-xs font-semibold text-emerald-600 dark:text-emerald-400">
+                  {isArabic ? 'تم الحفظ. ' : 'Saved. '}
+                  <a href="/account?tab=cfm" className="underline hover:no-underline">
+                    {isArabic ? 'اعرضها في حسابي ← حسابات CFM والتقارير' : 'View it in My Account → CFM & Reports'}
+                  </a>
+                </p>
+              )}
+              {cfmSaveError && (
+                <p className="text-center text-xs font-semibold text-error" role="alert">{cfmSaveError}</p>
+              )}
 
               {/* PDF Export & Print Buttons */}
               <div className="grid grid-cols-2 gap-2 pt-1">

@@ -131,12 +131,18 @@ export async function generateCfmPdfBlob(
 
     if (contentHeight <= printableHeight) {
       pdf.addImage(dataUrl, 'JPEG', margin, margin, contentWidth, contentHeight, undefined, 'FAST');
+    } else if (contentHeight <= printableHeight * 1.12) {
+      // Slightly taller than one page: shrink to fit instead of spilling a near-empty second page
+      const scale = printableHeight / contentHeight;
+      const w = contentWidth * scale;
+      pdf.addImage(dataUrl, 'JPEG', margin + (contentWidth - w) / 2, margin, w, printableHeight, undefined, 'FAST');
     } else {
       let remaining = contentHeight;
       let offsetY = margin;
       let pageIdx = 0;
 
-      while (remaining > 0) {
+      // stop when only a sliver (< 6 mm) is left, so no blank trailing pages are created
+      while (remaining > 6) {
         if (pageIdx > 0) {
           pdf.addPage();
         }

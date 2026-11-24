@@ -265,7 +265,7 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
   return (
     <div className="w-full bg-surface-container-lowest text-on-surface">
       {/* ================= 1. HERO SECTION ================= */}
-      <section className="relative w-full overflow-hidden pt-12 pb-16 md:pt-16 md:pb-24 border-b border-surface-container-high/80">
+      <section data-cms-section="about_hero" className="relative w-full overflow-hidden pt-12 pb-16 md:pt-16 md:pb-24 border-b border-surface-container-high/80">
         {/* Background Banner Image & Overlays */}
         <div className="absolute inset-0 z-0 overflow-hidden pointer-events-none">
           <Image
@@ -379,7 +379,7 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
       </section>
 
       {/* ================= 2. THE 4 PILLARS OF HEX: 4 CARDS IN ONE ROW ================= */}
-      <section className="w-full py-12 sm:py-16 md:py-20 bg-surface border-b border-surface-container-high/80">
+      <section data-cms-section="about_pillars" className="w-full py-12 sm:py-16 md:py-20 bg-surface border-b border-surface-container-high/80">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-8 sm:space-y-10">
           {/* Section Heading */}
           <div className="space-y-2.5 max-w-3xl">
@@ -471,7 +471,7 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
       </section>
 
       {/* ================= 3. STRATEGIC ENGINEERING SERVICES & VISION ================= */}
-      <section className="w-full py-14 sm:py-20 bg-surface-container-lowest border-b border-surface-container-high/80">
+      <section data-cms-section="about_mission_vision" className="w-full py-14 sm:py-20 bg-surface-container-lowest border-b border-surface-container-high/80">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center">
             {/* Visual Overlapping Frame */}
@@ -679,7 +679,7 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
       </section>
 
       {/* ================= 4. TIMELINE: 20 YEARS OF INDUSTRIAL EXCELLENCE ================= */}
-      <section className="w-full py-14 sm:py-20 bg-surface border-b border-surface-container-high/80">
+      <section data-cms-section="about_manufacturing" className="w-full py-14 sm:py-20 bg-surface border-b border-surface-container-high/80">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
           <div className="text-center space-y-3 max-w-2xl mx-auto">
             <span className="font-label-technical text-xs text-secondary font-bold tracking-wider">
@@ -740,7 +740,7 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
       </section>
 
       {/* ================= 5. ACCREDITATIONS & STANDARDS ================= */}
-      <section className="w-full py-14 sm:py-20 bg-surface-container-lowest border-b border-surface-container-high/80">
+      <section data-cms-section="about_values_standards" className="w-full py-14 sm:py-20 bg-surface-container-lowest border-b border-surface-container-high/80">
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
           <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
             <div className="space-y-2 max-w-2xl">
@@ -800,7 +800,7 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
       </section>
 
       {/* ================= 6. HIGH-IMPACT CALL TO ACTION ================= */}
-      <section className="relative w-full py-16 sm:py-24 overflow-hidden bg-gradient-to-br from-surface-container-high via-surface-container to-surface-container-low">
+      <section data-cms-section="about_cta" className="relative w-full py-16 sm:py-24 overflow-hidden bg-gradient-to-br from-surface-container-high via-surface-container to-surface-container-low">
         <div className="absolute inset-0 bg-primary/5 pointer-events-none"></div>
         <div className="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 text-center space-y-6">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-primary/10 text-primary font-label-technical text-xs font-bold">
