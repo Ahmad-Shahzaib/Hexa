@@ -61,7 +61,18 @@ export function EngineeringBulletinSection({ initialArticles = [], locale }: Eng
       }
     };
 
-    syncArticles();
+    // Articles are already server-rendered: refresh them after the page has loaded instead of during it.
+    let initTimer: ReturnType<typeof setTimeout> | undefined;
+    const startSync = () => {
+      initTimer = setTimeout(() => void syncArticles(), 3500);
+    };
+    if (initialArticles.length === 0) {
+      void syncArticles();
+    } else if (document.readyState === 'complete') {
+      startSync();
+    } else {
+      window.addEventListener('load', startSync, { once: true });
+    }
 
     const onDraftArticle = (e: Event) => {
       const custom = e as CustomEvent<any>;
@@ -84,6 +95,8 @@ export function EngineeringBulletinSection({ initialArticles = [], locale }: Eng
 
     return () => {
       active = false;
+      if (initTimer) clearTimeout(initTimer);
+      window.removeEventListener('load', startSync);
       window.removeEventListener('hex-cms-preview-article', onDraftArticle);
       window.removeEventListener('focus', handleRefresh);
       document.removeEventListener('visibilitychange', handleRefresh);

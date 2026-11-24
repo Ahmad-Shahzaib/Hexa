@@ -33,6 +33,7 @@ export default function CmsLiveSync({
   const dispatch = useAppDispatch();
   const pathname = usePathname();
   const lastRefreshRef = useRef<number>(0);
+  const mountedAtRef = useRef<number>(Date.now());
 
   // Sync updated SSR props whenever Server Layout re-renders
   useEffect(() => {
@@ -63,6 +64,8 @@ export default function CmsLiveSync({
       if (typeof window !== 'undefined' && (window as any).__hexCmsPreviewDraftActive) return;
       const now = Date.now();
       if (now - lastRefreshRef.current < 5000) return;
+      // Server-rendered data is already fresh: skip focus/visibility refreshes while the page is still loading.
+      if (initialSettings && Object.keys(initialSettings).length > 0 && now - mountedAtRef.current < 4000) return;
       lastRefreshRef.current = now;
 
       dispatch(fetchSiteSettings());

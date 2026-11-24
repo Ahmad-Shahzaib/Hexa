@@ -8,6 +8,7 @@ import { NavigationFooterData } from '@/lib/api';
 import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { fetchNavigationFooter } from '@/redux/pages/navigation';
 import { useSiteContact } from '@/hooks/useSiteContact';
+import { useAfterPageLoad } from '@/hooks/useAfterPageLoad';
 
 export default function Footer() {
   const { isArabic, setLanguage } = useLanguage();
@@ -17,9 +18,10 @@ export default function Footer() {
   const footerData = useAppSelector((state) => state.navigation.footer);
   const contact = useSiteContact();
 
-  useEffect(() => {
+  // Footer navigation is already server-rendered; refresh it after the page has loaded.
+  useAfterPageLoad(() => {
     dispatch(fetchNavigationFooter());
-  }, [dispatch]);
+  });
 
   const handleSubscribe = (e: React.FormEvent) => {
     e.preventDefault();

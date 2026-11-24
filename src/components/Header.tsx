@@ -12,6 +12,7 @@ import { fetchCategories } from '@/redux/pages/products';
 import { useSiteContact } from '@/hooks/useSiteContact';
 import { useCustomerAuth } from '@/context/CustomerAuthContext';
 import SiteSearchModal from '@/components/SiteSearchModal';
+import { useAfterPageLoad } from '@/hooks/useAfterPageLoad';
 
 export default function Header() {
   const pathname = usePathname();
@@ -76,9 +77,13 @@ export default function Header() {
   }, [mobileOpen]);
 
   useEffect(() => {
-    dispatch(fetchHomeNav());
     dispatch(fetchCategories());
   }, [dispatch]);
+
+  // Navigation is already server-rendered; refresh it after the page has loaded.
+  useAfterPageLoad(() => {
+    dispatch(fetchHomeNav());
+  });
 
   // Automatically close mobile menu on route changes
   useEffect(() => {

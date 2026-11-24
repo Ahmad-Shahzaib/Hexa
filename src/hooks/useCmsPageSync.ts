@@ -28,16 +28,41 @@ export function useCmsPageSync({
     const isDraftLocked = () =>
       typeof window !== 'undefined' && (window as any).__hexCmsPreviewDraftActive === true;
 
-    if (initialSections && Object.keys(initialSections).length > 0 && !isDraftLocked()) {
-      dispatch(setSections(initialSections));
+    const hasServerData = Boolean(initialSections && Object.keys(initialSections).length > 0);
+
+    if (hasServerData && !isDraftLocked()) {
+      dispatch(setSections(initialSections as Record<string, any>));
     }
 
-    if (!isDraftLocked()) {
+    const refresh = () => {
+      if (isDraftLocked()) return;
       dispatch(fetchSections());
       for (const actionCreator of extraRef.current) {
         dispatch(actionCreator());
       }
+    };
+
+    // The server already rendered fresh data, so the first seconds of loading are kept free of
+    // duplicate API calls: refresh a little after the page has finished loading instead.
+    if (!hasServerData) {
+      refresh();
+      return;
     }
+
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const schedule = () => {
+      timer = setTimeout(refresh, 3500);
+    };
+    if (document.readyState === 'complete') {
+      schedule();
+    } else {
+      window.addEventListener('load', schedule, { once: true });
+    }
+
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener('load', schedule);
+    };
   }, [dispatch, initialSections, setSections, fetchSections]);
 
   useEffect(() => {
