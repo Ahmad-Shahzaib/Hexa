@@ -1,6 +1,5 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
-import localFont from 'next/font/local';
 import { Cairo, IBM_Plex_Sans, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
 import './globals.css';
 import Header from '@/components/Header';
@@ -14,19 +13,6 @@ import StoreProvider from '@/redux/StoreProvider';
 import { getSiteSettings, getNavigationHeader, getNavigationFooter } from '@/lib/api';
 import CmsLiveSync from '@/components/CmsLiveSync';
 import { getRequestLang } from '@/lib/serverLang';
-
-const arabicUiDisplay = localFont({
-  src: [
-    { path: '../fonts/ArabicUIDisplayBlack.otf', weight: '400', style: 'normal' },
-    { path: '../fonts/ArabicUIDisplayBlack.otf', weight: '500', style: 'normal' },
-    { path: '../fonts/ArabicUIDisplayBlack.otf', weight: '600', style: 'normal' },
-    { path: '../fonts/ArabicUIDisplayBlack.otf', weight: '700', style: 'normal' },
-    { path: '../fonts/ArabicUIDisplayBlack.otf', weight: '800', style: 'normal' },
-    { path: '../fonts/ArabicUIDisplayBlack.otf', weight: '900', style: 'normal' },
-  ],
-  variable: '--font-arabic-ui',
-  display: 'swap',
-});
 
 const cairo = Cairo({
   subsets: ['arabic', 'latin'],
@@ -90,7 +76,7 @@ export default async function RootLayout({
     getNavigationFooter().catch(() => null),
   ]);
 
-  const fontClasses = `${arabicUiDisplay.variable} ${cairo.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable}`;
+  const fontClasses = `${cairo.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable}`;
 
   return (
     <html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} data-locale={lang} className={fontClasses} suppressHydrationWarning>

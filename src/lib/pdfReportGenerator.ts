@@ -1,8 +1,6 @@
 import React from 'react';
 import { createRoot } from 'react-dom/client';
-import { toJpeg } from 'html-to-image';
-import { jsPDF } from 'jspdf';
-import CfmPdfReportView, { CfmPdfModelItem, CfmPdfReportViewProps } from '@/components/CfmPdfReportView';
+import type { CfmPdfModelItem, CfmPdfReportViewProps } from '@/components/CfmPdfReportView';
 import { CustomerPdfExport } from '@/lib/customerAuth';
 
 export const DEFAULT_CFM_REPORT_MODELS: CfmPdfModelItem[] = [
@@ -74,6 +72,13 @@ export async function generateCfmPdfBlob(
   if (typeof window === 'undefined') {
     throw new Error('PDF generation is only available in browser contexts');
   }
+
+  // Heavy libraries are loaded only when a PDF is actually generated (keeps them out of the page's first load).
+  const [{ toJpeg }, { jsPDF }, { default: CfmPdfReportView }] = await Promise.all([
+    import('html-to-image'),
+    import('jspdf'),
+    import('@/components/CfmPdfReportView'),
+  ]);
 
   const host = document.createElement('div');
   host.style.position = 'fixed';
