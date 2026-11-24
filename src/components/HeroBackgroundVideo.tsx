@@ -28,23 +28,34 @@ export default function HeroBackgroundVideo({
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const [mode, setMode] = useState<'video' | 'static'>(bgMode || initialMode);
   const [isPlaying, setIsPlaying] = useState<boolean>(autoplay);
-  const [isVideoLoaded, setIsVideoLoaded] = useState<boolean>(false);
+  // true only once a real video frame is playing; the video stays invisible (poster image shows) until then
+  const [videoShown, setVideoShown] = useState<boolean>(false);
   const [isReducedMotion, setIsReducedMotion] = useState<boolean>(false);
   const [shouldLoadVideo, setShouldLoadVideo] = useState<boolean>(false);
-  // The background video is only used on larger screens with a decent connection.
-  // Phones / data-saver / slow networks keep the poster image (much faster first view).
+  // Data-saver / 2G-3G connections keep the poster image only; everyone else gets the video.
   const [allowVideo, setAllowVideo] = useState<boolean>(false);
 
   useEffect(() => {
     const small = window.matchMedia('(max-width: 767px)').matches;
     const conn = (navigator as any).connection;
     const slow = Boolean(conn && (conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || '')));
-    setAllowVideo(!small && !slow);
+    setAllowVideo(!slow);
 
-    const timer = setTimeout(() => {
-      setShouldLoadVideo(true);
-    }, 1000);
-    return () => clearTimeout(timer);
+    // The poster paints first. The video starts downloading only after the page has finished
+    // loading (a little later on phones), so it never competes with the first view.
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const start = () => {
+      timer = setTimeout(() => setShouldLoadVideo(true), small ? 1500 : 300);
+    };
+    if (document.readyState === 'complete') {
+      start();
+    } else {
+      window.addEventListener('load', start, { once: true });
+    }
+    return () => {
+      if (timer) clearTimeout(timer);
+      window.removeEventListener('load', start);
+    };
   }, []);
 
   // Synchronize mode when CMS configuration changes
@@ -111,7 +122,7 @@ export default function HeroBackgroundVideo({
           priority
           fetchPriority="high"
           sizes="100vw"
-          className="object-cover object-center scale-105 opacity-100 dark:opacity-85 transition-opacity duration-700"
+          className={`object-cover object-center scale-105 transition-opacity duration-1000 ease-in-out ${videoShown ? 'opacity-0' : 'opacity-100 dark:opacity-85'}`}
         />
       )}
 
@@ -120,16 +131,17 @@ export default function HeroBackgroundVideo({
         <video
           ref={videoRef}
           src={shouldLoadVideo ? resolvedVideo : undefined}
-          poster={resolvedPoster}
           autoPlay={!isReducedMotion && autoplay}
           muted={muted}
           loop={loop}
           playsInline
           preload="none"
-          onLoadedData={() => setIsVideoLoaded(true)}
-          onPlaying={() => setIsPlaying(true)}
-          className={`absolute inset-0 w-full h-full object-cover object-center scale-105 transition-opacity duration-500 ${
-            isVideoLoaded || isPlaying
+          onPlaying={() => {
+            setIsPlaying(true);
+            setVideoShown(true);
+          }}
+          className={`absolute inset-0 w-full h-full object-cover object-center scale-105 transition-opacity duration-1000 ease-in-out ${
+            videoShown
               ? 'opacity-90 sm:opacity-95 dark:opacity-75'
               : 'opacity-0'
           }`}
