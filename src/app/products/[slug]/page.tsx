@@ -13,6 +13,25 @@ type Props = {
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;
 };
 
+/**
+ * The CMS sends documents as { file_url, file_type, title_en, ... }; the page works with
+ * { fileUrl, fileType, title, titleAr, ... }. Without this mapping the buttons get no link.
+ */
+function mapCmsResources(list: any): any[] {
+  if (!Array.isArray(list)) return [];
+  return list.map((r: any) => ({
+    id: r.id || r.file_type?.toLowerCase(),
+    title: asText(r.title_en) || asText(r.title) || asText(r.title_ar),
+    titleAr: asText(r.title_ar) || asText(r.title) || asText(r.title_en),
+    fileUrl: r.file_url || r.fileUrl || '',
+    fileType: r.file_type || 'PDF',
+    fileSize: r.file_size || '',
+    category: r.category || 'datasheet',
+    badge: asText(r.badge_en) || asText(r.badge) || 'SBC 501 Compliant',
+    badgeAr: asText(r.badge_ar) || asText(r.badge) || 'مطابق لكود SBC 501',
+  }));
+}
+
 export async function generateStaticParams() {
   const official = products.map((p) => ({ slug: p.slug }));
   const aliases = Object.keys(slugAliases).map((slug) => ({ slug }));
@@ -147,7 +166,7 @@ export default async function ProductDetailPage({ params }: Props) {
           videoTitle: cmsProduct.video_title_en || cmsProduct.video_title,
           videoTitleAr: cmsProduct.video_title_ar || cmsProduct.video_title,
           videos: cmsProduct.videos || [],
-          downloadableResources: cmsProduct.downloadable_resources || [],
+          downloadableResources: mapCmsResources(cmsProduct.downloadable_resources),
           models: Array.isArray(cmsProduct.models) && cmsProduct.models.length > 0 ? cmsProduct.models : [],
         };
       } else {
@@ -189,19 +208,7 @@ export default async function ProductDetailPage({ params }: Props) {
                 descriptionAr: v.description_ar || v.description,
               }))
             : [],
-          downloadableResources: (cmsProduct.downloadable_resources && cmsProduct.downloadable_resources.length > 0)
-            ? cmsProduct.downloadable_resources.map((r: any) => ({
-                id: r.id || r.file_type?.toLowerCase(),
-                title: r.title_en || r.title,
-                titleAr: r.title_ar || r.title,
-                fileUrl: r.file_url,
-                fileType: r.file_type || 'PDF',
-                fileSize: r.file_size || '2.8 MB',
-                category: r.category || 'datasheet',
-                badge: r.badge_en || r.badge || 'SBC 501 Compliant',
-                badgeAr: r.badge_ar || r.badge || 'مطابق لكود SBC 501',
-              }))
-            : [],
+          downloadableResources: mapCmsResources(cmsProduct.downloadable_resources),
         };
       }
     }

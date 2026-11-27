@@ -856,7 +856,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                         </div>
                         <div className="flex items-center gap-1.5">
                           <span className="font-label-technical text-[11px] px-2.5 py-0.5 rounded-full bg-surface-container text-on-surface font-semibold border border-surface-container-high">
-                            {res.fileType} • {res.fileSize}
+                            {res.fileType}{res.fileSize ? ` • ${res.fileSize}` : ''}
                           </span>
                         </div>
                       </div>
