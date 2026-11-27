@@ -15,6 +15,33 @@ interface ProductDetailViewProps {
   relatedProducts: Product[];
 }
 
+/**
+ * Browsers ignore the "download" attribute for links to another website, so a file served from the CMS
+ * domain just opens in the page. Uploaded files are also reachable through this website at /storage/...
+ * (see the rewrite in next.config.mjs), which makes the link same-origin and the download real.
+ */
+function sameOriginDownloadUrl(url?: string): string {
+  if (!url) return '';
+  try {
+    const parsed = new URL(url, 'http://placeholder.local');
+    if (parsed.pathname.startsWith('/storage/')) return parsed.pathname + parsed.search;
+  } catch {
+    // keep the original link
+  }
+  return url;
+}
+
+/** The file's own name (decoded), used as the saved file name. */
+function downloadFileName(url?: string): string {
+  if (!url) return '';
+  try {
+    const name = new URL(url, 'http://placeholder.local').pathname.split('/').pop() || '';
+    return decodeURIComponent(name);
+  } catch {
+    return '';
+  }
+}
+
 function getEmbedDetails(url?: string): {
   type: 'youtube' | 'vimeo' | 'mp4' | 'other';
   src: string;
@@ -881,8 +908,8 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                     {/* Action Buttons: Direct Download + Preview */}
                     <div className="pt-5 flex items-center gap-2">
                       <a
-                        href={res.fileUrl}
-                        download
+                        href={sameOriginDownloadUrl(res.fileUrl)}
+                        download={downloadFileName(res.fileUrl)}
                         className="flex-1 inline-flex items-center justify-center gap-1.5 px-3.5 py-2.5 min-h-[42px] rounded-xl bg-primary-container text-white text-xs font-label-technical font-bold hover:bg-inverse-primary active:scale-[0.98] transition-all shadow-sm text-center"
                       >
                         <span className="material-symbols-outlined text-[16px]">download</span>
