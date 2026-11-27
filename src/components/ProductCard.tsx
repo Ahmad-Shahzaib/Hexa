@@ -7,6 +7,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import LazyImage from '@/components/LazyImage';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { Loader2 } from 'lucide-react';
+import { asText } from '@/lib/text';
 
 export default function ProductCard({
   product,
@@ -24,8 +25,8 @@ export default function ProductCard({
     return <CardSkeleton />;
   }
 
-  const title = isArabic ? (product.nameAr || product.name) : product.name;
-  const desc = isArabic ? (product.introAr || product.intro) : product.intro;
+  const title = asText(isArabic ? (product.nameAr || product.name) : product.name);
+  const desc = asText(isArabic ? (product.introAr || product.intro) : product.intro);
   const displayDesc = compact ? (desc.length > 85 ? desc.slice(0, 85) + '…' : desc) : desc;
 
   const mainCategoryLabel = isArabic

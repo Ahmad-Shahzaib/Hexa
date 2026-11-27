@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { asText } from '@/lib/text';
 import { products, getProduct, resolveSlugAlias, slugAliases } from '@/data/products';
 import { getProducts, resolveMediaUrl } from '@/lib/api';
 import { getCachedCmsProduct as getApiProduct } from '@/lib/serverProduct';
@@ -126,10 +127,10 @@ export default async function ProductDetailPage({ params }: Props) {
           tag: cmsProduct.tag || 'HEX-CERTIFIED',
           image: cmsProduct.image || '/assets/hero.webp',
           gallery: Array.isArray(cmsProduct.gallery) && cmsProduct.gallery.length > 0 ? cmsProduct.gallery : [],
-          intro: cmsProduct.intro_en || cmsProduct.intro || '',
-          introAr: cmsProduct.intro_ar || cmsProduct.intro || '',
-          description: cmsProduct.description_en || (typeof cmsProduct.description === 'string' ? cmsProduct.description : '') || cmsProduct.intro_en || cmsProduct.intro || '',
-          descriptionAr: cmsProduct.description_ar || (typeof cmsProduct.description === 'string' ? cmsProduct.description : '') || cmsProduct.intro_ar || cmsProduct.intro || '',
+          intro: asText(cmsProduct.intro_en) || asText(cmsProduct.intro),
+          introAr: asText(cmsProduct.intro_ar) || asText(cmsProduct.intro),
+          description: asText(cmsProduct.description_en) || asText(cmsProduct.description) || asText(cmsProduct.intro_en) || asText(cmsProduct.intro),
+          descriptionAr: asText(cmsProduct.description_ar) || asText(cmsProduct.description) || asText(cmsProduct.intro_ar) || asText(cmsProduct.intro),
           features: Array.isArray(cmsProduct.features_en) && cmsProduct.features_en.length > 0
             ? cmsProduct.features_en
             : (Array.isArray(cmsProduct.features) ? cmsProduct.features.map((f: any) => (typeof f === 'string' ? f : f?.item || String(f))) : []),

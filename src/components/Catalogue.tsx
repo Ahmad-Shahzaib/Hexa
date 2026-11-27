@@ -4,6 +4,7 @@ import { useState, useMemo, useTransition, useEffect } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
 import { mainCategories, products, type MainCategory, type SubCategory, type Product } from '@/data/products';
 import ProductCard from '@/components/ProductCard';
+import { asText } from '@/lib/text';
 import { useLanguage } from '@/context/LanguageContext';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { Loader2 } from 'lucide-react';
@@ -138,8 +139,8 @@ export default function Catalogue({
           ...p,
           id: p.id,
           slug: p.slug,
-          name: p.name_en || p.name || staticP?.name || '',
-          nameAr: p.name_ar || p.name || staticP?.nameAr || '',
+          name: asText(p.name_en) || asText(p.name) || staticP?.name || '',
+          nameAr: asText(p.name_ar) || asText(p.name) || staticP?.nameAr || '',
           mainCategory: categorySlug as any,
           category: categoryName,
           category_slug: categorySlug,
@@ -153,10 +154,10 @@ export default function Catalogue({
           tag: p.tag || staticP?.tag || 'HEX-CERTIFIED',
           image: p.image || staticP?.image || '/assets/hero.webp',
           gallery: Array.isArray(p.gallery) && p.gallery.length > 0 ? p.gallery : (staticP?.gallery || []),
-          intro: p.intro_en || p.intro || staticP?.intro || '',
-          introAr: p.intro_ar || p.intro || staticP?.introAr || '',
-          description: p.description_en || (typeof p.description === 'string' ? p.description : '') || staticP?.description || '',
-          descriptionAr: p.description_ar || (typeof p.description === 'string' ? p.description : '') || staticP?.descriptionAr || '',
+          intro: asText(p.intro_en) || asText(p.intro) || staticP?.intro || '',
+          introAr: asText(p.intro_ar) || asText(p.intro) || staticP?.introAr || '',
+          description: asText(p.description_en) || asText(p.description) || staticP?.description || '',
+          descriptionAr: asText(p.description_ar) || asText(p.description) || staticP?.descriptionAr || '',
           features,
           featuresAr,
           models: (Array.isArray(p.models) && p.models.length > 0)
