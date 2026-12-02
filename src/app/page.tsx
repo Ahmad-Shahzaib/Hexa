@@ -1,6 +1,6 @@
 import type { Metadata } from 'next';
 import HomeClient from '@/components/HomeClient';
-import { getPageSections, getArticles, getPageSeo } from '@/lib/api';
+import { getPageSections, getArticles, getPageSeo, getProducts } from '@/lib/api';
 import { generatePageMetadata } from '@/lib/seo';
 import DynamicPageSeo from '@/components/DynamicPageSeo';
 
@@ -22,17 +22,20 @@ export async function generateMetadata(props: Props): Promise<Metadata> {
 }
 
 export default async function Home() {
-  const [sections, articlesRes, seo] = await Promise.all([
+  const [sections, articlesRes, seo, productsRes] = await Promise.all([
     getPageSections('home').catch(() => ({})),
     getArticles().catch(() => ({ data: [] })),
     getPageSeo('home').catch(() => null),
+    getProducts().catch(() => null),
   ]);
   const initialArticles = Array.isArray(articlesRes?.data) ? articlesRes.data : [];
+  // Live products for the home product list (plain objects across the server/client boundary)
+  const initialProducts = Array.isArray(productsRes?.data) ? JSON.parse(JSON.stringify(productsRes.data)) : [];
 
   return (
     <>
       <DynamicPageSeo pageKey="home" initialSeo={seo} />
-      <HomeClient initialSections={sections} initialArticles={initialArticles} />
+      <HomeClient initialSections={sections} initialArticles={initialArticles} initialProducts={initialProducts} />
     </>
   );
 }

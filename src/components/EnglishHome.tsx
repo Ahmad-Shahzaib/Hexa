@@ -7,7 +7,7 @@ import dynamic from 'next/dynamic';
 import LazyImage from '@/components/LazyImage';
 import { Loader2 } from 'lucide-react';
 import { PageSectionItem } from '@/lib/api';
-import { products } from '@/data/products';
+import { homeProducts } from '@/lib/homeProducts';
 import HeroBackgroundVideo from '@/components/HeroBackgroundVideo';
 import HomeVideoSection from '@/components/HomeVideoSection';
 
@@ -48,7 +48,7 @@ import {
   submitHomeConsultation,
 } from '@/redux/pages/home';
 
-export default function EnglishHome({ initialSections, initialArticles }: { initialSections?: Record<string, PageSectionItem>; initialArticles?: any[] } = {}) {
+export default function EnglishHome({ initialSections, initialArticles, initialProducts }: { initialSections?: Record<string, PageSectionItem>; initialArticles?: any[]; initialProducts?: any[] } = {}) {
   const dispatch = useAppDispatch();
   const contact = useSiteContact();
   const reduxSections = useAppSelector((state) => state.home.sections);
@@ -92,18 +92,8 @@ export default function EnglishHome({ initialSections, initialArticles }: { init
     { id: 'specialized-finishing-materials', label: 'Specialized Finishing' },
   ];
 
-  const displayedProducts = activeCategoryTab === 'all'
-    ? [
-        products.find((p) => p.slug === 'hexdrainer-dual-face'),
-        products.find((p) => p.slug === 'hextank-water-filtration'),
-        products.find((p) => p.slug === 'hex-water-pumps'),
-        products.find((p) => p.slug === 'hex-instant-water-heaters'),
-        products.find((p) => p.slug === 'hexfan-ceiling-fans'),
-        products.find((p) => p.slug === 'hex-hood-kitchen-canopies'),
-        products.find((p) => p.slug === 'hex-raptor-1300'),
-        products.find((p) => p.slug === 'hexflex-2004'),
-      ].filter((p): p is typeof products[0] => Boolean(p))
-    : products.filter((p) => p.mainCategory === activeCategoryTab);
+  // Live CMS products (edits and deletions show here); the built-in list only if the CMS gave nothing
+  const displayedProducts = homeProducts(initialProducts, activeCategoryTab);
 
   // Form input fields
   const [fullName, setFullName] = useState('');

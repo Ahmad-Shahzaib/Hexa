@@ -13,14 +13,16 @@ const EnglishHome = dynamic(() => import('@/components/EnglishHome'), {
 interface HomeClientProps {
   initialSections?: Record<string, PageSectionItem>;
   initialArticles?: any[];
+  /** Live products from the CMS for the home product list. */
+  initialProducts?: any[];
 }
 
-export default function HomeClient({ initialSections, initialArticles }: HomeClientProps) {
+export default function HomeClient({ initialSections, initialArticles, initialProducts }: HomeClientProps) {
   const { isArabic } = useLanguage();
 
   if (!isArabic) {
-    return <EnglishHome initialSections={initialSections} initialArticles={initialArticles} />;
+    return <EnglishHome initialSections={initialSections} initialArticles={initialArticles} initialProducts={initialProducts} />;
   }
 
-  return <ArabicHome initialSections={initialSections} initialArticles={initialArticles} />;
+  return <ArabicHome initialSections={initialSections} initialArticles={initialArticles} initialProducts={initialProducts} />;
 }
