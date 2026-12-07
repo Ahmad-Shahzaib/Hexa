@@ -63,6 +63,10 @@ export default function Footer() {
           <span className="material-symbols-outlined text-[18px]">request_quote</span>
           <span>{isArabic ? 'طلب عرض سعر' : 'Request a quotation'}</span>
         </Link>
+        <Link href="/distributor-portal" className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-surface-container-high bg-surface-container-lowest text-sm font-semibold text-on-surface hover:text-primary">
+          <span className="material-symbols-outlined text-[18px]">storefront</span>
+          <span>{isArabic ? 'بوابة الموزعين' : 'Distributor portal'}</span>
+        </Link>
       </nav>
 
       {/* ================= SEPARATED TRUST & GUARANTEE SECTION ================= */}
