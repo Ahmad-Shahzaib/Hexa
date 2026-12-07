@@ -9,6 +9,7 @@ import { useLanguage } from '@/context/LanguageContext';
 import { useSiteContact } from '@/hooks/useSiteContact';
 import LazyImage from '@/components/LazyImage';
 import ProductCard from '@/components/ProductCard';
+import AddToQuoteButton from '@/components/AddToQuoteButton';
 
 interface ProductDetailViewProps {
   product: Product;
@@ -380,6 +381,11 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                 <span className="material-symbols-outlined text-[18px]">request_quote</span>
                 <span>{isArabic ? 'طلب تسعيرة هندسية' : 'Request Quote'}</span>
               </Link>
+              {/* Collect several products (with the chosen model) into one quote request */}
+              <AddToQuoteButton
+                className="w-full sm:w-auto"
+                item={{ slug: product.slug, name: product.name, nameAr: product.nameAr, model: activeModel?.modelCode, image: product.image }}
+              />
               <a
                 href={whatsappUrl}
                 target="_blank"

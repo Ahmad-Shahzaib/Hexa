@@ -12,6 +12,7 @@ import { LoadingProvider } from '@/context/LoadingContext';
 import StoreProvider from '@/redux/StoreProvider';
 import { getSiteSettings, getNavigationHeader, getNavigationFooter } from '@/lib/api';
 import CmsLiveSync from '@/components/CmsLiveSync';
+import QuoteBasketPill from '@/components/QuoteBasketPill';
 import { getRequestLang } from '@/lib/serverLang';
 
 const cairo = Cairo({
@@ -122,6 +123,7 @@ export default async function RootLayout({
                       {children}
                     </main>
                     <Footer />
+                    <QuoteBasketPill />
                   </PageContentGate>
                 </ToastProvider>
               </LoadingProvider>

@@ -51,6 +51,20 @@ export default function Footer() {
 
   return (
     <>
+      <nav
+        aria-label={isArabic ? 'خدمات العملاء' : 'Customer services'}
+        className="w-full bg-surface-container border-t border-surface-container-high py-4 flex flex-wrap justify-center gap-3 px-4 print:hidden"
+      >
+        <Link href="/warranty" className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-surface-container-high bg-surface-container-lowest text-sm font-semibold text-on-surface hover:text-primary">
+          <span className="material-symbols-outlined text-[18px]">verified_user</span>
+          <span>{isArabic ? 'تسجيل الضمان والمطالبات' : 'Warranty registration & claims'}</span>
+        </Link>
+        <Link href="/quote" className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-surface-container-high bg-surface-container-lowest text-sm font-semibold text-on-surface hover:text-primary">
+          <span className="material-symbols-outlined text-[18px]">request_quote</span>
+          <span>{isArabic ? 'طلب عرض سعر' : 'Request a quotation'}</span>
+        </Link>
+      </nav>
+
       {/* ================= SEPARATED TRUST & GUARANTEE SECTION ================= */}
       <section
         aria-label={isArabic ? 'ضمان HEX والاعتمادات' : 'HEX Warranty & Certifications'}
