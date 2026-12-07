@@ -67,6 +67,14 @@ export default function Footer() {
           <span className="material-symbols-outlined text-[18px]">storefront</span>
           <span>{isArabic ? 'بوابة الموزعين' : 'Distributor portal'}</span>
         </Link>
+        <Link href="/offers" className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-surface-container-high bg-surface-container-lowest text-sm font-semibold text-on-surface hover:text-primary">
+          <span className="material-symbols-outlined text-[18px]">local_offer</span>
+          <span>{isArabic ? 'العروض' : 'Offers'}</span>
+        </Link>
+        <Link href="/faq" className="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-surface-container-high bg-surface-container-lowest text-sm font-semibold text-on-surface hover:text-primary">
+          <span className="material-symbols-outlined text-[18px]">help</span>
+          <span>{isArabic ? 'الأسئلة الشائعة' : 'FAQ'}</span>
+        </Link>
       </nav>
 
       {/* ================= SEPARATED TRUST & GUARANTEE SECTION ================= */}

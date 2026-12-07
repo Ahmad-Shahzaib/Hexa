@@ -1,6 +1,7 @@
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { asText } from '@/lib/text';
+import { relatedProducts } from '@/lib/homeProducts';
 import { products, getProduct, resolveSlugAlias, slugAliases } from '@/data/products';
 import { getProducts, resolveMediaUrl } from '@/lib/api';
 import { getCachedCmsProduct as getApiProduct } from '@/lib/serverProduct';
@@ -218,15 +219,8 @@ export default async function ProductDetailPage({ params }: Props) {
 
   if (!p) notFound();
 
-  // Find related products: preferably from same subcategory, otherwise from same main category
-  const sameSub = products.filter(
-    (x) => x.subcategory === p.subcategory && x.slug !== p.slug
-  );
-  const sameMain = products.filter(
-    (x) => x.mainCategory === p.mainCategory && x.slug !== p.slug && !sameSub.includes(x)
-  );
-
-  const related = [...sameSub, ...sameMain].slice(0, 3);
+  const catalogue = await getProducts().catch(() => null);
+  const related = relatedProducts(catalogue?.data, p);
 
   return (
     <>

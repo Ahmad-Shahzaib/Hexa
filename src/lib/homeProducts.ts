@@ -16,7 +16,7 @@ const BUILT_IN_FEATURED = [
 const HOME_LIMIT = 8;
 
 /** A product from the CMS API, shaped like the website's own product type (built-in data fills gaps). */
-function fromCms(p: any): Product {
+export function fromCms(p: any): Product {
   const builtIn = builtInProducts.find((x) => x.slug === p.slug);
   const name = asText(p.name_en) || asText(p.name) || builtIn?.name || '';
   const nameAr = asText(p.name_ar) || asText(p.name) || builtIn?.nameAr || name;
@@ -32,6 +32,7 @@ function fromCms(p: any): Product {
     tag: asText(p.tag).trim() || builtIn?.tag || '',
     models: Array.isArray(p.models) && p.models.length > 0 ? p.models : builtIn?.models || [],
     mainCategory: (p.category_slug || builtIn?.mainCategory) as Product['mainCategory'],
+    subcategory: p.subcategory || builtIn?.subcategory || p.category_slug,
     subcategoryNameAr: p.subcategoryNameAr || p.category_name_ar || builtIn?.subcategoryNameAr || '',
     subcategoryNameEn: p.subcategoryNameEn || p.category_name_en || builtIn?.subcategoryNameEn || '',
   } as Product;
@@ -71,4 +72,24 @@ export function homeProducts(cmsProducts: unknown, tab: string): Product[] {
   return tab === 'all'
     ? BUILT_IN_FEATURED.map((slug) => builtInProducts.find((p) => p.slug === slug)).filter((p): p is Product => Boolean(p))
     : builtInProducts.filter((p) => p.mainCategory === tab);
+}
+
+/**
+ * Up to three products to show under a product page: same subcategory first, then the same category,
+ * in CMS order. Taken from the CMS so renamed, new and deleted products show correctly; the built-in
+ * list is used only when the CMS gave nothing.
+ */
+export function relatedProducts(cmsProducts: unknown, current: Product): Product[] {
+  const list: Product[] =
+    Array.isArray(cmsProducts) && cmsProducts.length > 0
+      ? cmsProducts.filter((p: any) => p && p.slug).map(fromCms)
+      : builtInProducts;
+
+  // The CMS's own grouping of this product, when it is in the list
+  const self = list.find((p) => p.slug === current.slug) || current;
+  const others = list.filter((p) => p.slug !== current.slug);
+  const sameSub = others.filter((p) => p.subcategory === self.subcategory);
+  const sameMain = others.filter((p) => p.mainCategory === self.mainCategory && !sameSub.includes(p));
+
+  return [...sameSub, ...sameMain].slice(0, 3);
 }

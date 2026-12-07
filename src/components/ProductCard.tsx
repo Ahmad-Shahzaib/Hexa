@@ -8,6 +8,7 @@ import LazyImage from '@/components/LazyImage';
 import { CardSkeleton } from '@/components/ui/skeleton';
 import { Loader2 } from 'lucide-react';
 import { asText } from '@/lib/text';
+import CompareButton from '@/components/CompareButton';
 
 export default function ProductCard({
   product,
@@ -211,7 +212,8 @@ export default function ProductCard({
       </div>
 
       {/* Action Footer */}
-      <div className="p-4 sm:p-5 pt-0">
+      <div className="p-4 sm:p-5 pt-0 space-y-2">
+        <CompareButton className="w-full" item={{ slug: product.slug, name: asText(product.name), nameAr: asText(product.nameAr) }} />
         <Link
           href={`/products/${product.slug}`}
           onClick={handleStartNavigating}

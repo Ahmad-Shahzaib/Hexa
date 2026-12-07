@@ -10,6 +10,7 @@ import { useSiteContact } from '@/hooks/useSiteContact';
 import LazyImage from '@/components/LazyImage';
 import ProductCard from '@/components/ProductCard';
 import AddToQuoteButton from '@/components/AddToQuoteButton';
+import CompareButton from '@/components/CompareButton';
 
 interface ProductDetailViewProps {
   product: Product;
@@ -386,6 +387,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                 className="w-full sm:w-auto"
                 item={{ slug: product.slug, name: product.name, nameAr: product.nameAr, model: activeModel?.modelCode, image: product.image }}
               />
+              <CompareButton className="w-full sm:w-auto min-h-[44px]" item={{ slug: product.slug, name: product.name, nameAr: product.nameAr }} />
               <a
                 href={whatsappUrl}
                 target="_blank"
