@@ -34,32 +34,17 @@ export default function HeroBackgroundVideo({
   const [shouldLoadVideo, setShouldLoadVideo] = useState<boolean>(false);
   // Data-saver / 2G-3G connections keep the poster image only; everyone else gets the video.
   const [allowVideo, setAllowVideo] = useState<boolean>(false);
-  const [isSlow, setIsSlow] = useState<boolean>(false);
   // The video could not load or the browser refused to play it (e.g. phone in power-saving mode)
   const [videoFailed, setVideoFailed] = useState<boolean>(false);
 
   useEffect(() => {
-    const small = window.matchMedia('(max-width: 767px)').matches;
+    // Only "data saver" or a true 2G line skips the video. Chrome reports "3g" for many ordinary but
+    // slow or distant connections, and those visitors were left with a still picture instead.
     const conn = (navigator as any).connection;
-    const slow = Boolean(conn && (conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || '')));
-    setAllowVideo(!slow);
-    setIsSlow(slow);
-
-    // The poster paints first. The video starts downloading only after the page has finished
-    // loading (a little later on phones), so it never competes with the first view.
-    let timer: ReturnType<typeof setTimeout> | undefined;
-    const start = () => {
-      timer = setTimeout(() => setShouldLoadVideo(true), small ? 1500 : 300);
-    };
-    if (document.readyState === 'complete') {
-      start();
-    } else {
-      window.addEventListener('load', start, { once: true });
-    }
-    return () => {
-      if (timer) clearTimeout(timer);
-      window.removeEventListener('load', start);
-    };
+    const skip = Boolean(conn && (conn.saveData || /2g$/.test(conn.effectiveType || '')));
+    setAllowVideo(!skip);
+    // Start the download right away; waiting for every image on the page to finish delayed the video.
+    setShouldLoadVideo(true);
   }, []);
 
   // Synchronize mode when CMS configuration changes
@@ -113,11 +98,10 @@ export default function HeroBackgroundVideo({
 
   const isVideoMode = mode === 'video' && Boolean(resolvedVideo);
   const showVideoElement = isVideoMode && allowVideo;
-  // A built-in stock picture has nothing to do with the uploaded video, and showing it first looks
-  // like a leftover of the old one. It is only used when no video will play. A picture uploaded in
-  // the CMS is the video's own cover, so it still shows while the video loads.
+  // A built-in stock picture has nothing to do with the uploaded video, so it is never shown in
+  // video mode. A picture uploaded in the CMS is the video's own cover and shows while it loads.
   const isStockPoster = !cleanPoster || cleanPoster.startsWith('/assets/');
-  const showPoster = !isVideoMode || !isStockPoster || isSlow || isReducedMotion || videoFailed;
+  const showPoster = !isVideoMode || !isStockPoster;
 
   // A new video from the CMS starts fresh
   useEffect(() => {
@@ -128,7 +112,10 @@ export default function HeroBackgroundVideo({
   useEffect(() => {
     if (!shouldLoadVideo || !showVideoElement || isReducedMotion || !autoplay) return;
     videoRef.current?.play().catch((e: any) => {
-      if (e?.name === 'NotAllowedError' || e?.name === 'NotSupportedError') setVideoFailed(true);
+      if (e?.name === 'NotAllowedError') {
+        setVideoFailed(true);
+        setVideoShown(true);
+      }
     });
   }, [shouldLoadVideo, showVideoElement, resolvedVideo, isReducedMotion, autoplay]);
 
@@ -156,8 +143,12 @@ export default function HeroBackgroundVideo({
           muted={muted}
           loop={loop}
           playsInline
-          preload="none"
+          preload={shouldLoadVideo ? 'auto' : 'none'}
           onError={() => setVideoFailed(true)}
+          // Not allowed to move (reduced motion, power saving): still show the video's own first frame
+          onLoadedData={() => {
+            if (isReducedMotion || videoFailed) setVideoShown(true);
+          }}
           onPlaying={() => {
             setIsPlaying(true);
             setVideoShown(true);

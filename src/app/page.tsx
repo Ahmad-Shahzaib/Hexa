@@ -29,8 +29,27 @@ export default async function Home() {
     getProducts().catch(() => null),
   ]);
   const initialArticles = Array.isArray(articlesRes?.data) ? articlesRes.data : [];
-  // Live products for the home product list (plain objects across the server/client boundary)
-  const initialProducts = Array.isArray(productsRes?.data) ? JSON.parse(JSON.stringify(productsRes.data)) : [];
+  // Live products for the home product list. Only what the cards draw is sent to the browser:
+  // the full records (descriptions, specs, documents) made the home page much heavier.
+  const initialProducts = Array.isArray(productsRes?.data)
+    ? productsRes.data.map((p: any) => ({
+        slug: p.slug,
+        name: p.name,
+        name_ar: p.name_ar,
+        name_en: p.name_en,
+        intro_ar: String(p.intro_ar || '').slice(0, 200),
+        intro_en: String(p.intro_en || '').slice(0, 200),
+        intro: typeof p.intro === 'string' ? p.intro.slice(0, 200) : '',
+        image: p.image,
+        tag: p.tag,
+        category_slug: p.category_slug,
+        category_name_ar: p.category_name_ar,
+        category_name_en: p.category_name_en,
+        subcategoryNameAr: p.subcategoryNameAr,
+        subcategoryNameEn: p.subcategoryNameEn,
+        models: Array.isArray(p.models) ? p.models.map((m: any) => ({ id: m.id, modelCode: m.modelCode })) : [],
+      }))
+    : [];
 
   return (
     <>

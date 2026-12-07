@@ -404,6 +404,13 @@ html, body {
   src: url('/fonts/material-symbols-outlined.woff2') format('woff2');
 }
 
+/* An icon is written as its name ("smart_display"). Until the icon font arrives, keep it inside the
+   icon's own square instead of spelling the word across the page. :where() lets any size class win. */
+:where(.material-symbols-outlined) {
+  width: 1em;
+  overflow: hidden;
+}
+
 .material-symbols-outlined {
   font-family: 'Material Symbols Outlined' !important;
   font-weight: normal;
