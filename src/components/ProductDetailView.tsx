@@ -136,26 +136,26 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
     return [];
   }, [product.specs]);
 
+  // The table lists the selected model's own rows first, then the product's general rows (each in the
+  // CMS order). Showing only the model rows hid the general list, so editing or sorting it did nothing.
   const activeSpecs = useMemo(() => {
-    if (activeModel?.specs && activeModel.specs.length > 0) {
-      if (Array.isArray(activeModel.specs)) {
-        return activeModel.specs.map((sp: any) => ({
+    const raw: any = activeModel?.specs;
+    const modelSpecs = Array.isArray(raw)
+      ? raw.map((sp: any) => ({
           label: sp.label || sp.key || '',
           labelAr: sp.labelAr || sp.label || sp.key || '',
           value: sp.value || '',
           valueAr: sp.valueAr || sp.value || '',
-        }));
-      }
-      if (typeof activeModel.specs === 'object') {
-        return Object.entries(activeModel.specs).map(([k, v]) => ({
-          label: k,
-          labelAr: k,
-          value: String(v),
-          valueAr: String(v),
-        }));
-      }
-    }
-    return normalizedProductSpecs;
+        }))
+      : raw && typeof raw === 'object'
+        ? Object.entries(raw).map(([k, v]) => ({ label: k, labelAr: k, value: String(v), valueAr: String(v) }))
+        : [];
+
+    if (modelSpecs.length === 0) return normalizedProductSpecs;
+
+    // A general row the model already defines (same name) is not repeated: the model's value wins.
+    const own = new Set(modelSpecs.map((sp) => sp.label.trim().toLowerCase()));
+    return [...modelSpecs, ...normalizedProductSpecs.filter((sp) => !own.has(sp.label.trim().toLowerCase()))];
   }, [activeModel, normalizedProductSpecs]);
 
   // Videos list: only if videoUrl or videos exist

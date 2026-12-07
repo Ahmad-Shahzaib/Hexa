@@ -34,12 +34,16 @@ export default function HeroBackgroundVideo({
   const [shouldLoadVideo, setShouldLoadVideo] = useState<boolean>(false);
   // Data-saver / 2G-3G connections keep the poster image only; everyone else gets the video.
   const [allowVideo, setAllowVideo] = useState<boolean>(false);
+  const [isSlow, setIsSlow] = useState<boolean>(false);
+  // The video could not load or the browser refused to play it (e.g. phone in power-saving mode)
+  const [videoFailed, setVideoFailed] = useState<boolean>(false);
 
   useEffect(() => {
     const small = window.matchMedia('(max-width: 767px)').matches;
     const conn = (navigator as any).connection;
     const slow = Boolean(conn && (conn.saveData || /(^|-)(2g|3g)$/.test(conn.effectiveType || '')));
     setAllowVideo(!slow);
+    setIsSlow(slow);
 
     // The poster paints first. The video starts downloading only after the page has finished
     // loading (a little later on phones), so it never competes with the first view.
@@ -109,12 +113,29 @@ export default function HeroBackgroundVideo({
 
   const isVideoMode = mode === 'video' && Boolean(resolvedVideo);
   const showVideoElement = isVideoMode && allowVideo;
+  // A built-in stock picture has nothing to do with the uploaded video, and showing it first looks
+  // like a leftover of the old one. It is only used when no video will play. A picture uploaded in
+  // the CMS is the video's own cover, so it still shows while the video loads.
+  const isStockPoster = !cleanPoster || cleanPoster.startsWith('/assets/');
+  const showPoster = !isVideoMode || !isStockPoster || isSlow || isReducedMotion || videoFailed;
+
+  // A new video from the CMS starts fresh
+  useEffect(() => {
+    setVideoShown(false);
+    setVideoFailed(false);
+  }, [resolvedVideo]);
+
+  useEffect(() => {
+    if (!shouldLoadVideo || !showVideoElement || isReducedMotion || !autoplay) return;
+    videoRef.current?.play().catch((e: any) => {
+      if (e?.name === 'NotAllowedError' || e?.name === 'NotSupportedError') setVideoFailed(true);
+    });
+  }, [shouldLoadVideo, showVideoElement, resolvedVideo, isReducedMotion, autoplay]);
 
   return (
     <div className="absolute inset-0 z-0 overflow-hidden select-none pointer-events-none bg-surface-container-lowest">
-      {/* 1. Poster image: always painted first (high priority) so the hero shows instantly;
-          the video fades in on top of it when it is allowed and loaded. */}
-      {resolvedPoster && (
+      {/* 1. Cover picture (see showPoster); the video fades in on top once it is playing. */}
+      {showPoster && resolvedPoster && (
         <Image
           src={resolvedPoster}
           alt="HEX Industrial Facility"
@@ -136,6 +157,7 @@ export default function HeroBackgroundVideo({
           loop={loop}
           playsInline
           preload="none"
+          onError={() => setVideoFailed(true)}
           onPlaying={() => {
             setIsPlaying(true);
             setVideoShown(true);

@@ -139,7 +139,8 @@ export default function HomeVideoSection({
             <video
               ref={videoRef}
               src={isInView ? activeVideo : undefined}
-              poster={activePoster}
+              // A built-in stock picture is not shown before the video: it looks like an old video's leftover
+              poster={activePoster.startsWith('/assets/') ? undefined : activePoster}
               autoPlay
               muted
               loop
