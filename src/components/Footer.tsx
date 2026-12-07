@@ -9,12 +9,16 @@ import { useAppDispatch, useAppSelector } from '@/redux/hooks';
 import { fetchNavigationFooter } from '@/redux/pages/navigation';
 import { useSiteContact } from '@/hooks/useSiteContact';
 import { useAfterPageLoad } from '@/hooks/useAfterPageLoad';
+import { getApiBaseUrl } from '@/lib/api';
 
 export default function Footer() {
   const { isArabic, setLanguage } = useLanguage();
   const dispatch = useAppDispatch();
   const [email, setEmail] = useState('');
   const [subscribed, setSubscribed] = useState(false);
+  const [subscribing, setSubscribing] = useState(false);
+  const [subscribeError, setSubscribeError] = useState(false);
+  const [trap, setTrap] = useState(''); // hidden field only bots fill in
   const footerData = useAppSelector((state) => state.navigation.footer);
   const contact = useSiteContact();
 
@@ -23,11 +27,25 @@ export default function Footer() {
     dispatch(fetchNavigationFooter());
   });
 
-  const handleSubscribe = (e: React.FormEvent) => {
+  // "Subscribed" is only shown after the CMS has really saved the address
+  const handleSubscribe = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (email) {
+    if (!email || subscribing) return;
+    setSubscribing(true);
+    setSubscribeError(false);
+    try {
+      const res = await fetch(`${getApiBaseUrl()}/newsletter/subscribe`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+        body: JSON.stringify({ email, locale: isArabic ? 'ar' : 'en', website: trap }),
+      });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setSubscribed(true);
       setEmail('');
+    } catch {
+      setSubscribeError(true);
+    } finally {
+      setSubscribing(false);
     }
   };
 
@@ -279,11 +297,27 @@ export default function Footer() {
                     placeholder={isArabic ? 'بريدك الإلكتروني المهني' : 'Work email address'}
                     className="w-full px-3 py-2.5 rounded bg-surface-container-lowest text-on-surface font-body-sm text-body-sm placeholder:text-tertiary focus:outline-none focus:ring-1 focus:ring-primary"
                   />
+                  <input
+                    type="text"
+                    name="website"
+                    value={trap}
+                    onChange={(e) => setTrap(e.target.value)}
+                    tabIndex={-1}
+                    autoComplete="off"
+                    aria-hidden="true"
+                    className="hidden"
+                  />
+                  {subscribeError && (
+                    <p role="alert" className="text-xs font-semibold text-primary">
+                      {isArabic ? 'تعذر الاشتراك، يرجى المحاولة مرة أخرى.' : 'Could not subscribe, please try again.'}
+                    </p>
+                  )}
                   <button
                     type="submit"
-                    className="w-full px-4 py-2.5 rounded bg-primary-container text-white hover:bg-inverse-primary hover:text-white font-body-md text-body-md font-bold transition-all shadow-[0_2px_10px_rgba(229,25,36,0.3)] hover:shadow-[0_4px_16px_rgba(229,25,36,0.45)] active:scale-[0.98] cursor-pointer"
+                    disabled={subscribing}
+                    className="disabled:opacity-60 w-full px-4 py-2.5 rounded bg-primary-container text-white hover:bg-inverse-primary hover:text-white font-body-md text-body-md font-bold transition-all shadow-[0_2px_10px_rgba(229,25,36,0.3)] hover:shadow-[0_4px_16px_rgba(229,25,36,0.45)] active:scale-[0.98] cursor-pointer"
                   >
-                    {isArabic ? 'اشترك الآن' : 'Subscribe Now'}
+                    {subscribing ? (isArabic ? 'جارٍ الإرسال…' : 'Sending…') : (isArabic ? 'اشترك الآن' : 'Subscribe Now')}
                   </button>
                 </form>
               )}
