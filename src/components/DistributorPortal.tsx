@@ -478,6 +478,11 @@ export default function DistributorPortal() {
                   {t('عرض الفاتورة', 'View invoice')} {o.invoice.number}
                 </button>
               )}
+              {!o.invoice && me.permissions.invoices && (
+                <div className="mt-2 text-xs text-tertiary">
+                  {t('الفاتورة: تصدر بعد اعتماد الطلب من فريقنا.', 'Invoice: issued after our team approves the order.')}
+                </div>
+              )}
             </li>
           ))}
         </ul>
