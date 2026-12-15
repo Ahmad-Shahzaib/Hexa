@@ -3,6 +3,15 @@ const rawApi = (process.env.NEXT_PUBLIC_API_URL || 'http://127.0.0.1:8000/api/v1
   .replace(/^https:\/\/(127\.0\.0\.1|localhost)/i, 'http://$1');
 const backendOrigin = rawApi.replace(/\/api(\/v\d+)?\/?$/, '');
 
+const apiImagePatterns = (() => {
+  try {
+    const u = new URL(backendOrigin);
+    return [{ protocol: u.protocol.replace(':', ''), hostname: u.hostname, ...(u.port ? { port: u.port } : {}) }];
+  } catch {
+    return [];
+  }
+})();
+
 const nextConfig = {
   reactStrictMode: true,
   poweredByHeader: false,
@@ -16,9 +25,15 @@ const nextConfig = {
         protocol: 'https',
         hostname: 'assets.zyrosite.com',
       },
+      // The API this build talks to (whichever server it is), so its uploaded images are always allowed
+      ...apiImagePatterns,
       {
         protocol: 'https',
         hostname: 'api.hex.sa',
+      },
+      {
+        protocol: 'https',
+        hostname: 'api.xpvalue.com',
       },
       { protocol: 'https', hostname: 'img.youtube.com' },
       { protocol: 'https', hostname: 'i.ytimg.com' },
@@ -56,7 +71,7 @@ const nextConfig = {
           },
           {
             key: 'Content-Security-Policy',
-            value: "frame-ancestors 'self' http://localhost:8000 http://127.0.0.1:8000 http://localhost:3000 http://127.0.0.1:3000 https://api.hex.sa https://hex.sa https://www.hex.sa",
+            value: "frame-ancestors 'self' http://localhost:8000 http://127.0.0.1:8000 http://localhost:3000 http://127.0.0.1:3000 https://api.hex.sa https://hex.sa https://www.hex.sa https://api.xpvalue.com https://xpvalue.com https://www.xpvalue.com",
           },
           {
             key: 'X-Content-Type-Options',
