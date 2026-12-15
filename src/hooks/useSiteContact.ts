@@ -49,13 +49,13 @@ export function useSiteContact(): SiteContactData {
       settings.site_contact_hotline ||
       navData?.action_buttons?.phone_pill?.number ||
       footerData?.contact_info?.phone ||
-      '+966 13 800 0000';
+      '';
 
     const rawEmail =
       settings.email ||
       settings.site_contact_email ||
       footerData?.contact_info?.email ||
-      'info@hex.sa';
+      '';
 
     const rawWhatsapp =
       settings.whatsapp ||
@@ -66,7 +66,7 @@ export function useSiteContact(): SiteContactData {
     const rawSalesEmail =
       settings.sales_email ||
       settings.site_contact_sales_email ||
-      'info@hex.sa';
+      '';
 
     const rawAddressAr =
       settings.address_ar ||

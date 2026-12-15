@@ -48,89 +48,6 @@ export default function ProjectsContent({
   });
 
   // Fallback Project Sectors
-  const defaultProjectSectors = [
-    {
-      id: 'residential',
-      titleAr: 'المشاريع السكنية الفاخرة والقصور',
-      titleEn: 'Luxury Residential Compounds & Villas',
-      tag: 'RESIDENTIAL',
-      metric: 'WHISPER QUIET < 22 dB',
-      descAr:
-        'تطبيق أنظمة التهوية المخفية فائقة الهدوء (HEX Inline Duct) ومضخات ضغط المياه الذكية بتقنية VFD، وصفايات الستانلس ستيل 304 المقاومة للتآكل في الفلل والقصور والمجمعات السكنية الراقية.',
-      descEn:
-        'Concealed whisper-quiet inline duct ventilation (< 22 dB), smart VFD booster pumps, and 304 stainless steel linear drains engineered for luxury villas, towers, and private compounds.',
-      image: '/assets/ventilation.webp',
-      icon: 'villa',
-      statsAr: 'أكثر من 750 فيلا ومجمع سكني',
-      statsEn: '750+ Luxury Villas & Compounds',
-      systems: [
-        { ar: 'مراوح مجاري HEX INLINE PRO', en: 'HEX Inline Pro Ducted Fans' },
-        { ar: 'مضخات VFD ذات التردد المتغير', en: 'Smart Inverter Water Pumps' },
-        { ar: 'صفايات ستانلس 304 غير قابلة للصدأ', en: 'SUS 304 Architectural Drains' },
-      ],
-    },
-    {
-      id: 'commercial',
-      titleAr: 'المجمعات التجارية وسلاسل المطاعم',
-      titleEn: 'Commercial Plazas & Restaurant Chains',
-      tag: 'COMMERCIAL',
-      metric: 'UP TO 1,200 CFM',
-      descAr:
-        'شفاطات المطابخ الاحترافية HEX HOOD بحساسات الحركة والتحكم الذكي، ومراوح تفريغ الهواء عالية الكفاءة للمطابخ المركزية، الفنادق، ومطاعم المجمعات التجارية الكبرى.',
-      descEn:
-        'High-suction HEX HOOD extraction canopies with gesture sensors and dynamic air evacuation fans tailored for commercial kitchens, food plazas, and hospitality dining.',
-      image: '/assets/hood-premium.webp',
-      icon: 'storefront',
-      statsAr: 'أكثر من 420 مطبخاً وتطبيقاً تجارياً',
-      statsEn: '420+ Commercial Kitchens',
-      systems: [
-        { ar: 'شفاطات HEX HOOD KH9035L الذكية', en: 'HEX Hood KH9035L Smart Canopies' },
-        { ar: 'أنظمة طرد الأبخرة والدهون المركزة', en: 'Grease & Vapor Extraction' },
-        { ar: 'عوازل صوتية لبيئات العمل الهادئة', en: 'Acoustic Sound Attenuators' },
-      ],
-    },
-    {
-      id: 'industrial',
-      titleAr: 'المنشآت الصناعية والمستودعات الكبرى',
-      titleEn: 'Industrial Plants & Logistics Warehouses',
-      tag: 'HEAVY INDUSTRIAL',
-      metric: 'UP TO 1,850 CFM',
-      descAr:
-        'مراوح الأسطح الطاردة المركزية ومراوح التفريغ الرأسي HEX RAPTOR & TORNADO المصممة للأحمال التشغيلية الشاقة، المصانع الكيميائية ومستودعات مدن هيئة (مدن) الصناعية.',
-      descEn:
-        'Heavy-duty centrifugal roof cowls and high-capacity vertical discharge ventilators (HEX RAPTOR & TORNADO) engineered for continuous duty in factory environments and MODON industrial cities.',
-      image: '/assets/fan-raptor.webp',
-      icon: 'factory',
-      statsAr: 'أكثر من 180 مصنعاً ومستودعاً لوجستياً',
-      statsEn: '180+ Industrial Facilities',
-      systems: [
-        { ar: 'مراوح أسطح طاردة مركزية HEX RAPTOR', en: 'HEX Raptor Centrifugal Cowls' },
-        { ar: 'مراوح التفريغ الرأسي TORNADO', en: 'Tornado Vertical Discharge Fans' },
-        { ar: 'محركات معزولة ومقاومة للأحمال الحرارية', en: 'Thermal & Dust Proof Motors' },
-      ],
-    },
-    {
-      id: 'hospitality',
-      titleAr: 'مشاريع البنية التحتية والفنادق العالمية',
-      titleEn: 'Mega Infrastructure & Hospitality Towers',
-      tag: 'HOSPITALITY',
-      metric: 'SBC 501 / SASO',
-      descAr:
-        'محطات تنقية مياه مركزية متعددة المراحل وأنظمة إدارة مياه الصرف بأعلى موثوقية هيدروليكية معتمدة لكبرى الفنادق والأبراج السكنية ومشاريع رؤية 2030.',
-      descEn:
-        'Central multi-stage water filtration plants, pressure balance boosters, and high-flow drainage engineering approved for flagship hotels and Saudi Vision 2030 giga-projects.',
-      image: '/assets/filter.webp',
-      icon: 'apartment',
-      statsAr: 'أكثر من 150 مشروع بنية تحتية وفندقي',
-      statsEn: '150+ Hospitality & Infrastructure',
-      systems: [
-        { ar: 'فلاتر تنقية مركزية نانوية متطورة', en: 'Multi-Stage Nano Filtration' },
-        { ar: 'أنظمة رفع هيدروليكي متعددة الأطوار', en: 'High-Pressure Pumping Arrays' },
-        { ar: 'اعتمادات معهد ومختبرات SASO', en: 'SASO Certified Test Standards' },
-      ],
-    },
-  ];
-
   const rawProjects = reduxProjectsList && reduxProjectsList.length > 0 ? reduxProjectsList : initialProjects;
 
   // Priority: the "Project Sectors" editor in the CMS -> project records -> built-in defaults
@@ -180,49 +97,6 @@ export default function ProjectsContent({
       : [];
 
   // Fallback Landmark Projects
-  const defaultLandmarkProjects = [
-    {
-      nameAr: 'مجمعات نيوم السكنية المستقبلية',
-      nameEn: 'NEOM Future Living Residential Complexes',
-      locationAr: 'نيوم، المملكة العربية السعودية',
-      locationEn: 'NEOM, Kingdom of Saudi Arabia',
-      badge: 'GIGA PROJECT',
-      icon: 'domain',
-      systemsAr: 'أنظمة تهوية مجاري مخفية صامتة ومضخات رفع ذكية',
-      systemsEn: 'Ultra-silent inline ventilation & smart inverter water pumps',
-    },
-    {
-      nameAr: 'محطات ومرافق قطار الرياض',
-      nameEn: 'Riyadh Metro Stations & Service Hubs',
-      locationAr: 'الرياض، المملكة العربية السعودية',
-      locationEn: 'Riyadh, Kingdom of Saudi Arabia',
-      badge: 'INFRASTRUCTURE',
-      icon: 'subway',
-      systemsAr: 'مراوح طرد مركزي صناعية ثقيلة لمجاري ومرافق التفريغ',
-      systemsEn: 'Heavy-duty centrifugal roof & exhaust air evacuators',
-    },
-    {
-      nameAr: 'منتجعات وجهة البحر الأحمر الفاخرة',
-      nameEn: 'Red Sea Global Luxury Resorts & Villas',
-      locationAr: 'وجهة البحر الأحمر، المملكة العربية السعودية',
-      locationEn: 'Red Sea Destination, KSA',
-      badge: 'LUXURY HOSPITALITY',
-      icon: 'hotel',
-      systemsAr: 'محطات معالجة مياه متعددة المراحل وصفايات مقاومة للأملاح 304',
-      systemsEn: 'Central water purification arrays & marine-grade 304 drains',
-    },
-    {
-      nameAr: 'مجتمعات روشن وتطويرات الدرعية',
-      nameEn: 'ROSHN Communities & Diriyah Development',
-      locationAr: 'الرياض، المملكة العربية السعودية',
-      locationEn: 'Riyadh, Kingdom of Saudi Arabia',
-      badge: 'MASTER DEVELOPMENT',
-      icon: 'location_city',
-      systemsAr: 'حلول تهوية متوافقة مع كود البناء السعودي SBC 501',
-      systemsEn: 'SBC 501 compliant ducted ventilation and kitchen extraction',
-    },
-  ];
-
   const landmarkProjects =
     landmarksSec?.meta?.landmarks && Array.isArray(landmarksSec.meta.landmarks) && landmarksSec.meta.landmarks.length > 0
       ? landmarksSec.meta.landmarks.map((l: any) => ({
@@ -238,33 +112,6 @@ export default function ProjectsContent({
       : [];
 
   // Fallback Trust Metrics
-  const defaultTrustMetrics = [
-    {
-      value: '+1,500',
-      labelAr: 'مشروع هندسي معتمد',
-      labelEn: 'Accredited Projects in KSA',
-      icon: 'verified',
-    },
-    {
-      value: 'SBC 501',
-      labelAr: 'مطابق لكود البناء السعودي',
-      labelEn: 'Saudi Building Code Compliant',
-      icon: 'fact_check',
-    },
-    {
-      value: '5 YEARS',
-      labelAr: 'استبدال فوري دون انتظار',
-      labelEn: 'Direct Showroom Replacement',
-      icon: 'workspace_premium',
-    },
-    {
-      value: '24 HOURS',
-      labelAr: 'دراسة هندسية وجداول BOQ',
-      labelEn: 'Fast Turnaround BOQ Review',
-      icon: 'bolt',
-    },
-  ];
-
   const rawMetrics =
     heroSec?.meta?.metrics && Array.isArray(heroSec.meta.metrics) && heroSec.meta.metrics.length > 0
       ? heroSec.meta.metrics

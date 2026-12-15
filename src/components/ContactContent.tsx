@@ -84,7 +84,7 @@ export default function ContactContent({ initialSections }: { initialSections?: 
         const phoneVal =
           contact.isLoaded && contact.phone
             ? contact.phone
-            : (c.value_ar || c.value_en || c.value || contact.phone || '+966 13 800 0000');
+            : (c.value_ar || c.value_en || c.value || contact.phone || '');
         const phoneRaw = String(phoneVal).replace(/\s+/g, '');
         return {
           ...c,
@@ -98,7 +98,7 @@ export default function ContactContent({ initialSections }: { initialSections?: 
         const emailVal =
           contact.isLoaded && contact.email
             ? contact.email
-            : (c.value_ar || c.value_en || c.value || contact.email || 'info@hex.sa');
+            : (c.value_ar || c.value_en || c.value || contact.email || '');
         return {
           ...c,
           value: emailVal,

@@ -26,7 +26,7 @@ const initialLiveHomeNav: NavigationHeaderData = {
     { key: 'nav_contact', title_ar: 'اتصل بنا', title_en: 'Contact Us', url: '/contact' },
   ],
   action_buttons: {
-    phone_pill: { number: '+966 13 800 0000', label: 'Call Support', icon: 'call' },
+    phone_pill: { number: '', label: 'Call Support', icon: 'call' },
     quote_pill: { title_ar: 'طلب تسعيرة', title_en: 'Request a Quote', url: '/contact' },
     theme_toggle: { enabled: true, default: 'auto' },
     language_switch: { locales: ['ar', 'en'], default: 'ar' },

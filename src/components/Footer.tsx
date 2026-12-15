@@ -193,17 +193,17 @@ export default function Footer() {
                 </div>
                 <div className="flex items-center gap-2 font-body-sm text-body-sm text-tertiary">
                   <span className="material-symbols-outlined text-[18px] text-primary">mail</span>
-                  <a href={`mailto:${contact.email || footerData?.contact_info?.email || 'info@hex.sa'}`} className="hover:text-primary transition-colors">
-                    <span dir="ltr">{contact.email || footerData?.contact_info?.email || 'info@hex.sa'}</span>
+                  <a href={`mailto:${contact.email || footerData?.contact_info?.email || ''}`} className="hover:text-primary transition-colors">
+                    <span dir="ltr">{contact.email || footerData?.contact_info?.email || ''}</span>
                   </a>
                 </div>
                 <a
-                  href={`tel:${(contact.phoneRaw || footerData?.contact_info?.phone || '+966 13 800 0000').replace(/\s+/g, '')}`}
+                  href={`tel:${(contact.phoneRaw || footerData?.contact_info?.phone || '').replace(/\s+/g, '')}`}
                   className="inline-flex items-center gap-2 font-body-sm text-body-sm text-tertiary hover:text-primary transition-colors group pt-0.5"
                 >
                   <span className="material-symbols-outlined text-[18px] text-primary group-hover:scale-110 transition-transform">call</span>
                   <span dir="ltr" className="font-semibold text-on-surface hover:text-primary">
-                    {contact.phone || footerData?.contact_info?.phone || '+966 13 800 0000'}
+                    {contact.phone || footerData?.contact_info?.phone || ''}
                   </span>
                 </a>
               </div>
@@ -383,7 +383,7 @@ export default function Footer() {
         }`}
       >
         <a
-          href={`https://wa.me/${contact.whatsappDigits || (footerData?.contact_info?.phone || '966138000000').replace(/\D/g, '')}`}
+          href={`https://wa.me/${contact.whatsappDigits || (footerData?.contact_info?.phone || '').replace(/\D/g, '')}`}
           target="_blank"
           rel="noopener noreferrer"
           aria-label="WhatsApp"

@@ -490,7 +490,7 @@ export default function DistributorContent({ initialSections }: { initialSection
 
                 <div className="space-y-3 pt-2">
                   <a
-                    href={`tel:${contact.phoneRaw || contactSec?.meta?.hotline?.replace(/\s+/g, '') || '+966138000000'}`}
+                    href={`tel:${contact.phoneRaw || contactSec?.meta?.hotline?.replace(/\s+/g, '') || ''}`}
                     className="flex items-center gap-3 p-3 rounded-xl bg-surface-container hover:bg-surface-container-high transition-colors group"
                   >
                     <span className="w-10 h-10 rounded-lg bg-primary/10 text-primary flex items-center justify-center shrink-0 group-hover:bg-primary group-hover:text-white transition-colors">
@@ -503,7 +503,7 @@ export default function DistributorContent({ initialSections }: { initialSection
                           : contactSec?.meta?.hotline_label_en || 'Commercial Hotline'}
                       </span>
                       <span dir="ltr" className="font-bold text-sm text-on-surface">
-                        {contact.phone || contactSec?.meta?.hotline || '+966 13 800 0000'}
+                        {contact.phone || contactSec?.meta?.hotline || ''}
                       </span>
                     </div>
                   </a>

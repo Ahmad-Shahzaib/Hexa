@@ -41,42 +41,6 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
     fetchSections: fetchAboutSections,
   });
 
-  // Default Stats fallback
-  const defaultStats = [
-    {
-      value: '+20',
-      labelAr: 'عاماً من الريادة الصناعية',
-      labelEn: 'Years of Industrial Legacy',
-      subAr: 'تأسست في المنطقة الشرقية بالمملكة',
-      subEn: 'Founded in Eastern Province, KSA',
-      icon: 'history_edu',
-    },
-    {
-      value: '+500',
-      labelAr: 'مشروع معتمد بالمملكة',
-      labelEn: 'Landmark Projects in KSA',
-      subAr: 'مشاريع سكنية، تجارية، وصحية',
-      subEn: 'Healthcare, Commercial & Towers',
-      icon: 'apartment',
-    },
-    {
-      value: '100%',
-      labelAr: 'مطابقة لكود البناء السعودي',
-      labelEn: 'SBC 501 & SASO Compliance',
-      subAr: 'معتمد ومختبر لدى الهيئة السعودية',
-      subEn: 'SASO Certified & Tested',
-      icon: 'verified',
-    },
-    {
-      value: '3',
-      labelAr: 'مراكز توزيع ومستودعات كبرى',
-      labelEn: 'Regional Distribution Hubs',
-      subAr: 'الرياض، جدة، والدمام',
-      subEn: 'Riyadh, Jeddah & Dammam',
-      icon: 'local_shipping',
-    },
-  ];
-
   const stats =
     heroSec?.meta?.stats && Array.isArray(heroSec.meta.stats) && heroSec.meta.stats.length > 0
       ? heroSec.meta.stats.map((s: any) => ({
@@ -88,58 +52,6 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
           icon: s.icon || 'verified',
         }))
       : [];
-
-  // Default Pillars fallback
-  const defaultPillars = [
-    {
-      image: '/assets/about-factory.webp',
-      badgeAr: 'التصنيع الآلي الدقيق',
-      badgeEn: 'Automated Robotics & CNC',
-      titleAr: 'خطوط إنتاج مؤتمتة وتقنيات توازن حركي فائقة',
-      titleEn: 'Automated Production & Dynamic Balancing',
-      descAr:
-        'نعتمد أحدث تقنيات القص بالليزر، واللحام الآلي، والموازنة الديناميكية الدقيقة للزعانف والمحركات لضمان انعدام الاهتزاز وعمر افتراضي يتجاوز 100,000 ساعة تشغيل متواصلة.',
-      descEn:
-        'State-of-the-art robotic cutting, CNC SUS 304 stamping, and computerized impeller balancing eliminate mechanical vibration and ensure over 100,000 continuous operating hours.',
-      tag: 'CNC PRECISION',
-    },
-    {
-      image: '/assets/about-lab.webp',
-      badgeAr: 'مختبر الأيروديناميكا والصوت',
-      badgeEn: 'CFD & Acoustic Lab',
-      titleAr: 'محاكاة تدفق الهواء ومستويات هدوء قياسية',
-      titleEn: 'Aerodynamic Simulation & Whisper Quiet Operation',
-      descAr:
-        'مختبر مجهز بأنفاق هوائية ومجسات ليزرية لاختبار الضغط الاستاتيكي وحساب تدفق الهواء بدقة متناهية، مع عزل صوتي متقدم يضمن مستويات ضجيج أقل من 22 ديسيبل.',
-      descEn:
-        'Specialized wind-tunnel testing and laser sensors calibrate static pressure and acoustic performance, maintaining whisper-quiet operation under 22dB.',
-      tag: 'NOISE < 22dB',
-    },
-    {
-      image: '/assets/about-quality.webp',
-      badgeAr: 'الجودة والاعتماد القياسي',
-      badgeEn: 'SASO & ISO 9001 Standards',
-      titleAr: 'اختبارات حرارية وهيدروليكية صارمة',
-      titleEn: 'Rigorous Thermal & Hydrostatic Testing',
-      descAr:
-        'تخضع كافة الوحدات لاختبارات تحمل درجات الحرارة القاسية حتى 55° مئوية، واختبارات ضغط هيدروليكي تصل إلى 10 بار للمضخات وأنظمة معالجة وتدفق المياه.',
-      descEn:
-        'Every unit undergoes 55°C extreme heat endurance tests and 10-bar hydrostatic pressure verification, meeting stringent SASO and Gulf market standards.',
-      tag: '10-BAR CERTIFIED',
-    },
-    {
-      image: '/assets/about-warehouse.webp',
-      badgeAr: 'سلسلة التوريد الوطنية',
-      badgeEn: 'Strategic Supply Chain',
-      titleAr: 'مستودعات مركزية تضمن التوريد الفوري للمشاريع',
-      titleEn: 'Central Warehouses Delivering Within 48 Hours',
-      descAr:
-        'أكثر من 25,000 متر مربع من المساحات التخزينية في الرياض وجدة والدمام تضمن توفير مخزون استراتيجي دائم وتسليم الطلبيات الكبرى خلال 48 ساعة فقط.',
-      descEn:
-        'Over 25,000 m² of dedicated logistics hubs across Riyadh, Jeddah, and Dammam guarantee continuous buffer stock and fast 48-hour delivery to major project sites.',
-      tag: '48H DISPATCH',
-    },
-  ];
 
   const pillars =
     pillarsSec?.meta?.bento_cards && Array.isArray(pillarsSec.meta.bento_cards) && pillarsSec.meta.bento_cards.length > 0
@@ -155,50 +67,6 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
         }))
       : [];
 
-  // Default Timeline fallback
-  const defaultTimeline = [
-    {
-      year: '2006',
-      titleAr: 'التأسيس والانطلاقة الصناعية',
-      titleEn: 'Foundation & First Production Line',
-      descAr: 'تدشين أول مصنع متخصص في أنظمة التهوية الميكانيكية بالمدينة الصناعية الثانية بالدمام.',
-      descEn: 'Inauguration of the first mechanical ventilation production facility in 2nd Industrial City, Dammam.',
-      icon: 'factory',
-    },
-    {
-      year: '2012',
-      titleAr: 'توسيع أنظمة تدفق المياه والستانلس ستيل',
-      titleEn: 'Plumbing & Stainless Steel 304 Systems',
-      descAr: 'إطلاق خط صفايات ومجاري المياه المقاومة للملوحة من الستانلس ستيل 304 المعالج كيميائياً.',
-      descEn: 'Launch of chemical-grade SUS 304 stainless steel floor drains and linear shower channels.',
-      icon: 'water_drop',
-    },
-    {
-      year: '2018',
-      titleAr: 'الاعتماد في المشاريع الكبرى والمستشفيات',
-      titleEn: 'Mega Projects & Healthcare Accreditations',
-      descAr: 'اعتماد منتجات HEX رسمياً في مشروعات الأبراج السكنية ومجمعات الرعاية الصحية والمطارات.',
-      descEn: 'Official specification and installation in landmark healthcare complexes, commercial towers, and airports.',
-      icon: 'domain_add',
-    },
-    {
-      year: '2023',
-      titleAr: 'إطلاق أنظمة الضخ الذكية والتدفئة الفورية',
-      titleEn: 'Smart Inverter Pumps & Digital Heating',
-      descAr: 'تطوير مضخات الرفع الذكية العاكسة للتردد Inverter وسخانات المياه الرقمية متعددة النقاط.',
-      descEn: 'Development of smart frequency inverter pressure pumps and digital multipoint instant water heaters.',
-      icon: 'memory',
-    },
-    {
-      year: '2026+',
-      titleAr: 'الريادة الرقمية وحلول كود البناء السعودي',
-      titleEn: 'Digital Engineering Suite & Vision 2030',
-      descAr: 'إطلاق حاسبة تدفق الهواء الهندسية CFM وأنظمة البناء الذكية الداعمة لمستهدفات رؤية 2030.',
-      descEn: 'Release of the SBC-compliant automated CFM calculation engine and sustainable smart HVAC solutions.',
-      icon: 'auto_awesome',
-    },
-  ];
-
   const timeline =
     manufacturingSec?.meta?.timeline && Array.isArray(manufacturingSec.meta.timeline) && manufacturingSec.meta.timeline.length > 0
       ? manufacturingSec.meta.timeline.map((item: any) => ({
@@ -210,42 +78,6 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
           icon: item.icon || 'verified',
         }))
       : [];
-
-  // Default Certifications fallback
-  const defaultCertifications = [
-    {
-      code: 'SASO CERTIFIED',
-      titleAr: 'الهيئة السعودية للمواصفات والمقاييس',
-      titleEn: 'Saudi Standards Organization (SASO)',
-      descAr: 'مطابقة تامة لجميع اللوائح الفنية السعودية لسلامة الأجهزة والمواد الإنشائية.',
-      descEn: 'Full compliance with Saudi technical regulations for mechanical and electrical equipment.',
-      icon: 'verified_user',
-    },
-    {
-      code: 'SBC 501 COMPLIANT',
-      titleAr: 'كود البناء السعودي الميكانيكي',
-      titleEn: 'Saudi Building Code Mechanical (SBC 501)',
-      descAr: 'تصميم معدلات تدفق الهواء وسحب الدخان طبقاً للكود السعودي المعتمد.',
-      descEn: 'Engineered CFM ventilation and smoke exhaust rates in exact compliance with SBC 501.',
-      icon: 'rule',
-    },
-    {
-      code: 'ISO 9001:2015',
-      titleAr: 'شهادة الجودة العالمية',
-      titleEn: 'Quality Management Certification',
-      descAr: 'تطبيق معايير إدارة الجودة الشاملة من مرحلة توريد المواد حتى الفحص النهائي.',
-      descEn: 'End-to-end quality assurance from raw material sourcing to final factory calibration.',
-      icon: 'military_tech',
-    },
-    {
-      code: 'CE CONFORMITY',
-      titleAr: 'شهادة المطابقة الأوروبية',
-      titleEn: 'European CE Safety Standard',
-      descAr: 'توافق كامل مع متطلبات الأمان الكهربائي والتوافق الكهرومغناطيسي الأوروبية.',
-      descEn: 'Full certification for electrical safety, insulation resistance, and low electromagnetic emission.',
-      icon: 'electrical_services',
-    },
-  ];
 
   const certifications =
     valuesSec?.meta?.certifications && Array.isArray(valuesSec.meta.certifications) && valuesSec.meta.certifications.length > 0

@@ -1216,7 +1216,7 @@ export default function ArabicHome({ initialSections, initialArticles, initialPr
 
             <div className="shrink-0">
               <a
-                href={`tel:${contact.phoneRaw || warranty?.meta?.hotline_number || '+966138000000'}`}
+                href={`tel:${contact.phoneRaw || warranty?.meta?.hotline_number || ''}`}
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-secondary text-on-secondary font-body-md text-body-md font-bold shadow-lg hover:bg-secondary-fixed-dim transition-all"
               >
                 <span className="material-symbols-outlined">support_agent</span>
@@ -1242,7 +1242,7 @@ export default function ArabicHome({ initialSections, initialArticles, initialPr
                   <div className="flex flex-col">
                     <span className="font-body-sm text-body-sm text-tertiary">الرقم الموحد المباشر</span>
                     <span className="font-label-technical text-label-technical text-on-surface font-bold" dir="ltr">
-                      {contact.phone || warranty?.meta?.hotline_number || '+966 13 800 0000'}
+                      {contact.phone || warranty?.meta?.hotline_number || ''}
                     </span>
                   </div>
                 </div>

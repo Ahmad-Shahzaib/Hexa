@@ -214,7 +214,7 @@ export default function Header() {
     : defaultLinks;
 
   const contact = useSiteContact();
-  const phoneNumber = contact.phone || navData?.action_buttons?.phone_pill?.number || '+966 13 800 0000';
+  const phoneNumber = contact.phone || navData?.action_buttons?.phone_pill?.number || '';
   const quoteTitle = isArabic
     ? (navData?.action_buttons?.quote_pill?.title_ar || 'طلب تسعيرة')
     : (navData?.action_buttons?.quote_pill?.title_en || 'Request a Quote');

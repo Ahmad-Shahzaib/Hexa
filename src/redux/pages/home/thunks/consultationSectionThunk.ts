@@ -38,7 +38,7 @@ export const submitHomeConsultation = createAsyncThunk<
     const data = await submitQuote({
       full_name: payload.full_name,
       phone: payload.phone,
-      email: payload.email || 'lead@hex.sa',
+      email: payload.email || undefined,
       project_city: payload.project_city,
       project_type: payload.project_type,
       notes: payload.notes,
