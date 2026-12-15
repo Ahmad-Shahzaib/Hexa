@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
 import { getApiBaseUrl } from '@/lib/api';
 import { clearBasket, removeFromBasket, setQuantity, useQuoteBasket } from '@/lib/quoteBasket';
+import { clearCompare } from '@/lib/compareList';
 
 const field =
   'w-full px-3 py-2.5 rounded-lg bg-surface-container-lowest border border-surface-container-high text-on-surface text-sm placeholder:text-tertiary focus:outline-none focus:ring-1 focus:ring-primary';
@@ -47,6 +48,7 @@ export default function QuoteRequestContent() {
       if (!res.ok) throw new Error(json?.message || '');
       setReference(`HEX-RFQ-${String(json.data.id).padStart(5, '0')}`);
       clearBasket();
+      clearCompare(); // the comparison is done once the quote is sent
     } catch (err: any) {
       setError(err?.message || t('تعذر إرسال الطلب، يرجى المحاولة مرة أخرى.', 'Could not send the request, please try again.'));
     } finally {

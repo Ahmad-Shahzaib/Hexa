@@ -8,6 +8,8 @@ export interface CustomerUser {
   phone?: string | null;
   user_type: string;
   role: string;
+  /** True when this login belongs to a distributor (their home is the distributor portal). */
+  is_distributor?: boolean;
   quotes_count?: number;
   saved_calculations_count?: number;
   created_at: string;

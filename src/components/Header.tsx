@@ -421,7 +421,7 @@ export default function Header() {
           {isAuthenticated && customer ? (
             <div className="relative group/account">
               <Link
-                href="/account"
+                href={customer.is_distributor ? '/distributor-portal' : '/account'}
                 className="inline-flex items-center gap-1 2xl:gap-1.5 px-1.5 xl:px-2 2xl:px-2.5 py-1 xl:py-1.5 2xl:py-2 rounded-full bg-surface-container hover:bg-surface-container-high border border-surface-container-high text-on-surface text-[11px] 2xl:text-xs font-bold transition-all shadow-sm"
               >
                 <span className="w-5 h-5 rounded-full bg-primary text-white flex items-center justify-center text-[10px] font-black shrink-0">
@@ -442,13 +442,24 @@ export default function Header() {
                     <p className="text-xs font-bold text-on-surface truncate">{customer.name}</p>
                     <p className="text-[11px] text-on-surface-variant truncate">{customer.email}</p>
                   </div>
-                  <Link
-                    href="/account"
-                    className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-on-surface hover:bg-surface-container hover:text-primary transition-colors"
-                  >
-                    <span className="material-symbols-outlined text-[16px] text-primary">dashboard</span>
-                    <span>{isArabic ? 'بوابة العميل' : 'Customer Portal'}</span>
-                  </Link>
+                  {customer.is_distributor && (
+                    <Link
+                      href="/distributor-portal"
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-on-surface hover:bg-surface-container hover:text-primary transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-[16px] text-primary">storefront</span>
+                      <span>{isArabic ? 'بوابة الموزعين' : 'Distributor Portal'}</span>
+                    </Link>
+                  )}
+                  {!customer.is_distributor && (
+                    <Link
+                      href="/account"
+                      className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-on-surface hover:bg-surface-container hover:text-primary transition-colors"
+                    >
+                      <span className="material-symbols-outlined text-[16px] text-primary">dashboard</span>
+                      <span>{isArabic ? 'بوابة العميل' : 'Customer Portal'}</span>
+                    </Link>
+                  )}
                   <Link
                     href="/account?tab=inquiries"
                     className="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-medium text-on-surface hover:bg-surface-container hover:text-primary transition-colors"
@@ -652,12 +663,12 @@ export default function Header() {
                 </div>
                 <div className="grid grid-cols-2 gap-2 pt-2">
                   <Link
-                    href="/account"
+                    href={customer?.is_distributor ? '/distributor-portal' : '/account'}
                     onClick={() => setMobileOpen(false)}
                     className="flex items-center justify-center gap-1.5 py-1.5 px-2 rounded-xl bg-surface-container-lowest text-xs font-bold text-primary border border-surface-container-high/40 text-center"
                   >
-                    <span className="material-symbols-outlined text-[14px]">dashboard</span>
-                    <span>{isArabic ? 'بوابة العميل' : 'Portal'}</span>
+                    <span className="material-symbols-outlined text-[14px]">{customer?.is_distributor ? 'storefront' : 'dashboard'}</span>
+                    <span>{customer?.is_distributor ? (isArabic ? 'بوابة الموزعين' : 'Distributor portal') : (isArabic ? 'بوابة العميل' : 'Portal')}</span>
                   </Link>
                   <Link
                     href="/account?tab=inquiries"

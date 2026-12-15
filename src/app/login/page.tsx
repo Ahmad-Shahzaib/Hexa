@@ -7,7 +7,26 @@ import { useCustomerAuth } from '@/context/CustomerAuthContext';
 import { useLanguage } from '@/context/LanguageContext';
 import { useToast } from '@/context/ToastContext';
 import { customerResendVerification, pickLocalizedApiMessage } from '@/lib/customerAuth';
+import { getApiBaseUrl } from '@/lib/api';
 import { Loader2, Lock, Mail, ArrowRight, ArrowLeft, ShieldCheck, RefreshCw } from 'lucide-react';
+
+/** Distributors land on their portal; everyone else on their account page. An explicit returnUrl always wins. */
+async function landingPage(explicit: string | null): Promise<string> {
+  if (explicit) return explicit;
+  try {
+    const token = localStorage.getItem('hex_customer_token') || '';
+    if (token) {
+      const res = await fetch(`${getApiBaseUrl()}/distributor/me`, {
+        cache: 'no-store',
+        headers: { Accept: 'application/json', Authorization: `Bearer ${token}` },
+      });
+      if (res.ok) return '/distributor-portal';
+    }
+  } catch {
+    // fall through to the account page
+  }
+  return '/account';
+}
 
 function LoginContent() {
   const { isArabic } = useLanguage();
@@ -16,7 +35,8 @@ function LoginContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
-  const returnUrl = searchParams.get('returnUrl') || '/account';
+  const explicitReturnUrl = searchParams.get('returnUrl');
+  const returnUrl = explicitReturnUrl || '/account';
   const queryEmail = searchParams.get('email') || '';
   const queryVerified = searchParams.get('verified') === '1';
 
@@ -49,9 +69,9 @@ function LoginContent() {
 
   useEffect(() => {
     if (isAuthenticated && !authLoading) {
-      router.replace(returnUrl);
+      landingPage(explicitReturnUrl).then((url) => router.replace(url));
     }
-  }, [isAuthenticated, authLoading, router, returnUrl]);
+  }, [isAuthenticated, authLoading, router, explicitReturnUrl]);
 
   const handleResendVerification = async () => {
     if (!unverifiedEmail || resending) return;
@@ -103,7 +123,7 @@ function LoginContent() {
           message: isArabic ? 'مرحباً بك! تم تسجيل الدخول بنجاح' : 'Welcome back! Logged in successfully',
           type: 'success',
         });
-        router.push(returnUrl);
+        router.push(await landingPage(explicitReturnUrl));
       } else if (result.requires_verification) {
         setUnverifiedEmail(result.email || email.trim());
         showToast({
