@@ -52,7 +52,8 @@ export default function DistributorLeadForm() {
   const additionalInputRef = useRef<HTMLInputElement>(null);
 
   const MAX_FILE_SIZE = 25 * 1024 * 1024; // 25 MB max per file
-  const ALLOWED_EXTENSIONS = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp', 'xls', 'xlsx', 'zip'];
+  const CERTIFICATE_EXTENSIONS = ['pdf', 'doc', 'docx', 'jpg', 'jpeg', 'png', 'webp'];
+  const ALLOWED_EXTENSIONS = [...CERTIFICATE_EXTENSIONS, 'xls', 'xlsx', 'zip'];
 
   const formatFileSize = (bytes: number) => {
     if (bytes < 1024) return `${bytes} B`;
@@ -64,7 +65,8 @@ export default function DistributorLeadForm() {
   const handleFileSelect = (
     e: React.ChangeEvent<HTMLInputElement>,
     existingFiles: File[],
-    setFiles: React.Dispatch<React.SetStateAction<File[]>>
+    setFiles: React.Dispatch<React.SetStateAction<File[]>>,
+    allowedExtensions: string[] = CERTIFICATE_EXTENSIONS
   ) => {
     const selected = e.target.files;
     if (!selected || selected.length === 0) return;
@@ -74,11 +76,11 @@ export default function DistributorLeadForm() {
 
     Array.from(selected).forEach((file) => {
       const ext = file.name.split('.').pop()?.toLowerCase() || '';
-      if (!ALLOWED_EXTENSIONS.includes(ext)) {
+      if (!allowedExtensions.includes(ext)) {
         errors.push(
           isArabic
-            ? `الملف (${file.name}) بصيغة غير مدعومة. الصيغ المسموحة: PDF, DOCX, PNG, JPG, WebP, XLSX.`
-            : `File (${file.name}) format is not supported. Allowed: PDF, DOCX, PNG, JPG, WebP, XLSX.`
+            ? `الملف (${file.name}) بصيغة غير مدعومة. الصيغ المسموحة: ${allowedExtensions.map((x) => x.toUpperCase()).join(', ')}.`
+            : `File (${file.name}) format is not supported. Allowed: ${allowedExtensions.map((x) => x.toUpperCase()).join(', ')}.`
         );
         return;
       }
@@ -211,9 +213,12 @@ export default function DistributorLeadForm() {
       showToast({
         type: 'error',
         title: isArabic ? 'فشل إرسال الطلب' : 'Submission Failed',
-        message: isArabic
-          ? 'تعذر إرسال الطلب. يرجى المحاولة مرة أخرى.'
-          : 'Unable to submit your application. Please try again.',
+        message:
+          typeof err === 'string' && err.trim()
+            ? err
+            : isArabic
+              ? 'تعذر إرسال الطلب. يرجى المحاولة مرة أخرى.'
+              : 'Unable to submit your application. Please try again.',
         duration: 5000,
       });
       return;
@@ -989,7 +994,7 @@ export default function DistributorLeadForm() {
                   ref={crInputRef}
                   type="file"
                   multiple
-                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.xls,.xlsx,.zip"
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp"
                   onChange={(e) => handleFileSelect(e, crFiles, setCrFiles)}
                   className="hidden"
                 />
@@ -1111,7 +1116,7 @@ export default function DistributorLeadForm() {
                   ref={taxInputRef}
                   type="file"
                   multiple
-                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.xls,.xlsx,.zip"
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp"
                   onChange={(e) => handleFileSelect(e, taxFiles, setTaxFiles)}
                   className="hidden"
                 />
@@ -1233,7 +1238,7 @@ export default function DistributorLeadForm() {
                   ref={naInputRef}
                   type="file"
                   multiple
-                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.xls,.xlsx,.zip"
+                  accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp"
                   onChange={(e) => handleFileSelect(e, nationalAddressFiles, setNationalAddressFiles)}
                   className="hidden"
                 />
@@ -1356,7 +1361,7 @@ export default function DistributorLeadForm() {
                   type="file"
                   multiple
                   accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.xls,.xlsx,.zip"
-                  onChange={(e) => handleFileSelect(e, additionalFiles, setAdditionalFiles)}
+                  onChange={(e) => handleFileSelect(e, additionalFiles, setAdditionalFiles, ALLOWED_EXTENSIONS)}
                   className="hidden"
                 />
 

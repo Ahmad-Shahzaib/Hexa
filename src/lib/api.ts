@@ -461,7 +461,21 @@ export async function submitDealerApplication(payload: DealerApplicationPayload 
       headers: { Accept: 'application/json' },
       body,
     });
-    return await res.json();
+    let json: any = null;
+    try {
+      json = await res.json();
+    } catch {
+      json = null;
+    }
+    if (!res.ok) {
+      // Validation errors come as { message, errors: { field: [..] } }: show the first reason
+      const firstError = json?.errors ? (Object.values(json.errors).flat()[0] as string | undefined) : undefined;
+      return {
+        success: false,
+        message: firstError || json?.message || `Submission failed (${res.status}). Please try again.`,
+      };
+    }
+    return json ?? { success: true };
   } catch (err) {
     console.error('Failed to register dealer on backend:', err);
     return { success: false, message: 'Submission failed. Please try again.' };
