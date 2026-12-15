@@ -466,6 +466,18 @@ export default function DistributorPortal() {
                 {o.items.map((i: any) => `${i.name}${i.model ? ` (${i.model})` : ''} × ${i.quantity}`).join(' ، ')}
               </div>
               {o.staff_message && <div className="text-sm text-on-surface mt-2">{o.staff_message}</div>}
+              {o.invoice && (
+                <button
+                  type="button"
+                  className="mt-2 text-sm text-primary font-semibold underline cursor-pointer"
+                  onClick={() => {
+                    setTab('invoices');
+                    setOpenInvoice(o.invoice.id);
+                  }}
+                >
+                  {t('عرض الفاتورة', 'View invoice')} {o.invoice.number}
+                </button>
+              )}
             </li>
           ))}
         </ul>
