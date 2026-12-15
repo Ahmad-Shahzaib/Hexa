@@ -207,9 +207,21 @@ export default function DistributorLeadForm() {
     try {
       await dispatch(submitDistributorLead(submissionData)).unwrap();
     } catch (err) {
-      console.warn('Backend offline or fallback notice:', err);
+      console.error('Distributor submission failed:', err);
+      showToast({
+        type: 'error',
+        title: isArabic ? 'فشل إرسال الطلب' : 'Submission Failed',
+        message: isArabic
+          ? 'تعذر إرسال الطلب. يرجى المحاولة مرة أخرى.'
+          : 'Unable to submit your application. Please try again.',
+        duration: 5000,
+      });
+      return;
     } finally {
       setIsSubmitting(false);
+    }
+
+    {
 
       // Reset form states and return to Step 1
       setFormData({

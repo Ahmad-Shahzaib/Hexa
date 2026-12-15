@@ -3,9 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
 import { useLanguage } from '@/context/LanguageContext';
-import { useAppSelector } from '@/redux/hooks';
 import { getArticles, resolveMediaUrl } from '@/lib/api';
-import { articles as localArticles } from '@/data/blog';
 
 interface EngineeringBulletinSectionProps {
   initialArticles?: any[];
@@ -47,7 +45,6 @@ function normalizeArticleCard(item: any, isArabic: boolean) {
 export function EngineeringBulletinSection({ initialArticles = [], locale }: EngineeringBulletinSectionProps) {
   const { isArabic: ctxArabic } = useLanguage();
   const isArabic = locale ? locale === 'ar' : ctxArabic;
-  const reduxArticles = useAppSelector((state) => state.blog.articles);
   const [liveArticles, setLiveArticles] = useState<any[]>(initialArticles);
 
   useEffect(() => {
@@ -104,17 +101,10 @@ export function EngineeringBulletinSection({ initialArticles = [], locale }: Eng
   }, []);
 
   const displayArticles = useMemo(() => {
-    const source =
-      liveArticles.length > 0
-        ? liveArticles
-        : Array.isArray(reduxArticles) && reduxArticles.length > 0
-          ? reduxArticles
-          : initialArticles.length > 0
-            ? initialArticles
-            : localArticles;
+    const source = liveArticles;
 
     return source.slice(0, 3).map((item) => normalizeArticleCard(item, isArabic));
-  }, [liveArticles, reduxArticles, initialArticles, isArabic]);
+  }, [liveArticles, isArabic]);
 
   if (displayArticles.length === 0) return null;
 

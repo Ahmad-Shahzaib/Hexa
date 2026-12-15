@@ -87,7 +87,7 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
           subEn: s.sub_en || s.subEn || '',
           icon: s.icon || 'verified',
         }))
-      : defaultStats;
+      : [];
 
   // Default Pillars fallback
   const defaultPillars = [
@@ -153,7 +153,7 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
           descEn: card.desc_en || card.descEn || '',
           tag: card.tag || '',
         }))
-      : defaultPillars;
+      : [];
 
   // Default Timeline fallback
   const defaultTimeline = [
@@ -209,7 +209,7 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
           descEn: item.desc_en || item.descEn || '',
           icon: item.icon || 'verified',
         }))
-      : defaultTimeline;
+      : [];
 
   // Default Certifications fallback
   const defaultCertifications = [
@@ -257,7 +257,7 @@ export default function AboutContent({ initialSections }: { initialSections?: Re
           descEn: item.desc_en || item.descEn || '',
           icon: item.icon || 'verified_user',
         }))
-      : defaultCertifications;
+      : [];
 
   // Tab content helper
   const tabData = missionSec?.meta?.tabs?.[activeTab];

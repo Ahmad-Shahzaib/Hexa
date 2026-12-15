@@ -141,21 +141,20 @@ export default function ProjectsContent({
 
   const projectSectors =
     !cmsSectors && rawProjects && Array.isArray(rawProjects) && rawProjects.length > 0
-      ? rawProjects.map((p: any, idx: number) => {
-          const fallback = defaultProjectSectors[idx] || defaultProjectSectors[0];
+      ? rawProjects.map((p: any) => {
           return {
-            id: p.slug || fallback.id,
-            titleAr: p.title_ar || p.title || fallback.titleAr,
-            titleEn: p.title_en || p.title || fallback.titleEn,
-            tag: p.sector_tag || fallback.tag,
-            metric: fallback.metric,
-            descAr: p.description_ar || p.description || fallback.descAr,
-            descEn: p.description_en || p.description || fallback.descEn,
-            image: p.image || fallback.image,
-            icon: fallback.icon,
-            statsAr: p.client_name ? `الاعتماد: ${p.client_name}` : fallback.statsAr,
-            statsEn: p.client_name ? `Approved: ${p.client_name}` : fallback.statsEn,
-            systems: fallback.systems,
+            id: p.slug || String(p.id),
+            titleAr: p.title_ar || p.title || '',
+            titleEn: p.title_en || p.title || '',
+            tag: p.sector_tag || '',
+            metric: p.metric || '',
+            descAr: p.description_ar || p.description || '',
+            descEn: p.description_en || p.description || '',
+            image: p.image || '/assets/ventilation.webp',
+            icon: p.icon || 'apartment',
+            statsAr: p.client_name ? `الاعتماد: ${p.client_name}` : '',
+            statsEn: p.client_name ? `Approved: ${p.client_name}` : '',
+            systems: [],
           };
         })
       : cmsSectors
@@ -164,7 +163,7 @@ export default function ProjectsContent({
           titleAr: s.title_ar || s.titleAr || '',
           titleEn: s.title_en || s.titleEn || '',
           tag: s.tag || s.key || '',
-          metric: s.metric || 'VERIFIED STANDARD',
+          metric: s.metric || '',
           descAr: s.desc_ar || s.descAr || '',
           descEn: s.desc_en || s.descEn || '',
           image: s.image || '/assets/ventilation.webp',
@@ -178,7 +177,7 @@ export default function ProjectsContent({
               }))
             : [],
         }))
-      : defaultProjectSectors;
+      : [];
 
   // Fallback Landmark Projects
   const defaultLandmarkProjects = [
@@ -236,7 +235,7 @@ export default function ProjectsContent({
           systemsAr: l.systems_ar || l.systemsAr || '',
           systemsEn: l.systems_en || l.systemsEn || '',
         }))
-      : defaultLandmarkProjects;
+      : [];
 
   // Fallback Trust Metrics
   const defaultTrustMetrics = [
@@ -280,7 +279,7 @@ export default function ProjectsContent({
         labelEn: m.label_en || m.labelEn || '',
         icon: m.icon || 'verified',
       }))
-    : defaultTrustMetrics;
+    : [];
 
   return (
     <div className="w-full">

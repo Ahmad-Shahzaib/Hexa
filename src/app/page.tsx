@@ -4,7 +4,7 @@ import { getPageSections, getArticles, getPageSeo, getProducts } from '@/lib/api
 import { generatePageMetadata } from '@/lib/seo';
 import DynamicPageSeo from '@/components/DynamicPageSeo';
 
-export const revalidate = 60;
+export const dynamic = 'force-dynamic';
 
 type Props = {
   searchParams?: Promise<{ [key: string]: string | string[] | undefined }>;

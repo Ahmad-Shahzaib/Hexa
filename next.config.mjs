@@ -18,7 +18,7 @@ const nextConfig = {
       },
       {
         protocol: 'https',
-        hostname: 'api.xpvalue.com',
+        hostname: 'api.hex.sa',
       },
       { protocol: 'https', hostname: 'img.youtube.com' },
       { protocol: 'https', hostname: 'i.ytimg.com' },
@@ -56,7 +56,7 @@ const nextConfig = {
           },
           {
             key: 'Content-Security-Policy',
-            value: "frame-ancestors 'self' http://localhost:8000 http://127.0.0.1:8000 http://localhost:3000 http://127.0.0.1:3000 https://hexa-fawn.vercel.app https://api.xpvalue.com https://xpvalue.com https://www.xpvalue.com",
+            value: "frame-ancestors 'self' http://localhost:8000 http://127.0.0.1:8000 http://localhost:3000 http://127.0.0.1:3000 https://api.hex.sa https://hex.sa https://www.hex.sa",
           },
           {
             key: 'X-Content-Type-Options',

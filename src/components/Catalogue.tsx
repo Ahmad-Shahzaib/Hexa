@@ -2,7 +2,7 @@
 
 import { useState, useMemo, useTransition, useEffect } from 'react';
 import { useSearchParams, useRouter, usePathname } from 'next/navigation';
-import { mainCategories, products, type MainCategory, type SubCategory, type Product } from '@/data/products';
+import type { MainCategory, SubCategory, Product } from '@/data/products';
 import ProductCard from '@/components/ProductCard';
 import { asText } from '@/lib/text';
 import { useLanguage } from '@/context/LanguageContext';
@@ -35,7 +35,9 @@ export default function Catalogue({
 
   // Redux state
   const reduxCategories = useAppSelector((state) => state.productsCategories.items);
+  const categoriesStatus = useAppSelector((state) => state.productsCategories.status);
   const reduxProducts = useAppSelector((state) => state.productsList.items);
+  const productsStatus = useAppSelector((state) => state.productsList.status);
 
   // Read initial category from prop, path (/products/category/[slug]), or search params
   const categoryFromPath = pathname?.startsWith('/products/category/')
@@ -111,58 +113,49 @@ export default function Catalogue({
   };
 
   // 1. Static products lookup map for enriching specs/models
-  const staticMap = useMemo(() => {
-    const map = new Map<string, Product>();
-    products.forEach((p) => map.set(p.slug, p));
-    return map;
-  }, []);
-
-  // 2. Combined products from Redux API + Server Initial + static fallback
-  const rawProducts = reduxProducts && reduxProducts.length > 0 ? reduxProducts : initialProducts;
+  const rawProducts = productsStatus === 'succeeded' ? reduxProducts : initialProducts;
 
   const allProducts: Product[] = useMemo(() => {
     if (rawProducts && rawProducts.length > 0) {
       return rawProducts.map((p: any) => {
-        const staticP = staticMap.get(p.slug);
         const categorySlug = p.category_slug || (p.mainCategory ? String(p.mainCategory) : 'all');
-        const categoryName = p.category_name || (staticP ? (isArabic ? staticP.mainCategoryNameAr : staticP.mainCategoryNameEn) : '');
+        const categoryName = p.category_name || '';
 
         const features = Array.isArray(p.features)
           ? p.features.map((f: any) => (typeof f === 'string' ? f : f?.item || String(f)))
-          : (staticP?.features || []);
+          : [];
         const featuresAr = Array.isArray(p.features_ar)
           ? p.features_ar.map((f: any) => (typeof f === 'string' ? f : f?.item || String(f)))
-          : (staticP?.featuresAr || features);
+          : features;
 
         return {
-          ...staticP,
           ...p,
           id: p.id,
           slug: p.slug,
-          name: asText(p.name_en) || asText(p.name) || staticP?.name || '',
-          nameAr: asText(p.name_ar) || asText(p.name) || staticP?.nameAr || '',
+          name: asText(p.name_en) || asText(p.name) || '',
+          nameAr: asText(p.name_ar) || asText(p.name) || '',
           mainCategory: categorySlug as any,
           category: categoryName,
           category_slug: categorySlug,
           category_id: p.category_id,
           category_name: categoryName,
-          mainCategoryNameAr: p.category_name_ar || p.category_name || staticP?.mainCategoryNameAr || '',
-          mainCategoryNameEn: p.category_name_en || p.category_name || staticP?.mainCategoryNameEn || '',
+          mainCategoryNameAr: p.category_name_ar || p.category_name || '',
+          mainCategoryNameEn: p.category_name_en || p.category_name || '',
           subcategory: p.subcategory || categorySlug,
-          subcategoryNameAr: p.subcategoryNameAr || staticP?.subcategoryNameAr || p.category_name_ar || p.category_name || '',
-          subcategoryNameEn: p.subcategoryNameEn || staticP?.subcategoryNameEn || p.category_name_en || p.category_name || '',
-          tag: p.tag || staticP?.tag || 'HEX-CERTIFIED',
-          image: p.image || staticP?.image || '/assets/hero.webp',
-          gallery: Array.isArray(p.gallery) && p.gallery.length > 0 ? p.gallery : (staticP?.gallery || []),
-          intro: asText(p.intro_en) || asText(p.intro) || staticP?.intro || '',
-          introAr: asText(p.intro_ar) || asText(p.intro) || staticP?.introAr || '',
-          description: asText(p.description_en) || asText(p.description) || staticP?.description || '',
-          descriptionAr: asText(p.description_ar) || asText(p.description) || staticP?.descriptionAr || '',
+          subcategoryNameAr: p.subcategoryNameAr || p.category_name_ar || p.category_name || '',
+          subcategoryNameEn: p.subcategoryNameEn || p.category_name_en || p.category_name || '',
+          tag: p.tag || 'HEX-CERTIFIED',
+          image: p.image || '/assets/hero.webp',
+          gallery: Array.isArray(p.gallery) && p.gallery.length > 0 ? p.gallery : [],
+          intro: asText(p.intro_en) || asText(p.intro) || '',
+          introAr: asText(p.intro_ar) || asText(p.intro) || '',
+          description: asText(p.description_en) || asText(p.description) || '',
+          descriptionAr: asText(p.description_ar) || asText(p.description) || '',
           features,
           featuresAr,
           models: (Array.isArray(p.models) && p.models.length > 0)
             ? p.models
-            : (Array.isArray(staticP?.models) ? staticP.models : []),
+            : [],
           specs: Array.isArray(p.specs)
             ? p.specs
             : (p.specs && typeof p.specs === 'object'
@@ -172,47 +165,28 @@ export default function Catalogue({
                     value: String(value),
                     valueAr: String(value),
                   }))
-                : (Array.isArray(staticP?.specs) ? staticP.specs : [])),
+                : []),
         };
       });
     }
-    return products;
-  }, [rawProducts, staticMap, isArabic]);
+    return [];
+  }, [rawProducts, isArabic]);
 
   // 3. Dynamic categories list from Redux API + Server Initial + fallback
-  const rawCategories = reduxCategories && reduxCategories.length > 0 ? reduxCategories : initialCategories;
+  const rawCategories = categoriesStatus === 'succeeded' ? reduxCategories : initialCategories;
 
   const allCategories = useMemo(() => {
-    if (rawCategories && rawCategories.length > 0) {
-      return rawCategories.map((c: any) => {
-        const catId = c.slug || String(c.id);
-        const matchingStatic = mainCategories.find(
-          (mc) => mc.id === catId || mc.id === c.slug || mc.nameAr === c.name || mc.nameEn === c.name
-        );
-        return {
-          id: catId,
-          slug: c.slug || String(c.id),
-          nameAr: c.name_ar || c.name || '',
-          nameEn: c.name_en || c.name || '',
-          taglineAr: matchingStatic?.taglineAr || 'أنظمة وحلول هندسية متطورة معتمدة',
-          taglineEn: matchingStatic?.taglineEn || 'Certified Industrial Equipment',
-          icon: c.icon && !c.icon.includes(' ') && c.icon.length < 25 ? c.icon : (matchingStatic?.icon || 'category'),
-          // Sub-categories come from the CMS; the built-in list is only a fallback
-          subcategories: (Array.isArray(c.subcategories) && c.subcategories.length > 0) ? c.subcategories : (matchingStatic?.subcategories || []),
-          products_count: c.products_count,
-        };
-      });
-    }
-    return mainCategories.map((mc) => ({
-      id: mc.id,
-      slug: mc.id,
-      nameAr: mc.nameAr,
-      nameEn: mc.nameEn,
-      taglineAr: mc.taglineAr,
-      taglineEn: mc.taglineEn,
-      icon: mc.icon,
-      subcategories: mc.subcategories,
-      products_count: undefined,
+    return (rawCategories || []).map((c: any) => ({
+      id: c.slug || String(c.id),
+      slug: c.slug || String(c.id),
+      nameAr: c.name_ar || c.name || '',
+      nameEn: c.name_en || c.name || '',
+      taglineAr: c.tagline_ar || '',
+      taglineEn: c.tagline_en || '',
+      icon: typeof c.icon === 'string' && !c.icon.includes(' ') && c.icon.length < 25
+        ? c.icon : 'category',
+      subcategories: Array.isArray(c.subcategories) ? c.subcategories : [],
+      products_count: c.products_count,
     }));
   }, [rawCategories]);
 

@@ -10,14 +10,8 @@ export interface ProductsCategoriesState {
 
 // Starting list (shown before the live list arrives, and if it cannot be loaded):
 // the three main categories only. The real list always comes from the CMS.
-const initialLiveCategories = [
-  { id: 1, slug: 'water-systems', name: 'أنظمة المياه', name_ar: 'أنظمة المياه', name_en: 'Water Systems', icon: 'water_drop', sort_order: 1 },
-  { id: 5, slug: 'indoor-ventilation', name: 'أنظمة التهوية الداخلية', name_ar: 'أنظمة التهوية الداخلية', name_en: 'Indoor Ventilation Systems', icon: 'air', sort_order: 2 },
-  { id: 6, slug: 'specialized-finishing-materials', name: 'مواد التشطيبات المتخصصة', name_ar: 'مواد التشطيبات المتخصصة', name_en: 'Specialized Finishing Materials', icon: 'format_paint', sort_order: 3 },
-];
-
 const initialState: ProductsCategoriesState = {
-  items: initialLiveCategories,
+  items: [],
   status: 'idle',
   error: null,
   lastUpdated: null,

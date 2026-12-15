@@ -1,7 +1,6 @@
 import { getRequestLang } from '@/lib/serverLang';
 import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
-import { getArticle as getLocalArticle, articles as localArticles } from '@/data/blog';
 import { getArticle, getArticles } from '@/lib/api';
 import ArticleDetailContent from '@/components/ArticleDetailContent';
 
@@ -18,10 +17,10 @@ export async function generateMetadata({ params, searchParams }: Props): Promise
   const reqLang = sp?.lang;
   const isEn = reqLang === 'en' || reqLang === 'ar' ? reqLang === 'en' : (await getRequestLang()) === 'en';
   const cmsArticle: any = await getArticle(slug);
-  const article: any = cmsArticle || getLocalArticle(slug);
+  const article: any = cmsArticle;
 
   if (!article) {
-    return { title: 'Article Preview | HEX Engineering Bulletin' };
+    return { title: 'Article Not Found', robots: { index: false, follow: false } };
   }
 
   // Search-engine fields from the CMS (Article SEO), with the article itself as the fallback
@@ -64,7 +63,7 @@ export default async function ArticlePage({ params, searchParams }: Props) {
     getArticles(),
   ]);
 
-  let article = cmsArticle || getLocalArticle(slug);
+  let article = cmsArticle;
   if (!article && isPreview) {
     article = {
       id: 0,
@@ -84,7 +83,7 @@ export default async function ArticlePage({ params, searchParams }: Props) {
 
   const relatedSource = Array.isArray(listRes?.data) && listRes.data.length > 0
     ? listRes.data
-    : localArticles;
+    : [];
   const related = relatedSource.filter((item: any) => item.slug !== slug).slice(0, 3);
 
   return (

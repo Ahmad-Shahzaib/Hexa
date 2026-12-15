@@ -1,6 +1,6 @@
 export const LIVE_API_BASE_URL =
   process.env.NODE_ENV === 'production' && !process.env.NEXT_PUBLIC_API_URL?.includes('127.0.0.1')
-    ? 'https://api.xpvalue.com/api/v1'
+    ? 'https://api.hex.sa/api/v1'
     : 'http://127.0.0.1:8000/api/v1';
 
 export function getApiBaseUrl(): string {
@@ -28,7 +28,7 @@ export function getApiBaseUrl(): string {
 
 /**
  * Resolves the root origin for backend uploaded media assets.
- * e.g., "https://api.xpvalue.com"
+ * e.g., "https://api.hex.sa"
  */
 export function getMediaBaseUrl(): string {
   const apiUrl = getApiBaseUrl();
@@ -346,7 +346,7 @@ export async function submitQuote(payload: {
 }) {
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) {
-    return { success: true, message: 'Received (standalone mode)' };
+    return { success: false, message: 'Quotation service unavailable. Please try again.' };
   }
 
   const quoteBody: Record<string, any> = {
@@ -426,7 +426,7 @@ export interface DealerApplicationPayload {
 export async function submitDealerApplication(payload: DealerApplicationPayload | FormData) {
   const baseUrl = getApiBaseUrl();
   if (!baseUrl) {
-    return { success: true, message: 'Dealer application received (standalone mode)' };
+    return { success: false, message: 'Registration service unavailable.' };
   }
 
   let body: FormData;
@@ -464,7 +464,7 @@ export async function submitDealerApplication(payload: DealerApplicationPayload 
     return await res.json();
   } catch (err) {
     console.error('Failed to register dealer on backend:', err);
-    return { success: true, message: 'Received (fallback)' };
+    return { success: false, message: 'Submission failed. Please try again.' };
   }
 }
 
@@ -476,7 +476,7 @@ export async function getCategories() {
   if (!baseUrl) return [];
   try {
     const res = await fetch(`${baseUrl}/categories`, {
-      next: { revalidate: 60, tags: ['cms-data'] },
+      cache: 'no-store',
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -502,7 +502,7 @@ export async function getProducts(params?: { category?: string; search?: string;
     if (params?.page) query.append('page', String(params.page));
 
     const res = await fetch(`${baseUrl}/products?${query.toString()}`, {
-      next: { revalidate: 60, tags: ['cms-data'] },
+      cache: 'no-store',
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -529,7 +529,7 @@ export async function getProduct(slug: string) {
   try {
     const encoded = encodeURIComponent(decodeURIComponent(slug));
     const res = await fetch(`${baseUrl}/products/${encoded}`, {
-      next: { revalidate: 60, tags: ['cms-data'] },
+      cache: 'no-store',
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -589,7 +589,7 @@ export async function getArticles(category?: string) {
   try {
     const url = category ? `${baseUrl}/articles?category=${encodeURIComponent(category)}` : `${baseUrl}/articles`;
     const res = await fetch(url, {
-      next: { revalidate: 60, tags: ['cms-data'] },
+      cache: 'no-store',
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -614,7 +614,7 @@ export async function getArticle(slug: string) {
   if (!baseUrl) return null;
   try {
     const res = await fetch(`${baseUrl}/articles/${slug}`, {
-      next: { revalidate: 60, tags: ['cms-data'] },
+      cache: 'no-store',
     });
     if (!res.ok) throw new Error(`HTTP error ${res.status}`);
     const json = await res.json();
@@ -856,46 +856,6 @@ export async function searchSiteContent(
       }
     }
 
-    const { products: staticProducts } = await import('@/data/products');
-    for (const p of staticProducts) {
-      const url = `/products/${p.slug}`;
-      if (seenUrls.has(url)) continue;
-
-      const haystack = [
-        p.name,
-        p.nameAr,
-        p.slug,
-        p.tag,
-        p.intro,
-        p.introAr,
-        p.description || '',
-        p.descriptionAr || '',
-        p.mainCategoryNameEn,
-        p.mainCategoryNameAr,
-        p.subcategoryNameEn,
-        p.subcategoryNameAr,
-        ...(p.models || []).map((m) => `${m.modelCode} ${m.name} ${m.nameAr} ${m.idealForEn} ${m.idealForAr}`),
-        ...(p.specs || []).map((s) => `${s.label} ${s.value} ${s.labelAr} ${s.valueAr}`),
-      ]
-        .join(' ')
-        .toLowerCase();
-
-      if (matchesQuery(haystack)) {
-        seenUrls.add(url);
-        groups.products.push({
-          id: `static-prod-${p.slug}`,
-          type: 'product',
-          title_ar: p.nameAr || p.name,
-          title_en: p.name || p.nameAr,
-          subtitle_ar: p.introAr || p.intro,
-          subtitle_en: p.intro || p.introAr,
-          badge_ar: p.mainCategoryNameAr || p.tag,
-          badge_en: p.mainCategoryNameEn || p.tag,
-          url,
-          image: resolveMediaUrl(p.image),
-        });
-      }
-    }
   } catch {
     // ignore optional static merge failures
   }

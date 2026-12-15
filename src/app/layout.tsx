@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from 'next';
 import { Suspense } from 'react';
-import { Cairo, IBM_Plex_Sans, JetBrains_Mono, Space_Grotesk } from 'next/font/google';
+import './local-fonts.css';
 import './globals.css';
 import Header from '@/components/Header';
 import Footer from '@/components/Footer';
@@ -14,34 +14,6 @@ import { getSiteSettings, getNavigationHeader, getNavigationFooter } from '@/lib
 import CmsLiveSync from '@/components/CmsLiveSync';
 import QuoteBasketPill from '@/components/QuoteBasketPill';
 import { getRequestLang } from '@/lib/serverLang';
-
-const cairo = Cairo({
-  subsets: ['arabic', 'latin'],
-  weight: ['400', '500', '600', '700', '800'],
-  variable: '--font-cairo',
-  display: 'swap',
-});
-
-const ibmPlexSans = IBM_Plex_Sans({
-  subsets: ['latin'],
-  weight: ['400', '500', '600'],
-  variable: '--font-ibm-plex-sans',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  weight: ['500', '600'],
-  variable: '--font-jetbrains-mono',
-  display: 'swap',
-});
-
-const spaceGrotesk = Space_Grotesk({
-  subsets: ['latin'],
-  weight: ['600', '700'],
-  variable: '--font-space-grotesk',
-  display: 'swap',
-});
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -77,10 +49,9 @@ export default async function RootLayout({
     getNavigationFooter().catch(() => null),
   ]);
 
-  const fontClasses = `${cairo.variable} ${ibmPlexSans.variable} ${jetbrainsMono.variable} ${spaceGrotesk.variable}`;
 
   return (
-    <html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} data-locale={lang} className={fontClasses} suppressHydrationWarning>
+    <html lang={lang} dir={lang === 'en' ? 'ltr' : 'rtl'} data-locale={lang} suppressHydrationWarning>
       <head>
         <link
           rel="preload"

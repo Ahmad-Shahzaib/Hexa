@@ -2,7 +2,6 @@
 
 import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
-import { articles as localArticles } from '@/data/blog';
 import T from '@/components/T';
 import { useLanguage } from '@/context/LanguageContext';
 import { useAppSelector } from '@/redux/hooks';
@@ -41,7 +40,7 @@ export default function BlogContent({
       ? apiArticles
       : initialArticles.length > 0
         ? initialArticles
-        : localArticles;
+        : [];
 
   const categories = useMemo(() => {
     const unique = new Set<string>();

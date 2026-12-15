@@ -219,7 +219,7 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
   // Maximum single-unit supported CFM across all models (e.g. 1500 CFM for Tornado 1300)
   const maxSupportedCfm = useMemo(() => {
-    return activeProducts.reduce((max, p) => Math.max(max, p.max), 1500);
+    return activeProducts.reduce((max, p) => Math.max(max, p.max), 0);
   }, [activeProducts]);
 
   // Check if calculated CFM is strictly outside all standard single-unit model ranges (> maxSupportedCfm)
@@ -620,7 +620,7 @@ export default function CfmCalculatorEngine({ isHome = false, initialSections }:
 
       if (res && (res.success || res.data?.id)) {
         setQuoteSubmissionSuccess({
-          id: res.data?.id || Math.floor(1000 + Math.random() * 9000),
+          id: res.data?.id,
           message:
             res.message ||
             (isArabic
