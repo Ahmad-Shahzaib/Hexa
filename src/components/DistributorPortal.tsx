@@ -13,7 +13,7 @@ const card = 'p-4 rounded-2xl bg-surface-container-low border border-surface-con
 const field =
   'px-3 py-2 rounded-lg bg-surface-container-lowest border border-surface-container-high text-on-surface text-sm focus:outline-none focus:ring-1 focus:ring-primary';
 
-type Tab = 'overview' | 'order' | 'orders' | 'invoices' | 'documents' | 'support';
+type Tab = 'overview' | 'order' | 'orders' | 'invoices' | 'documents' | 'support' | 'account';
 type State = 'loading' | 'signed-out' | 'no-account' | 'error' | 'ready';
 
 const money = (v: number | null | undefined) =>
@@ -64,6 +64,9 @@ export default function DistributorPortal() {
   const [sending, setSending] = useState(false);
   const [message, setMessage] = useState('');
   const [openInvoice, setOpenInvoice] = useState<number | null>(null);
+  const [profile, setProfile] = useState<Record<string, string>>({});
+  const [profileErrors, setProfileErrors] = useState<Record<string, string>>({});
+  const [savingProfile, setSavingProfile] = useState(false);
   const [conversations, setConversations] = useState<SupportConversation[]>([]);
   const [loadingSupport, setLoadingSupport] = useState(false);
   const { showToast } = useToast();
@@ -107,7 +110,42 @@ export default function DistributorPortal() {
     if (tab === 'invoices') read('invoices').then((d) => d && setMoney(d));
     if (tab === 'documents') read('documents').then((d) => d && setDocuments(d));
     if (tab === 'support') refreshConversations();
-  }, [tab, state, refreshConversations]);
+    if (tab === 'account' && me?.profile) {
+      setProfile(Object.fromEntries(Object.entries(me.profile).map(([k, v]) => [k, (v as string) ?? ''])));
+      setProfileErrors({});
+    }
+  }, [tab, state, refreshConversations, me]);
+
+  const saveProfile = async () => {
+    setSavingProfile(true);
+    setProfileErrors({});
+    try {
+      const res = await api('profile', {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          company_name: profile.company_name,
+          contact_name: profile.contact_name,
+          phone: profile.phone,
+          address: profile.address,
+          vat_number: profile.vat_number || null,
+          cr_number: profile.cr_number || null,
+        }),
+      });
+      const json = await res.json().catch(() => null);
+      if (res.status === 422 && json?.errors) {
+        setProfileErrors(Object.fromEntries(Object.entries(json.errors).map(([k, v]) => [k, (v as string[])[0]])));
+        return;
+      }
+      if (!res.ok) throw new Error();
+      setMe((m: any) => ({ ...m, company_name: json.data.company_name, contact_name: json.data.contact_name, profile: json.data }));
+      showToast({ message: t('تم حفظ بيانات الحساب', 'Account details saved'), type: 'success' });
+    } catch {
+      showToast({ message: t('تعذر حفظ البيانات.', 'The details could not be saved.'), type: 'error' });
+    } finally {
+      setSavingProfile(false);
+    }
+  };
 
   /** The invoice opens in this tab from a short-lived signed link (a new tab opened after a request is blocked by browsers). */
   const openTaxInvoice = async (id: number) => {
@@ -272,6 +310,7 @@ export default function DistributorPortal() {
     ...(me.permissions.invoices ? ([['invoices', t('الفواتير والمدفوعات', 'Invoices & payments')]] as [Tab, string][]) : []),
     ['documents', t('المستندات', 'Documents')],
     ['support', t('الدعم الفني', 'Support')],
+    ['account', t('حسابي', 'My account')],
   ];
   const visible = products.filter((p) => `${p.name} ${p.name_ar}`.toLowerCase().includes(search.toLowerCase()));
 
@@ -727,6 +766,40 @@ export default function DistributorPortal() {
               </div>
             ))}
           </div>
+        </div>
+      )}
+
+      {tab === 'account' && (
+        <div className={`${card} space-y-4 max-w-2xl`}>
+          <p className="text-sm text-tertiary">
+            {t('حدّث بيانات شركتك. تظهر في طلباتك وفواتيرك. البريد الإلكتروني والمنطقة تُدار من فريق HEX.', 'Keep your company details up to date. They appear on your orders and invoices. The sign-in email and territory are managed by the HEX team.')}
+          </p>
+          {([
+            ['company_name', t('اسم الشركة', 'Company name')],
+            ['contact_name', t('اسم المسؤول', 'Contact person')],
+            ['phone', t('الجوال', 'Phone')],
+            ['vat_number', t('الرقم الضريبي (15 رقماً)', 'VAT number (15 digits)')],
+            ['cr_number', t('السجل التجاري', 'Commercial registration no.')],
+            ['address', t('العنوان', 'Address')],
+          ] as [string, string][]).map(([key, label]) => (
+            <label key={key} className="block text-sm">
+              <span className="font-semibold text-on-surface">{label}</span>
+              <input
+                value={profile[key] ?? ''}
+                onChange={(e) => setProfile({ ...profile, [key]: e.target.value })}
+                className="mt-1 w-full px-3 py-2.5 rounded-xl bg-surface-container text-on-surface border border-surface-container-high focus:outline-none focus:ring-2 focus:ring-primary/40"
+                dir={key === 'company_name' || key === 'contact_name' || key === 'address' ? 'auto' : 'ltr'}
+              />
+              {profileErrors[key] && <span className="text-xs text-primary">{profileErrors[key]}</span>}
+            </label>
+          ))}
+          <label className="block text-sm">
+            <span className="font-semibold text-on-surface">{t('البريد الإلكتروني (لا يمكن تغييره)', 'Email (cannot be changed)')}</span>
+            <input value={profile.email ?? ''} readOnly dir="ltr" className="mt-1 w-full px-3 py-2.5 rounded-xl bg-surface-container-high text-tertiary border border-surface-container-high" />
+          </label>
+          <button type="button" disabled={savingProfile} onClick={saveProfile} className="px-6 py-2.5 rounded-full bg-primary-container text-white text-sm font-bold disabled:opacity-50 cursor-pointer">
+            {savingProfile ? t('جارٍ الحفظ…', 'Saving…') : t('حفظ', 'Save')}
+          </button>
         </div>
       )}
 
