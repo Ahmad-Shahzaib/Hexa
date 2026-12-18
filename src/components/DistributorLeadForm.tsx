@@ -178,33 +178,21 @@ export default function DistributorLeadForm() {
     crFiles.forEach((file) => {
       submissionData.append('cr_certificates[]', file);
     });
-    if (crFiles.length > 0) {
-      submissionData.append('cr_certificate', crFiles[0]); // legacy single fallback
-    }
 
     // Append (2) Tax Registration Certificates (VAT / ZATCA) (Multi-attachment)
     taxFiles.forEach((file) => {
       submissionData.append('tax_certificates[]', file);
     });
-    if (taxFiles.length > 0) {
-      submissionData.append('tax_certificate', taxFiles[0]); // legacy single fallback
-    }
 
     // Append (3) National Address Certificates (SPL) (Multi-attachment)
     nationalAddressFiles.forEach((file) => {
       submissionData.append('national_address_certificates[]', file);
     });
-    if (nationalAddressFiles.length > 0) {
-      submissionData.append('national_address_certificate', nationalAddressFiles[0]); // legacy single fallback
-    }
 
     // Append (4) Additional Supporting Documents or Showroom Images (Multi-attachment)
     additionalFiles.forEach((file) => {
       submissionData.append('additional_documents[]', file);
     });
-    if (additionalFiles.length > 0) {
-      submissionData.append('additional_document', additionalFiles[0]); // legacy single fallback
-    }
 
     try {
       await dispatch(submitDistributorLead(submissionData)).unwrap();
