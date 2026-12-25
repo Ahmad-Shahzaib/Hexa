@@ -101,8 +101,8 @@ export default function Footer() {
                   <div className="flex flex-wrap items-center justify-center sm:justify-start gap-2">
                     <h3 className="font-headline-sm text-base sm:text-lg lg:text-xl font-bold text-on-surface">
                       {isArabic
-                        ? 'ضمان 5 سنوات استبدال فوري معتمد'
-                        : '5-Year Certified Immediate Replacement Guarantee'}
+                        ? (footerData?.guarantee_title_ar || 'ضمان 5 سنوات استبدال فوري معتمد')
+                        : (footerData?.guarantee_title_en || '5-Year Certified Immediate Replacement Guarantee')}
                     </h3>
                     {footerData?.accreditation_badges && footerData.accreditation_badges.length > 0 ? (
                       footerData.accreditation_badges.map((badge, idx) => (
@@ -134,8 +134,8 @@ export default function Footer() {
                   {/* Descriptive Subtitle */}
                   <p className="font-body-sm text-xs sm:text-sm text-tertiary leading-relaxed">
                     {isArabic
-                      ? 'نلتزم بأعلى معايير الجودة الهندسية، مع استبدال فوري لجميع أنظمة ومعدات HEX من أقرب موزع معتمد دون انتظار الصيانة.'
-                      : 'We adhere to the highest engineering quality standards, offering immediate showroom replacement across all HEX systems and equipment.'}
+                      ? (footerData?.guarantee_text_ar || 'نلتزم بأعلى معايير الجودة الهندسية، مع استبدال فوري لجميع أنظمة ومعدات HEX من أقرب موزع معتمد دون انتظار الصيانة.')
+                      : (footerData?.guarantee_text_en || 'We adhere to the highest engineering quality standards, offering immediate showroom replacement across all HEX systems and equipment.')}
                   </p>
                 </div>
               </div>

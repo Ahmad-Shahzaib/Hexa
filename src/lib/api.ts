@@ -121,6 +121,10 @@ export interface NavigationHeaderData {
 export interface NavigationFooterData {
   company_bio: { ar: string; en: string };
   accreditation_badges: string[];
+  guarantee_title_ar?: string;
+  guarantee_title_en?: string;
+  guarantee_text_ar?: string;
+  guarantee_text_en?: string;
   quick_links: Array<{ title_ar: string; title_en: string; url: string }>;
   contact_info: {
     phone: string;
