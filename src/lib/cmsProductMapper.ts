@@ -35,6 +35,7 @@ export function mapCmsProduct(p: any): Product {
     features: features(p.features_en ?? p.features),
     featuresAr: features(p.features_ar ?? p.features),
     verified: p.verified === true || p.verified === 1,
+    warrantyMonths: Number(p.warranty_months) || undefined,
     specs: Array.isArray(p.specs)
       ? p.specs
       : p.specs && typeof p.specs === 'object'

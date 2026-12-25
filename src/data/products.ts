@@ -55,6 +55,7 @@ export type Product = {
   features: string[];
   featuresAr: string[];
   verified: boolean;
+  warrantyMonths?: number;
   specs?: { label: string; value: string; labelAr: string; valueAr: string }[];
   models?: ProductModel[];
   brochureUrl?: string;

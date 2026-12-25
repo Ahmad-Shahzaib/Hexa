@@ -88,6 +88,18 @@ function getEmbedDetails(url?: string): {
   return { type: 'youtube', src: trimmed };
 }
 
+// The card shows the product's own warranty period; empty means the standard 60 months.
+function warrantyLabel(months: number | undefined, isArabic: boolean): string {
+  const m = months || 60;
+  const years = m % 12 === 0;
+  const n = years ? m / 12 : m;
+  if (!isArabic) return `${n}-${years ? 'Year' : 'Month'} Warranty`;
+  if (n === 1) return `ضمان ${years ? 'سنة' : 'شهر'}`;
+  if (n === 2) return `ضمان ${years ? 'سنتين' : 'شهرين'}`;
+  if (n <= 10) return `ضمان ${n} ${years ? 'سنوات' : 'أشهر'}`;
+  return `ضمان ${n} ${years ? 'سنة' : 'شهرًا'}`;
+}
+
 export default function ProductDetailView({ product, relatedProducts }: ProductDetailViewProps) {
   const { isArabic } = useLanguage();
   const contact = useSiteContact();
@@ -600,7 +612,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                     workspace_premium
                   </span>
                   <span className="font-label-technical text-[11px] font-bold block text-on-surface">
-                    {isArabic ? 'ضمان 5 سنوات' : '5-Year Warranty'}
+                    {warrantyLabel(product.warrantyMonths, isArabic)}
                   </span>
                   <span className="font-label-metric text-[10px] text-tertiary block">
                     {isArabic ? 'استبدال فوري' : 'Immediate Swap'}
