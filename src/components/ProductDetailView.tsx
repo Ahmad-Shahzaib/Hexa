@@ -88,9 +88,8 @@ function getEmbedDetails(url?: string): {
   return { type: 'youtube', src: trimmed };
 }
 
-// The card shows the product's own warranty period; empty means the standard 60 months.
-function warrantyLabel(months: number | undefined, isArabic: boolean): string {
-  const m = months || 60;
+// The card shows the product's own warranty period. A product with none has no card.
+function warrantyLabel(m: number, isArabic: boolean): string {
   const years = m % 12 === 0;
   const n = years ? m / 12 : m;
   if (!isArabic) return `${n}-${years ? 'Year' : 'Month'} Warranty`;
@@ -595,7 +594,7 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
               )}
 
               {/* Verified Product Quality Guarantees */}
-              <div className="grid grid-cols-3 gap-2 pt-2">
+              <div className={`grid ${product.warrantyMonths ? 'grid-cols-3' : 'grid-cols-2'} gap-2 pt-2`}>
                 <div className="p-3 rounded-xl bg-surface-container-low border border-surface-container-high text-center">
                   <span className="material-symbols-outlined text-primary text-xl mx-auto block mb-1">
                     verified_user
@@ -607,17 +606,19 @@ export default function ProductDetailView({ product, relatedProducts }: ProductD
                     {isArabic ? 'مطابق للكود السعودي' : 'SBC Compliant'}
                   </span>
                 </div>
-                <div className="p-3 rounded-xl bg-surface-container-low border border-surface-container-high text-center">
-                  <span className="material-symbols-outlined text-secondary text-xl mx-auto block mb-1">
-                    workspace_premium
-                  </span>
-                  <span className="font-label-technical text-[11px] font-bold block text-on-surface">
-                    {warrantyLabel(product.warrantyMonths, isArabic)}
-                  </span>
-                  <span className="font-label-metric text-[10px] text-tertiary block">
-                    {isArabic ? 'استبدال فوري' : 'Immediate Swap'}
-                  </span>
-                </div>
+                {product.warrantyMonths ? (
+                  <div className="p-3 rounded-xl bg-surface-container-low border border-surface-container-high text-center">
+                    <span className="material-symbols-outlined text-secondary text-xl mx-auto block mb-1">
+                      workspace_premium
+                    </span>
+                    <span className="font-label-technical text-[11px] font-bold block text-on-surface">
+                      {warrantyLabel(product.warrantyMonths, isArabic)}
+                    </span>
+                    <span className="font-label-metric text-[10px] text-tertiary block">
+                      {isArabic ? 'استبدال فوري' : 'Immediate Swap'}
+                    </span>
+                  </div>
+                ) : null}
                 <div className="p-3 rounded-xl bg-surface-container-low border border-surface-container-high text-center">
                   <span className="material-symbols-outlined text-primary text-xl mx-auto block mb-1">
                     local_shipping
