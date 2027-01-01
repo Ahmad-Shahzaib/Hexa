@@ -129,7 +129,7 @@ export const CFM_PRODUCTS: CfmProductModel[] = [
     noiseAr: 'طرد رأسي صناعي للأسطح مقاوم للشحوم والحرارة العالية',
     noiseEn: 'Commercial rooftop vertical discharge, grease and heat rated',
     image: '/assets/fan-tornado.webp',
-    productSlug: 'hex-roof-fans',
+    productSlug: 'hex-tornado-1300',
     storeUrl: 'https://alhulafa.com/ar/OyqbmGw',
     descriptionAr: 'حل معتمد لمطابخ المطاعم والمطابخ المركزية وشواء اللحوم وتفريغ الهواء على الأسطح.',
     descriptionEn: 'Certified for restaurant kitchens, central catering hoods, and commercial rooftop exhaust.',
